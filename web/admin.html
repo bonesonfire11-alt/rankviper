@@ -4,44 +4,52 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin — RankViper</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Sora','Inter']},colors:{brand:{100:'#d1fae5',200:'#a7f3d0',500:'#10b981',600:'#059669',700:'#047857'},ink:{900:'#0c1512',500:'#5c6f66',400:'#8a9b93'},cream:{50:'#fbfbf8',100:'#f6f6f0'}}}}}</script>
+<style>
+  body{font-family:Inter,system-ui;background:#fbfbf8;color:#0c1512}
+  .card{background:#fff;border:1px solid #e7e5e0;border-radius:1rem;box-shadow:0 1px 2px rgba(12,21,18,.04)}
+  .inp{background:#f6f6f0;border:1px solid #d6d3cd;border-radius:.5rem;padding:.375rem .75rem;font-size:.75rem;outline:none}
+  .inp:focus{border-color:#10b981;background:#fff}
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 antialiased">
+<body>
 <main class="max-w-6xl mx-auto px-6 py-8">
   <div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold flex items-center gap-2">
-      <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="url(#vg)"/><circle cx="12" cy="11.5" r="1.8" fill="#0f172a"/><circle cx="20" cy="11.5" r="1.8" fill="#0f172a"/></svg>
-      Rank<span class="text-emerald-400">Viper</span> <span class="text-sm font-normal text-slate-500">· order admin</span></h1>
-    <input id="key" placeholder="admin key" type="password" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm w-48">
+    <h1 class="text-2xl font-display font-bold flex items-center gap-2">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="url(#vg)"/><circle cx="12" cy="11.5" r="1.8" fill="#052215"/><circle cx="20" cy="11.5" r="1.8" fill="#052215"/></svg>
+      Rank<span class="text-brand-600">Viper</span> <span class="text-sm font-normal text-ink-400">· order admin</span></h1>
+    <input id="key" placeholder="admin key" type="password" class="inp w-48">
   </div>
 
   <!-- bulk import -->
-  <section class="mt-6 bg-slate-900 border border-slate-800 rounded-xl p-5">
-    <h2 class="font-semibold">Import paid customers (Excel / CSV)</h2>
-    <p class="text-xs text-slate-500 mt-1">Columns: <code>url</code> (required), <code>email</code>, <code>sku</code>, <code>country</code>, <code>days</code> — days spreads each order's submissions over N days.</p>
+  <section class="mt-6 card p-5">
+    <h2 class="font-bold">Import paid customers (Excel / CSV)</h2>
+    <p class="text-xs text-ink-400 mt-1">Columns: <code class="bg-cream-100 px-1 rounded">url</code> (required), <code class="bg-cream-100 px-1 rounded">email</code>, <code class="bg-cream-100 px-1 rounded">sku</code>, <code class="bg-cream-100 px-1 rounded">country</code>, <code class="bg-cream-100 px-1 rounded">days</code> — days spreads each order's submissions over N days.</p>
     <div class="mt-3 flex flex-wrap gap-3 items-center">
       <input type="file" id="file" accept=".xlsx,.xls,.csv" class="text-xs">
-      <input id="defEmail" placeholder="default email" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs w-52">
-      <select id="defSku" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs">
+      <input id="defEmail" placeholder="default email" class="inp w-52">
+      <select id="defSku" class="inp">
         <option value="growth">growth</option><option value="starter">starter</option>
         <option value="pro">pro</option><option value="volume">volume</option>
       </select>
-      <input id="defCountry" placeholder="country" value="us" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs w-20">
-      <input id="defDays" placeholder="days" value="0" class="bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs w-16">
-      <button id="importBtn" class="rounded-lg bg-emerald-500 text-slate-950 font-semibold px-4 py-1.5 text-xs">Import + queue</button>
+      <input id="defCountry" placeholder="country" value="us" class="inp w-20">
+      <input id="defDays" placeholder="days" value="0" class="inp w-16">
+      <button id="importBtn" class="rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-1.5 text-xs transition">Import + queue</button>
     </div>
-    <pre id="importOut" class="mt-3 text-xs text-slate-400 whitespace-pre-wrap max-h-48 overflow-auto"></pre>
+    <pre id="importOut" class="mt-3 text-xs text-ink-500 whitespace-pre-wrap max-h-48 overflow-auto"></pre>
   </section>
 
   <!-- orders -->
-  <section class="mt-6 bg-slate-900 border border-slate-800 rounded-xl p-5">
+  <section class="mt-6 card p-5">
     <div class="flex justify-between items-center">
-      <h2 class="font-semibold">Orders</h2>
-      <button id="reload" class="text-xs text-emerald-400">↻ reload</button>
+      <h2 class="font-bold">Orders</h2>
+      <button id="reload" class="text-xs text-brand-600 font-semibold">↻ reload</button>
     </div>
     <table class="mt-3 w-full text-xs">
-      <thead><tr class="text-left text-slate-500 border-b border-slate-800">
-        <th class="py-2 pr-3">Order</th><th class="pr-3">Customer</th><th class="pr-3">Site</th><th class="pr-3">SKU</th>
-        <th class="pr-3">Status</th><th class="pr-3">Dirs</th><th class="pr-3">OK</th><th class="pr-3">Created</th><th>Actions</th>
+      <thead><tr class="text-left text-ink-400 border-b border-stone-100">
+        <th class="py-2 pr-3 font-semibold">Order</th><th class="pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Site</th><th class="pr-3 font-semibold">SKU</th>
+        <th class="pr-3 font-semibold">Status</th><th class="pr-3 font-semibold">Dirs</th><th class="pr-3 font-semibold">OK</th><th class="pr-3 font-semibold">Created</th><th class="font-semibold">Actions</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -63,43 +71,43 @@ window.expand = async pid => {
   const tr = document.getElementById('exp-' + pid);
   if (!tr.classList.contains('hidden')) { tr.classList.add('hidden'); return; }
   tr.classList.remove('hidden');
-  tr.firstElementChild.innerHTML = '<span class="text-slate-500">loading…</span>';
+  tr.firstElementChild.innerHTML = '<span class="text-ink-400">loading…</span>';
   const d = await fetch(`/api/orders/${pid}`).then(r=>r.json());
-  if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-400">${d.error}</span>`; return; }
+  if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-500">${d.error}</span>`; return; }
   tr.firstElementChild.innerHTML = `
-    <div class="text-[10px] text-slate-500 mb-1">${Object.entries(d.counts).map(([k,v])=>`${lbl(k)} <b>${v}</b>`).join(' · ')||'no submissions yet'}</div>
+    <div class="text-[10px] text-ink-400 mb-1">${Object.entries(d.counts).map(([k,v])=>`${lbl(k)} <b>${v}</b>`).join(' · ')||'no submissions yet'}</div>
     <div class="max-h-56 overflow-auto">${d.submissions.map(s => `
-      <div class="flex gap-2 py-0.5 border-b border-slate-800/40">
+      <div class="flex gap-2 py-0.5 border-b border-stone-100">
         <span class="w-40 truncate">${s.dir_name}</span>
-        <span class="w-32 ${s.status==='live'?'text-emerald-400':['failed','blocked','dropped'].includes(s.status)?'text-red-400':'text-slate-300'}">${lbl(s.status)}</span>
-        <span class="flex-1 text-slate-500 truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}</span>
-        ${s.shot_path?`<a href="/${s.shot_path}" target="_blank" class="text-blue-400">shot</a>`:''}
+        <span class="w-32 ${s.status==='live'?'text-brand-600':['failed','blocked','dropped'].includes(s.status)?'text-red-500':'text-ink-500'}">${lbl(s.status)}</span>
+        <span class="flex-1 text-ink-400 truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}</span>
+        ${s.shot_path?`<a href="/${s.shot_path}" target="_blank" class="text-blue-500">shot</a>`:''}
       </div>`).join('')}</div>`;
 };
 
 async function load() {
   const r = await fetch('/api/admin/orders', { headers: H() }).then(r=>r.json());
-  if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-400">${r.error}</td></tr>`; return; }
+  if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-500">${r.error}</td></tr>`; return; }
   document.getElementById('rows').innerHTML = r.orders.map(o => `
-    <tr class="border-b border-slate-800">
-      <td class="py-2 pr-3"><a class="text-emerald-400 hover:underline" href="/o/${o.public_id}" target="_blank">${o.public_id}</a></td>
-      <td class="pr-3 text-slate-400">${o.email}</td>
-      <td class="pr-3 text-slate-400 max-w-[180px] truncate">${o.site_url}</td>
+    <tr class="border-b border-stone-100">
+      <td class="py-2 pr-3"><a class="text-brand-600 hover:underline font-semibold" href="/o/${o.public_id}" target="_blank">${o.public_id}</a></td>
+      <td class="pr-3 text-ink-400">${o.email}</td>
+      <td class="pr-3 text-ink-400 max-w-[180px] truncate">${o.site_url}</td>
       <td class="pr-3">${o.sku}</td>
-      <td class="pr-3"><span class="px-1.5 py-0.5 rounded ${o.status==='needs_info'?'bg-orange-700':o.status==='running'?'bg-blue-700':o.status==='done'?'bg-emerald-800':'bg-slate-800'}">${lbl(o.status)}</span></td>
+      <td class="pr-3"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='needs_info'?'bg-orange-100 text-orange-700':o.status==='running'?'bg-blue-100 text-blue-700':o.status==='done'?'bg-brand-100 text-brand-700':'bg-stone-100 text-ink-500'}">${lbl(o.status)}</span></td>
       <td class="pr-3">${o.directories_count}</td>
-      <td class="pr-3 text-emerald-400">${o.ok_count}</td>
-      <td class="pr-3 text-slate-500">${new Date(o.created_at).toLocaleDateString()}</td>
+      <td class="pr-3 text-brand-600 font-bold">${o.ok_count}</td>
+      <td class="pr-3 text-ink-400">${new Date(o.created_at).toLocaleDateString()}</td>
       <td class="whitespace-nowrap">
-        <button onclick="act('mark-paid','${o.public_id}')" class="text-amber-400 hover:underline">paid</button>
-        <button onclick="act('run-now','${o.public_id}')" class="ml-1 text-emerald-400 hover:underline">start</button>
-        <button onclick="act('recheck','${o.public_id}')" class="ml-1 text-blue-400 hover:underline">recheck</button>
-        <button onclick="act('geo','${o.public_id}')" class="ml-1 text-purple-400 hover:underline">geo</button>
-        <button onclick="act('content','${o.public_id}')" class="ml-1 text-slate-300 hover:underline">content</button>
-        <button onclick="expand('${o.public_id}')" class="ml-1 text-slate-400 hover:underline">▸</button>
+        <button onclick="act('mark-paid','${o.public_id}')" class="text-amber-600 hover:underline">paid</button>
+        <button onclick="act('run-now','${o.public_id}')" class="ml-1 text-brand-600 hover:underline">start</button>
+        <button onclick="act('recheck','${o.public_id}')" class="ml-1 text-blue-500 hover:underline">recheck</button>
+        <button onclick="act('geo','${o.public_id}')" class="ml-1 text-purple-500 hover:underline">geo</button>
+        <button onclick="act('content','${o.public_id}')" class="ml-1 text-ink-500 hover:underline">content</button>
+        <button onclick="expand('${o.public_id}')" class="ml-1 text-ink-400 hover:underline">▸</button>
       </td>
     </tr>
-    <tr id="exp-${o.public_id}" class="hidden"><td colspan="9" class="py-2 px-3 bg-slate-950/60"></td></tr>`).join('');
+    <tr id="exp-${o.public_id}" class="hidden"><td colspan="9" class="py-2 px-3 bg-cream-100 rounded"></td></tr>`).join('');
 }
 
 window.act = async (action, pid) => {

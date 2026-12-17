@@ -1,5 +1,5 @@
 // server/recheck.mjs — verify listings actually went live + dofollow.
-// This is the honest metric OCL hides behind "accepted".
+// This is the honest metric the incumbent hides behind "accepted".
 import { pool, q, one } from './db.mjs';
 import { pingOne } from '../src/indexer.mjs';
 

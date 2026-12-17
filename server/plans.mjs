@@ -16,7 +16,7 @@ export function verifiedDirs() {
 }
 
 // Which verified directories fit this site + SKU.
-// Google-signin-only dirs are excluded (premium add-on, like OCL's $39).
+// Google-signin-only dirs are excluded (premium add-on, like the incumbent's $39).
 // Directories flagged paidTiers stay in — the runner prefers free plans.
 export function matchDirs({ country = 'us', segments = [], sku = 'growth' }) {
   const plan = SKUS[sku] || SKUS.growth;

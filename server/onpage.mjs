@@ -1,4 +1,4 @@
-// server/onpage.mjs — RankMath-style on-page audit: ~30 weighted checks → /100.
+// server/onpage.mjs — pro-grade on-page audit: ~30 weighted checks → /100.
 // Free endpoint returns score + top issues; the $99.99 "audit" SKU unlocks the
 // full report + prioritized fix list (concierge fix support included).
 import * as cheerio from 'cheerio';

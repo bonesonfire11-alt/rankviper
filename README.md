@@ -1,6 +1,6 @@
 # directory-launcher
 
-Directory-submission agent — the engine **and the product** behind a One-Click Launch–style service. A Playwright agent that finds the submission flow on each directory, fills forms from a per-site listing kit, solves CAPTCHAs (free self-hosted ALTCHA solver + CapSolver/2Captcha fallback), reads verification emails (IMAP) and auto-clicks confirm links, stops at paywalls, and records screenshot proof for every attempt.
+Directory-submission agent — the engine **and the product** behind a market-leading-style service. A Playwright agent that finds the submission flow on each directory, fills forms from a per-site listing kit, solves CAPTCHAs (free self-hosted ALTCHA solver + CapSolver/2Captcha fallback), reads verification emails (IMAP) and auto-clicks confirm links, stops at paywalls, and records screenshot proof for every attempt.
 
 ## The SaaS product (server/ + web/)
 
@@ -53,7 +53,7 @@ Customer flow: paste URL → preview → pay (checkout link per SKU / webhook ma
 2. Deploy `solver/` (docker compose) → `DL_SOLVER_URL`. Optional CapSolver credits as fallback.
 3. Create payment links (Dodo/Stripe) per SKU → `CHECKOUT_URL_*` + `PAYMENT_WEBHOOK_SECRET` on the webhook.
 4. Point domain at wherever `server` runs; run `worker` on a stable IP/cloud VM.
-5. Optional: import OCL's public ~1,379-dir list as a "volume pack" — but only as honestly-labeled padding.
+5. Optional: import the incumbent's public ~1,379-dir list as a "volume pack" — but only as honestly-labeled padding.
 
 ## Layout
 
@@ -91,7 +91,7 @@ node cli.mjs assets --site topantivirussales   # regenerate homepage screenshots
 3. Multi-step: up to 4 fill→submit rounds (covers "create account then submit listing" flows). Success only counts when NEW confirmation text appears after clicking — pre-existing "Submit your site" copy doesn't count.
 4. Signup emails use `kit.contact.email` by default (`signupEmailMode: "plain"`). Set to `"plus"` only if your mail host supports `contact+dir@domain` tagging. Passwords are deterministic per directory (HMAC of `DL_SECRET` env var) — nothing stored.
 
-## Honest limits (learned from oneclicklaunch.dev's own numbers)
+## Honest limits (learned from competitor's own numbers)
 
 - Expect roughly 1 real *live* listing per 6-8 "accepted" submissions; dofollow share is lower still. Directories publish on their own schedule — run `check` a week later.
 - `manual`-auth directories (BBB, Yelp, Apple, Bing, Crunchbase, Nextdoor, YP) are claim flows — do those by hand; they're the highest-value ones anyway.

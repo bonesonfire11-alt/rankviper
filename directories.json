@@ -1541,7 +1541,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "Confirmed listing target in OCL proof",
+    "notes": "Confirmed listing target in the incumbent proof",
     "countries": [
       "global"
     ]
@@ -1570,7 +1570,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL list — domain to verify",
+    "notes": "the incumbent list — domain to verify",
     "countries": [
       "global"
     ]
@@ -1585,7 +1585,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "Cited by Google AI Overview in OCL proof",
+    "notes": "Cited by Google AI Overview in the incumbent proof",
     "countries": [
       "global"
     ]
@@ -1600,7 +1600,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1676,7 +1676,7 @@
       "saas",
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1692,7 +1692,7 @@
       "saas",
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1708,7 +1708,7 @@
       "saas",
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1724,7 +1724,7 @@
       "saas",
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1739,7 +1739,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1755,7 +1755,7 @@
       "saas",
       "ai"
     ],
-    "notes": "OCL list — verify domain",
+    "notes": "the incumbent list — verify domain",
     "countries": [
       "global"
     ]
@@ -1770,7 +1770,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL proof dir — verify domain",
+    "notes": "the incumbent proof dir — verify domain",
     "countries": [
       "global"
     ]
@@ -1785,7 +1785,7 @@
     "segments": [
       "saas"
     ],
-    "notes": "OCL proof dir — verify domain",
+    "notes": "the incumbent proof dir — verify domain",
     "countries": [
       "global"
     ]
@@ -1800,7 +1800,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL proof dir — verify domain",
+    "notes": "the incumbent proof dir — verify domain",
     "countries": [
       "global"
     ]
@@ -1815,7 +1815,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL proof dir — verify domain",
+    "notes": "the incumbent proof dir — verify domain",
     "countries": [
       "global"
     ]
@@ -1830,7 +1830,7 @@
     "segments": [
       "ai"
     ],
-    "notes": "OCL proof dir — verify domain",
+    "notes": "the incumbent proof dir — verify domain",
     "countries": [
       "global"
     ]

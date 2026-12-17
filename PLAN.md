@@ -6,32 +6,32 @@ Working name: TBD. Engine: `directory-launcher` (this repo).
 
 A **visibility footprint service**: agents list a customer's site on verified directories, claim the profiles that matter, and prove every one with a screenshot. The real benefits, in order of actual impact:
 
-1. **AI-chat citations (GEO)** — ChatGPT/Perplexity/Google AI Overviews cite directory listings when describing a brand. This is the genuinely new channel and OCL's proof shows it working. Cheapest possible benefit to deliver, biggest differentiator.
+1. **AI-chat citations (GEO)** — ChatGPT/Perplexity/Google AI Overviews cite directory listings when describing a brand. This is the genuinely new channel and the incumbent's proof shows it working. Cheapest possible benefit to deliver, biggest differentiator.
 2. **Brand-SERP ownership** — searching the brand name returns pages the customer controls (their listings), not nothing.
 3. **Dofollow citations** — modest link equity; real, but not a ranking engine on its own.
 4. **Referral trickle** — a handful of directories (Product Hunt, Trustpilot, review sites, deal sites) send real visitors; most don't. We sell "presence", not traffic promises.
 5. **Foundation for everything else** — citations are table stakes for local SEO and entity-building.
 
-What we will NOT claim: guaranteed rankings, guaranteed traffic, "SEO results". OCL makes this same honest split and it's part of why they're trusted.
+What we will NOT claim: guaranteed rankings, guaranteed traffic, "SEO results". the incumbent makes this same honest split and it's part of why they're trusted.
 
 ## The layers (product surface)
 
 | Layer | Delivery | Notes |
 |---|---|---|
-| Free preview | Paste URL → instant match report (dirs by segment + sample copy) | Conversion hook — OCL's #1 funnel |
+| Free preview | Paste URL → instant match report (dirs by segment + sample copy) | Conversion hook — the incumbent's #1 funnel |
 | Verified submissions | Agent auto-submits to the ~100 verified dirs matching the customer's segment | The core engine |
 | Country packs | Segment-filtered submissions: UK/CA/AU/IN/DE/FR/US sets | `countries` field on every entry |
 | Concierge claims | Human-assisted claim flows: BBB, Yelp, GBP, Crunchbase, Trustpilot, Wikidata | Highest value, needs a human for verification steps — sell as premium |
 | Email handling | Our inboxes (catch-all domain), auto-confirm links via IMAP | Built (`src/inbox.mjs`) |
 | Proof | Screenshot per submission + status dashboard + recheck (`check` for live/dofollow) | Built |
-| Guarantees | "X accepted in 48h or refund" — only counts we control | OCL's model; keep numbers conservative |
+| Guarantees | "X accepted in 48h or refund" — only counts we control | the incumbent's model; keep numbers conservative |
 
 ## Directory asset (verified, not theoretical)
 
 - `directories.json` — 229 targets: 7 countries, 6 categories, tiers + segments + fit
 - `probe-results.json` — every target audited 1-by-1: **101 confirmed working** (submit page + field map captured), 31 no-public-path, 21 bot-walled, 8 paid-only, dead pruned
 - `verified-directories.json` — the sellable set: tier1 14 / tier2 42 / tier3 45, with requires flags (account/captcha/google-signin/paid-tiers)
-- OCL's public 1,379-name list can be imported as a tier-3 "volume pack" later — 85% of it is sub-2-year-old AI-nav sites; it's padding, not value. If we ever sell a "1,000+" SKU, label it honestly.
+- the incumbent's public 1,379-name list can be imported as a tier-3 "volume pack" later — 85% of it is sub-2-year-old AI-nav sites; it's padding, not value. If we ever sell a "1,000+" SKU, label it honestly.
 
 ## CAPTCHA strategy (free-first, paid-fallback)
 
@@ -54,7 +54,7 @@ Engine already supports `DL_SOLVER_URL` (self-hosted HTTP), `DL_CAPSOLVER_KEY`, 
 - Deterministic per-directory passwords (HMAC) — nothing sensitive stored.
 - Keep customer-facing option: "your own email" for businesses that want the accounts.
 
-## Product tiers (vs OCL $249 / ListingBott $2.99×1200)
+## Product tiers (vs the incumbent $249 / alt-bulk-tool $2.99×1200)
 
 | SKU | Price | Contents |
 |---|---|---|
@@ -77,11 +77,11 @@ Margins: CapSolver ~$2-4/order, browser compute ~$1-3, email/domain ~$1 — heal
 | Paid-upsell traps | Viesearch pushed $12 express to cart | Paywall guard refuses payment controls (built) |
 | Forms reject URLs/emails in copy | Viesearch validator | Sanitized descriptions in kits (built) |
 | Claim flows need human identity | BBB/Yelp/Apple | Concierge tier — real human does verification steps; never fake-identity automate |
-| Google link-spam exposure | OCL review + Google policy | Free-listing only, tier-filtered defaults, no badge-required dirs, honest marketing |
-| "1,200 listings" race to the bottom | OCL's list is 85% young AI-nav sites | Compete on *verified* + proof + price, not count inflation |
-| Google-signin dirs | 13 verified | Premium manual add-on (customer's own Google) — same as OCL's $39 add-on |
+| Google link-spam exposure | the incumbent review + Google policy | Free-listing only, tier-filtered defaults, no badge-required dirs, honest marketing |
+| "1,200 listings" race to the bottom | the incumbent's list is 85% young AI-nav sites | Compete on *verified* + proof + price, not count inflation |
+| Google-signin dirs | 13 verified | Premium manual add-on (customer's own Google) — same as the incumbent's $39 add-on |
 
-## Differentiation vs OCL/ListingBott/SubmitSaaS
+## Differentiation vs the incumbent/alt-bulk-tool/alt-dir-tool
 
 - **Country packs** — nobody leads with UK/CA/AU/IN/DE/FR segmentation
 - **Verified set transparency** — publish the live probed list; trust through receipts
@@ -120,7 +120,7 @@ Margins: CapSolver ~$2-4/order, browser compute ~$1-3, email/domain ~$1 — heal
 - [ ] Deploy server+worker to a VM with stable IP; point domain
 - [ ] Optional: LLM polish pass in kitgen (Anthropic/OpenRouter) for description quality
 
-### Round 3 — OCL-beating features shipped
+### Round 3 — the incumbent-beating features shipped
 - [x] Live-link verification engine (`server/recheck.mjs`) — fetches every recorded listing URL, checks link presence + rel=dofollow; status `live`/`dropped` + `alerts` table
 - [x] IndexNow pings on verified-live URLs (`src/indexer.mjs`, `INDEXNOW_KEY`)
 - [x] Monitoring windows per plan (`monitorDays`: starter 14 / growth 30 / pro 90) — weekly re-checks, drop alerts
@@ -131,10 +131,10 @@ Margins: CapSolver ~$2-4/order, browser compute ~$1-3, email/domain ~$1 — heal
 - [x] Excel/CSV bulk import + per-order `days` drip scheduling (`submissions.run_after`)
 - [x] Admin ops buttons: mark-paid / run-now / recheck / geo / content
 - [x] Dashboard: live+dofollow counters, GEO report line, alerts feed, reviewpack link
-- [x] Landing rebuilt to OCL detail: nav, hero+free check, LIVE demo table (real order), category chips, dir marquee, proof gallery (real screenshots), results, how-it-works, 5 SKUs, guarantee, straight-talk, FAQ
+- [x] Landing rebuilt to the incumbent detail: nav, hero+free check, LIVE demo table (real order), category chips, dir marquee, proof gallery (real screenshots), results, how-it-works, 5 SKUs, guarantee, straight-talk, FAQ
 
 ### Round 4 — on-page audit product + bigger verified pool
-- [x] `server/onpage.mjs` — 31-check RankMath-style audit (technical 42 / content 25 / links 15 / performance 20 pts) → score /100 + grade A–F + per-check fix text
+- [x] `server/onpage.mjs` — 31-check pro-grade audit (technical 42 / content 25 / links 15 / performance 20 pts) → score /100 + grade A–F + per-check fix text
 - [x] `POST /api/audit` — free teaser: score + group bars + top 4 issues + locked upsell
 - [x] `audit` SKU ($99.99) — report generated at order creation, stored on `sites.audit`, unlocked on payment (`pending_payment` → teaser only); audit orders auto-`done` (nothing for worker to run)
 - [x] `order.html` renders full audit report (score hero, group bars, all 31 checks with fix text)
