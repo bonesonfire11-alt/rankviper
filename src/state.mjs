@@ -47,7 +47,18 @@ export function credsFor(siteId, dirName, kit) {
   const base = process.env.DL_SIGNUP_EMAIL || kit.contact.email;
   const [local, domain] = base.split('@');
   const tag = `${siteId.toString().replace(/[^a-z0-9]/gi, '').slice(0, 6)}${dirName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24)}`;
-  const signupEmail = mode === 'plus' ? `${local}+${tag}@${domain}` : mode === 'plain' ? base : mode;
+  // "unique": signup-<site>-<dir>@<domain> — a distinct mailbox identity per
+  // site per directory (catch-all delivers them all). No '+' — many signup
+  // forms reject it in email validation. Solves two real problems:
+  //   1. directory-side account collisions when multiple customers register
+  //   2. confirmation routing — each dir's mail goes to its own address
+  const slug = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24);
+  const siteSlug = slug(kit.name) || 'site';
+  const dirSlug = slug(dirName) || 'dir';
+  const uhash = hash.replace(/[^a-z0-9]/g, '').slice(0, 4);
+  const signupEmail = mode === 'unique' ? `${local}-${siteSlug}-${dirSlug}-${uhash}@${domain}`
+    : mode === 'plus' ? `${local}+${tag}@${domain}`
+    : mode === 'plain' ? base : mode;
   // Username: site slug; usernameAlt has a deterministic suffix for
   // "username already taken" retries — same dir always regenerates it.
   const uname = (kit.name || 'brand').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) || 'brand';

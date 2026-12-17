@@ -10,7 +10,7 @@ const CORE_RULES = [
   { keys: ['website|site.*url|web.*url|web.*site|homepage|\\burl\\b|product.*url|company.*url|domain|store.*url|\\blink\\b'], value: k => k.url },
   { keys: ['first.*name|fname|given'], value: k => k.contact?.firstName },
   { keys: ['last.*name|lname|surname|family'], value: k => k.contact?.lastName },
-  { keys: ['phone|tel|mobile'], value: k => k.contact?.phoneDisplay },
+  { keys: ['phone|tel|mobile|contact.*number|whatsapp|fax'], value: (k, ctx, sig) => phoneValue(k, sig) },
   { keys: ['address|street'], value: k => k.contact?.address1 },
   { keys: ['city|town'], value: k => k.contact?.city },
   { keys: ['state|province|region'], value: k => k.contact?.stateName },
@@ -42,6 +42,27 @@ function sanitize(text) {
     .replace(/  +/g, ' ')
     .replace(/ ?[.;,:] ?\./g, '.')
     .trim();
+}
+
+// Phone fields: a separate "country/dial code" input gets the digits-only
+// dial code; a combined field gets digits-only (validators reject "+", spaces
+// and dashes). National part is the last 10 digits.
+function phoneValue(kit, sig) {
+  const disp = kit.contact?.phoneDisplay || kit.contact?.phone || '';
+  const digits = disp.replace(/\D/g, '');
+  if (!digits) return '';
+  const s = (sig || '').toLowerCase();
+  const nat = digits.slice(-10);
+  const dial = digits.slice(0, digits.length - nat.length) || '1';
+  if (/dial|country.*code|phone.*code|prefix|\bcode\b|area.*code|\bIDD\b|\bISD\b/.test(s)) return dial;
+  return digits;
+}
+
+// Dial code for country-code <select>s — matched against option text/values.
+function dialCode(kit) {
+  const digits = (kit.contact?.phoneDisplay || kit.contact?.phone || '').replace(/\D/g, '');
+  const nat = digits.slice(-10);
+  return digits.slice(0, digits.length - nat.length) || '1';
 }
 
 function pickDesc(kit) {
@@ -129,7 +150,7 @@ export async function fillForm(page, kit, ctx) {
     const tagName = await el.evaluate(n => n.tagName.toLowerCase());
     const rule = matchRule(sig, tagName === 'textarea');
     if (!rule) { if (sig.trim()) result.unmatched.push(sig.slice(0, 80)); continue; }
-    const val = typeof rule.value === 'function' ? rule.value(kit, ctx) : rule.value;
+    const val = typeof rule.value === 'function' ? rule.value(kit, ctx, sig) : rule.value;
     if (val === 'CAPTCHA_DETECTED') { result.captcha = true; continue; }
     if (!val) continue;
     const existing = (await el.inputValue().catch(() => '')).trim();
@@ -167,7 +188,18 @@ export async function fillForm(page, kit, ctx) {
     const opts = await el.$$eval('option', os => os.map(o => ({ v: o.value, t: o.innerText.trim() })));
     const s = sig.toLowerCase();
     let wanted;
-    if (/country|nation/.test(s)) wanted = [kit.contact?.country, 'usa', 'us', 'united states'];
+    // country-code / dial selects (before generic "country") — options look
+    // like "+1 United States", "US +1", "(+44)". Match the dial digits first.
+    if (/dial|phone.*(code|prefix)|country.*code|code.*(phone|dial)|calling code/.test(s)) {
+      const dc = dialCode(kit);
+      const hit2 = opts.find(o => new RegExp(`\\+?\\(?\\b${dc}\\b\\)?`).test(o.t) || o.v.replace(/\D/g, '') === dc)
+        || opts.find(o => kit.contact?.country && o.t.toLowerCase().includes(kit.contact.country.toLowerCase()));
+      if (hit2) {
+        await el.selectOption(hit2.v).then(() => result.filled.push(`select:${sig.slice(0, 40)}=${hit2.t.slice(0, 30)}`)).catch(() => {});
+      }
+      continue;
+    }
+    if (/country|nation/.test(s)) wanted = [kit.contact?.country, kit.contact?.countryCode, 'usa', 'us', 'united states'].filter(Boolean);
     else if (/state|province|region/.test(s)) wanted = [kit.contact?.stateName, kit.contact?.state];
     else wanted = [...(kit.category?.keywords || []), kit.category?.primary, kit.category?.secondary].filter(Boolean);
     const hit = opts.find(o => wanted.some(w => w && (o.t.toLowerCase().includes(w.toLowerCase()) || o.v.toLowerCase() === w.toLowerCase())));
