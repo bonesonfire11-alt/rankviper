@@ -48,5 +48,9 @@ export function credsFor(siteId, dirName, kit) {
   const [local, domain] = base.split('@');
   const tag = `${siteId.toString().replace(/[^a-z0-9]/gi, '').slice(0, 6)}${dirName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24)}`;
   const signupEmail = mode === 'plus' ? `${local}+${tag}@${domain}` : mode === 'plain' ? base : mode;
-  return { email: kit.contact.email, signupEmail, password };
+  // Username: site slug; usernameAlt has a deterministic suffix for
+  // "username already taken" retries — same dir always regenerates it.
+  const uname = (kit.name || 'brand').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) || 'brand';
+  const usuffix = hash.replace(/[^a-z0-9]/g, '').slice(-4);
+  return { email: kit.contact.email, signupEmail, password, username: uname, usernameAlt: uname + usuffix };
 }

@@ -15,6 +15,10 @@ const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under
 const REVIEW_RE = /under review|pending (review|approval|moderation)|awaiting (approval|moderation|review)|in (the )?queue|moderation|will be (reviewed|published|approved)/i;
 const EMAIL_RE = /check your (e-?mail|inbox)|verification (e-?mail|link)|confirm your (e-?mail|account)|activation (link|e-?mail)|sent (you |to )?an? e-?mail/i;
 const ERROR_RE = /please (enter|fill|complete|provide|check|correct)|required|invalid|error|incorrect|missing|failed|try again|empty/i;
+// Site already carries our listing — terminal, not a failure.
+const DUP_RE = /already (listed|submitted|registered|in our (directory|database|index))|duplicate (listing|submission|entry|domain)|this (website|url|site|domain) (has been |is )?already|domain already exists|link already exists|url.{0,20}already (exists|submitted)/i;
+// "username is taken" — retryable with a fresh handle.
+const USERNAME_TAKEN_RE = /(user ?name|handle|screen ?name|display ?name|\blogin\b).{0,50}(taken|in use|already (exists|used|registered|taken)|not available|unavailable)/i;
 const PROVIDER_NOTE = 'auto-solved';
 
 // phrases present in postText that were NOT in preText (avoids matching the
@@ -121,6 +125,8 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     const startUrl = page.url();
     let clickedAnything = false;
     let sawError = false;
+    let sawDuplicate = false;
+    let retriedUsername = false;
     for (let step = 0; step < 4; step++) {
       if (await detectPaywall(page)) {
         entry.status = 'paid-wall';
@@ -168,7 +174,25 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
       const text = await pageText(page);
       // stop when the page acknowledges the submission or an error appears
       if (newMatches(originalText, text, EMAIL_RE) || newMatches(originalText, text, SUCCESS_RE)) break;
-      if (newMatches(originalText, text, ERROR_RE)) { sawError = true; break; }
+      if (newMatches(originalText, text, DUP_RE)) { sawDuplicate = true; break; }
+      if (newMatches(originalText, text, ERROR_RE)) {
+        // "username taken" → swap in the unique handle, clear the field, retry
+        if (!retriedUsername && USERNAME_TAKEN_RE.test(text) && creds.usernameAlt) {
+          retriedUsername = true;
+          creds.username = creds.usernameAlt;
+          await page.evaluate(() => {
+            for (const el of document.querySelectorAll('input:not([type=hidden])')) {
+              const sig = [el.name, el.id, el.placeholder, el.getAttribute('aria-label')].filter(Boolean).join(' ').toLowerCase();
+              if (/user ?name|handle|screen ?name|display ?name|\blogin\b/.test(sig) && !/pass|e-?mail/.test(sig)) {
+                el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
+          });
+          entry.note = (entry.note ? entry.note + ' ' : '') + 'username taken — retrying unique handle';
+          continue;
+        }
+        sawError = true; break;
+      }
     }
 
     // 4. classify outcome — only trust confirmations that appeared AFTER clicking
@@ -186,6 +210,9 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
       entry.status = 'submitted';
       entry.resultUrl = entry.finalUrl;
       entry.note = `submitted via "${submittedText}"`;
+    } else if (sawDuplicate || newMatches(originalText, text, DUP_RE)) {
+      entry.status = 'already-listed';
+      entry.note = 'directory reports this site is already listed — no duplicate submitted';
     } else if (sawError || newMatches(originalText, text, ERROR_RE)) {
       entry.status = 'error-shown';
       entry.note = `clicked "${submittedText}" but the page showed a validation error — probably a field the filler missed`;
@@ -213,6 +240,9 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
         } else if (newMatches(originalText, text2, SUCCESS_RE)) {
           entry.status = 'submitted';
           entry.note = 'submitted (agent-assisted)';
+        } else if (newMatches(originalText, text2, DUP_RE) || /already_submitted/.test(agentNote)) {
+          entry.status = 'already-listed';
+          entry.note = 'agent reports the site is already listed — no duplicate submitted';
         } else {
           entry.note += ' | ' + agentNote;
         }

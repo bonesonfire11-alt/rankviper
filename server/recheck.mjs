@@ -24,7 +24,7 @@ async function checkUrl(url, domain) {
   return { live: 'yes', dofollow, linksFound: links.length };
 }
 
-const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_posted', 'pending_review', 'unclear', 'live', 'dropped'];
+const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_posted', 'pending_review', 'unclear', 'live', 'dropped', 'already-listed'];
 
 export async function recheckOrder(orderId) {
   const rows = await q(

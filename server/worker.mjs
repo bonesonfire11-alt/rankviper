@@ -9,6 +9,7 @@ import { kitFromUrl } from './kitgen.mjs';
 import { runGeoCheck, geoDue } from './geo.mjs';
 import { recheckDue, monitorPass, recheckRecent } from './recheck.mjs';
 import { journoPass } from './journos.mjs';
+import { confirmPass } from './confirm.mjs';
 import { q, one } from './db.mjs';
 import { runDirectory, launchBrowser, newContext } from '../src/run.mjs';
 import { llmVariant, kitWithVariant } from '../src/variants.mjs';
@@ -98,7 +99,8 @@ async function maintenance() {
   const geo = await geoDue().catch(e => (console.error('[maint] geo:', e.message), 0));
   const reaud = await reauditDue().catch(e => (console.error('[maint] reaudit:', e.message), 0));
   const jour = await journoPass().catch(e => (console.error('[maint] journo:', e.message), 0));
-  if (rec || fresh || mon || geo || reaud || jour) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}`);
+  const conf = await confirmPass().catch(e => (console.error('[maint] confirm:', e.message), 0));
+  if (rec || fresh || mon || geo || reaud || jour || conf) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}, confirmed ${conf}`);
 }
 
 export async function workerLoop() {
