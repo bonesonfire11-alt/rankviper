@@ -1,0 +1,204 @@
+// server/queue.mjs — order lifecycle: create → paid → queued → claimed by worker.
+import crypto from 'node:crypto';
+import { pool, q, one } from './db.mjs';
+import { SKUS, matchDirs, checkoutUrlFor } from './plans.mjs';
+import { kitFromUrl, kitGaps, mergeKitInfo } from './kitgen.mjs';
+import { auditSite } from './onpage.mjs';
+
+const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
+
+// days > 0 drips submissions evenly across that many days (customer asked for
+// the run spread over a week etc.). days = 0 → all runnable immediately.
+export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
+                                    days = 0, source = 'web', autoQueue = false }) {
+  const plan = SKUS[sku];
+  if (!plan) throw new Error(`unknown sku ${sku}`);
+  const { info, kit } = await kitFromUrl(url, { country, segments });
+  const gaps = kitGaps(kit);
+  const dirs = plan.auditOnly ? [] : matchDirs({ country, segments, sku });
+  const audit = plan.auditOnly ? await auditSite(info.url).catch(e => ({ error: e.message })) : null;
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const cust = (await client.query(
+      `INSERT INTO customers (email) VALUES ($1)
+       ON CONFLICT (email) DO NOTHING RETURNING id`, [email]))
+      .rows[0] || (await client.query(`SELECT id FROM customers WHERE email=$1`, [email])).rows[0];
+    const site = (await client.query(
+      `INSERT INTO sites (customer_id, url, name, country, segments, kit, audit)
+       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+      [cust.id, info.url, info.name, country, segments, JSON.stringify(kit),
+       audit ? JSON.stringify(audit) : null])).rows[0];
+    // hard kit gaps → order parks in needs_info until the buyer answers
+    const startStatus = gaps.hard.length ? 'needs_info' : (autoQueue ? 'queued' : 'pending_payment');
+    const order = (await client.query(
+      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, public_id`,
+      [pid(), cust.id, site.id, sku, plan.priceCents, checkoutUrlFor(sku), dirs.length,
+       days, source, startStatus, JSON.stringify(gaps)])).rows[0];
+    // monitoring window per plan (live-link rechecks + drop alerts)
+    if (plan.monitorDays) {
+      await client.query(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now() + make_interval(days => $2)) WHERE id=$1`,
+        [site.id, plan.monitorDays]);
+    }
+    for (const [i, d] of dirs.entries()) {
+      // even spread across `days` + up to 30min jitter so dirs don't fire in bursts
+      const offsetMs = days > 0
+        ? Math.round((i / dirs.length) * days * 86400000 + Math.random() * 1800000)
+        : null;
+      await client.query(
+        `INSERT INTO submissions (order_id, dir_name, domain, run_after)
+         VALUES ($1,$2,$3, $4::timestamptz)
+         ON CONFLICT (order_id, dir_name) DO NOTHING`,
+        [order.id, d.name, d.domain,
+         offsetMs === null ? null : new Date(Date.now() + offsetMs).toISOString()]);
+    }
+    await client.query('COMMIT');
+    return { order, kit, info, dirs };
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+// Bulk import: rows of {email,url,sku?,country?,days?} — used when a customer
+// pays and sends a spreadsheet of URLs. autoQueue=true → straight to 'queued'.
+export async function bulkImport(rows, defaults = {}) {
+  const results = [];
+  for (const row of rows) {
+    try {
+      const { order, dirs } = await createOrder({
+        email: row.email || defaults.email,
+        url: row.url,
+        sku: row.sku || defaults.sku || 'growth',
+        country: row.country || defaults.country || 'us',
+        segments: row.segments || defaults.segments || [],
+        days: +(row.days ?? defaults.days ?? 0),
+        source: defaults.source || 'excel',
+        autoQueue: defaults.paid !== false,
+      });
+      results.push({ ok: true, publicId: order.public_id, url: row.url, dirs: dirs.length });
+    } catch (e) {
+      results.push({ ok: false, url: row.url, error: e.message });
+    }
+  }
+  return results;
+}
+
+// customers.email needs a unique index for ON CONFLICT — ensure it exists.
+export async function ensureCustomerIndex() {
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS customers_email_idx ON customers(email)`);
+}
+
+export async function markPaid(publicId, { autoStart = true } = {}) {
+  // audit orders have nothing to run — paying unlocks the stored report.
+  // orders with hard kit gaps park in needs_info until the buyer answers.
+  const row = await one(
+    `UPDATE orders SET status = CASE
+        WHEN sku IN ('audit','auditfix') THEN 'done'
+        WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
+        WHEN $2 THEN 'needs_info'
+        ELSE 'pending_payment' END,
+        finished_at = CASE WHEN sku IN ('audit','auditfix') THEN now() ELSE finished_at END
+     WHERE public_id = $1 AND status = 'pending_payment' RETURNING id`, [publicId, autoStart]);
+  return !!row;
+}
+
+// Buyer supplies missing info (dashboard form) → merge into kit → re-check
+// gaps → if clean, queue the order. Returns the new gap list.
+export async function submitInfo(publicId, fields) {
+  const row = await one(
+    `SELECT o.id, o.status, s.id AS site_id, s.kit FROM orders o JOIN sites s ON s.id=o.site_id
+     WHERE o.public_id=$1`, [publicId]);
+  if (!row) throw new Error('order not found');
+  const kit = mergeKitInfo(row.kit || {}, fields);
+  const gaps = kitGaps(kit);
+  await q(`UPDATE sites SET kit=$2 WHERE id=$1`, [row.site_id, JSON.stringify(kit)]);
+  await q(`UPDATE orders SET kit_gaps=$2::jsonb,
+           status=CASE WHEN status='needs_info' AND COALESCE(jsonb_array_length($2::jsonb->'hard'),0)=0 THEN 'queued' ELSE status END
+           WHERE id=$1`, [row.id, JSON.stringify(gaps)]);
+  return { gaps, queued: !gaps.hard.length };
+}
+
+// Claim the oldest runnable order: queued or scheduled, with at least one
+// submission whose run_after has passed. SKIP LOCKED = multi-worker safe.
+export async function claimOrder() {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const order = (await client.query(
+      `UPDATE orders SET status='running', started_at=COALESCE(started_at, now())
+       WHERE id = (SELECT o.id FROM orders o WHERE o.status IN ('queued','scheduled')
+         AND EXISTS (SELECT 1 FROM submissions s WHERE s.order_id=o.id
+           AND s.status='queued' AND (s.run_after IS NULL OR s.run_after <= now()))
+         ORDER BY o.created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
+       RETURNING *`)).rows[0];
+    if (!order) { await client.query('COMMIT'); return null; }
+    const site = (await client.query(`SELECT * FROM sites WHERE id=$1`, [order.site_id])).rows[0];
+    const subs = (await client.query(
+      `SELECT dir_name, domain FROM submissions WHERE order_id=$1 AND status='queued'
+         AND (run_after IS NULL OR run_after <= now()) ORDER BY id`, [order.id])).rows;
+    await client.query('COMMIT');
+    return { order, site, subs };
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+// Force an order to run now: clear drip schedule, back to queued.
+export async function runNow(publicId) {
+  await q(`UPDATE submissions SET run_after=NULL
+           WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) AND status='queued'`, [publicId]);
+  return !!(await one(`UPDATE orders SET status='queued' WHERE public_id=$1 AND status IN ('scheduled','pending_payment','queued') RETURNING id`, [publicId]));
+}
+
+export async function updateSubmission(orderId, dirName, entry) {
+  await q(
+    `UPDATE submissions SET status=$3, note=$4, account_email=$5, filled=$6, shot_path=$7, final_url=$8,
+       attempts=attempts+1, updated_at=now()
+     WHERE order_id=$1 AND dir_name=$2`,
+    [orderId, dirName, entry.status || 'unclear', (entry.note || '').slice(0, 500),
+     entry.account?.email || null, JSON.stringify(entry.filled || []),
+     entry.shot?.replace(/\\/g, '/') || null, entry.finalUrl || null]);
+}
+
+export async function finishOrder(orderId) {
+  const remaining = await one(
+    `SELECT count(*)::int AS n FROM submissions WHERE order_id=$1 AND status='queued'`, [orderId]);
+  if (remaining?.n > 0) {
+    // more submissions scheduled for later days — park the order
+    await q(`UPDATE orders SET status='scheduled' WHERE id=$1`, [orderId]);
+  } else {
+    await q(`UPDATE orders SET status='done', finished_at=now() WHERE id=$1`, [orderId]);
+  }
+}
+
+export async function orderStatus(publicId) {
+  const order = await one(
+    `SELECT o.public_id, o.sku, o.status, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps,
+            s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, c.email
+     FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
+     WHERE o.public_id=$1`, [publicId]);
+  if (!order) return null;
+  const submissions = await q(
+    `SELECT dir_name, domain, status, note, shot_path, final_url, dofollow, live_at, variant, updated_at
+     FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY id`, [publicId]);
+  const counts = {};
+  for (const s of submissions) counts[s.status] = (counts[s.status] || 0) + 1;
+  const alerts = await q(
+    `SELECT level, message, created_at FROM alerts WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY created_at DESC LIMIT 20`, [publicId]);
+  const geo = await q(
+    `SELECT g.day, g.named, g.total, g.provider, g.created_at FROM geo_checks g
+     JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]);
+  // unpaid audit orders only see the teaser — full report unlocks on payment
+  if (['audit','auditfix'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
+    order.audit = { score: order.audit.score, grade: order.audit.grade, summary: order.audit.summary, locked: true };
+  }
+  return { order, submissions, counts, alerts, geo };
+}

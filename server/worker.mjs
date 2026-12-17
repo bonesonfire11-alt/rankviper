@@ -1,0 +1,109 @@
+// server/worker.mjs — polls Postgres for queued orders and runs the submission engine.
+// One browser per order, directories processed sequentially (bot-friendly pacing).
+import path from 'node:path';
+import fs from 'node:fs';
+import 'dotenv/config';
+import { initSchema } from './db.mjs';
+import { ensureCustomerIndex, claimOrder, updateSubmission, finishOrder } from './queue.mjs';
+import { kitFromUrl } from './kitgen.mjs';
+import { runGeoCheck, geoDue } from './geo.mjs';
+import { recheckDue, monitorPass, recheckRecent } from './recheck.mjs';
+import { q, one } from './db.mjs';
+import { runDirectory, launchBrowser, newContext } from '../src/run.mjs';
+import { llmVariant, kitWithVariant } from '../src/variants.mjs';
+import { ROOT } from '../src/state.mjs';
+
+const POLL_MS = +(process.env.WORKER_POLL_MS || 8000);
+const MAX_DIRS = +(process.env.DL_MAX_DIRS || 0); // 0 = no cap (testing aid)
+const DIR_DELAY_MS = +(process.env.DL_DIR_DELAY_MS || 2500);
+
+const runDirFor = publicId => {
+  const p = path.join(ROOT, 'runs', publicId);
+  fs.mkdirSync(p, { recursive: true });
+  return p;
+};
+
+// Realtime page read: re-scrape the customer's site at run start so listings
+// reflect the site as it is NOW. Contact/signup email is preserved — changing
+// it mid-order would break account continuity on directories already done.
+async function freshKit(site) {
+  try {
+    const { kit } = await kitFromUrl(site.url, { country: site.country, segments: site.segments });
+    const old = site.kit || {};
+    kit.contact = { ...kit.contact, email: old.contact?.email || kit.contact.email,
+                    signupEmailMode: old.contact?.signupEmailMode || kit.contact.signupEmailMode };
+    await q(`UPDATE sites SET kit=$2 WHERE id=$1`, [site.id, JSON.stringify(kit)]);
+    return kit;
+  } catch {
+    return site.kit;
+  }
+}
+
+async function processOrder(job) {
+  const { order, site, subs } = job;
+  const kit = await freshKit(site);
+  const runDir = runDirFor(order.public_id);
+  const list = MAX_DIRS ? subs.slice(0, MAX_DIRS) : subs;
+  console.log(`[worker] order ${order.public_id} (${order.sku}) — ${list.length} dirs, site ${site.url}`);
+
+  // day-0 AI-citation baseline — before any listings exist
+  const hasGeo = await one(`SELECT 1 FROM geo_checks WHERE order_id=$1 AND day=0`, [order.id]);
+  if (!hasGeo) runGeoCheck(order.public_id, 0).catch(() => {});
+  const browser = await launchBrowser({ headed: process.env.DL_HEADED === '1' });
+  try {
+    const context = await newContext(browser, kit);
+    for (const sub of list) {
+      const dir = { name: sub.dir_name, domain: sub.domain };
+      try {
+        // unique copy per directory — looks manual, avoids duplicate-content flags
+        const variant = await llmVariant(kit, sub.dir_name).catch(() => null);
+        const dirKit = variant ? kitWithVariant(kit, variant) : kit;
+        if (variant) {
+          await q(`UPDATE submissions SET variant=$3 WHERE order_id=$1 AND dir_name=$2`,
+            [order.id, sub.dir_name, JSON.stringify(variant)]).catch(() => {});
+        }
+        const entry = await runDirectory(context, dir, dirKit, `order-${order.public_id}`, runDir, { interactive: false });
+        await updateSubmission(order.id, sub.dir_name, entry);
+        console.log(`[worker] ${sub.dir_name} → ${entry.status}`);
+      } catch (e) {
+        await updateSubmission(order.id, sub.dir_name, { status: 'failed', note: String(e.message || e).slice(0, 400) });
+        console.log(`[worker] ${sub.dir_name} → failed: ${e.message}`);
+      }
+      await new Promise(r => setTimeout(r, DIR_DELAY_MS));
+    }
+  } finally {
+    await browser.close().catch(() => {});
+  }
+  await finishOrder(order.id);
+  console.log(`[worker] order ${order.public_id} done`);
+}
+
+// periodic maintenance: re-verify live links, monitoring subscriptions,
+// day-30 AI-citation reports — runs when no order is waiting
+let lastMaintenance = 0;
+async function maintenance() {
+  if (Date.now() - lastMaintenance < 10 * 60_000) return;
+  lastMaintenance = Date.now();
+  const rec = await recheckDue().catch(e => (console.error('[maint] recheck:', e.message), 0));
+  const fresh = await recheckRecent().catch(e => (console.error('[maint] recent:', e.message), 0));
+  const mon = await monitorPass().catch(e => (console.error('[maint] monitor:', e.message), 0));
+  const geo = await geoDue().catch(e => (console.error('[maint] geo:', e.message), 0));
+  if (rec || fresh || mon || geo) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}`);
+}
+
+export async function workerLoop() {
+  await initSchema();
+  await ensureCustomerIndex();
+  console.log('[worker] polling for queued orders…');
+  for (;;) {
+    const job = await claimOrder().catch(e => { console.error('[worker] claim error:', e.message); return null; });
+    if (!job) { await maintenance(); await new Promise(r => setTimeout(r, POLL_MS)); continue; }
+    await processOrder(job).catch(async e => {
+      console.error(`[worker] order ${job.order.public_id} crashed:`, e.message);
+      await finishOrder(job.order.id).catch(() => {});
+    });
+  }
+}
+
+// run directly: node server/worker.mjs
+if (process.argv[1] && process.argv[1].endsWith('worker.mjs')) workerLoop();

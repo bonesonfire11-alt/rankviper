@@ -1,0 +1,12 @@
+services:
+  solver:
+    build: .
+    ports:
+      - "8100:8100"
+    environment:
+      # Point at a full vision solver for reCAPTCHA/hCaptcha/Turnstile.
+      # Free options (clone + run separately, then set this):
+      #   UPSTREAM_SOLVER: http://host.docker.internal:8000
+      #     -> github.com/hisigma/universal-captcha-solver (YOLO vision, /solve-auto)
+      UPSTREAM_SOLVER: ""
+    restart: unless-stopped

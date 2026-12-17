@@ -1,0 +1,114 @@
+// src/llm.mjs — one client for every LLM feature in the product.
+// Priority: OPENROUTER_API_KEY (any model incl. vision) → ANTHROPIC_API_KEY → OPENAI_API_KEY.
+// Set LLM_MODEL to override; defaults chosen cheap. Returns null when unconfigured —
+// every caller must degrade gracefully.
+
+const OR_MODEL = process.env.LLM_MODEL || 'google/gemini-2.5-flash';
+const ANT_MODEL = process.env.LLM_MODEL || 'claude-haiku-4-5-20251001';
+const OAI_MODEL = process.env.LLM_MODEL || 'gpt-4o-mini';
+
+export function llmConfigured() {
+  return !!(process.env.OPENROUTER_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
+}
+
+// text completion. returns {provider, text} or null.
+export async function askText(prompt, { maxTokens = 700, system } = {}) {
+  if (process.env.OPENROUTER_API_KEY) {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+      body: JSON.stringify({
+        model: OR_MODEL,
+        max_tokens: maxTokens,
+        messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    }).then(r => r.json()).catch(() => null);
+    return r?.choices?.[0]?.message?.content ? { provider: 'openrouter', text: r.choices[0].message.content } : null;
+  }
+  if (process.env.ANTHROPIC_API_KEY) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: ANT_MODEL, max_tokens: maxTokens,
+        ...(system ? { system } : {}),
+        messages: [{ role: 'user', content: prompt }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    }).then(r => r.json()).catch(() => null);
+    const text = (r?.content || []).map(c => c.text || '').join('\n');
+    return text ? { provider: 'anthropic', text } : null;
+  }
+  if (process.env.OPENAI_API_KEY) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: OAI_MODEL, max_tokens: maxTokens,
+        messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    }).then(r => r.json()).catch(() => null);
+    return r?.choices?.[0]?.message?.content ? { provider: 'openai', text: r.choices[0].message.content } : null;
+  }
+  return null;
+}
+
+// vision: pngBase64 + prompt → text. OpenRouter + OpenAI take data-URL images;
+// Anthropic takes {type:'image',source:{media_type,data}}.
+export async function askVision(prompt, pngBase64, { maxTokens = 900, system } = {}) {
+  const dataUrl = `data:image/png;base64,${pngBase64}`;
+  if (process.env.OPENROUTER_API_KEY) {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+      body: JSON.stringify({
+        model: OR_MODEL, max_tokens: maxTokens,
+        messages: [
+          ...(system ? [{ role: 'system', content: system }] : []),
+          { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
+        ],
+      }),
+      signal: AbortSignal.timeout(60000),
+    }).then(r => r.json()).catch(() => null);
+    return r?.choices?.[0]?.message?.content || null;
+  }
+  if (process.env.ANTHROPIC_API_KEY) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: ANT_MODEL, max_tokens: maxTokens,
+        ...(system ? { system } : {}),
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: pngBase64 } },
+          { type: 'text', text: prompt },
+        ] }],
+      }),
+      signal: AbortSignal.timeout(60000),
+    }).then(r => r.json()).catch(() => null);
+    return (r?.content || []).map(c => c.text || '').join('\n') || null;
+  }
+  if (process.env.OPENAI_API_KEY) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: OAI_MODEL, max_tokens: maxTokens,
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }],
+      }),
+      signal: AbortSignal.timeout(60000),
+    }).then(r => r.json()).catch(() => null);
+    return r?.choices?.[0]?.message?.content || null;
+  }
+  return null;
+}
+
+// JSON extraction tolerant of ```json fences + prose around it.
+export function parseJSON(text) {
+  if (!text) return null;
+  const m = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch { return null; }
+}

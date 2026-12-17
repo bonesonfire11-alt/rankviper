@@ -1,0 +1,3011 @@
+[
+  {
+    "name": "TrustRadius",
+    "domain": "trustradius.com",
+    "category": "review",
+    "tier": 1,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.trustradius.com/resources/claim-your-profile",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 13
+  },
+  {
+    "name": "BBB",
+    "domain": "bbb.org",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local",
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.bbb.org/get-listed",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 26
+  },
+  {
+    "name": "Yelp for Business",
+    "domain": "business.yelp.com",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://business.yelp.com/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 115
+  },
+  {
+    "name": "Apple Business Connect",
+    "domain": "business.apple.com",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://business.apple.com/signup",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Wellfound",
+    "domain": "wellfound.com",
+    "category": "startup",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://wellfound.com/jobs/signup?after_sign_in=%2Fjobs&source=homepage&source_content=nav",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 8
+  },
+  {
+    "name": "SaaSHub",
+    "domain": "saashub.com",
+    "category": "catalog",
+    "tier": 1,
+    "segments": [
+      "saas",
+      "dev",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.saashub.com/services/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "AlternativeTo",
+    "domain": "alternativeto.net",
+    "category": "catalog",
+    "tier": 1,
+    "segments": [
+      "saas",
+      "dev"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://alternativeto.net/signup?returnTo=%2Fuser%2Fedit%2F",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 8
+  },
+  {
+    "name": "Clutch",
+    "domain": "clutch.co",
+    "category": "catalog",
+    "tier": 1,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://clutch.co/get-listed",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 1
+  },
+  {
+    "name": "There's An AI For That",
+    "domain": "theresanaiforthat.com",
+    "category": "ai",
+    "tier": 1,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://theresanaiforthat.com/get-featured/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": true
+    },
+    "fields": 27
+  },
+  {
+    "name": "Futurepedia",
+    "domain": "futurepedia.io",
+    "category": "ai",
+    "tier": 1,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.futurepedia.io/register",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 20
+  },
+  {
+    "name": "Toolify",
+    "domain": "toolify.ai",
+    "category": "ai",
+    "tier": 1,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.toolify.ai/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 9
+  },
+  {
+    "name": "RetailMeNot",
+    "domain": "retailmenot.com",
+    "category": "deals",
+    "tier": 1,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.retailmenot.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 20
+  },
+  {
+    "name": "About.me",
+    "domain": "about.me",
+    "category": "webdir",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://about.me/signup/email",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Wikidata",
+    "domain": "wikidata.org",
+    "category": "webdir",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.wikidata.org/w/index.php?title=Special:CreateAccount&returnto=Wikidata%3AMain+Page",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 33
+  },
+  {
+    "name": "FreeIndex",
+    "domain": "freeindex.co.uk",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.freeindex.co.uk/signup.htm",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "YellowPages.ca",
+    "domain": "yellowpages.ca",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://solutions.yp.ca/free-listing?utm_source=ypca&utm_medium=link&utm_campaign=YPca_AddFreeListing",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Justdial",
+    "domain": "justdial.com",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local",
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.justdial.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Sulekha",
+    "domain": "sulekha.com",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.sulekha.com/list-your-business",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 3
+  },
+  {
+    "name": "IndiaMART",
+    "domain": "indiamart.com",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://seller.indiamart.com/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 3
+  },
+  {
+    "name": "ThomasNet",
+    "domain": "thomasnet.com",
+    "category": "catalog",
+    "tier": 1,
+    "segments": [
+      "b2b",
+      "manufacturing"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://investors.xometry.com/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "411.ca",
+    "domain": "411.ca",
+    "category": "citation",
+    "tier": 1,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://solutions.yp.ca/free-listing",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "ResellerRatings",
+    "domain": "resellerratings.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.resellerratings.com/store/add",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 6
+  },
+  {
+    "name": "MyWOT",
+    "domain": "mywot.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.mywot.com/business",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 3
+  },
+  {
+    "name": "Trustburn",
+    "domain": "trustburn.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://trustburn.com/company/add",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 11
+  },
+  {
+    "name": "BestCompany",
+    "domain": "bestcompany.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://bestcompany.com/register",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 11
+  },
+  {
+    "name": "TrustedSite",
+    "domain": "trustedsite.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.trustedsite.com/signup",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 8
+  },
+  {
+    "name": "PeerSpot",
+    "domain": "peerspot.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.peerspot.com/contact",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 7
+  },
+  {
+    "name": "FeaturedCustomers",
+    "domain": "featuredcustomers.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.featuredcustomers.com/vendors",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 45
+  },
+  {
+    "name": "Nextdoor Business",
+    "domain": "business.nextdoor.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://ads.nextdoor.com/v2/signup?utm_version=2&utm_medium=owned&utm_source=nd-business&utm_campaign=AMER_US_2023_alwayson_content_nam___nam-purchase",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "Hotfrog",
+    "domain": "hotfrog.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local",
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.hotfrog.com/admin/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Brownbook",
+    "domain": "brownbook.net",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.brownbook.net/login",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 7
+  },
+  {
+    "name": "Alignable",
+    "domain": "alignable.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local",
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.alignable.com/biz_users/sign_up?content_code=Website_Home&invite_code=website",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 6
+  },
+  {
+    "name": "ChamberofCommerce.com",
+    "domain": "chamberofcommerce.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local",
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.chamberofcommerce.com/members/add-business",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 40
+  },
+  {
+    "name": "eLocal",
+    "domain": "elocal.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://elocal.com/signup/step1/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "CitySquares",
+    "domain": "citysquares.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://citysquares.com/add_business",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "Cybo",
+    "domain": "cybo.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.cybo.com/add-business",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 15
+  },
+  {
+    "name": "n49",
+    "domain": "n49.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.n49.com/pricing",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 4
+  },
+  {
+    "name": "Ailoq",
+    "domain": "ailoq.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.ailoq.com/join",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": true,
+      "paidTiers": true
+    },
+    "fields": 16
+  },
+  {
+    "name": "StartupBase",
+    "domain": "startupbase.io",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://startupbase.io/submit#mcp",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "KillerStartups",
+    "domain": "killerstartups.com",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://killerstartups.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 0
+  },
+  {
+    "name": "Launching Next",
+    "domain": "launchingnext.com",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "dev",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.launchingnext.com/submit/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 40
+  },
+  {
+    "name": "HackerNoon Brand",
+    "domain": "hackernoon.com",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "dev"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "http://hackernoon.com/signup",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 9
+  },
+  {
+    "name": "GoodFirms",
+    "domain": "goodfirms.co",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.goodfirms.co/goodfirms-pro",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 14
+  },
+  {
+    "name": "Serchen",
+    "domain": "serchen.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.serchen.com/get-listed",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 3
+  },
+  {
+    "name": "SoftwareSuggest",
+    "domain": "softwaresuggest.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.softwaresuggest.com/vendors",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 56
+  },
+  {
+    "name": "FinancesOnline",
+    "domain": "financesonline.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://financesonline.com/add-product/",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 26
+  },
+  {
+    "name": "DesignRush",
+    "domain": "designrush.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.designrush.com/marketplace#submitForm",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 36
+  },
+  {
+    "name": "Sortlist",
+    "domain": "sortlist.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.sortlist.com/join?ref=navSignup",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "The Manifest",
+    "domain": "themanifest.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://themanifest.com/get-listed",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 0
+  },
+  {
+    "name": "SelectedFirms",
+    "domain": "selectedfirms.co",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://selectedfirms.co/get-listed",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 14
+  },
+  {
+    "name": "Agency Spotter",
+    "domain": "agencyspotter.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://agencyspotter.com/signup",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 16
+  },
+  {
+    "name": "Insidr.ai",
+    "domain": "insidr.ai",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.insidr.ai/join/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 3
+  },
+  {
+    "name": "AI Tools FYI",
+    "domain": "aitools.fyi",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://boostmytool.com/submit-my-tool",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 24
+  },
+  {
+    "name": "TopAI.tools",
+    "domain": "topai.tools",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://topai.tools/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "OpenTools",
+    "domain": "opentools.ai",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://opentools.ai/friends/launch-tool",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 0
+  },
+  {
+    "name": "AI Tool Board",
+    "domain": "aitoolboard.com",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://aitoolboard.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 30
+  },
+  {
+    "name": "FutureTools",
+    "domain": "futuretools.io",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://futuretools.io/submit-a-tool",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 22
+  },
+  {
+    "name": "AiAgents.Directory",
+    "domain": "aiagents.directory",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://aiagents.directory/submit/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 10
+  },
+  {
+    "name": "MCP Servers",
+    "domain": "mcpservers.org",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "dev",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://mcpservers.org/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 18
+  },
+  {
+    "name": "TinyLaunch",
+    "domain": "tinylaunch.com",
+    "category": "ai",
+    "tier": 2,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.tinylaunch.com/dashboard/products/new",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "DontPayFull",
+    "domain": "dontpayfull.com",
+    "category": "deals",
+    "tier": 2,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.dontpayfull.com/users/addcoupon",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 6
+  },
+  {
+    "name": "CouponChief",
+    "domain": "couponchief.com",
+    "category": "deals",
+    "tier": 2,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.couponchief.com/coupons/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Offers.com",
+    "domain": "offers.com",
+    "category": "deals",
+    "tier": 2,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.offers.com/exit/outbound/offer_id/25161836?module=featured-deals-offers-list&element=offer-tile&item=whole-tile&content=image-name-price-flag&position=6&referer=https%3A%2F%2Fwww.offers.com%2F%3Ffrom_worker%3D1%26slice%3D2&template=homepage",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Jasmine Directory",
+    "domain": "jasminedirectory.com",
+    "category": "webdir",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.jasminedirectory.com/index.php?a=2070753691",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 4
+  },
+  {
+    "name": "192.com",
+    "domain": "192.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://secure.192.com/registration/",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 40
+  },
+  {
+    "name": "Hotfrog UK",
+    "domain": "hotfrog.co.uk",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.hotfrog.co.uk/admin/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Approved Business",
+    "domain": "approvedbusiness.co.uk",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.approvedbusiness.co.uk/list-your-company",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 0
+  },
+  {
+    "name": "Profile Canada",
+    "domain": "profilecanada.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://www.profilecanada.com/advertising/editlisting.cfm#utm_source=Profile%20Canada&utm_medium=Link&utm_campaign=Header%20-%20Add%20a%20Business",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 26
+  },
+  {
+    "name": "FoundLocally",
+    "domain": "foundlocally.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://foundlocally.com/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 4
+  },
+  {
+    "name": "Hotfrog Canada",
+    "domain": "hotfrog.ca",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://www.hotfrog.ca/admin/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Word of Mouth",
+    "domain": "wordofmouth.com.au",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "au"
+    ],
+    "submitUrl": "https://www.wordofmouth.com.au/users/new_with_business",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 38
+  },
+  {
+    "name": "Hotfrog AU",
+    "domain": "hotfrog.com.au",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "au"
+    ],
+    "submitUrl": "https://www.hotfrog.com.au/admin/add",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "TradeIndia",
+    "domain": "tradeindia.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.tradeindia.com/join_now/verification.html",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 14
+  },
+  {
+    "name": "GoYellow",
+    "domain": "www.gelbeseiten.de",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "de"
+    ],
+    "submitUrl": "https://www.gelbeseiten.de/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 11
+  },
+  {
+    "name": "golocal",
+    "domain": "golocal.de",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "de"
+    ],
+    "submitUrl": "https://www.golocal.de/register",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 16
+  },
+  {
+    "name": "Local.com",
+    "domain": "local.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.local.com/expert-panel",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 6
+  },
+  {
+    "name": "TradeKey",
+    "domain": "tradekey.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "b2b"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.tradekey.com/index.html?action=signup_signup1&track=m-infobar&mclinkid=5403443",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 28
+  },
+  {
+    "name": "Go4WorldBusiness",
+    "domain": "go4worldbusiness.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "b2b"
+    ],
+    "countries": [
+      "global",
+      "in"
+    ],
+    "submitUrl": "https://www.go4worldbusiness.com/member/dashboard/products",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 15
+  },
+  {
+    "name": "MacRAEs Blue Book",
+    "domain": "macraesbluebook.com",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "b2b",
+      "manufacturing"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.macraesbluebook.com/getlisted/get-listed.cfm",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "ProvenExpert",
+    "domain": "provenexpert.com",
+    "category": "review",
+    "tier": 2,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global",
+      "de"
+    ],
+    "submitUrl": "https://www.provenexpert.com/en-us/register/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 11
+  },
+  {
+    "name": "Bark",
+    "domain": "bark.com",
+    "category": "citation",
+    "tier": 2,
+    "segments": [
+      "services"
+    ],
+    "countries": [
+      "us",
+      "uk"
+    ],
+    "submitUrl": "https://www.bark.com/join",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 17
+  },
+  {
+    "name": "Startup Info",
+    "domain": "startup.info",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "startup"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://startup.info/add-listing/companies/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Startup Stash",
+    "domain": "startupstash.com",
+    "category": "startup",
+    "tier": 2,
+    "segments": [
+      "startup"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://startupstash.com/submit-your-startup/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 8
+  },
+  {
+    "name": "TopDevelopers",
+    "domain": "topdevelopers.co",
+    "category": "catalog",
+    "tier": 2,
+    "segments": [
+      "software",
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.topdevelopers.co/listing-packages",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 1
+  },
+  {
+    "name": "CrowdReviews",
+    "domain": "crowdreviews.com",
+    "category": "review",
+    "tier": 3,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.crowdreviews.com/#",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 53
+  },
+  {
+    "name": "Lacartes",
+    "domain": "lacartes.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://lacartes.com/#signup",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 10
+  },
+  {
+    "name": "Fyple",
+    "domain": "fyple.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.fyple.com/addcompany/addcompany/",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 10
+  },
+  {
+    "name": "Askmap",
+    "domain": "askmap.net",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.askmap.net/add.asp",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 6
+  },
+  {
+    "name": "2findlocal",
+    "domain": "2findlocal.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.2findlocal.com/Modules/Biz/bizPhoneLookup.php",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "Express Business Directory",
+    "domain": "expressbusinessdirectory.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.expressbusinessdirectory.com/search-result/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "StartupBuffer",
+    "domain": "startupbuffer.com",
+    "category": "startup",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://startupbuffer.com/site/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 29
+  },
+  {
+    "name": "AllTopStartups",
+    "domain": "alltopstartups.com",
+    "category": "startup",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://alltopstartups.com/submit-startup/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "VentureRadar",
+    "domain": "ventureradar.com",
+    "category": "startup",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.ventureradar.com/submitcompany?utm_source=VR&utm_medium=Website&utm_content=Landing",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 44
+  },
+  {
+    "name": "SpotSaaS",
+    "domain": "spotsaas.com",
+    "category": "catalog",
+    "tier": 3,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.spotsaas.com/get-listed",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 10
+  },
+  {
+    "name": "Alternative.me",
+    "domain": "alternative.me",
+    "category": "catalog",
+    "tier": 3,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://alternative.me/how-to/submit-software/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "ITFirms",
+    "domain": "itfirms.co",
+    "category": "catalog",
+    "tier": 3,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.itfirms.co/add",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 132
+  },
+  {
+    "name": "AgencyVista",
+    "domain": "agencyvista.com",
+    "category": "catalog",
+    "tier": 3,
+    "segments": [
+      "agency"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://agencyvista.com/signup/hub",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 9
+  },
+  {
+    "name": "Toolhunter",
+    "domain": "toolhunter.io",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.toolhunter.io/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "EveryDev.ai",
+    "domain": "everydev.ai",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "dev",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.everydev.ai/create/tool",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "Dofollow.Tools",
+    "domain": "dofollow.tools",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://dofollow.tools/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 26
+  },
+  {
+    "name": "SubmitMySaas",
+    "domain": "submitmysaas.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://submitmysaas.com/projects/submit",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 4
+  },
+  {
+    "name": "HuntScreens",
+    "domain": "huntscreens.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://huntscreens.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": true
+    },
+    "fields": 3
+  },
+  {
+    "name": "LaunchVoid",
+    "domain": "launchvoid.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.launchvoid.com/submit",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": true,
+      "paidTiers": true
+    },
+    "fields": 4
+  },
+  {
+    "name": "BuildVoyage",
+    "domain": "buildvoyage.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://buildvoyage.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 34
+  },
+  {
+    "name": "AgentLaunch",
+    "domain": "agentlaunch.co",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://agentlaunch.co/sign-up/",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 28
+  },
+  {
+    "name": "Findoryx",
+    "domain": "findoryx.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas",
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://findoryx.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 7
+  },
+  {
+    "name": "Automateo",
+    "domain": "automateo.app",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://automateo.app/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 14
+  },
+  {
+    "name": "LicenseSaaS",
+    "domain": "licensesaas.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "saas"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://licensesaas.com/list-your-saas",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "AINave",
+    "domain": "ainave.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://ainave.com/submit/products",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "AI Tools Capital",
+    "domain": "aitoolscapital.com",
+    "category": "ai",
+    "tier": 3,
+    "segments": [
+      "ai"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://aitoolscapital.com/submit-tool",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 30
+  },
+  {
+    "name": "Brad's Deals",
+    "domain": "bradsdeals.com",
+    "category": "deals",
+    "tier": 3,
+    "segments": [
+      "ecommerce"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.bradsdeals.com/about-us/advertise",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "Abilogic",
+    "domain": "abilogic.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.abilogic.com/add-url/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 6
+  },
+  {
+    "name": "Viesearch",
+    "domain": "viesearch.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://viesearch.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 13
+  },
+  {
+    "name": "Gimpsy",
+    "domain": "gimpsy.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://gimpsy.com/plan",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 6
+  },
+  {
+    "name": "WorldSiteIndex",
+    "domain": "worldsiteindex.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.worldsiteindex.com/index.php?a=0",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  },
+  {
+    "name": "OnTopList",
+    "domain": "ontoplist.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.ontoplist.com/join/",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 34
+  },
+  {
+    "name": "9Sites",
+    "domain": "9sites.net",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://9sites.net/directory/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "ExactSeek",
+    "domain": "exactseek.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.exactseek.com/add.html",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 9
+  },
+  {
+    "name": "Active Search Results",
+    "domain": "activesearchresults.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.activesearchresults.com/addwebsite.php",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "Directory World",
+    "domain": "directoryworld.net",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.directoryworld.net/index.php?a=0",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "GainWeb",
+    "domain": "gainweb.org",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://gainweb.org/submit.php",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 65
+  },
+  {
+    "name": "SitePromotionDirectory",
+    "domain": "sitepromotiondirectory.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.sitepromotiondirectory.com/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "Weboworld",
+    "domain": "weboworld.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://weboworld.com/user/register",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 14
+  },
+  {
+    "name": "Marketing Internet Directory",
+    "domain": "marketinginternetdirectory.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.marketinginternetdirectory.com/submit.php",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 36
+  },
+  {
+    "name": "ProLinkDirectory",
+    "domain": "prolinkdirectory.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.prolinkdirectory.com/submit.php",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 50
+  },
+  {
+    "name": "DirectoryFire",
+    "domain": "directoryfire.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://directoryfire.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "Aviva Directory",
+    "domain": "avivadirectory.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.avivadirectory.com/submit.php",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 20
+  },
+  {
+    "name": "SoMuch",
+    "domain": "somuch.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://somuch.com/submit-links/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 2
+  },
+  {
+    "name": "Directory Critic",
+    "domain": "directorycritic.com",
+    "category": "webdir",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.directorycritic.com/seo-services/directory-submissions.php",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 0
+  },
+  {
+    "name": "UK Small Business Directory",
+    "domain": "uksmallbusinessdirectory.co.uk",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.uksmallbusinessdirectory.co.uk/advertising/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 36
+  },
+  {
+    "name": "Bizify",
+    "domain": "bizify.co.uk",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.bizify.co.uk/#login-popup",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 21
+  },
+  {
+    "name": "AussieWeb",
+    "domain": "aussieweb.com.au",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "au"
+    ],
+    "submitUrl": "https://mylisting.aussieweb.com.au/add-listing.aspx",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 42
+  },
+  {
+    "name": "Local Business Guide",
+    "domain": "localbusinessguide.com.au",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "au"
+    ],
+    "submitUrl": "https://www.localbusinessguide.com.au/addmybusiness/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "ExportersIndia",
+    "domain": "exportersindia.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.exportersindia.com/register-business-online?joinfree=marketnavbusiness",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 14
+  },
+  {
+    "name": "AskLaila",
+    "domain": "asklaila.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.asklaila.com/addlisting/",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 63
+  },
+  {
+    "name": "Grotal",
+    "domain": "grotal.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://grotal.com/UserAccount/UserLogin.aspx",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 26
+  },
+  {
+    "name": "ClickIndia",
+    "domain": "clickindia.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.clickindia.com/cbiz/",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 22
+  },
+  {
+    "name": "IndianYellowPages",
+    "domain": "indianyellowpages.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://www.indianyellowpages.com/post-free-classified-ads.htm",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 26
+  },
+  {
+    "name": "Fundoodata",
+    "domain": "fundoodata.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "in"
+    ],
+    "submitUrl": "https://fundoodata.com/products/advance_search_results.php?&search_type=1&criteria=1&company_type_id%5B%5D=3&submit=Search+Query",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 16
+  },
+  {
+    "name": "LocalPages",
+    "domain": "localpages.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://localpages.com/business-listing/add",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 22
+  },
+  {
+    "name": "DiscoverOurTown",
+    "domain": "discoverourtown.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "http://www.discoverourtown.com/add/",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 38
+  },
+  {
+    "name": "YaSabe",
+    "domain": "yasabe.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.yasabe.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "Citysearch",
+    "domain": "citysearch.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "local"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://citysearch.com/submit",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 4
+  },
+  {
+    "name": "Bunity",
+    "domain": "bunity.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "us"
+    ],
+    "submitUrl": "https://www.bunity.com/add-your-business",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": true,
+      "paidTiers": false
+    },
+    "fields": 19
+  },
+  {
+    "name": "CanadaOne",
+    "domain": "canadaone.com",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "ca"
+    ],
+    "submitUrl": "https://www.canadaone.com/business/addbusiness.html",
+    "requires": {
+      "account": true,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 40
+  },
+  {
+    "name": "MyLocalServices",
+    "domain": "mylocalservices.co.uk",
+    "category": "citation",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://mylocalservices.co.uk/list_your_business",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 6
+  },
+  {
+    "name": "The Wholesaler",
+    "domain": "thewholesaler.co.uk",
+    "category": "catalog",
+    "tier": 3,
+    "segments": [
+      "b2b"
+    ],
+    "countries": [
+      "uk"
+    ],
+    "submitUrl": "https://www.thewholesaler.co.uk/advertise/",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": true
+    },
+    "fields": 24
+  },
+  {
+    "name": "KennstDuEinen",
+    "domain": "kennstdueinen.de",
+    "category": "review",
+    "tier": 3,
+    "segments": [
+      "any"
+    ],
+    "countries": [
+      "de"
+    ],
+    "submitUrl": "https://www.kennstdueinen.de/serviceProvider/registerForm",
+    "requires": {
+      "account": false,
+      "captcha": false,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 45
+  },
+  {
+    "name": "SideProjectors",
+    "domain": "sideprojectors.com",
+    "category": "startup",
+    "tier": 3,
+    "segments": [
+      "software"
+    ],
+    "countries": [
+      "global"
+    ],
+    "submitUrl": "https://www.sideprojectors.com/submit",
+    "requires": {
+      "account": true,
+      "captcha": true,
+      "googleSignin": false,
+      "paidTiers": false
+    },
+    "fields": 2
+  }
+]

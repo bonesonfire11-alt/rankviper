@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order status — RankViper</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui']},colors:{brand:{300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669'},viper:{300:'#bef264',400:'#a3e635',500:'#84cc16'}}}}}</script>
+<style>
+  body{background:#020617;background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(16,185,129,.10),transparent)}
+  .card{background:rgba(15,23,42,.85);border:1px solid #1e293b}
+  .pill{font-size:10px;padding:2px 8px;border-radius:9999px;font-weight:600}
+</style>
+</head>
+<body class="text-slate-100 antialiased font-sans">
+
+<header class="border-b border-slate-900">
+  <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between text-sm">
+    <a href="/" class="font-extrabold flex items-center gap-2">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="url(#vg)"/><circle cx="12" cy="11.5" r="1.8" fill="#0f172a"/><circle cx="20" cy="11.5" r="1.8" fill="#0f172a"/></svg>
+      Rank<span class="text-brand-400">Viper</span></a>
+    <span class="text-xs text-slate-500">order dashboard</span>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-10">
+  <div id="head"></div>
+  <div class="mt-5 h-2 bg-slate-800 rounded-full overflow-hidden"><div id="bar" class="h-full bg-brand-500 transition-all duration-700" style="width:0%"></div></div>
+  <div id="stats" class="mt-3 text-xs text-slate-400"></div>
+  <div id="extra" class="mt-6 grid md:grid-cols-2 gap-4"></div>
+  <div id="alerts" class="mt-4"></div>
+
+  <div class="mt-8 card rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
+      <thead><tr class="text-left text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
+        <th class="py-3 px-5">Directory</th><th class="pr-3">Status</th><th class="pr-3">Note</th><th class="pr-5">Proof</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+  <p class="mt-4 text-center text-[11px] text-slate-600">this page refreshes itself every 5 seconds while the order is running</p>
+</main>
+
+<script>
+const pid = location.pathname.split('/').pop();
+const PILL = {
+  queued:'bg-slate-700 text-slate-300', running:'bg-blue-600 text-white', submitted:'bg-brand-600 text-white',
+  'awaiting-email':'bg-amber-600 text-white', 'needs-manual':'bg-purple-600 text-white', blocked:'bg-red-700 text-white',
+  'paid-wall':'bg-orange-700 text-white', failed:'bg-red-800 text-white', 'no-form':'bg-slate-600 text-white',
+  unclear:'bg-slate-600 text-white', 'error-shown':'bg-rose-700 text-white', 'no-submit-found':'bg-slate-600 text-white',
+  live:'bg-brand-500 text-slate-950', dropped:'bg-red-700 text-white', 'email-confirmed':'bg-teal-600 text-white',
+  link_posted:'bg-teal-600 text-white', pending_review:'bg-indigo-600 text-white', needs_info:'bg-orange-600 text-white',
+  done:'bg-brand-600 text-white', scheduled:'bg-indigo-700 text-white', pending_payment:'bg-amber-700 text-white'
+};
+// customer-facing status names — the lifecycle the buyer actually cares about
+const LABEL = {
+  queued:'queued', running:'submitting', submitted:'link submitted', 'awaiting-email':'awaiting email confirmation',
+  'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits approval',
+  live:'live', dropped:'dropped', needs_info:'info needed from you', failed:'failed', blocked:'blocked by directory',
+  'paid-wall':'paid-only dir', 'no-form':'no form', unclear:'verifying', 'error-shown':'needs retry',
+  'no-submit-found':'no submit page', 'needs-manual':'manual step', done:'done', scheduled:'scheduled',
+  pending_payment:'awaiting payment',
+};
+const lbl = s => LABEL[s] || s;
+async function tick() {
+  const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
+  if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
+  const { order, submissions, counts, alerts, geo } = r;
+  document.getElementById('head').innerHTML = `
+    <h1 class="text-2xl font-extrabold tracking-tight">${order.site_name || order.site_url}</h1>
+    <div class="text-sm text-slate-400 mt-1">${order.sku.toUpperCase()} · order <code class="text-slate-300">${order.public_id}</code> · <span class="pill ${PILL[order.status]||'bg-slate-700'}">${lbl(order.status)}</span></div>`;
+  const done = submissions.filter(s=>s.status!=='queued').length;
+  document.getElementById('bar').style.width = submissions.length ? Math.round(done/submissions.length*100)+'%' : '0%';
+  document.getElementById('stats').textContent =
+    `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ');
+
+  // needs_info → buyer fills the gaps; submitting re-queues the order
+  const needsInfoHtml = (order.status === 'needs_info' && order.kit_gaps) ? `
+      <div class="card rounded-2xl p-5 mt-4 border-orange-500/40">
+        <div class="font-bold text-sm text-orange-300">We need a few details before submitting</div>
+        <div class="text-[10px] text-slate-500 mb-3">your site didn't expose these — fill what you can and the run starts automatically</div>
+        ${[...(order.kit_gaps.hard||[]), ...(order.kit_gaps.soft||[])].map(f => `<label class="block text-xs text-slate-400 mt-2">${f.replace(/_/g,' ')}${(order.kit_gaps.hard||[]).includes(f)?' <span class="text-red-400">*</span>':''}
+          <input id="gap-${f}" class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-sm" placeholder="${f==='social_profiles'?'one URL per space':'…'}"/></label>`).join('')}
+        <button onclick="sendInfo()" class="mt-4 rounded-lg bg-brand-500 text-slate-950 text-sm font-bold px-4 py-2">Save + start submissions</button>
+        <div id="gapMsg" class="text-xs mt-2"></div>
+      </div>` : '';
+
+  const live = submissions.filter(s=>s.status==='live').length;
+  const df = submissions.filter(s=>s.dofollow).length;
+  const geoLine = geo.length ? geo.map(g=>`day ${g.day}: <b class="text-brand-400">${g.named}/${g.total}</b> AI answers name you`).join(' → ') : 'AI-citation report pending (runs day 0 + day 30)';
+  document.getElementById('extra').innerHTML = `
+    <div class="card rounded-2xl p-5">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">Verified live links</div>
+      <div class="text-3xl font-black mt-1">${live} <span class="text-sm font-normal text-slate-500">live</span> · ${df} <span class="text-sm font-normal text-slate-500">dofollow</span></div>
+      <div class="text-[10px] text-slate-500 mt-1">Rechecked automatically${order.monitor_until ? ' until ' + new Date(order.monitor_until).toLocaleDateString() : ''}</div>
+    </div>
+    <div class="card rounded-2xl p-5">
+      <div class="text-xs text-slate-500 uppercase tracking-wider">AI citation check · <a href="/api/orders/${pid}/reviewpack" target="_blank" class="text-brand-400 normal-case">review-link pack →</a></div>
+      <div class="text-sm mt-2 text-slate-300">${geoLine}</div>
+      <div class="text-[10px] text-slate-500 mt-1">ChatGPT-style answers naming your brand, before vs after listings</div>
+    </div>`;
+  document.getElementById('alerts').innerHTML = needsInfoHtml + (alerts.length ? alerts.map(a =>
+    `<div class="mt-2 text-xs ${a.level==='warn'?'text-amber-400':'text-slate-400'}">⚠ ${a.message}</div>`).join('') : '');
+
+  // ── audit orders render the report instead of the directory table ──
+  if (['audit','auditfix'].includes(order.sku)) {
+    document.getElementById('bar').style.width = '100%';
+    const a = order.audit;
+    if (!a) { document.getElementById('extra').innerHTML = '<div class="card rounded-2xl p-5 text-sm text-slate-400">Audit generating — refresh in a moment.</div>'; return; }
+    const STATUS_ICON = { pass:'<span class="text-brand-400">✓</span>', warn:'<span class="text-amber-400">!</span>', fail:'<span class="text-red-400">✕</span>' };
+    const scoreColor = a.score >= 85 ? 'text-brand-400' : a.score >= 50 ? 'text-amber-400' : 'text-red-400';
+    document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
+    document.getElementById('extra').innerHTML = `
+      <div class="card rounded-2xl p-6 md:col-span-2">
+        <div class="flex flex-wrap items-center gap-8">
+          <div class="text-center">
+            <div class="text-6xl font-black ${scoreColor}">${a.score}</div>
+            <div class="text-xs text-slate-500">/ 100 · grade ${a.grade}</div>
+          </div>
+          <div class="flex-1 min-w-[240px] grid grid-cols-2 gap-3">
+            ${Object.entries(a.groups || {}).map(([g, v]) => `
+              <div>
+                <div class="flex justify-between text-xs text-slate-400"><span class="capitalize">${g}</span><span>${v.got}/${v.max}</span></div>
+                <div class="mt-1 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-brand-500':v.got/v.max>=0.5?'bg-amber-500':'bg-red-500'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="mt-4 text-xs text-slate-400">${a.summary.pass} passed · ${a.summary.warn} warnings · ${a.summary.fail} failed${a.locked ? ' — <b class="text-amber-400">full report locked until payment confirms</b>' : ''}</div>
+      </div>`;
+    document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
+      <tr class="border-b border-slate-800/50">
+        <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[10px] text-slate-500">${c.group} · ${c.points}pts</div></td>
+        <td class="pr-3"><span class="pill ${c.status==='pass'?'bg-brand-600':c.status==='warn'?'bg-amber-600':'bg-red-700'} text-white">${c.status}</span></td>
+        <td class="pr-3 text-xs text-slate-400 max-w-[220px]">${c.detail||''}<div class="text-[10px] text-slate-500 mt-0.5">${c.status!=='pass'?'→ '+c.fix:''}</div></td>
+        <td class="pr-5 text-xs text-slate-500">${c.got}/${c.points}</td>
+      </tr>`).join('');
+    // fix-plan section for the $99.99 package
+    if (order.sku === 'auditfix' && a.fixPlan?.length) {
+      document.getElementById('alerts').innerHTML = `
+        <div class="card rounded-2xl p-5 mt-4">
+          <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
+          <div class="text-[10px] text-slate-500 mb-3">we'll work through this list with you until every item passes</div>
+          ${a.fixPlan.map(f => `<div class="flex gap-3 py-1.5 border-b border-slate-800/50 text-xs">
+            <span class="text-slate-600 font-mono w-5">${f.step}.</span>
+            <span class="flex-1"><b>${f.label}</b> <span class="text-slate-500">(${f.group}, ${f.impact})</span><div class="text-slate-400 mt-0.5">${f.fix}</div></span>
+            <span class="pill ${f.status==='fail'?'bg-red-700':'bg-amber-600'} text-white self-start">${f.status}</span>
+          </div>`).join('')}
+        </div>`;
+    }
+    return;
+  }
+
+  document.getElementById('rows').innerHTML = submissions.map(s => `
+    <tr class="border-b border-slate-800/50 hover:bg-slate-800/20 transition-colors">
+      <td class="py-2.5 px-5 font-medium">${s.dir_name}<div class="text-[10px] text-slate-500 font-normal">${s.domain||''}</div></td>
+      <td class="pr-3"><span class="pill ${PILL[s.status]||'bg-slate-700'}">${lbl(s.status)}</span>${s.dofollow?'<span class="pill bg-teal-800 text-teal-200 ml-1">dofollow</span>':''}</td>
+      <td class="pr-3 text-xs text-slate-400 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}</td>
+      <td class="pr-5">${s.shot_path ? `<a href="/${s.shot_path}" target="_blank"><img src="/${s.shot_path}" class="w-20 rounded-lg border border-slate-800 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : ''}</td>
+    </tr>`).join('');
+  if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);
+}
+window.sendInfo = async () => {
+  const body = {};
+  document.querySelectorAll('[id^=gap-]').forEach(el => { if (el.value.trim()) body[el.id.slice(4)] = el.value.trim(); });
+  const r = await fetch(`/api/orders/${pid}/info`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r=>r.json());
+  const msg = document.getElementById('gapMsg');
+  if (r.error) { msg.innerHTML = `<span class="text-red-400">${r.error}</span>`; return; }
+  if (r.queued) { msg.innerHTML = '<span class="text-brand-400">All set — your submission run is queued. Reloading…</span>'; setTimeout(tick, 1500); }
+  else { msg.innerHTML = `<span class="text-amber-400">Saved — still needed: ${(r.gaps.hard||[]).join(', ')||'none'}</span>`; }
+};
+tick();
+</script>
+</body>
+</html>

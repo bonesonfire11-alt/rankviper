@@ -1,0 +1,22 @@
+[
+  { "name": "HackerNoon", "domain": "hackernoon.com", "type": "guest-post", "niche": ["tech", "saas", "software"], "guidelines": "submit via app.hackernoon.com — free, editorial review ~1-2 weeks, canonical link allowed", "dr": 87 },
+  { "name": "SitePoint", "domain": "sitepoint.com", "type": "guest-post", "niche": ["tech", "webdev"], "guidelines": "write for us page — pitches only, original tutorials", "dr": 88 },
+  { "name": "DEV Community", "domain": "dev.to", "type": "self-publish", "niche": ["tech", "webdev"], "guidelines": "free account, publish directly, canonical_url frontmatter keeps SEO credit on your domain", "dr": 91 },
+  { "name": "Hashnode", "domain": "hashnode.com", "type": "self-publish", "niche": ["tech", "webdev"], "guidelines": "free blog on own subdomain, canonical URLs supported", "dr": 84 },
+  { "name": "Medium", "domain": "medium.com", "type": "self-publish", "niche": ["any"], "guidelines": "import story tool sets canonical link to your domain", "dr": 95 },
+  { "name": "Substack", "domain": "substack.com", "type": "self-publish", "niche": ["any"], "guidelines": "free newsletter — long-term audience asset, not a backlink play", "dr": 92 },
+  { "name": "Indie Hackers", "domain": "indiehackers.com", "type": "community", "niche": ["saas", "startup"], "guidelines": "post milestones/AMAs — real engagement, not drive-by links", "dr": 78 },
+  { "name": "Product Hunt", "domain": "producthunt.com", "type": "launch", "niche": ["saas", "software", "tech"], "guidelines": "launch flow — prepare gallery, first comment, hunter optional", "dr": 91 },
+  { "name": "BetaList", "domain": "betalist.com", "type": "launch", "niche": ["startup", "saas"], "guidelines": "pre-launch startups only; paid skip-queue exists, free queue is slow", "dr": 76 },
+  { "name": "All Top Startups", "domain": "alltopstartups.com", "type": "guest-post", "niche": ["startup", "business"], "guidelines": "write-for-us page accepts contributed articles", "dr": 70 },
+  { "name": "SmallBizClub", "domain": "smallbizclub.com", "type": "guest-post", "niche": ["business", "marketing"], "guidelines": "contributor guidelines page — 800+ word original articles", "dr": 64 },
+  { "name": "Business 2 Community", "domain": "business2community.com", "type": "guest-post", "niche": ["business", "marketing"], "guidelines": "become-a-contributor application; syndication accepted", "dr": 90 },
+  { "name": "TechBullion", "domain": "techbullion.com", "type": "guest-post", "niche": ["tech", "software"], "guidelines": "guest post page — some free, some sponsored; clarify before writing", "dr": 75 },
+  { "name": "ReadWrite", "domain": "readwrite.com", "type": "guest-post", "niche": ["tech"], "guidelines": "contributor application; high editorial bar", "dr": 86 },
+  { "name": "DZone", "domain": "dzone.com", "type": "guest-post", "niche": ["tech", "webdev"], "guidelines": "free contributor account + article submissions, editorial queue", "dr": 86 },
+  { "name": "HackMD/blog cross-posts", "domain": "dev.to", "type": "repurpose", "niche": ["tech"], "guidelines": "repurpose each article to dev.to + hashnode + medium with canonical links — 3 placements per piece", "dr": 0 },
+  { "name": "Quora Spaces", "domain": "quora.com", "type": "community", "niche": ["any"], "guidelines": "answer niche questions in depth; link only when it genuinely answers the question", "dr": 93 },
+  { "name": "Reddit niche subs", "domain": "reddit.com", "type": "community", "niche": ["any"], "guidelines": "only subs allowing self-promo (check sidebar); lead with value, disclose affiliation", "dr": 97 },
+  { "name": "Slack/Discord communities", "domain": "n/a", "type": "community", "niche": ["niche-specific"], "guidelines": "join 3-5 niche communities; help first, share when asked", "dr": 0 },
+  { "name": "Help a Reporter / journos", "domain": "connectively.us", "type": "haro", "niche": ["any"], "guidelines": "HARO successor (Connectively/Qwoted/Featured) — reply to journo queries for news-site backlinks", "dr": 0 }
+]

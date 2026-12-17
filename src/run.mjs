@@ -1,0 +1,208 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright-extra';
+import StealthPlugin from 'puppeteer-extra-plugin-stealth';
+
+chromium.use(StealthPlugin());
+import { ROOT, loadKit, saveEntry, credsFor, loadJSON } from './state.mjs';
+import { findSubmitLink } from './discover.mjs';
+import { fillForm, submitForm, detectCaptcha, detectBotWall, dismissOverlays, detectPaywall, preferFreeOptions, maybeSwitchToRegister } from './fill.mjs';
+import { solveCaptcha, solverConfigured } from './captcha.mjs';
+import { agentRepair } from './agent.mjs';
+
+const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under review|check your (e-?mail|inbox)|approval|has been (added|submitted|received)|complete/i;
+const REVIEW_RE = /under review|pending (review|approval|moderation)|awaiting (approval|moderation|review)|in (the )?queue|moderation|will be (reviewed|published|approved)/i;
+const EMAIL_RE = /check your (e-?mail|inbox)|verification (e-?mail|link)|confirm your (e-?mail|account)|activation (link|e-?mail)|sent (you |to )?an? e-?mail/i;
+const ERROR_RE = /please (enter|fill|complete|provide|check|correct)|required|invalid|error|incorrect|missing|failed|try again|empty/i;
+const PROVIDER_NOTE = 'auto-solved';
+
+// phrases present in postText that were NOT in preText (avoids matching the
+// "Submit your site" copy that was already on the form page)
+function newMatches(preText, postText, re) {
+  const pre = preText.toLowerCase();
+  const post = postText.match(re);
+  if (!post) return false;
+  return post.some(m => typeof m === 'string' && !pre.includes(m.toLowerCase()));
+}
+
+async function shot(page, runDir, name, dirName) {
+  const safe = (dirName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const p = path.join(runDir, `${safe ? safe + '-' : ''}${name}.png`);
+  await page.screenshot({ path: p, fullPage: false }).catch(() => {});
+  return path.relative(ROOT, p);
+}
+
+async function pageText(page) {
+  return page.evaluate(() => document.body?.innerText?.slice(0, 8000) || '').catch(() => '');
+}
+
+export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
+  const page = await context.newPage();
+  const entry = { name: dir.name, domain: dir.domain, category: dir.category };
+  const started = Date.now();
+  try {
+    // 1. land on directory — prefer the probe-verified submit URL when we have one
+    const probe = loadJSON('probe-results.json', {})[dir.name];
+    const verifiedSubmit = probe?.submitUrl;
+    const start = verifiedSubmit || (dir.submitUrl ? `https://${dir.domain}${dir.submitUrl}` : `https://${dir.domain}`);
+    await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (await detectBotWall(page)) {
+      entry.status = 'blocked'; entry.note = 'bot protection wall';
+      entry.shot = await shot(page, runDir, 'blocked', dir.name);
+      return entry;
+    }
+
+    // 2. find the submission flow
+    await dismissOverlays(page);
+    if (await detectBotWall(page)) {
+      entry.status = 'blocked'; entry.note = 'bot challenge after landing';
+      entry.shot = await shot(page, runDir, 'blocked', dir.name);
+      return entry;
+    }
+    if (!dir.submitUrl && !verifiedSubmit) {
+      const link = await findSubmitLink(page);
+      if (!link) {
+        entry.status = 'no-submit-found';
+        entry.shot = await shot(page, runDir, 'no-submit', dir.name);
+        entry.note = `no submit/add link found on ${page.url()}`;
+        return entry;
+      }
+      entry.submitLink = link.href;
+      await page.goto(link.href, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(async () => {
+        await page.click(`a[href="${link.href}"]`).catch(() => {});
+      });
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+    }
+    await page.waitForTimeout(1200);
+    await dismissOverlays(page);
+    entry.landedUrl = page.url();
+
+    // 3. multi-step form loop: fill → submit → reassess (max 4 steps)
+    const creds = credsFor(siteId, dir.name, kit);
+    entry.account = { email: creds.signupEmail };
+    let submittedText = null;
+    const originalText = await pageText(page); // form page text, for final classification
+    const startUrl = page.url();
+    let clickedAnything = false;
+    let sawError = false;
+    for (let step = 0; step < 4; step++) {
+      if (await detectPaywall(page)) {
+        entry.status = 'paid-wall';
+        entry.note = 'directory pushed a paid listing/checkout — stopped before payment';
+        entry.shot = await shot(page, runDir, 'paywall', dir.name);
+        return entry;
+      }
+      await preferFreeOptions(page);
+      if (await maybeSwitchToRegister(page)) await dismissOverlays(page);
+      const fill = await fillForm(page, kit, creds);
+      entry.filled = [...(entry.filled || []), ...fill.filled];
+      if (fill.captcha) {
+        const solved = solverConfigured() && await solveCaptcha(page).catch(() => false);
+        if (!solved) {
+          entry.status = 'needs-manual';
+          entry.note = 'CAPTCHA present' + (solverConfigured() ? ' (solver failed)' : '');
+          entry.shot = await shot(page, runDir, 'captcha', dir.name);
+          if (!opts.interactive) return entry;
+          console.log(`   ⏸  CAPTCHA on ${dir.name} — solve it in the browser, then press Enter here`);
+          await new Promise(r => process.stdin.once('data', r));
+        } else {
+          entry.captchaSolved = PROVIDER_NOTE;
+        }
+      }
+      const btn = await submitForm(page);
+      if (!btn) break;
+      submittedText = btn;
+      clickedAnything = true;
+      await Promise.race([
+        page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => null),
+        page.waitForTimeout(4000),
+      ]);
+      await dismissOverlays(page);
+      const text = await pageText(page);
+      // stop when the page acknowledges the submission or an error appears
+      if (newMatches(originalText, text, EMAIL_RE) || newMatches(originalText, text, SUCCESS_RE)) break;
+      if (newMatches(originalText, text, ERROR_RE)) { sawError = true; break; }
+    }
+
+    // 4. classify outcome — only trust confirmations that appeared AFTER clicking
+    const text = await pageText(page);
+    entry.finalUrl = page.url();
+    const urlChanged = entry.finalUrl !== startUrl;
+    const successUrl = /thank|success|confirm|pending|review|complete/i.test(entry.finalUrl);
+    if (newMatches(originalText, text, EMAIL_RE)) {
+      entry.status = 'awaiting-email';
+      entry.note = 'verification email sent to ' + creds.signupEmail;
+    } else if (newMatches(originalText, text, REVIEW_RE)) {
+      entry.status = 'pending_review';
+      entry.note = 'submission accepted — directory is reviewing it (live URL awaits approval)';
+    } else if (newMatches(originalText, text, SUCCESS_RE) || (clickedAnything && urlChanged && successUrl)) {
+      entry.status = 'submitted';
+      entry.resultUrl = entry.finalUrl;
+      entry.note = `submitted via "${submittedText}"`;
+    } else if (sawError || newMatches(originalText, text, ERROR_RE)) {
+      entry.status = 'error-shown';
+      entry.note = `clicked "${submittedText}" but the page showed a validation error — probably a field the filler missed`;
+    } else if (!entry.filled?.length && !clickedAnything) {
+      entry.status = 'no-form';
+      entry.note = 'found submit page but no fillable form fields';
+    } else {
+      entry.status = 'unclear';
+      entry.note = `filled ${entry.filled?.length || 0} fields${clickedAnything ? ', clicked "' + submittedText + '"' : ''} — verify manually`;
+    }
+
+    // 5. agent fallback — a vision model reads the page like a human would:
+    // diagnoses the objection, fills what was missed, retries once.
+    if (['unclear', 'error-shown', 'no-form'].includes(entry.status)) {
+      const agentNote = await agentRepair(page, kit, creds, dir.name).catch(() => null);
+      if (agentNote) {
+        entry.agentNote = agentNote;
+        const text2 = await pageText(page);
+        if (newMatches(originalText, text2, EMAIL_RE)) {
+          entry.status = 'awaiting-email';
+          entry.note = 'verification email sent (agent-assisted)';
+        } else if (newMatches(originalText, text2, REVIEW_RE)) {
+          entry.status = 'pending_review';
+          entry.note = 'accepted — under review (agent-assisted)';
+        } else if (newMatches(originalText, text2, SUCCESS_RE)) {
+          entry.status = 'submitted';
+          entry.note = 'submitted (agent-assisted)';
+        } else {
+          entry.note += ' | ' + agentNote;
+        }
+      }
+    }
+    entry.shot = await shot(page, runDir, 'after-submit', dir.name);
+  } catch (e) {
+    entry.status = 'failed';
+    entry.note = String(e.stack || e.message || e).slice(0, 400);
+    entry.shot = await shot(page, runDir, 'error', dir.name).catch(() => undefined);
+  } finally {
+    entry.elapsedSec = Math.round((Date.now() - started) / 1000);
+    await page.close().catch(() => {});
+    saveEntry(siteId, dir.name, entry);
+  }
+  return entry;
+}
+
+export async function newRunDir(siteId) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const dir = path.join(ROOT, 'runs', `${siteId}-${stamp}`);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export async function launchBrowser(opts = {}) {
+  return chromium.launch({
+    headless: !opts.headed,
+    args: ['--disable-blink-features=AutomationControlled'],
+  });
+}
+
+export async function newContext(browser, kit) {
+  return browser.newContext({
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    viewport: { width: 1366, height: 900 },
+    locale: 'en-US',
+    extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' },
+  });
+}

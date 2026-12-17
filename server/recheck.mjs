@@ -1,0 +1,110 @@
+// server/recheck.mjs — verify listings actually went live + dofollow.
+// This is the honest metric OCL hides behind "accepted".
+import { pool, q, one } from './db.mjs';
+import { pingOne } from '../src/indexer.mjs';
+
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' };
+
+async function checkUrl(url, domain) {
+  let html;
+  try {
+    const res = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return { live: 'no', note: `HTTP ${res.status}` };
+    html = await res.text();
+  } catch (e) {
+    return { live: 'unknown', note: `fetch failed: ${String(e).slice(0, 80)}` };
+  }
+  const re = new RegExp(`<a[^>]+href=["'][^"']*${domain.replace(/\./g, '\\.')}[^"']*["'][^>]*>`, 'gi');
+  const links = html.match(re) || [];
+  if (!links.length) {
+    if (new RegExp(domain, 'i').test(html)) return { live: 'mention', dofollow: false, note: 'page mentions domain, no direct link' };
+    return { live: 'no', note: 'no link/mention found' };
+  }
+  const dofollow = links.some(l => !/rel=["'][^"']*(nofollow|sponsored|ugc)[^"']*["']/i.test(l));
+  return { live: 'yes', dofollow, linksFound: links.length };
+}
+
+const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_posted', 'pending_review', 'unclear', 'live', 'dropped'];
+
+export async function recheckOrder(orderId) {
+  const rows = await q(
+    `SELECT s.id, s.dir_name, s.final_url, s.status, s.dofollow, t.url AS site_url
+     FROM submissions s JOIN orders o ON o.id=s.order_id JOIN sites t ON t.id=o.site_id
+     WHERE s.order_id=$1 AND s.status = ANY($2) AND s.final_url IS NOT NULL`, [orderId, CHECKABLE]);
+  const domain = new URL(rows[0]?.site_url || 'https://x.invalid').hostname.replace(/^www\./, '');
+  let live = 0, dofollow = 0, dropped = 0;
+  for (const s of rows) {
+    const r = await checkUrl(s.final_url, domain);
+    if (r.live === 'yes' || r.live === 'mention') {
+      live++;
+      if (r.dofollow) dofollow++;
+      // mention w/o link = "link posted" (page exists); real link = "live"
+      const next = r.dofollow || r.live === 'yes' ? 'live' : 'link_posted';
+      await q(`UPDATE submissions SET status=$4, live_at=COALESCE(live_at,now()), dofollow=$2,
+               check_url=$3, last_checked=now(), note=COALESCE(note,'') || ' · verified ${next === 'live' ? 'live' : 'posted'}' WHERE id=$1`,
+        [s.id, !!r.dofollow, s.final_url, next]);
+      await pingOne(s.final_url);
+    } else {
+      if (s.status === 'live') dropped++;
+      await q(`UPDATE submissions SET status=CASE WHEN status='live' THEN 'dropped' ELSE status END,
+               dofollow=$2, last_checked=now(), note=$3 WHERE id=$1`,
+        [s.id, false, `recheck: ${r.note}`]);
+    }
+  }
+  if (dropped) await alert(orderId, 'warn', `${dropped} listing(s) dropped since last check — flagged for re-run`);
+  return { checked: rows.length, live, dofollow, dropped };
+}
+
+// Monitoring subscription: sites with monitor_until > now get a weekly pass.
+export async function monitorPass() {
+  const sites = await q(
+    `SELECT s.id, s.url, o.id AS order_id, o.public_id FROM sites s
+     JOIN orders o ON o.site_id=s.id
+     WHERE s.monitor_until > now() ORDER BY o.created_at DESC`);
+  const seen = new Set();
+  let checked = 0;
+  for (const s of sites) {
+    if (seen.has(s.id)) continue; // newest order per site only
+    seen.add(s.id);
+    const stale = await one(
+      `SELECT count(*)::int AS n FROM submissions WHERE order_id=$1
+         AND status = ANY($2) AND (last_checked IS NULL OR last_checked < now() - interval '7 days')`, [s.order_id, CHECKABLE]);
+    if (!stale?.n) continue;
+    const r = await recheckOrder(s.order_id);
+    checked += r.checked;
+  }
+  return checked;
+}
+
+// Submissions that went live get re-verified; anything past 14 days since
+// submission without a check gets verified too (day-14 live report).
+export async function recheckDue() {
+  const orders = await q(
+    `SELECT DISTINCT o.id FROM orders o JOIN submissions s ON s.order_id=o.id
+     WHERE o.status IN ('done','scheduled','running')
+       AND s.status = ANY($1)
+       AND (s.last_checked IS NULL OR s.last_checked < now() - interval '13 days')
+       AND s.updated_at < now() - interval '13 days'`, [CHECKABLE]);
+  let n = 0;
+  for (const o of orders.slice(0, 3)) n += (await recheckOrder(o.id)).checked;
+  return n;
+}
+
+// Recent submissions rechecked every DL_RECHECK_HOURS (default 4) — this is
+// the "check every 3-4 hours" cadence the admin/user dashboards reflect.
+export async function recheckRecent() {
+  const hours = +(process.env.DL_RECHECK_HOURS || 4);
+  const orders = await q(
+    `SELECT DISTINCT o.id FROM orders o JOIN submissions s ON s.order_id=o.id
+     WHERE o.status IN ('done','scheduled','running')
+       AND s.status = ANY($1)
+       AND (s.last_checked IS NULL OR s.last_checked < now() - make_interval(hours => $2))
+       AND s.updated_at < now() - make_interval(hours => $2)`, [CHECKABLE, hours]);
+  let n = 0;
+  for (const o of orders.slice(0, 4)) n += (await recheckOrder(o.id)).checked;
+  return n;
+}
+
+export async function alert(orderId, level, message) {
+  await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,$2,$3)`, [orderId, level, message]);
+}

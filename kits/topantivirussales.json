@@ -1,0 +1,53 @@
+{
+  "id": "topantivirussales",
+  "name": "Top Antivirus Sales",
+  "url": "https://www.topantivirussales.com",
+  "domain": "topantivirussales.com",
+  "contact": {
+    "email": "contact@topantivirussales.com",
+    "signupEmailMode": "plain",
+    "phone": "+18449667866",
+    "phoneDisplay": "+1 (844) 966-7866",
+    "firstName": "Top",
+    "lastName": "Antivirus Sales",
+    "company": "Top Antivirus Sales",
+    "address1": "202 Main Street",
+    "city": "Wasco",
+    "state": "OR",
+    "stateName": "Oregon",
+    "zip": "97065",
+    "country": "United States",
+    "countryCode": "US"
+  },
+  "category": {
+    "primary": "Software",
+    "secondary": "E-commerce",
+    "keywords": ["antivirus", "internet security", "software licenses", "vpn", "cybersecurity", "computer security", "online shopping"]
+  },
+  "tagline": "Genuine antivirus & security software licenses, delivered by email in minutes.",
+  "taglines": [
+    "Genuine antivirus & security software licenses, delivered by email in minutes.",
+    "Discount antivirus licenses for US & Canada — instant email delivery.",
+    "Top brands, real licenses, delivered digitally in 5-15 minutes.",
+    "Save on Norton, McAfee, Bitdefender & more. Digital delivery, US & Canada."
+  ],
+  "descriptionShort": "Top Antivirus Sales is an independent US online reseller of genuine antivirus, internet security, VPN and privacy software licenses. Digital email delivery in minutes, PayPal & card checkout, 30-day refund on unactivated licenses.",
+  "descriptionMedium": "Top Antivirus Sales is an independent online software license reseller serving customers in the United States and Canada. We sell digital licenses for leading antivirus, internet security, VPN and privacy software brands at discounted prices. Licenses are delivered by email — typically within 5-15 minutes of verified payment. Secure checkout with PayPal and major cards, and a 30-day refund policy on unactivated licenses.",
+  "descriptionLong": "Top Antivirus Sales is an independent online software license reseller serving customers in the United States and Canada. We sell digital licenses for leading antivirus, internet security, VPN and privacy software brands — including Norton, McAfee, Bitdefender, Kaspersky, Avast, AVG, ESET, Trend Micro, Malwarebytes and more — at discounted prices.\n\nEvery product page lists the license duration, device limit and supported platforms up front. Orders are delivered electronically: after payment verification, license details and activation instructions arrive by email, typically within 5-15 minutes. We accept PayPal and major credit/debit cards, offer a 30-day refund window on unactivated licenses, and provide basic activation guidance by email and phone.\n\nTop Antivirus Sales is an independent reseller — not the manufacturer or official site of the brands we carry — and sources licenses through established commercial supply channels. Based in Wasco, Oregon; support Monday-Saturday at contact@topantivirussales.com and +1 (844) 966-7866.",
+  "founded": "2024",
+  "pricing": "Paid products (one-time license purchases, USD)",
+  "audience": "US & Canadian consumers and small businesses buying antivirus and security software",
+  "socials": {
+    "facebook": "https://www.facebook.com/profile.php?id=61597451675652",
+    "linkedin": "https://www.linkedin.com/company/top-antivirus-sales",
+    "youtube": "https://www.youtube.com/@TopAntivirusSales",
+    "trustpilot": "https://www.trustpilot.com/review/topantivirussales.com",
+    "crunchbase": "https://www.crunchbase.com/organization/top-antivirus-sales"
+  },
+  "assets": {
+    "logo": "kits/assets/topantivirussales-logo.png",
+    "screenshot1280x800": "kits/assets/topantivirussales-home-1280x800.png",
+    "screenshot1200x630": "kits/assets/topantivirussales-home-1200x630.png"
+  },
+  "notes": "Independent reseller — never claim to be the manufacturer. Emphasize digital delivery, US/Canada market, PayPal checkout. Do NOT submit to directories that only accept software publishers/vendor-owned products."
+}
