@@ -4,3 +4,5 @@ submissions.json
 .env
 content/
 api.log
+worker.log
+start-services.bat
