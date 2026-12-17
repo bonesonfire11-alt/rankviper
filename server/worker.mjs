@@ -54,6 +54,13 @@ async function processOrder(job) {
   try {
     const context = await newContext(browser, kit);
     for (const sub of list) {
+      // admin may have paused this order mid-run — park it, leave rest queued
+      const flag = await one(`SELECT paused FROM orders WHERE id=$1`, [order.id]);
+      if (flag?.paused) {
+        await q(`UPDATE orders SET status='paused' WHERE id=$1`, [order.id]);
+        console.log(`[worker] order ${order.public_id} paused — parking`);
+        return;
+      }
       const dir = { name: sub.dir_name, domain: sub.domain };
       try {
         // unique copy per directory — looks manual, avoids duplicate-content flags

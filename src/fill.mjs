@@ -8,21 +8,21 @@ const CORE_RULES = [
   { keys: ['site.*title|listing.*title|\\btitle\\b'], value: k => k.listingTitle || k.name },
   { keys: ['site.*title|product.*name|business.*name|company.*name|website.*name|name.*site|listing.*name|tool.*name|brand.*name|app.*name|startup.*name|store.*name|your.*name|full.*name|contact.*name|\\bname\\b'], value: k => k.name },
   { keys: ['website|site.*url|web.*url|web.*site|homepage|\\burl\\b|product.*url|company.*url|domain|store.*url|\\blink\\b'], value: k => k.url },
-  { keys: ['first.*name|fname|given'], value: k => k.contact.firstName },
-  { keys: ['last.*name|lname|surname|family'], value: k => k.contact.lastName },
-  { keys: ['phone|tel|mobile'], value: k => k.contact.phoneDisplay },
-  { keys: ['address|street'], value: k => k.contact.address1 },
-  { keys: ['city|town'], value: k => k.contact.city },
-  { keys: ['state|province|region'], value: k => k.contact.stateName },
-  { keys: ['zip|postal|postcode'], value: k => k.contact.zip },
-  { keys: ['country'], value: k => k.contact.country },
+  { keys: ['first.*name|fname|given'], value: k => k.contact?.firstName },
+  { keys: ['last.*name|lname|surname|family'], value: k => k.contact?.lastName },
+  { keys: ['phone|tel|mobile'], value: k => k.contact?.phoneDisplay },
+  { keys: ['address|street'], value: k => k.contact?.address1 },
+  { keys: ['city|town'], value: k => k.contact?.city },
+  { keys: ['state|province|region'], value: k => k.contact?.stateName },
+  { keys: ['zip|postal|postcode'], value: k => k.contact?.zip },
+  { keys: ['country'], value: k => k.contact?.country },
   { keys: ['pass(word)?|pwd'], value: (k, ctx) => ctx.password },
-  { keys: ['user.*name|login|screen.*name|handle'], value: k => k.name.toLowerCase().replace(/[^a-z0-9]/g, '') },
+  { keys: ['user.*name|login|screen.*name|handle'], value: k => (k.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') },
   { keys: ['founded|year.*(estab|found)|estab'], value: k => k.founded },
-  { keys: ['linkedin'], value: k => k.socials.linkedin },
-  { keys: ['facebook|fb.com'], value: k => k.socials.facebook },
-  { keys: ['twitter|^x$|x.com'], value: k => k.socials.twitter || '' },
-  { keys: ['youtube'], value: k => k.socials.youtube },
+  { keys: ['linkedin'], value: k => k.socials?.linkedin },
+  { keys: ['facebook|fb.com'], value: k => k.socials?.facebook },
+  { keys: ['twitter|^x$|x.com'], value: k => k.socials?.twitter || '' },
+  { keys: ['youtube'], value: k => k.socials?.youtube },
   { keys: ['instagram'], value: '' },
   { keys: ['captcha|verify.*human|security.*code'], value: 'CAPTCHA_DETECTED' },
 ];
@@ -31,7 +31,7 @@ const CORE_RULES = [
 const DESC_RULES = [
   { keys: ['long.*desc|full.*desc|detailed|about|overview|description|desc|summary|bio|profile|message|comments|details|intro'], value: k => pickDesc(k) },
   { keys: ['tagline|slogan|headline|short.*(desc|pitch)|one.*liner|elevator'], value: k => k.tagline },
-  { keys: ['keyword|\\btags?\\b'], value: k => k.category.keywords.join(', ') },
+  { keys: ['keyword|\\btags?\\b'], value: k => (k.category?.keywords || []).join(', ') },
 ];
 
 // Many directories reject descriptions containing URLs or email addresses.
@@ -167,9 +167,9 @@ export async function fillForm(page, kit, ctx) {
     const opts = await el.$$eval('option', os => os.map(o => ({ v: o.value, t: o.innerText.trim() })));
     const s = sig.toLowerCase();
     let wanted;
-    if (/country|nation/.test(s)) wanted = [kit.contact.country, 'usa', 'us', 'united states'];
-    else if (/state|province|region/.test(s)) wanted = [kit.contact.stateName, kit.contact.state];
-    else wanted = [...kit.category.keywords, kit.category.primary, kit.category.secondary];
+    if (/country|nation/.test(s)) wanted = [kit.contact?.country, 'usa', 'us', 'united states'];
+    else if (/state|province|region/.test(s)) wanted = [kit.contact?.stateName, kit.contact?.state];
+    else wanted = [...(kit.category?.keywords || []), kit.category?.primary, kit.category?.secondary].filter(Boolean);
     const hit = opts.find(o => wanted.some(w => w && (o.t.toLowerCase().includes(w.toLowerCase()) || o.v.toLowerCase() === w.toLowerCase())));
     if (hit) {
       await el.selectOption(hit.v).then(() => result.filled.push(`select:${sig.slice(0, 40)}=${hit.t.slice(0, 30)}`)).catch(() => {});

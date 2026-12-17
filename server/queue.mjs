@@ -17,6 +17,10 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
   const { info, kit } = await kitFromUrl(url, { country, segments });
   const gaps = kitGaps(kit);
   const dirs = plan.auditOnly ? [] : matchDirs({ country, segments, sku });
+  // easiest-first: no-CAPTCHA + fewest-field dirs run first → quick live wins;
+  // CAPTCHA/Google-signin dirs go last (they're the hardest to complete).
+  const difficulty = d => (d.requires?.captcha ? 1000 : 0) + (d.requires?.googleSignin ? 500 : 0) + (d.fields || 10);
+  dirs.sort((a, b) => difficulty(a) - difficulty(b) || (a.tier || 9) - (b.tier || 9));
   let audit = null;
   if (plan.auditOnly || plan.includesAudit) {
     const [a, off] = await Promise.all([
@@ -163,6 +167,33 @@ export async function claimOrder() {
   } finally {
     client.release();
   }
+}
+
+// Pause/resume — paused orders are skipped by claimOrder. A running order
+// gets paused=true; the worker notices between directories and parks it.
+export async function pauseOrder(publicId) {
+  const r = await one(
+    `UPDATE orders SET status=CASE WHEN status IN ('queued','scheduled') THEN 'paused' ELSE status END,
+            paused=true
+     WHERE public_id=$1 AND status IN ('queued','scheduled','running') RETURNING status`, [publicId]);
+  return r ? { ok: true, status: r.status === 'running' ? 'pausing' : 'paused' } : { ok: false };
+}
+
+export async function resumeOrder(publicId) {
+  return !!(await one(
+    `UPDATE orders SET status='queued', paused=false WHERE public_id=$1 AND status IN ('paused','queued','scheduled') RETURNING id`, [publicId]));
+}
+
+// Re-queue retryable submissions (transient failures, post-fix reruns).
+// needs-manual (CAPTCHA), paid-wall, blocked stay — retrying won't change them.
+export async function retryFailed(publicId) {
+  const n = await q(
+    `UPDATE submissions SET status='queued', run_after=NULL
+     WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)
+       AND status IN ('failed','error-shown','unclear','no-form')
+     RETURNING dir_name`, [publicId]);
+  if (n.length) await one(`UPDATE orders SET status='queued', paused=false WHERE public_id=$1 RETURNING id`, [publicId]);
+  return { retried: n.length };
 }
 
 // Force an order to run now: clear drip schedule, back to queued.

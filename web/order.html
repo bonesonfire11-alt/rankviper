@@ -50,7 +50,7 @@ const PILL = {
   unclear:'bg-stone-100 text-ink-500', 'error-shown':'bg-rose-100 text-rose-800', 'no-submit-found':'bg-stone-100 text-ink-500',
   live:'bg-brand-500 text-white', dropped:'bg-red-100 text-red-700', 'email-confirmed':'bg-teal-100 text-teal-800',
   link_posted:'bg-teal-100 text-teal-800', pending_review:'bg-indigo-100 text-indigo-800', needs_info:'bg-orange-100 text-orange-800',
-  done:'bg-brand-100 text-brand-800', scheduled:'bg-indigo-100 text-indigo-800', pending_payment:'bg-amber-100 text-amber-800'
+  done:'bg-brand-100 text-brand-800', scheduled:'bg-indigo-100 text-indigo-800', pending_payment:'bg-amber-100 text-amber-800', paused:'bg-stone-200 text-stone-600'
 };
 const LABEL = {
   queued:'queued', running:'submitting', submitted:'link submitted', 'awaiting-email':'awaiting email confirmation',
@@ -58,7 +58,7 @@ const LABEL = {
   live:'live', dropped:'dropped', needs_info:'info needed from you', failed:'failed', blocked:'blocked by directory',
   'paid-wall':'paid-only dir', 'no-form':'no form', unclear:'verifying', 'error-shown':'needs retry',
   'no-submit-found':'no submit page', 'needs-manual':'manual step', done:'done', scheduled:'scheduled',
-  pending_payment:'awaiting payment',
+  pending_payment:'awaiting payment', paused:'paused by team',
 };
 const lbl = s => LABEL[s] || s;
 

@@ -6,7 +6,7 @@ import multer from 'multer';
 import xlsx from 'xlsx';
 import 'dotenv/config';
 import { initSchema } from './db.mjs';
-import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo } from './queue.mjs';
+import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo, pauseOrder, resumeOrder, retryFailed } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
 import { spunVariant } from '../src/variants.mjs';
 import { SKUS, matchDirs } from './plans.mjs';
@@ -469,6 +469,20 @@ app.post('/api/admin/fix-done/:publicId', async (req, res) => {
 app.post('/api/admin/run-now/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   res.json({ ok: await runNow(req.params.publicId) });
+});
+
+// pause / resume / retry-failed
+app.post('/api/admin/pause/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  res.json(await pauseOrder(req.params.publicId));
+});
+app.post('/api/admin/resume/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  res.json({ ok: await resumeOrder(req.params.publicId) });
+});
+app.post('/api/admin/retry/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  res.json(await retryFailed(req.params.publicId));
 });
 
 // run an AI-citation check (day 0 baseline / day 30 report)

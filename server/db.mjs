@@ -71,6 +71,8 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS kit_gaps jsonb;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS days int NOT NULL DEFAULT 0;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
+    ALTER TABLE submissions ADD COLUMN IF NOT EXISTS run_after timestamptz;
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
 
     CREATE TABLE IF NOT EXISTS sessions (

@@ -102,7 +102,7 @@ const LABEL = { queued:'queued', running:'submitting', submitted:'link submitted
   'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits', live:'live',
   dropped:'dropped', needs_info:'needs buyer info', failed:'failed', blocked:'blocked', 'paid-wall':'paid-only',
   'no-form':'no form', unclear:'verifying', 'error-shown':'retry needed', 'no-submit-found':'no submit page',
-  'needs-manual':'manual', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment' };
+  'needs-manual':'manual', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment', paused:'paused' };
 const lbl = s => LABEL[s] || s;
 
 window.logout = () => { delete localStorage.dlkey; location.reload(); };
@@ -184,6 +184,9 @@ async function loadOrders() {
       <td class="whitespace-nowrap">
         <button onclick="act('mark-paid','${o.public_id}')" class="text-amber-600 hover:underline">paid</button>
         <button onclick="act('run-now','${o.public_id}')" class="ml-1 text-brand-600 hover:underline">start</button>
+        <button onclick="act('pause','${o.public_id}')" class="ml-1 text-stone-500 hover:underline">pause</button>
+        <button onclick="act('resume','${o.public_id}')" class="ml-1 text-brand-600 hover:underline">resume</button>
+        <button onclick="act('retry','${o.public_id}')" class="ml-1 text-orange-500 hover:underline">retry</button>
         <button onclick="act('recheck','${o.public_id}')" class="ml-1 text-blue-500 hover:underline">recheck</button>
         <button onclick="act('geo','${o.public_id}')" class="ml-1 text-purple-500 hover:underline">geo</button>
         <button onclick="act('content','${o.public_id}')" class="ml-1 text-ink-500 hover:underline">content</button>
