@@ -46,7 +46,10 @@
         <input id="pw" type="password" class="inp" placeholder="password (8+ characters)" autocomplete="current-password">
         <button id="go" class="btn w-full py-3 text-sm">Sign in</button>
       </div>
-      <button id="recoverLink" class="mt-4 text-xs text-ink-400 hover:text-pine-700 w-full text-center">Lost your dashboard link? Recover by email →</button>
+      <div class="flex justify-between mt-4 text-xs">
+        <button id="forgotLink" class="text-ink-400 hover:text-pine-700">Forgot password?</button>
+        <button id="recoverLink" class="text-ink-400 hover:text-pine-700">Recover dashboard links →</button>
+      </div>
     </div>
   </div>
 
@@ -101,6 +104,12 @@ $('go').onclick = async () => {
   location.href = '/account';
 };
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('forgotLink').onclick = async () => {
+  const email = $('em').value.trim() || prompt('Your account email:');
+  if (!email) return;
+  await fetch('/api/auth/forgot', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+  note($('claimNote'), 'If that email has an account, a reset link is on the way — check your inbox.');
+};
 $('recoverLink').onclick = async () => {
   const email = $('em').value.trim() || prompt('The email you ordered with:');
   if (!email) return;

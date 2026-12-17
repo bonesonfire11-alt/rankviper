@@ -20,8 +20,8 @@ import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
 import { ROOT } from '../src/state.mjs';
 import { q, one } from './db.mjs';
-import { sendReportEmail, sendOrderEmail, sendRecoveryEmail, sendClaimEmail } from './mail.mjs';
-import { register, login, consumeClaim, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports } from './auth.mjs';
+import { sendReportEmail, sendOrderEmail, sendRecoveryEmail, sendClaimEmail, sendResetEmail } from './mail.mjs';
+import { register, login, consumeClaim, createReset, consumeReset, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports } from './auth.mjs';
 
 const app = express();
 
@@ -319,6 +319,24 @@ app.post('/api/auth/login', async (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/auth/forgot', async (req, res) => {
+  const { email } = req.body || {};
+  if (!email || !OK_EMAIL.test(email)) return bad(res, 400, 'valid email required');
+  if (freeLimited(req.ip, 5)) return bad(res, 429, 'too many attempts — try later');
+  const token = await createReset(email);
+  if (token) sendResetEmail({ email: email.trim().toLowerCase(), url: `${BASE()}/reset?token=${token}` }).catch(() => {});
+  res.json({ ok: true }); // same response either way — no account enumeration
+});
+
+app.post('/api/auth/reset', async (req, res) => {
+  const { token, password } = req.body || {};
+  if (!password || password.length < 8) return bad(res, 400, 'password must be 8+ characters');
+  const customerId = await consumeReset(token || '', password);
+  if (!customerId) return bad(res, 400, 'reset link expired — request a fresh one');
+  res.setHeader('Set-Cookie', sessionCookie(await createSession(customerId)));
+  res.json({ ok: true });
+});
+
 app.post('/api/auth/logout', async (req, res) => {
   await destroySession(req);
   res.setHeader('Set-Cookie', 'rv_session=; HttpOnly; Path=/; Max-Age=0');
@@ -392,6 +410,34 @@ app.get('/badge/:lid.svg', async (req, res) => {
 });
 
 // --- admin (protect with ADMIN_KEY)
+app.get('/api/admin/stats', async (req, res) => {
+  if ((req.headers['x-admin-key'] || req.query.key) !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const [totals] = await q(
+    `SELECT (SELECT count(*) FROM customers)::int AS customers,
+            (SELECT count(*) FROM orders)::int AS orders,
+            (SELECT count(*) FROM submissions)::int AS submissions,
+            (SELECT count(*) FROM submissions WHERE status='live')::int AS live,
+            (SELECT count(*) FROM submissions s JOIN orders o ON o.id=s.order_id
+              WHERE s.status IN ('queued','scheduled') AND o.status IN ('queued','running','scheduled'))::int AS pending,
+            (SELECT count(*) FROM submissions WHERE status IN ('failed','blocked','dropped','paid-wall','no-form','error-shown','no-submit-found','unclear'))::int AS failed,
+            (SELECT count(*) FROM orders WHERE status IN ('queued','running','scheduled'))::int AS running,
+            (SELECT coalesce(sum(amount_cents),0) FROM orders WHERE paid)::int AS revenue_cents`);
+  const customers = await q(
+    `SELECT c.email, c.created_at AS since, c.password_hash IS NOT NULL AS has_account,
+            count(DISTINCT o.id)::int AS orders,
+            array_agg(DISTINCT o.public_id) FILTER (WHERE o.public_id IS NOT NULL) AS order_ids,
+            coalesce(sum(o.amount_cents) FILTER (WHERE o.paid),0)::int AS revenue_cents,
+            count(st.*) FILTER (WHERE st.status IN ('submitted','awaiting-email','email-confirmed','link_posted','pending_review','live'))::int AS submitted,
+            count(st.*) FILTER (WHERE st.status IN ('queued','scheduled'))::int AS pending,
+            count(st.*) FILTER (WHERE st.status='live')::int AS live,
+            count(st.*) FILTER (WHERE st.status IN ('failed','blocked','dropped','paid-wall','no-form','error-shown','no-submit-found','unclear','needs-manual'))::int AS failed
+     FROM customers c
+     LEFT JOIN orders o ON o.customer_id=c.id
+     LEFT JOIN submissions st ON st.order_id=o.id
+     GROUP BY c.id ORDER BY revenue_cents DESC, c.created_at DESC LIMIT 200`);
+  res.json({ totals, customers });
+});
+
 app.get('/api/admin/orders', async (req, res) => {
   if ((req.headers['x-admin-key'] || req.query.key) !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const orders = await q(
@@ -485,6 +531,7 @@ app.post('/api/admin/import', upload.single('file'), async (req, res) => {
 
 app.get('/o/:publicId', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'order.html')));
 app.get('/account', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'account.html')));
+app.get('/reset', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'reset.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'admin.html')));
 
 export async function startServer() {

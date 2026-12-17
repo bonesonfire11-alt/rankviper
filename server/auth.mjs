@@ -76,6 +76,28 @@ export async function consumeClaim(token) {
   return row.customer_id;
 }
 
+// --- password reset: mail a token → /reset page sets a new password
+export async function createReset(email) {
+  const cust = await one(`SELECT id FROM customers WHERE email=$1 AND password_hash IS NOT NULL`,
+    [email.trim().toLowerCase()]);
+  if (!cust) return false; // don't reveal whether account exists
+  const token = crypto.randomBytes(24).toString('base64url');
+  await q(`INSERT INTO claim_tokens (token_hash, customer_id, password_hash, expires_at)
+           VALUES ($1,$2,'RESET', now() + interval '1 hour')`,
+          [hashTok(token), cust.id]);
+  return token;
+}
+
+export async function consumeReset(token, newPassword) {
+  const row = await one(
+    `DELETE FROM claim_tokens WHERE token_hash=$1 AND password_hash='RESET' AND expires_at > now()
+     RETURNING customer_id`, [hashTok(token)]);
+  if (!row) return null;
+  await q(`UPDATE customers SET password_hash=$2 WHERE id=$1`, [row.customer_id, hashPassword(newPassword)]);
+  await q(`DELETE FROM sessions WHERE customer_id=$1`, [row.customer_id]); // kill old sessions
+  return row.customer_id;
+}
+
 export async function login({ email, password }) {
   const cust = await one(`SELECT id, password_hash FROM customers WHERE email=$1`, [email.trim().toLowerCase()]);
   if (!cust?.password_hash || !checkPassword(password, cust.password_hash)) return null;

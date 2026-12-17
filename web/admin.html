@@ -9,26 +9,59 @@
 <style>
   body{font-family:Inter,system-ui;background:#faf8f3;color:#161d19}
   .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem;box-shadow:0 1px 2px rgba(22,29,25,.04)}
-  .inp{background:#f2efe6;border:1px solid #ddd6c5;border-radius:.5rem;padding:.375rem .75rem;font-size:.75rem;outline:none}
+  .inp{background:#f2efe6;border:1px solid #ddd6c5;border-radius:.5rem;padding:.5rem .85rem;font-size:.8rem;outline:none}
   .inp:focus{border-color:#136545;background:#fff}
+  .stat{background:#fffefb;border:1px solid #e8e2d5;border-radius:.9rem;padding:14px 18px}
+  .stat b{font-family:Fraunces;font-size:26px}
+  .pill{font-size:10px;padding:2px 8px;border-radius:9999px;font-weight:700;display:inline-block}
 </style>
 </head>
 <body>
-<main class="max-w-6xl mx-auto px-6 py-8">
+
+<!-- LOGIN GATE -->
+<div id="gate" class="min-h-screen flex items-center justify-center px-4">
+  <div class="card p-8 w-full max-w-sm">
+    <div class="flex items-center gap-2 justify-center">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/></svg>
+      <span class="font-display text-xl">Rank<em class="text-brand-600">Viper</em></span>
+    </div>
+    <h1 class="text-center text-sm font-bold text-ink-500 mt-2 uppercase tracking-widest">Admin sign in</h1>
+    <input id="key" type="password" class="inp w-full mt-5" placeholder="admin key" autofocus autocomplete="off">
+    <div id="gateErr" class="hidden mt-3 text-xs bg-red-50 border border-red-100 text-red-600 rounded-lg p-3">wrong key</div>
+    <button id="gateBtn" class="mt-4 w-full rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-2.5 text-sm transition">Sign in</button>
+    <a href="/" class="block text-center text-xs text-ink-400 mt-4 hover:text-brand-700">← back to site</a>
+  </div>
+</div>
+
+<!-- DASHBOARD (hidden until auth) -->
+<main id="dash" class="hidden max-w-6xl mx-auto px-6 py-8">
   <div class="flex items-center justify-between">
     <h1 class="text-2xl font-display font-bold flex items-center gap-2">
       <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/></svg>
-      Rank<span class="text-brand-700 italic">Viper</span> <span class="text-sm font-normal text-ink-400">· order admin</span></h1>
-    <div class="flex items-center gap-2">
-      <label for="key" class="text-xs text-ink-400 font-semibold whitespace-nowrap">admin key →</label>
-      <input id="key" placeholder="paste key" type="password" class="inp w-56" autofocus>
-    </div>
+      Rank<span class="text-brand-700 italic">Viper</span> <span class="text-sm font-normal text-ink-400">· admin</span></h1>
+    <button onclick="logout()" class="text-xs text-ink-400 hover:text-red-600 font-semibold">sign out</button>
   </div>
+
+  <div id="stats" class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5"></div>
+
+  <!-- customers -->
+  <section class="mt-6 card p-5">
+    <h2 class="font-bold">Customers</h2>
+    <p class="text-xs text-ink-400 mt-1">per-user submission status — click an email to expand their orders</p>
+    <table class="mt-3 w-full text-xs">
+      <thead><tr class="text-left text-ink-400 border-b border-stone-100">
+        <th class="py-2 pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Orders</th><th class="pr-3 font-semibold">Submitted</th>
+        <th class="pr-3 font-semibold">Pending</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Failed</th>
+        <th class="pr-3 font-semibold">Revenue</th><th class="font-semibold">Since</th>
+      </tr></thead>
+      <tbody id="custRows"></tbody>
+    </table>
+  </section>
 
   <!-- bulk import -->
   <section class="mt-6 card p-5">
     <h2 class="font-bold">Import paid customers (Excel / CSV)</h2>
-    <p class="text-xs text-ink-400 mt-1">Columns: <code class="bg-cream-100 px-1 rounded">url</code> (required), <code class="bg-cream-100 px-1 rounded">email</code>, <code class="bg-cream-100 px-1 rounded">sku</code>, <code class="bg-cream-100 px-1 rounded">country</code>, <code class="bg-cream-100 px-1 rounded">days</code> — days spreads each order's submissions over N days.</p>
+    <p class="text-xs text-ink-400 mt-1">Columns: <code class="bg-cream-100 px-1 rounded">url</code> (required), <code class="bg-cream-100 px-1 rounded">email</code>, <code class="bg-cream-100 px-1 rounded">sku</code>, <code class="bg-cream-100 px-1 rounded">country</code>, <code class="bg-cream-100 px-1 rounded">days</code></p>
     <div class="mt-3 flex flex-wrap gap-3 items-center">
       <input type="file" id="file" accept=".xlsx,.xls,.csv" class="text-xs">
       <input id="defEmail" placeholder="default email" class="inp w-52">
@@ -64,14 +97,30 @@
 <script>
 const keyEl = document.getElementById('key');
 keyEl.value = localStorage.dlkey || '';
-keyEl.onchange = () => localStorage.dlkey = keyEl.value;
-const H = () => ({ 'x-admin-key': keyEl.value });
+const H = () => ({ 'x-admin-key': localStorage.dlkey });
 const LABEL = { queued:'queued', running:'submitting', submitted:'link submitted', 'awaiting-email':'awaiting email',
   'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits', live:'live',
   dropped:'dropped', needs_info:'needs buyer info', failed:'failed', blocked:'blocked', 'paid-wall':'paid-only',
   'no-form':'no form', unclear:'verifying', 'error-shown':'retry needed', 'no-submit-found':'no submit page',
   'needs-manual':'manual', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment' };
 const lbl = s => LABEL[s] || s;
+
+window.logout = () => { delete localStorage.dlkey; location.reload(); };
+
+async function checkAuth() {
+  if (!localStorage.dlkey) return false;
+  const r = await fetch('/api/admin/stats', { headers: H() }).then(r=>r.json());
+  return !r.error && r;
+}
+document.getElementById('gateBtn').onclick = async () => {
+  localStorage.dlkey = keyEl.value.trim();
+  const ok = await checkAuth();
+  if (!ok) { document.getElementById('gateErr').classList.remove('hidden'); return; }
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+  boot();
+};
+keyEl.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
 
 window.expand = async pid => {
   const tr = document.getElementById('exp-' + pid);
@@ -91,7 +140,35 @@ window.expand = async pid => {
       </div>`).join('')}</div>`;
 };
 
-async function load() {
+window.expandCust = email => {
+  const tr = document.getElementById('cust-' + btoa(email).replace(/=/g,''));
+  tr.classList.toggle('hidden');
+};
+
+async function loadStats() {
+  const s = await fetch('/api/admin/stats', { headers: H() }).then(r=>r.json());
+  if (s.error) return;
+  const t = s.totals;
+  document.getElementById('stats').innerHTML = [
+    ['Customers', t.customers, 'text-ink-900'], ['Orders', t.orders, 'text-ink-900'],
+    ['Revenue', '$' + (t.revenue_cents/100).toFixed(0), 'text-brand-700'],
+    ['Live links', t.live, 'text-brand-600'], ['Running now', t.running, 'text-blue-600'],
+  ].map(([l,v,c]) => `<div class="stat"><div class="text-[10px] uppercase tracking-wider text-ink-400 font-bold">${l}</div><b class="${c}">${v}</b></div>`).join('');
+  document.getElementById('custRows').innerHTML = s.customers.map(c => `
+    <tr class="border-b border-stone-100 hover:bg-cream-50 cursor-pointer" onclick="expandCust('${c.email.replace(/'/g,'')}')">
+      <td class="py-2 pr-3 font-semibold">${c.email}${c.has_account?'<span class="pill bg-brand-100 text-brand-700 ml-1">acct</span>':''}</td>
+      <td class="pr-3">${c.orders}</td>
+      <td class="pr-3 text-sky-700 font-semibold">${c.submitted}</td>
+      <td class="pr-3 text-ink-500">${c.pending}</td>
+      <td class="pr-3 text-brand-600 font-bold">${c.live}</td>
+      <td class="pr-3 ${c.failed?'text-red-500':'text-ink-400'}">${c.failed}</td>
+      <td class="pr-3">$${(c.revenue_cents/100).toFixed(0)}</td>
+      <td class="text-ink-400">${new Date(c.since).toLocaleDateString()}</td>
+    </tr>
+    <tr id="cust-${btoa(c.email).replace(/=/g,'')}" class="hidden"><td colspan="8" class="py-2 px-3 bg-cream-100 text-[11px] text-ink-500">${c.order_ids.map(id => `<a class="text-brand-600 mr-3" href="/o/${id}" target="_blank">${id}</a>`).join('')}</td></tr>`).join('');
+}
+
+async function loadOrders() {
   const r = await fetch('/api/admin/orders', { headers: H() }).then(r=>r.json());
   if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-500">${r.error}</td></tr>`; return; }
   document.getElementById('rows').innerHTML = r.orders.map(o => `
@@ -120,7 +197,7 @@ async function load() {
 window.act = async (action, pid) => {
   const r = await fetch(`/api/admin/${action}/${pid}`, { method:'POST', headers: H() }).then(r=>r.json());
   alert(action + ': ' + JSON.stringify(r));
-  load();
+  loadAll();
 };
 
 document.getElementById('importBtn').onclick = async () => {
@@ -135,12 +212,17 @@ document.getElementById('importBtn').onclick = async () => {
   document.getElementById('importOut').textContent = 'importing…';
   const r = await fetch('/api/admin/import', { method:'POST', headers: H(), body: fd }).then(r=>r.json());
   document.getElementById('importOut').textContent = JSON.stringify(r, null, 2);
-  load();
+  loadAll();
 };
 
-document.getElementById('reload').onclick = load;
-setInterval(load, 15000);
-load();
+function loadAll() { loadStats(); loadOrders(); }
+function boot() {
+  document.getElementById('reload').onclick = loadAll;
+  setInterval(loadAll, 15000);
+  loadAll();
+}
+// auto-skip gate if a stored key is valid
+(async () => { if (await checkAuth()) { document.getElementById('gate').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden'); boot(); } })();
 </script>
 </body>
 </html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset password — RankViper</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},colors:{paper:'#faf8f3',card:'#fffefb',line:'#e8e2d5',pine:{50:'#edf5f0',500:'#1d7a55',600:'#136545',700:'#0e4f38'},ink:{500:'#67726a',400:'#98a29a'}}}}}</script>
+<style>body{background:#faf8f3;font-family:Inter,system-ui}.card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem}.inp{background:#f2efe6;border:1px solid #ddd6c5;border-radius:.6rem;padding:.55rem .9rem;font-size:.875rem;outline:none;width:100%}.inp:focus{border-color:#136545;background:#fff}.btn{background:#0e4f38;color:#faf8f3;font-weight:600;border-radius:9999px}.btn:hover{background:#0a3d2b}</style>
+</head>
+<body>
+<div class="min-h-screen flex items-center justify-center px-4">
+  <div class="card p-8 w-full max-w-sm">
+    <a href="/" class="font-display text-xl block text-center">Rank<em class="text-pine-600">Viper</em></a>
+    <h1 class="text-sm font-bold text-ink-500 text-center mt-2 uppercase tracking-widest">Set a new password</h1>
+    <div id="err" class="hidden mt-4 text-xs bg-red-50 border border-red-100 text-red-600 rounded-lg p-3"></div>
+    <div class="mt-5 space-y-3">
+      <input id="pw" type="password" class="inp" placeholder="new password (8+ characters)" autocomplete="new-password" autofocus>
+      <input id="pw2" type="password" class="inp" placeholder="repeat it" autocomplete="new-password">
+      <button id="go" class="btn w-full py-3 text-sm">Reset + sign in</button>
+    </div>
+    <a href="/account" class="block text-center text-xs text-ink-400 mt-4 hover:text-pine-700">← back to sign in</a>
+  </div>
+</div>
+<script>
+const token = new URLSearchParams(location.search).get('token') || '';
+const err = m => { const e = document.getElementById('err'); e.textContent = m; e.classList.remove('hidden'); };
+if (!token) err('No reset token — request a fresh link from the sign-in page.');
+document.getElementById('go').onclick = async () => {
+  const password = document.getElementById('pw').value;
+  if (password !== document.getElementById('pw2').value) return err('passwords don\'t match');
+  const r = await fetch('/api/auth/reset', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token, password }) }).then(r=>r.json());
+  if (r.error) return err(r.error);
+  location.href = '/account';
+};
+document.getElementById('pw2').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('go').click(); });
+</script>
+</body>
+</html>

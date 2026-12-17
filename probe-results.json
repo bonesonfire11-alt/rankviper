@@ -10,7 +10,7 @@
   "Sitejabber": {
     "name": "Sitejabber",
     "domain": "sitejabber.com",
-    "probedAt": "2026-12-17T08:45:33.812Z",
+    "probedAt": "2026-12-17T18:08:15.595Z",
     "httpStatus": 200,
     "landedHost": "www.smartcustomer.com",
     "status": "redirected",
@@ -5385,10 +5385,65 @@
   },
   "BetaList": {
     "name": "BetaList",
-    "domain": "betalist.co",
-    "probedAt": "2026-12-17T08:52:32.395Z",
-    "status": "dead",
-    "note": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.betalist.co/\nCall log:\n\u001b[2m  - navigating to \"https://www.betalist."
+    "domain": "betalist.com",
+    "probedAt": "2026-12-17T18:08:28.698Z",
+    "httpStatus": 200,
+    "landedHost": "betalist.com",
+    "submitUrl": "https://betalist.com/submit",
+    "submitLinkText": "Submit Startup",
+    "finalUrl": "https://betalist.com/submissions/new",
+    "forms": [
+      {
+        "action": "https://betalist.com/submissions",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "submission[startup_attributes][website_url] | submission_startup_attributes_website_url | https://yourstartup.com | Webs",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | email | you@yourstartup.com | Your email",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "submission[startup_attributes][website_url] | submission_startup_attributes_website_url | https://yourstartup.com | Webs",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | email | you@yourstartup.com | Your email",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": true,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "email"
+    ],
+    "fieldCount": 4,
+    "hasPassword": false
   },
   "StartupRanking": {
     "name": "StartupRanking",
@@ -6116,12 +6171,40 @@
   },
   "BetaPage": {
     "name": "BetaPage",
-    "domain": "betapage.co",
-    "probedAt": "2026-12-17T11:17:34.344Z",
+    "domain": "pitchwall.co",
+    "probedAt": "2026-12-17T18:07:30.697Z",
     "httpStatus": 200,
     "landedHost": "pitchwall.co",
-    "status": "redirected",
-    "note": "lands on pitchwall.co"
+    "submitUrl": "https://pitchwall.co/submit",
+    "submitLinkText": "Submit Product",
+    "finalUrl": "https://pitchwall.co/submit",
+    "forms": [],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "v-0-1-1 | Enter your email",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$99",
+        "$49"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 1,
+    "hasPassword": false
   },
   "VentureRadar": {
     "name": "VentureRadar",
@@ -7305,7 +7388,7 @@
   "Appvizer": {
     "name": "Appvizer",
     "domain": "appvizer.com",
-    "probedAt": "2026-12-17T11:02:19.405Z",
+    "probedAt": "2026-12-17T18:09:44.427Z",
     "status": "dead",
     "note": "page.goto: Navigation to \"https://www.appvizer.com/\" is interrupted by another navigation to \"chrome-error://chromewebda"
   },
@@ -8185,7 +8268,7 @@
   "CompareCamp": {
     "name": "CompareCamp",
     "domain": "comparecamp.com",
-    "probedAt": "2026-12-17T11:02:29.449Z",
+    "probedAt": "2026-12-17T17:55:18.741Z",
     "httpStatus": 200,
     "landedHost": "comparecamp.com",
     "status": "no-submit-link"
@@ -8193,7 +8276,7 @@
   "SaaSworthy": {
     "name": "SaaSworthy",
     "domain": "saasworthy.com",
-    "probedAt": "2026-12-17T11:02:38.194Z",
+    "probedAt": "2026-12-17T17:55:30.493Z",
     "httpStatus": 200,
     "landedHost": "www.saasworthy.com",
     "status": "no-submit-link"
@@ -8558,7 +8641,7 @@
   "UpCity": {
     "name": "UpCity",
     "domain": "upcity.com",
-    "probedAt": "2026-12-17T08:56:54.961Z",
+    "probedAt": "2026-12-17T18:14:05.692Z",
     "status": "dead",
     "note": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.upcity.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.upcity.com"
   },
@@ -10688,7 +10771,7 @@
   "Easy With AI": {
     "name": "Easy With AI",
     "domain": "easywithai.com",
-    "probedAt": "2026-12-17T11:02:45.642Z",
+    "probedAt": "2026-12-17T17:55:37.699Z",
     "httpStatus": 200,
     "landedHost": "easywithai.com",
     "submitUrl": "https://easywithai.com/submit-tool/",
@@ -11492,7 +11575,7 @@
   "AgentLocker": {
     "name": "AgentLocker",
     "domain": "agentlocker.ai",
-    "probedAt": "2026-12-17T11:02:51.754Z",
+    "probedAt": "2026-12-17T17:55:46.562Z",
     "httpStatus": 200,
     "landedHost": "agentlocker.ai",
     "submitUrl": "https://agentlocker.ai/submit-your-tool",
@@ -13039,7 +13122,7 @@
   "AI Stack": {
     "name": "AI Stack",
     "domain": "aistack.io",
-    "probedAt": "2026-12-17T11:02:59.424Z",
+    "probedAt": "2026-12-17T17:55:54.102Z",
     "httpStatus": 200,
     "landedHost": "aistack.io",
     "status": "no-submit-link"
@@ -13415,7 +13498,7 @@
   "CouponBirds": {
     "name": "CouponBirds",
     "domain": "couponbirds.com",
-    "probedAt": "2026-12-17T11:03:04.275Z",
+    "probedAt": "2026-12-17T17:55:58.462Z",
     "httpStatus": 403,
     "landedHost": "www.couponbirds.com",
     "status": "no-submit-link"
@@ -13423,7 +13506,7 @@
   "CouponFollow": {
     "name": "CouponFollow",
     "domain": "couponfollow.com",
-    "probedAt": "2026-12-17T11:03:07.294Z",
+    "probedAt": "2026-12-17T17:56:01.395Z",
     "httpStatus": 200,
     "landedHost": "couponfollow.com",
     "status": "no-submit-link"
@@ -13458,7 +13541,7 @@
   "Dealhack": {
     "name": "Dealhack",
     "domain": "dealhack.com",
-    "probedAt": "2026-12-17T11:03:12.933Z",
+    "probedAt": "2026-12-17T17:56:07.211Z",
     "httpStatus": 200,
     "landedHost": "dealhack.com",
     "status": "no-submit-link"
@@ -13466,7 +13549,7 @@
   "Goodshop": {
     "name": "Goodshop",
     "domain": "goodshop.com",
-    "probedAt": "2026-12-17T11:03:17.289Z",
+    "probedAt": "2026-12-17T17:56:10.890Z",
     "httpStatus": 403,
     "landedHost": "www.goodshop.com",
     "status": "botwall"
@@ -13474,7 +13557,7 @@
   "Giving Assistant": {
     "name": "Giving Assistant",
     "domain": "givingassistant.org",
-    "probedAt": "2026-12-17T11:03:18.895Z",
+    "probedAt": "2026-12-17T17:56:12.663Z",
     "httpStatus": 200,
     "landedHost": "givingassistant.org",
     "status": "no-submit-link"
@@ -13667,7 +13750,7 @@
   "Savings.com": {
     "name": "Savings.com",
     "domain": "savings.com",
-    "probedAt": "2026-12-17T11:03:30.111Z",
+    "probedAt": "2026-12-17T17:56:38.734Z",
     "httpStatus": 403,
     "landedHost": "www.savings.com",
     "status": "botwall"
@@ -13750,7 +13833,7 @@
   "LinkCentre": {
     "name": "LinkCentre",
     "domain": "linkcentre.com",
-    "probedAt": "2026-12-17T11:03:32.629Z",
+    "probedAt": "2026-12-17T17:56:41.298Z",
     "httpStatus": 200,
     "landedHost": "www.linkcentre.com",
     "submitUrl": "https://www.linkcentre.com/addurl/",
@@ -14615,7 +14698,7 @@
   "Sonic Run": {
     "name": "Sonic Run",
     "domain": "sonicrun.com",
-    "probedAt": "2026-12-17T11:03:38.200Z",
+    "probedAt": "2026-12-17T17:56:47.381Z",
     "httpStatus": 200,
     "landedHost": "www.sonicrun.com",
     "status": "no-submit-link"
@@ -14623,7 +14706,7 @@
   "Entireweb": {
     "name": "Entireweb",
     "domain": "entireweb.com",
-    "probedAt": "2026-12-17T11:03:50.446Z",
+    "probedAt": "2026-12-17T17:56:59.854Z",
     "httpStatus": 403,
     "landedHost": "entireweb.com",
     "status": "botwall"
@@ -14781,7 +14864,7 @@
   "Submission4U": {
     "name": "Submission4U",
     "domain": "submission4u.com",
-    "probedAt": "2026-12-17T11:03:51.654Z",
+    "probedAt": "2026-12-17T17:57:01.114Z",
     "httpStatus": 522,
     "landedHost": "submission4u.com",
     "status": "no-submit-link"
@@ -16223,7 +16306,7 @@
   "BOTW": {
     "name": "BOTW",
     "domain": "botw.org",
-    "probedAt": "2026-12-17T11:07:52.917Z",
+    "probedAt": "2026-12-17T18:01:02.722Z",
     "httpStatus": 403,
     "landedHost": "botw.org",
     "status": "botwall"
@@ -16447,10 +16530,430 @@
   },
   "Alive Directory": {
     "name": "Alive Directory",
-    "domain": "alivedirectory.net",
-    "probedAt": "2026-12-17T09:09:23.845Z",
-    "status": "dead",
-    "note": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.alivedirectory.net/\nCall log:\n\u001b[2m  - navigating to \"https://www.al"
+    "domain": "alivedirectory.com",
+    "probedAt": "2026-12-17T18:14:37.676Z",
+    "httpStatus": 200,
+    "landedHost": "www.alivedirectory.com",
+    "submitUrl": "https://www.alivedirectory.com/submit.php",
+    "submitLinkText": "",
+    "finalUrl": "https://www.alivedirectory.com/submit.php",
+    "forms": [
+      {
+        "action": "https://www.alivedirectory.com/index.php",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "search",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://www.alivedirectory.com/submit.php",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "LINK_TYPE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "TITLE | TITLE",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "URL | URL",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_TITLE[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_URL[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_TITLE[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_URL[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_TITLE[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_URL[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_TITLE[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_URL[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_TITLE[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "ADD_LINK_URL[]",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "DESCRIPTION_limit | Description:\n(Limit:)",
+            "required": false
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "DESCRIPTION | DESCRIPTION",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "OWNER_NAME | OWNER_NAME",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "OWNER_EMAIL | OWNER_EMAIL",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "OWNER_NEWSLETTER_ALLOW",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "FACEBOOK | FACEBOOK",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "TWITTER | TWITTER",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "GOOGLE_PLUS | GOOGLE_PLUS",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "LINKEDIN | LINKEDIN",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "PINTEREST | PINTEREST",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "COUPON",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "AGREERULES | AGREERULES",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "search",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "LINK_TYPE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "TITLE | TITLE",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "URL | URL",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_TITLE[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_URL[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_TITLE[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_URL[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_TITLE[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_URL[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_TITLE[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_URL[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_TITLE[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "ADD_LINK_URL[]",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "DESCRIPTION_limit | Description:\n(Limit:)",
+        "required": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "DESCRIPTION | DESCRIPTION",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "OWNER_NAME | OWNER_NAME",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "OWNER_EMAIL | OWNER_EMAIL",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "OWNER_NEWSLETTER_ALLOW",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "FACEBOOK | FACEBOOK",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "TWITTER | TWITTER",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "GOOGLE_PLUS | GOOGLE_PLUS",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "LINKEDIN | LINKEDIN",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$99",
+        "$74",
+        "$299",
+        "$224",
+        "$69"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 63,
+    "hasPassword": false
   },
   "Directory Critic": {
     "name": "Directory Critic",
@@ -16795,7 +17298,7 @@
   "Yell": {
     "name": "Yell",
     "domain": "yell.com",
-    "probedAt": "2026-12-17T11:07:53.943Z",
+    "probedAt": "2026-12-17T18:01:03.823Z",
     "httpStatus": 403,
     "landedHost": "yell.com",
     "status": "botwall"
@@ -16803,7 +17306,7 @@
   "Thomson Local": {
     "name": "Thomson Local",
     "domain": "thomsonlocal.com",
-    "probedAt": "2026-12-17T11:07:54.936Z",
+    "probedAt": "2026-12-17T18:01:05.010Z",
     "httpStatus": 403,
     "landedHost": "www.thomsonlocal.com",
     "status": "botwall"
@@ -16811,7 +17314,7 @@
   "Scoot": {
     "name": "Scoot",
     "domain": "scoot.co.uk",
-    "probedAt": "2026-12-17T09:49:51.562Z",
+    "probedAt": "2026-12-17T18:11:51.689Z",
     "status": "dead",
     "note": "page.goto: net::ERR_CONNECTION_REFUSED at https://www.scoot.co.uk/\nCall log:\n\u001b[2m  - navigating to \"https://www.scoot.co"
   },
@@ -17101,7 +17604,7 @@
   "Cylex UK": {
     "name": "Cylex UK",
     "domain": "cylex-uk.co.uk",
-    "probedAt": "2026-12-17T11:07:57.316Z",
+    "probedAt": "2026-12-17T18:01:07.471Z",
     "httpStatus": 403,
     "landedHost": "cylex-uk.co.uk",
     "status": "botwall"
@@ -17502,7 +18005,7 @@
   "Britaine": {
     "name": "Britaine",
     "domain": "britaine.co.uk",
-    "probedAt": "2026-12-17T11:07:58.533Z",
+    "probedAt": "2026-12-17T18:01:08.608Z",
     "httpStatus": 403,
     "landedHost": "britaine.co.uk",
     "status": "botwall"
@@ -17702,7 +18205,7 @@
   "BusinessMagnet": {
     "name": "BusinessMagnet",
     "domain": "businessmagnet.co.uk",
-    "probedAt": "2026-12-17T11:08:00.163Z",
+    "probedAt": "2026-12-17T18:01:10.467Z",
     "httpStatus": 403,
     "landedHost": "businessmagnet.co.uk",
     "status": "botwall"
@@ -17710,7 +18213,7 @@
   "FindOpen UK": {
     "name": "FindOpen UK",
     "domain": "find-open.co.uk",
-    "probedAt": "2026-12-17T11:08:01.349Z",
+    "probedAt": "2026-12-17T18:01:11.696Z",
     "httpStatus": 403,
     "landedHost": "find-open.co.uk",
     "status": "botwall"
@@ -18020,7 +18523,7 @@
   "Cylex Canada": {
     "name": "Cylex Canada",
     "domain": "cylex-canada.ca",
-    "probedAt": "2026-12-17T11:08:02.551Z",
+    "probedAt": "2026-12-17T18:01:12.557Z",
     "httpStatus": 403,
     "landedHost": "cylex-canada.ca",
     "status": "botwall"
@@ -18085,7 +18588,7 @@
   "Ourbis": {
     "name": "Ourbis",
     "domain": "ourbis.ca",
-    "probedAt": "2026-12-17T11:08:03.718Z",
+    "probedAt": "2026-12-17T18:01:13.582Z",
     "httpStatus": 200,
     "landedHost": "ourbis.ca",
     "status": "no-submit-link"
@@ -18093,37 +18596,36 @@
   "iBegin": {
     "name": "iBegin",
     "domain": "ibegin.com",
-    "probedAt": "2026-12-17T11:08:28.830Z",
-    "httpStatus": 200,
-    "landedHost": "www.ibegin.com",
-    "submitUrl": "https://www.ibegin.com/business-center/submit/",
-    "submitLinkText": "Submit Business",
-    "finalUrl": "https://www.ibegin.com/business-center/submit/",
-    "status": "botwall-at-submit"
+    "probedAt": "2026-12-17T18:01:59.025Z",
+    "status": "dead",
+    "note": "page.goto: Timeout 25000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://www.ibegin.com/\", waiting until \"domconten"
   },
   "Yellow Pages AU": {
     "name": "Yellow Pages AU",
     "domain": "yellowpages.com.au",
-    "probedAt": "2026-12-17T11:08:33.288Z",
+    "probedAt": "2026-12-17T18:02:49.780Z",
     "httpStatus": 200,
     "landedHost": "www.yellowpages.com.au",
     "submitUrl": "https://www.yellowpages.com.au/register",
     "submitLinkText": "Sign Up",
-    "finalUrl": "https://www.yellowpages.com.au/register",
+    "finalUrl": "https://accounts.yellowpages.com/oauth/authorize?client_id=dbd6ae79-f2d2-4a80-8c1f-bde65f49a949&app_id=WEB&response_type=code&vrid=f0329d3b-b906-436d-9c39-974178ede976&style=ypau&register=true&source=ypu_register",
     "status": "botwall-at-submit"
   },
   "True Local": {
     "name": "True Local",
     "domain": "truelocal.com.au",
-    "probedAt": "2026-12-17T11:08:37.422Z",
-    "httpStatus": 403,
+    "probedAt": "2026-12-17T18:02:56.206Z",
+    "httpStatus": 200,
     "landedHost": "www.truelocal.com.au",
-    "status": "botwall"
+    "submitUrl": "https://www.truelocal.com.au/register",
+    "submitLinkText": "Sign Up",
+    "finalUrl": "https://accounts.yellowpages.com/oauth/authorize?client_id=0efe74e2-a060-460e-8d0c-8b0a9954d2ca&app_id=WEB&response_type=code&vrid=154a2d3e-94e8-4a94-9ecb-f7721ef2a6af&style=tlau&register=true&source=ypu_register",
+    "status": "botwall-at-submit"
   },
   "Local Search AU": {
     "name": "Local Search AU",
     "domain": "localsearch.com.au",
-    "probedAt": "2026-12-17T11:08:39.605Z",
+    "probedAt": "2026-12-17T18:03:01.414Z",
     "httpStatus": 202,
     "landedHost": "www.localsearch.com.au",
     "status": "no-submit-link"
@@ -18131,7 +18633,7 @@
   "StartLocal": {
     "name": "StartLocal",
     "domain": "startlocal.com.au",
-    "probedAt": "2026-12-17T11:08:53.073Z",
+    "probedAt": "2026-12-17T18:03:10.130Z",
     "httpStatus": 200,
     "landedHost": "www.startlocal.com.au",
     "submitUrl": "https://www.startlocal.com.au/add_business.html",
@@ -18452,7 +18954,7 @@
   "dLook": {
     "name": "dLook",
     "domain": "dlook.com.au",
-    "probedAt": "2026-12-17T11:08:57.312Z",
+    "probedAt": "2026-12-17T18:03:15.170Z",
     "httpStatus": 403,
     "landedHost": "dlook.com.au",
     "status": "botwall"
@@ -20523,7 +21025,7 @@
   "Das Örtliche": {
     "name": "Das Örtliche",
     "domain": "dasoertliche.de",
-    "probedAt": "2026-12-17T11:09:28.332Z",
+    "probedAt": "2026-12-17T18:03:16.324Z",
     "httpStatus": 200,
     "landedHost": "www.dasoertliche.de",
     "status": "no-submit-link"
@@ -20531,7 +21033,7 @@
   "11880.com": {
     "name": "11880.com",
     "domain": "11880.com",
-    "probedAt": "2026-12-17T11:09:40.222Z",
+    "probedAt": "2026-12-17T18:03:28.684Z",
     "httpStatus": 403,
     "landedHost": "11880.com",
     "status": "no-submit-link"
@@ -20675,7 +21177,7 @@
   "Cylex DE": {
     "name": "Cylex DE",
     "domain": "cylex.de",
-    "probedAt": "2026-12-17T11:09:45.358Z",
+    "probedAt": "2026-12-17T18:03:32.980Z",
     "httpStatus": 403,
     "landedHost": "cylex.de",
     "status": "botwall"
@@ -20683,7 +21185,7 @@
   "Hotfrog DE": {
     "name": "Hotfrog DE",
     "domain": "hotfrog.de",
-    "probedAt": "2026-12-17T11:09:46.753Z",
+    "probedAt": "2026-12-17T18:03:34.448Z",
     "httpStatus": 200,
     "landedHost": "www.hotfrog.de",
     "status": "no-submit-link"
@@ -20691,7 +21193,7 @@
   "WLW (Wer liefert was)": {
     "name": "WLW (Wer liefert was)",
     "domain": "wlw.de",
-    "probedAt": "2026-12-17T11:09:56.085Z",
+    "probedAt": "2026-12-17T18:03:44.505Z",
     "httpStatus": 202,
     "landedHost": "www.wlw.de",
     "status": "no-submit-link"
@@ -20699,7 +21201,7 @@
   "PagesJaunes": {
     "name": "PagesJaunes",
     "domain": "pagesjaunes.fr",
-    "probedAt": "2026-12-17T11:10:04.470Z",
+    "probedAt": "2026-12-17T18:03:53.314Z",
     "httpStatus": 200,
     "landedHost": "www.pagesjaunes.fr",
     "status": "no-submit-link"
@@ -20707,7 +21209,7 @@
   "Societe.com": {
     "name": "Societe.com",
     "domain": "societe.com",
-    "probedAt": "2026-12-17T11:10:09.950Z",
+    "probedAt": "2026-12-17T18:03:58.433Z",
     "httpStatus": 200,
     "landedHost": "www.societe.com",
     "status": "no-submit-link"
@@ -20715,7 +21217,7 @@
   "Hoodspot": {
     "name": "Hoodspot",
     "domain": "annuaire.petitesaffiches.fr",
-    "probedAt": "2026-12-17T11:10:19.138Z",
+    "probedAt": "2026-12-17T18:04:07.305Z",
     "httpStatus": 200,
     "landedHost": "annuaire.petitesaffiches.fr",
     "status": "no-submit-link"
@@ -20723,7 +21225,7 @@
   "Cylex FR": {
     "name": "Cylex FR",
     "domain": "www.cylex-locale.fr",
-    "probedAt": "2026-12-17T11:10:47.196Z",
+    "probedAt": "2026-12-17T18:04:34.185Z",
     "httpStatus": 403,
     "landedHost": "www.cylex-locale.fr",
     "status": "botwall"
@@ -20815,7 +21317,7 @@
   "EZlocal": {
     "name": "EZlocal",
     "domain": "ezlocal.com",
-    "probedAt": "2026-12-17T11:10:48.593Z",
+    "probedAt": "2026-12-17T18:04:35.257Z",
     "httpStatus": 403,
     "landedHost": "ezlocal.com",
     "status": "botwall"
@@ -20823,8 +21325,8 @@
   "USCity": {
     "name": "USCity",
     "domain": "uscity.net",
-    "probedAt": "2026-12-17T11:10:50.307Z",
-    "httpStatus": 403,
+    "probedAt": "2026-12-17T18:04:37.293Z",
+    "httpStatus": 200,
     "landedHost": "uscity.net",
     "submitUrl": "https://uscity.net/for-business#add",
     "submitLinkText": "Add a business",
@@ -20922,7 +21424,7 @@
   "ZipLocal": {
     "name": "ZipLocal",
     "domain": "ziplocal.com",
-    "probedAt": "2026-12-17T11:10:59.252Z",
+    "probedAt": "2026-12-17T18:04:44.040Z",
     "httpStatus": 200,
     "landedHost": "ziplocal.com",
     "status": "no-submit-link"
@@ -21441,7 +21943,7 @@
   "Hubbiz": {
     "name": "Hubbiz",
     "domain": "hub.biz",
-    "probedAt": "2026-12-17T11:11:12.818Z",
+    "probedAt": "2026-12-17T18:04:58.253Z",
     "httpStatus": 403,
     "landedHost": "hub.biz",
     "status": "botwall"
@@ -21518,7 +22020,7 @@
   "JudysBook": {
     "name": "JudysBook",
     "domain": "judysbook.com",
-    "probedAt": "2026-12-17T11:11:14.015Z",
+    "probedAt": "2026-12-17T18:04:59.293Z",
     "httpStatus": 403,
     "landedHost": "judysbook.com",
     "status": "no-submit-link"
@@ -21578,7 +22080,7 @@
   "GetFave": {
     "name": "GetFave",
     "domain": "getfave.com",
-    "probedAt": "2026-12-17T11:11:23.557Z",
+    "probedAt": "2026-12-17T18:05:08.305Z",
     "httpStatus": 200,
     "landedHost": "getfave.com",
     "status": "no-submit-link"
@@ -21586,7 +22088,7 @@
   "MagicYellow": {
     "name": "MagicYellow",
     "domain": "magicyellow.com",
-    "probedAt": "2026-12-17T11:11:31.884Z",
+    "probedAt": "2026-12-17T18:05:12.798Z",
     "httpStatus": 200,
     "landedHost": "magicyellow.com",
     "status": "no-submit-link"
@@ -21594,7 +22096,7 @@
   "Europages": {
     "name": "Europages",
     "domain": "europages.com",
-    "probedAt": "2026-12-17T11:11:43.361Z",
+    "probedAt": "2026-12-17T18:05:30.298Z",
     "httpStatus": 202,
     "landedHost": "www.europages.com",
     "status": "no-submit-link"
@@ -21865,7 +22367,7 @@
   "EC21": {
     "name": "EC21",
     "domain": "ec21.com",
-    "probedAt": "2026-12-17T11:11:59.672Z",
+    "probedAt": "2026-12-17T18:05:37.604Z",
     "httpStatus": 403,
     "landedHost": "ec21.com",
     "status": "botwall"
@@ -21880,7 +22382,7 @@
   "ExportHub": {
     "name": "ExportHub",
     "domain": "exporthub.com",
-    "probedAt": "2026-12-17T11:12:10.022Z",
+    "probedAt": "2026-12-17T18:05:38.667Z",
     "httpStatus": 403,
     "landedHost": "exporthub.com",
     "status": "botwall"
@@ -22033,7 +22535,7 @@
   "TradeFord": {
     "name": "TradeFord",
     "domain": "tradeford.com",
-    "probedAt": "2026-12-17T11:12:16.589Z",
+    "probedAt": "2026-12-17T18:05:40.282Z",
     "httpStatus": 403,
     "landedHost": "tradeford.com",
     "status": "botwall"
@@ -22041,7 +22543,7 @@
   "Bizbilla": {
     "name": "Bizbilla",
     "domain": "bizbilla.com",
-    "probedAt": "2026-12-17T11:12:18.169Z",
+    "probedAt": "2026-12-17T18:05:42.640Z",
     "httpStatus": 200,
     "landedHost": "bizbilla.com",
     "status": "no-submit-link"
@@ -22082,7 +22584,7 @@
   "IndustryNet": {
     "name": "IndustryNet",
     "domain": "industrynet.com",
-    "probedAt": "2026-12-17T11:12:31.501Z",
+    "probedAt": "2026-12-17T18:05:47.110Z",
     "httpStatus": 403,
     "landedHost": "industrynet.com",
     "status": "botwall"
@@ -22137,17 +22639,16 @@
   },
   "Applegate": {
     "name": "Applegate",
-    "domain": "applegate.co.uk",
-    "probedAt": "2026-12-17T11:12:42.766Z",
+    "domain": "www.businessmagnet.co.uk",
+    "probedAt": "2026-12-17T18:05:48.236Z",
     "httpStatus": 403,
     "landedHost": "www.businessmagnet.co.uk",
-    "status": "redirected",
-    "note": "lands on www.businessmagnet.co.uk"
+    "status": "botwall"
   },
   "B2B Index": {
     "name": "B2B Index",
     "domain": "b2bindex.co.uk",
-    "probedAt": "2026-12-17T11:12:45.518Z",
+    "probedAt": "2026-12-17T18:05:49.355Z",
     "httpStatus": 200,
     "landedHost": "multi-science.co.uk",
     "status": "redirected",
@@ -22258,7 +22759,7 @@
   "GoWork": {
     "name": "GoWork",
     "domain": "gowork.com",
-    "probedAt": "2026-12-17T11:12:56.558Z",
+    "probedAt": "2026-12-17T18:05:54.498Z",
     "httpStatus": 403,
     "landedHost": "gowork.com",
     "status": "botwall"
@@ -22266,7 +22767,7 @@
   "Feefo": {
     "name": "Feefo",
     "domain": "feefo.com",
-    "probedAt": "2026-12-17T11:12:57.744Z",
+    "probedAt": "2026-12-17T18:05:55.755Z",
     "httpStatus": 200,
     "landedHost": "business.feefo.com",
     "status": "no-submit-link"
@@ -22274,7 +22775,7 @@
   "Opendi US": {
     "name": "Opendi US",
     "domain": "opendi.us",
-    "probedAt": "2026-12-17T11:13:41.136Z",
+    "probedAt": "2026-12-17T18:06:20.553Z",
     "httpStatus": 403,
     "landedHost": "www.opendi.us",
     "status": "botwall"
@@ -22282,7 +22783,7 @@
   "Infobel": {
     "name": "Infobel",
     "domain": "infobel.com",
-    "probedAt": "2026-12-17T11:13:42.328Z",
+    "probedAt": "2026-12-17T18:06:21.823Z",
     "httpStatus": 200,
     "landedHost": "www.infobel.com",
     "status": "no-submit-link"
@@ -22475,7 +22976,7 @@
   "Akama": {
     "name": "Akama",
     "domain": "akama.com",
-    "probedAt": "2026-12-17T11:14:37.684Z",
+    "probedAt": "2026-12-17T18:06:30.816Z",
     "httpStatus": 403,
     "landedHost": "akama.com",
     "status": "botwall"
@@ -22483,7 +22984,7 @@
   "GoLocal247": {
     "name": "GoLocal247",
     "domain": "golocal247.com",
-    "probedAt": "2026-12-17T11:14:39.383Z",
+    "probedAt": "2026-12-17T18:06:32.608Z",
     "httpStatus": 404,
     "landedHost": "golocal247.com",
     "status": "no-submit-link"
@@ -22629,7 +23130,7 @@
   "Thumbtack": {
     "name": "Thumbtack",
     "domain": "thumbtack.com",
-    "probedAt": "2026-12-17T11:15:53.450Z",
+    "probedAt": "2026-12-17T18:06:37.164Z",
     "httpStatus": 202,
     "landedHost": "thumbtack.com",
     "status": "no-submit-link"
@@ -22637,7 +23138,7 @@
   "Angi": {
     "name": "Angi",
     "domain": "angi.com",
-    "probedAt": "2026-12-17T11:16:14.586Z",
+    "probedAt": "2026-12-17T18:06:55.620Z",
     "httpStatus": 403,
     "landedHost": "www.angi.com",
     "status": "botwall"
@@ -22990,7 +23491,7 @@
   "Opendi CA": {
     "name": "Opendi CA",
     "domain": "opendi.ca",
-    "probedAt": "2026-12-17T11:16:33.976Z",
+    "probedAt": "2026-12-17T18:06:56.778Z",
     "httpStatus": 403,
     "landedHost": "www.opendi.ca",
     "status": "botwall"
@@ -22998,7 +23499,7 @@
   "Opendi UK": {
     "name": "Opendi UK",
     "domain": "opendi.co.uk",
-    "probedAt": "2026-12-17T11:16:35.796Z",
+    "probedAt": "2026-12-17T18:06:58.778Z",
     "httpStatus": 403,
     "landedHost": "www.opendi.co.uk",
     "status": "botwall"
@@ -23337,17 +23838,16 @@
   },
   "Opendi DE": {
     "name": "Opendi DE",
-    "domain": "opendi.de",
-    "probedAt": "2026-12-17T11:17:01.815Z",
+    "domain": "www.stadtbranchenbuch.com",
+    "probedAt": "2026-12-17T18:06:59.995Z",
     "httpStatus": 403,
     "landedHost": "www.stadtbranchenbuch.com",
-    "status": "redirected",
-    "note": "lands on www.stadtbranchenbuch.com"
+    "status": "botwall"
   },
   "Das Telefonbuch": {
     "name": "Das Telefonbuch",
     "domain": "dastelefonbuch.de",
-    "probedAt": "2026-12-17T11:17:04.379Z",
+    "probedAt": "2026-12-17T18:07:01.298Z",
     "httpStatus": 200,
     "landedHost": "www.dastelefonbuch.de",
     "status": "no-submit-link"
@@ -23682,7 +24182,7 @@
   "Marktplatz Mittelstand": {
     "name": "Marktplatz Mittelstand",
     "domain": "marktplatz-mittelstand.de",
-    "probedAt": "2026-12-17T11:17:17.323Z",
+    "probedAt": "2026-12-17T18:07:11.180Z",
     "httpStatus": 200,
     "landedHost": "www.marktplatz-mittelstand.de",
     "status": "no-submit-link"
@@ -23690,7 +24190,7 @@
   "Manageo": {
     "name": "Manageo",
     "domain": "manageo.fr",
-    "probedAt": "2026-12-17T11:17:25.416Z",
+    "probedAt": "2026-12-17T18:07:21.224Z",
     "httpStatus": 200,
     "landedHost": "www.manageo.fr",
     "status": "no-submit-link"
@@ -23698,7 +24198,7 @@
   "Opendi FR": {
     "name": "Opendi FR",
     "domain": "opendi.fr",
-    "probedAt": "2026-12-17T11:17:32.362Z",
+    "probedAt": "2026-12-17T18:07:26.746Z",
     "httpStatus": 403,
     "landedHost": "www.opendi.fr",
     "status": "botwall"
@@ -23908,7 +24408,7 @@
   "Startup88": {
     "name": "Startup88",
     "domain": "startup88.com",
-    "probedAt": "2026-12-17T11:17:54.319Z",
+    "probedAt": "2026-12-17T18:07:37.362Z",
     "httpStatus": 200,
     "landedHost": "startup88.com",
     "status": "no-submit-link"
@@ -23916,7 +24416,7 @@
   "AppFutura": {
     "name": "AppFutura",
     "domain": "appfutura.com",
-    "probedAt": "2026-12-17T11:18:08.795Z",
+    "probedAt": "2026-12-17T18:07:49.404Z",
     "httpStatus": 200,
     "landedHost": "appfutura.com",
     "status": "no-submit-link"
@@ -23960,18 +24460,69 @@
   "Foursquare for Business": {
     "name": "Foursquare for Business",
     "domain": "foursquare.com",
-    "probedAt": "2026-12-17T11:18:24.575Z",
+    "probedAt": "2026-12-17T18:07:57.342Z",
     "httpStatus": 200,
     "landedHost": "foursquare.com",
     "submitUrl": "https://foursquare.com/developers/signup/?utm_source=websitelocation&&utm_campaign=website&utm_medium=organic",
     "submitLinkText": "Developer console",
-    "status": "error",
-    "note": "page.$$: Execution context was destroyed, most likely because of a navigation"
+    "finalUrl": "https://auth.studio.foursquare.com/u/login/identifier?state=hKFo2SBzZnNpdVJ0NlBSWmZsT3NtbUo3UFZNUmUtUmZ0SVRoQqFur3VuaXZlcnNhbC1sb2dpbqN0aWTZIFZyQW1ENWhMR1Joa1BOMktBOGlXNm9OYjRKR1pVXzQwo2NpZNkgZFZ5NzFrNkV4ejd6Y3BJUnBRaEJoWGZTTjRvY2dqRkU",
+    "forms": [
+      {
+        "action": "ref: <Node>",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "username | username | Email address *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "",
+            "required": false
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "username | username | Email address *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "username"
+    ],
+    "fieldCount": 4,
+    "hasPassword": true
   },
   "Glassdoor": {
     "name": "Glassdoor",
     "domain": "glassdoor.com",
-    "probedAt": "2026-12-17T11:18:33.229Z",
+    "probedAt": "2026-12-17T18:08:06.121Z",
     "httpStatus": 200,
     "landedHost": "www.glassdoor.co.in",
     "status": "redirected",
@@ -23980,9 +24531,1845 @@
   "Indeed Company Pages": {
     "name": "Indeed Company Pages",
     "domain": "indeed.com",
-    "probedAt": "2026-12-17T11:18:36.840Z",
+    "probedAt": "2026-12-17T18:08:09.138Z",
     "httpStatus": 403,
     "landedHost": "indeed.com",
     "status": "no-submit-link"
+  },
+  "ProductReview": {
+    "name": "ProductReview",
+    "domain": "productreview.com.au",
+    "probedAt": "2026-12-17T18:08:19.583Z",
+    "httpStatus": 403,
+    "landedHost": "www.productreview.com.au",
+    "status": "botwall"
+  },
+  "MouthShut": {
+    "name": "MouthShut",
+    "domain": "mouthshut.com",
+    "probedAt": "2026-12-17T18:08:21.094Z",
+    "httpStatus": 200,
+    "landedHost": "www.mouthshut.com",
+    "submitUrl": "https://www.mouthshut.com/list-your-business",
+    "submitLinkText": "Add your product or business",
+    "finalUrl": "https://www.mouthshut.com/list-your-business",
+    "forms": [],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "Search | Search MouthShut",
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "Language | Language\nEnglish (India)",
+        "required": false,
+        "options": [
+          "English (India)"
+        ]
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "Country | Country\nIndia",
+        "required": false,
+        "options": [
+          "India"
+        ]
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 3,
+    "hasPassword": false
+  },
+  "ReviewCentre": {
+    "name": "ReviewCentre",
+    "domain": "reviewcentre.com",
+    "probedAt": "2026-12-17T18:08:27.010Z",
+    "status": "dead",
+    "note": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.reviewcentre.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.revi"
+  },
+  "Microlaunch": {
+    "name": "Microlaunch",
+    "domain": "microlaunch.net",
+    "probedAt": "2026-12-17T18:08:35.387Z",
+    "httpStatus": 200,
+    "landedHost": "microlaunch.net",
+    "submitUrl": "https://microlaunch.net/submit",
+    "submitLinkText": "(path /submit)",
+    "finalUrl": "https://microlaunch.net/premium#pricing",
+    "forms": [],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": ":r3: | Search for Popular Products..",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$149",
+        "$39",
+        "$49",
+        "$79",
+        "$99"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 1,
+    "hasPassword": false
+  },
+  "StartupLift": {
+    "name": "StartupLift",
+    "domain": "startuplift.com",
+    "probedAt": "2026-12-17T18:08:45.152Z",
+    "httpStatus": 200,
+    "landedHost": "sedo.com",
+    "status": "redirected",
+    "note": "lands on sedo.com"
+  },
+  "StartupNation": {
+    "name": "StartupNation",
+    "domain": "startupnation.com",
+    "probedAt": "2026-12-17T18:08:52.934Z",
+    "httpStatus": 200,
+    "landedHost": "startupnation.com",
+    "submitUrl": "https://startupnation.com/https://startupnation.com/newsletter-signup",
+    "submitLinkText": "Sign Up",
+    "finalUrl": "https://startupnation.com/404-not-found/",
+    "forms": [
+      {
+        "action": "https://startupnation.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | search-input | Enter your search topic1",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://startupnation.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | Enter your search topic",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | search-input | Enter your search topic1",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | Enter your search topic",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "g-recaptcha-response | g-recaptcha-response-100000",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": true,
+      "paywall": false
+    },
+    "status": "ok-captcha",
+    "requiredInfo": [
+      "s"
+    ],
+    "fieldCount": 5,
+    "hasPassword": false
+  },
+  "Toolpilot": {
+    "name": "Toolpilot",
+    "domain": "toolpilot.ai",
+    "probedAt": "2026-12-17T18:08:58.731Z",
+    "httpStatus": 200,
+    "landedHost": "www.toolpilot.ai",
+    "submitUrl": "https://www.toolpilot.ai/pages/advertise-with-us",
+    "submitLinkText": "Advertise With Us",
+    "finalUrl": "https://www.toolpilot.ai/pages/advertise-with-us",
+    "forms": [
+      {
+        "action": "https://www.toolpilot.ai/contact#contact_form",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "contact[email] | NewsletterForm--sections--19586122711318__footer | Email | xxx@xxx.xxx | Email | Email",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://www.toolpilot.ai/search",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "q | side-panel-search-input | Search for anything | Search",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "contact[email] | NewsletterForm--sections--19586122711318__footer | Email | xxx@xxx.xxx | Email | Email",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "q | side-panel-search-input | Search for anything | Search",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$199",
+        "$199",
+        "$299",
+        "$39",
+        "$199"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "contact[email]"
+    ],
+    "fieldCount": 4,
+    "hasPassword": false
+  },
+  "AIxploria": {
+    "name": "AIxploria",
+    "domain": "aixploria.com",
+    "probedAt": "2026-12-17T18:09:06.314Z",
+    "httpStatus": 200,
+    "landedHost": "www.aixploria.com",
+    "submitUrl": "https://www.aixploria.com/en/add-ai/",
+    "submitLinkText": "Submit an AI",
+    "finalUrl": "https://www.aixploria.com/en/featured-on-aixploria/#submit",
+    "forms": [],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-functional-optin | Functional",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-preferences-optin | Preferences",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-statistics-optin | Statistics",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-marketing-optin | Marketing",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-functional-optout | Functional",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-preferences-optout | Preferences",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-statistics-optout | Statistics",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "cmplz-marketing-optout | Marketing",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$99",
+        "$299",
+        "$499"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 8,
+    "hasPassword": false
+  },
+  "SERP AI": {
+    "name": "SERP AI",
+    "domain": "serp.ai",
+    "probedAt": "2026-12-17T18:09:13.243Z",
+    "httpStatus": 200,
+    "landedHost": "serp.ai",
+    "submitUrl": "https://serp.ai/submit/",
+    "submitLinkText": "Submit Yours",
+    "finalUrl": "https://serp.ai/submit/",
+    "forms": [
+      {
+        "action": "https://serp.ai/submit/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "q | Search products, categories, and descriptions... | Search",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://serp.ai/submit/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "name | Example Product | Name | Name *",
+            "required": true
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "category | Category | Category *\nChoose a category\nAdult\nCourse Platform Downloaders\nFansite Downloaders\nGIF Downloaders",
+            "required": true,
+            "options": [
+              "Choose a category",
+              "Adult",
+              "Course Platform Downloaders",
+              "Fansite Downloaders",
+              "GIF Downloaders",
+              "Image Downloaders",
+              "Livestream Downloaders",
+              "Movies & TV Downloaders",
+              "Product Launch Websites",
+              "Social Media Downloaders",
+              "Video Downloaders"
+            ]
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "website | https://example.com | Website URL | Website URL *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "logoUrl | https://example.com/logo.png | Logo URL | Logo URL *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "videoUrl | https://www.youtube.com/watch?v=... | Video URL | Video URL",
+            "required": false
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "description | One sentence describing what this listing covers. | Short Description | Short Description *",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "content | Markdown supported. Describe what makes this listing valuable. | Full Description | Full Description *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "faqs.0.question | Question | FAQ question",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "faqs.0.answer | Answer | FAQ answer",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "resourceLinks.0.label | Label | Resource link label",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "resourceLinks.0.url | https://example.com/docs | Resource link URL",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "q | Search products, categories, and descriptions... | Search",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "name | Example Product | Name | Name *",
+        "required": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "category | Category | Category *\nChoose a category\nAdult\nCourse Platform Downloaders\nFansite Downloaders\nGIF Downloaders",
+        "required": true,
+        "options": [
+          "Choose a category",
+          "Adult",
+          "Course Platform Downloaders",
+          "Fansite Downloaders",
+          "GIF Downloaders",
+          "Image Downloaders",
+          "Livestream Downloaders",
+          "Movies & TV Downloaders",
+          "Product Launch Websites",
+          "Social Media Downloaders",
+          "Video Downloaders"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "website | https://example.com | Website URL | Website URL *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "logoUrl | https://example.com/logo.png | Logo URL | Logo URL *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "videoUrl | https://www.youtube.com/watch?v=... | Video URL | Video URL",
+        "required": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "description | One sentence describing what this listing covers. | Short Description | Short Description *",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "content | Markdown supported. Describe what makes this listing valuable. | Full Description | Full Description *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "faqs.0.question | Question | FAQ question",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "faqs.0.answer | Answer | FAQ answer",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "resourceLinks.0.label | Label | Resource link label",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "resourceLinks.0.url | https://example.com/docs | Resource link URL",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "name",
+      "category",
+      "website",
+      "logoUrl",
+      "description",
+      "content"
+    ],
+    "fieldCount": 24,
+    "hasPassword": false
+  },
+  "AI Tools Directory": {
+    "name": "AI Tools Directory",
+    "domain": "aitoolsdirectory.com",
+    "probedAt": "2026-12-17T18:09:20.214Z",
+    "httpStatus": 200,
+    "landedHost": "aitoolsdirectory.com",
+    "submitUrl": "https://aitoolsdirectory.com/submit-tool",
+    "submitLinkText": "Submit Tool",
+    "finalUrl": "https://aitoolsdirectory.com/submit-tool",
+    "forms": [
+      {
+        "action": "https://aitoolsdirectory.com/#filters",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "search | header-directory-search-compact | Search AI tools… | Search AI tools",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "search | header-directory-search-compact | Search AI tools… | Search AI tools",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 2,
+    "hasPassword": false
+  },
+  "GPT3 Demo": {
+    "name": "GPT3 Demo",
+    "domain": "gpt3demo.com",
+    "probedAt": "2026-12-17T18:09:25.904Z",
+    "httpStatus": 200,
+    "landedHost": "gpt3demo.com",
+    "submitUrl": "https://gpt3demo.com/partner/request",
+    "submitLinkText": "Do you want to get listed here?\nLet us know!\n\nPartner up",
+    "finalUrl": "https://gpt3demo.com/partner/request",
+    "forms": [
+      {
+        "action": "https://gpt3demo.com/partner/request",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "website_url | website_url | Website URL",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "listingName | listingName | e.g., Slack | Name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "listingWebsite | listingWebsite | https://www.slack.com | Website",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "listingDescription | listingDescription | Description",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "react-select-listingCategory-input",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "file",
+            "sig": "",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "listingPrivacyPolicy | listingPrivacyPolicy | https://www.slack.com/privacy | Privacy policy",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "listingTerms | listingTerms | https://www.slack.com/terms | Terms URL",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "companyName | companyName | e.g., Slack | Name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "companyWebsite | companyWebsite | https://www.slack.com | Website",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "contactEmail | contactEmail | hello@email.com | Email address",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "contactFirstName | contactFirstName | John | First name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "contactLastName | contactLastName | Doe | Last name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "agreeWithTerms | agreeWithTerms | I agree with the Terms & Conditions",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "agreeWithPrivacyPolicy | agreeWithPrivacyPolicy | I agree with the Privacy Policy",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "website_url | website_url | Website URL",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "listingName | listingName | e.g., Slack | Name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "listingWebsite | listingWebsite | https://www.slack.com | Website",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "listingDescription | listingDescription | Description",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "react-select-listingCategory-input",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "sig": "",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "listingPrivacyPolicy | listingPrivacyPolicy | https://www.slack.com/privacy | Privacy policy",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "listingTerms | listingTerms | https://www.slack.com/terms | Terms URL",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "companyName | companyName | e.g., Slack | Name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "companyWebsite | companyWebsite | https://www.slack.com | Website",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "contactEmail | contactEmail | hello@email.com | Email address",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "contactFirstName | contactFirstName | John | First name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "contactLastName | contactLastName | Doe | Last name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "agreeWithTerms | agreeWithTerms | I agree with the Terms & Conditions",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "agreeWithPrivacyPolicy | agreeWithPrivacyPolicy | I agree with the Privacy Policy",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "listingName",
+      "listingWebsite",
+      "listingDescription",
+      "listingPrivacyPolicy",
+      "listingTerms",
+      "companyName",
+      "companyWebsite",
+      "contactEmail",
+      "contactFirstName",
+      "contactLastName"
+    ],
+    "fieldCount": 30,
+    "hasPassword": false
+  },
+  "AI Tool Gide": {
+    "name": "AI Tool Gide",
+    "domain": "aitoolsguide.co",
+    "probedAt": "2026-12-17T18:09:38.973Z",
+    "httpStatus": 200,
+    "landedHost": "aitoolsguide.co",
+    "submitUrl": "https://aitoolsguide.co/submit",
+    "submitLinkText": "(path /submit)",
+    "finalUrl": "https://aitoolsguide.co/submit",
+    "forms": [
+      {
+        "action": "https://www.hostinger.com/domain-name-results",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "domain | domainInput | Type a domain you want | Domain name",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "domain | domainInput | Type a domain you want | Domain name",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 2,
+    "hasPassword": false
+  },
+  "Drafter AI Tools": {
+    "name": "Drafter AI Tools",
+    "domain": "tools.drafter.ai",
+    "probedAt": "2026-12-17T18:09:42.753Z",
+    "status": "dead",
+    "note": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.tools.drafter.ai/\nCall log:\n\u001b[2m  - navigating to \"https://www.tool"
+  },
+  "TechnologyAdvice": {
+    "name": "TechnologyAdvice",
+    "domain": "technologyadvice.com",
+    "probedAt": "2026-12-17T18:09:48.473Z",
+    "httpStatus": 200,
+    "landedHost": "technologyadvice.com",
+    "submitUrl": "https://solutions.technologyadvice.com/list-your-product/",
+    "submitLinkText": "List Your Product",
+    "finalUrl": "https://solutions.technologyadvice.com/list-your-product/",
+    "forms": [
+      {
+        "action": "https://solutions.technologyadvice.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | wp-block-search__input-1 | Search | Search",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://solutions.technologyadvice.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | wp-block-search__input-3 | Search for a marketing topic or category",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | wp-block-search__input-1 | Search | Search",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | wp-block-search__input-3 | Search for a marketing topic or category",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$0",
+        "$100"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "s"
+    ],
+    "fieldCount": 4,
+    "hasPassword": false
+  },
+  "Nextdoor": {
+    "name": "Nextdoor",
+    "domain": "nextdoor.com",
+    "probedAt": "2026-12-17T18:09:55.497Z",
+    "httpStatus": 200,
+    "landedHost": "nextdoor.com",
+    "submitUrl": "https://nextdoor.com/business",
+    "submitLinkText": "(path /business)",
+    "finalUrl": "https://nextdoor.com/create-business",
+    "forms": [],
+    "looseFields": [],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [],
+    "fieldCount": 0,
+    "hasPassword": false
+  },
+  "Here WeGo": {
+    "name": "Here WeGo",
+    "domain": "wego.here.com",
+    "probedAt": "2026-12-17T18:10:23.205Z",
+    "httpStatus": 200,
+    "landedHost": "wego.here.com",
+    "status": "no-submit-link"
+  },
+  "Cylex": {
+    "name": "Cylex",
+    "domain": "cylex.com",
+    "probedAt": "2026-12-17T18:10:36.251Z",
+    "httpStatus": 200,
+    "landedHost": "www.atom.com",
+    "status": "redirected",
+    "note": "lands on www.atom.com"
+  },
+  "InsiderPages": {
+    "name": "InsiderPages",
+    "domain": "insiderpages.com",
+    "probedAt": "2026-12-17T18:10:44.552Z",
+    "httpStatus": 200,
+    "landedHost": "www.insiderpages.com",
+    "status": "no-submit-link"
+  },
+  "FindUsLocal": {
+    "name": "FindUsLocal",
+    "domain": "finduslocal.com",
+    "probedAt": "2026-12-17T18:11:01.738Z",
+    "status": "dead",
+    "note": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.finduslocal.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.fi"
+  },
+  "ExpressUpdate": {
+    "name": "ExpressUpdate",
+    "domain": "expressupdate.com",
+    "probedAt": "2026-12-17T18:11:45.403Z",
+    "httpStatus": 200,
+    "landedHost": "local-listings.data-axle.com",
+    "status": "redirected",
+    "note": "lands on local-listings.data-axle.com"
+  },
+  "Canadopedia": {
+    "name": "Canadopedia",
+    "domain": "canadopedia.com",
+    "probedAt": "2026-12-17T18:12:01.296Z",
+    "status": "dead",
+    "note": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://www.canadopedia.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.ca"
+  },
+  "Local.com.au": {
+    "name": "Local.com.au",
+    "domain": "local.com.au",
+    "probedAt": "2026-12-17T18:12:46.032Z",
+    "httpStatus": 403,
+    "landedHost": "www.airtasker.com",
+    "status": "redirected",
+    "note": "lands on www.airtasker.com"
+  },
+  "Gelbe Seiten": {
+    "name": "Gelbe Seiten",
+    "domain": "gelbeseiten.de",
+    "probedAt": "2026-12-17T18:12:47.905Z",
+    "httpStatus": 200,
+    "landedHost": "www.gelbeseiten.de",
+    "submitUrl": "https://www.gelbeseiten.de/submit",
+    "submitLinkText": "(path /submit)",
+    "finalUrl": "https://www.gelbeseiten.de/suche/submit/bundesweit",
+    "forms": [
+      {
+        "action": "https://www.gelbeseiten.de/suche",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "WAS | what_search | Was | Was",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "WO | where_search | Wo | Wo",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://www.gelbeseiten.de/ajaxsuche",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "sortierung | pille_relevanz",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "mod-Header__menu-container__showMobileMenu | mod-Header__menu-container",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "WAS | what_search | Was | Was",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "WO | where_search | Wo | Wo",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "sortierung | pille_relevanz",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "gs-footer-menu-1 | Dialog & Hilfe",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "gs-footer-menu-2 | Über Gelbe Seiten",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "gs-footer-menu-3 | Unsere Partner",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "gs-footer-menu-4 | Zu finden auf",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 11,
+    "hasPassword": false
+  },
+  "De Telefoongids": {
+    "name": "De Telefoongids",
+    "domain": "detelefoongids.nl",
+    "probedAt": "2026-12-17T18:13:19.867Z",
+    "httpStatus": 403,
+    "landedHost": "detelefoongids.nl",
+    "status": "no-submit-link"
+  },
+  "Páginas Amarillas": {
+    "name": "Páginas Amarillas",
+    "domain": "paginasamarillas.es",
+    "probedAt": "2026-12-17T18:13:43.845Z",
+    "httpStatus": 403,
+    "landedHost": "paginasamarillas.es",
+    "status": "no-submit-link"
+  },
+  "PagineGialle": {
+    "name": "PagineGialle",
+    "domain": "paginegialle.it",
+    "probedAt": "2026-12-17T18:13:58.301Z",
+    "httpStatus": 403,
+    "landedHost": "www.paginegialle.it",
+    "status": "no-submit-link"
+  },
+  "JoeAnt": {
+    "name": "JoeAnt",
+    "domain": "joeant.com",
+    "probedAt": "2026-12-17T18:14:28.729Z",
+    "httpStatus": 200,
+    "landedHost": "www.joeant.com",
+    "submitUrl": "https://www.joeant.com/DIR/add_URL/25000",
+    "submitLinkText": "Add URL",
+    "finalUrl": "https://www.joeant.com/DIR/add_URL/25000",
+    "forms": [
+      {
+        "action": "https://www.joeant.com/DIR/search.php",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "keywords | ja-hq | Search the directory… | Search the directory",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://www.joeant.com/DIR/analyze.php",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "url | ja-url | Enter your site URL | Your website address *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "agree | I agree to the Terms of Service.",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "confirm | Leave this field empty",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "keywords | ja-hq | Search the directory… | Search the directory",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "url | ja-url | Enter your site URL | Your website address *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "agree | I agree to the Terms of Service.",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "confirm | Leave this field empty",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$39",
+        "$39"
+      ],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "keywords",
+      "url",
+      "agree"
+    ],
+    "fieldCount": 8,
+    "hasPassword": false
+  },
+  "Feedspot": {
+    "name": "Feedspot",
+    "domain": "feedspot.com",
+    "probedAt": "2026-12-17T18:14:45.471Z",
+    "httpStatus": 200,
+    "landedHost": "www.feedspot.com",
+    "status": "no-submit-link"
+  },
+  "Blogarama": {
+    "name": "Blogarama",
+    "domain": "blogarama.com",
+    "probedAt": "2026-12-17T18:14:52.632Z",
+    "httpStatus": 200,
+    "landedHost": "www.blogarama.com",
+    "submitUrl": "https://www.blogarama.com/add-a-site/",
+    "submitLinkText": "Submit Your Blog",
+    "finalUrl": "https://app.blogarama.com/members/login",
+    "forms": [
+      {
+        "action": "https://app.blogarama.com/members/login",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "email | email | example@gmail.com | Please enter you username | Email",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "password | password | ****** | Please enter your password | Password | Password",
+            "required": true
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "email | email | example@gmail.com | Please enter you username | Email",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "password | password | ****** | Please enter your password | Password | Password",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "email",
+      "password"
+    ],
+    "fieldCount": 4,
+    "hasPassword": true
+  },
+  "AllTop": {
+    "name": "AllTop",
+    "domain": "alltop.com",
+    "probedAt": "2026-12-17T18:14:59.649Z",
+    "httpStatus": 200,
+    "landedHost": "www.alltop.com",
+    "submitUrl": "https://www.alltop.com/signup",
+    "submitLinkText": "(path /signup)",
+    "finalUrl": "https://www.alltop.com/signup",
+    "forms": [
+      {
+        "action": "https://www.alltop.com/signup",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "you@example.com",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "Choose a password (8+ chars)",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "Confirm password",
+            "required": true
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "you@example.com",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "Choose a password (8+ chars)",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "Confirm password",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "you@example.com",
+      "Choose a password (8+ chars)",
+      "Confirm password"
+    ],
+    "fieldCount": 6,
+    "hasPassword": true
+  },
+  "Podchaser": {
+    "name": "Podchaser",
+    "domain": "podchaser.com",
+    "probedAt": "2026-12-17T18:15:17.336Z",
+    "httpStatus": 200,
+    "landedHost": "www.podchaser.com",
+    "submitUrl": "https://www.podchaser.com/#",
+    "submitLinkText": "Register",
+    "finalUrl": "https://www.podchaser.com/#",
+    "forms": [
+      {
+        "action": "https://www.podchaser.com/#",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "query",
+            "required": true
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "type",
+            "required": false,
+            "options": [
+              "podcasts",
+              "episodes",
+              "creators",
+              "lists"
+            ]
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "query",
+        "required": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "type",
+        "required": false,
+        "options": [
+          "podcasts",
+          "episodes",
+          "creators",
+          "lists"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "downshift-0-input | Search podcasts, credits, & more... | Search podcasts, credits, & more...",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "Search podcasts, credits, & more... | Search podcasts, credits, & more...",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "downshift-1-input | Search podcasts, credits, & more... | Search podcasts, credits, & more...",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "Search all of Podchaser | Search",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "ot-group-id-C0003 | ot-group-id-C0003 |  Functional Cookies",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "ot-group-id-C0002 | ot-group-id-C0002 |  Performance Cookies",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "ot-group-id-C0004 | ot-group-id-C0004 |  Targeting Cookies",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "vendor-search-handler | vendor-search-handler | Search… | Cookie list search",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "select-all-hosts-groups-handler | checkbox label",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "select-all-vendor-groups-handler | checkbox label",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "select-all-vendor-leg-handler | checkbox label",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "chkbox-id | checkbox label",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "query"
+    ],
+    "fieldCount": 16,
+    "hasPassword": false
+  },
+  "ShopMania": {
+    "name": "ShopMania",
+    "domain": "shopmania.com",
+    "probedAt": "2026-12-17T18:15:53.029Z",
+    "httpStatus": 200,
+    "landedHost": "www.shopmania.com",
+    "submitUrl": "https://www.shopmania.com/signup?_RETURN=https%3A%2F%2Fwww.shopmania.com%2F",
+    "submitLinkText": "My account",
+    "finalUrl": "https://www.shopmania.com/signup?_RETURN=https%3A%2F%2Fwww.shopmania.com%2F",
+    "forms": [
+      {
+        "action": "https://www.shopmania.com/signup?_RETURN=https%3A%2F%2Fwww.shopmania.com%2F",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "profile_name | profile_name | Name | Name | Name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "profile_login_ident | profile_login_ident | Email address | Email address | Email address",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "profile_login_password | profile_login_password | Password | Password | Password",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "confirm_terms | confirm_terms | I agree to Terms and conditions. | I agree to Terms and conditions.",
+            "required": true
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "profile_name | profile_name | Name | Name | Name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "profile_login_ident | profile_login_ident | Email address | Email address | Email address",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "profile_login_password | profile_login_password | Password | Password | Password",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "confirm_terms | confirm_terms | I agree to Terms and conditions. | I agree to Terms and conditions.",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "profile_name",
+      "profile_login_ident",
+      "profile_login_password",
+      "confirm_terms"
+    ],
+    "fieldCount": 8,
+    "hasPassword": true
+  },
+  "eComNames": {
+    "name": "eComNames",
+    "domain": "ecomnames.com",
+    "probedAt": "2026-12-17T18:15:59.687Z",
+    "httpStatus": 200,
+    "landedHost": "www.atom.com",
+    "status": "redirected",
+    "note": "lands on www.atom.com"
+  },
+  "AngelList Recruit": {
+    "name": "AngelList Recruit",
+    "domain": "angel.co",
+    "probedAt": "2026-12-17T18:16:02.880Z",
+    "httpStatus": 404,
+    "landedHost": "angel.co",
+    "status": "no-submit-link"
+  },
+  "Indie Hackers": {
+    "name": "Indie Hackers",
+    "domain": "indiehackers.com",
+    "probedAt": "2026-12-17T18:16:11.348Z",
+    "httpStatus": 200,
+    "landedHost": "www.indiehackers.com",
+    "submitUrl": "https://www.indiehackers.com/new-post",
+    "submitLinkText": "Submit a Post to Indie Hackers",
+    "finalUrl": "https://www.indiehackers.com/sign-in?next=%2Fnew-post",
+    "forms": [
+      {
+        "action": "https://www.indiehackers.com/sign-in?next=%2Fnew-post",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | email | you@example.com | Email",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "password | password | Your password | Password",
+            "required": true
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | email | you@example.com | Email",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "password | password | Your password | Password",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "email",
+      "password"
+    ],
+    "fieldCount": 4,
+    "hasPassword": true
+  },
+  "Hacker News Launch": {
+    "name": "Hacker News Launch",
+    "domain": "news.ycombinator.com",
+    "probedAt": "2026-12-17T18:16:16.873Z",
+    "httpStatus": 200,
+    "landedHost": "news.ycombinator.com",
+    "submitUrl": "https://news.ycombinator.com/submit",
+    "submitLinkText": "submit",
+    "finalUrl": "https://news.ycombinator.com/submit",
+    "forms": [
+      {
+        "action": "https://news.ycombinator.com/submit",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "acct | username:",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "pw | password:",
+            "required": false
+          }
+        ],
+        "hasPassword": true
+      },
+      {
+        "action": "https://news.ycombinator.com/submit",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "acct | username:",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "pw | password:",
+            "required": false
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "acct | username:",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "pw | password:",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "acct | username:",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "pw | password:",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 8,
+    "hasPassword": true
   }
 }
