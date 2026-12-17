@@ -6,3 +6,4 @@ content/
 api.log
 worker.log
 start-services.bat
+.tmp/
