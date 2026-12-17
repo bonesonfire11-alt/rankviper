@@ -9,6 +9,7 @@ import { findSubmitLink } from './discover.mjs';
 import { fillForm, submitForm, detectCaptcha, detectBotWall, dismissOverlays, detectPaywall, preferFreeOptions, maybeSwitchToRegister } from './fill.mjs';
 import { solveCaptcha, solverConfigured } from './captcha.mjs';
 import { agentRepair } from './agent.mjs';
+import { findOtpCode, inboxConfigured } from './inbox.mjs';
 
 const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under review|check your (e-?mail|inbox)|approval|has been (added|submitted|received)|complete/i;
 const REVIEW_RE = /under review|pending (review|approval|moderation)|awaiting (approval|moderation|review)|in (the )?queue|moderation|will be (reviewed|published|approved)/i;
@@ -34,6 +35,41 @@ async function shot(page, runDir, name, dirName) {
 
 async function pageText(page) {
   return page.evaluate(() => document.body?.innerText?.slice(0, 8000) || '').catch(() => '');
+}
+
+// If the page shows an empty "enter the code we emailed you" input, poll the
+// signup inbox for a fresh numeric code, fill it, and click submit.
+// Returns the code used, or null when there's no OTP step.
+async function handleOtp(page, creds) {
+  if (!inboxConfigured()) return null;
+  const otpEl = await page.evaluateHandle(() => {
+    for (const el of document.querySelectorAll('input:not([type=hidden])')) {
+      if (!el.offsetParent || el.value) continue;
+      const sig = [el.name, el.id, el.placeholder, el.getAttribute('aria-label'),
+                   el.closest('label')?.innerText].filter(Boolean).join(' ').toLowerCase();
+      if (/\b(code|otp|verification|verif|token|pin)\b/.test(sig) && !/e-?mail/.test(sig)) return el;
+    }
+    // also: a short numeric-only input on a page mentioning "code"
+    const txt = (document.body?.innerText || '').toLowerCase();
+    if (!/code|verification/.test(txt)) return null;
+    for (const el of document.querySelectorAll('input[inputmode=numeric], input[maxlength="4"], input[maxlength="5"], input[maxlength="6"], input[maxlength="8"]')) {
+      if (el.offsetParent && !el.value) return el;
+    }
+    return null;
+  });
+  const el = otpEl?.asElement?.();
+  if (!el) return null;
+  // give the mail a moment to land, then poll up to ~40s
+  for (let i = 0; i < 4; i++) {
+    const mail = await findOtpCode(creds.signupEmail, { minutes: 15 }).catch(() => null);
+    if (mail?.code) {
+      await el.fill(mail.code).catch(() => {});
+      const btn = await submitForm(page);
+      return btn ? `${mail.code} via ${btn}` : mail.code;
+    }
+    await page.waitForTimeout(10000);
+  }
+  return null;
 }
 
 export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
@@ -118,6 +154,17 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
         page.waitForTimeout(4000),
       ]);
       await dismissOverlays(page);
+      // OTP step: directory emailed a verification code → read the inbox,
+      // extract it, fill, and continue the flow like a human would.
+      const otpHandled = await handleOtp(page, creds).catch(() => null);
+      if (otpHandled) {
+        entry.otpHandled = true;
+        await Promise.race([
+          page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => null),
+          page.waitForTimeout(4000),
+        ]);
+        await dismissOverlays(page);
+      }
       const text = await pageText(page);
       // stop when the page acknowledges the submission or an error appears
       if (newMatches(originalText, text, EMAIL_RE) || newMatches(originalText, text, SUCCESS_RE)) break;

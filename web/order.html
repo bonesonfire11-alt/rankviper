@@ -192,7 +192,7 @@ async function tick() {
     <tr class="border-b border-stone-100 hover:bg-cream-50 transition-colors">
       <td class="py-2.5 px-5 font-medium">${s.dir_name}<div class="text-[11px] text-ink-400 font-normal">${s.domain||''}</div></td>
       <td class="pr-3"><span class="pill ${PILL[s.status]||'bg-stone-100'}">${lbl(s.status)}</span>${s.dofollow?'<span class="pill bg-teal-100 text-teal-800 ml-1">dofollow</span>':''}</td>
-      <td class="pr-3 text-xs text-ink-500 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}</td>
+      <td class="pr-3 text-xs text-ink-500 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
       <td class="pr-5">${s.shot_path ? `<a href="/${s.shot_path}" target="_blank"><img src="/${s.shot_path}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
     </tr>`).join('');
   if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);

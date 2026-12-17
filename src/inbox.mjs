@@ -61,6 +61,36 @@ export async function findConfirmationLinks(toAddr, { days = 2, mailbox = 'INBOX
   return found;
 }
 
+// Some directories email a numeric OTP/verification code instead of a link.
+// Scan recent mail TO `toAddr`, return the newest plausible code.
+const OTP_CTX_RE = /(code|verification|verify|otp|pin|confirm|activation)/i;
+export async function findOtpCode(toAddr, { minutes = 15, mailbox = 'INBOX' } = {}) {
+  if (!inboxConfigured()) return null;
+  const client = await connect();
+  let found = null;
+  try {
+    const lock = await client.getMailboxLock(mailbox);
+    try {
+      const since = new Date(Date.now() - minutes * 60e3);
+      for await (const msg of client.fetch({ seen: false, since }, { envelope: true, source: true })) {
+        const to = (msg.envelope.to || []).map(a => a.address?.toLowerCase());
+        const target = toAddr.toLowerCase();
+        const [local, domain] = target.split('@');
+        const toList = to.join(',');
+        const hit = to.some(a => a === target) ||
+          (toList.includes(`@${domain}`) && toList.includes(local.split('+')[0]));
+        if (!hit) continue;
+        const text = (msg.envelope.subject || '') + ' ' + msg.source.toString().slice(0, 6000);
+        if (!OTP_CTX_RE.test(text)) continue;
+        // 4-8 digit codes — take the one closest to "code"-ish context
+        const codes = [...text.matchAll(/\b(\d{4,8})\b/g)].map(m => m[1]);
+        if (codes.length) found = { code: codes[0], subject: msg.envelope.subject, date: msg.envelope.date };
+      }
+    } finally { lock.release(); }
+  } finally { await client.logout().catch(() => {}); }
+  return found;
+}
+
 // Click the first plausible confirmation link via plain fetch (most
 // verification links are GET endpoints that confirm on load).
 export async function clickConfirmation(url) {

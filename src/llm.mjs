@@ -7,6 +7,37 @@ const OR_MODEL = process.env.LLM_MODEL || 'google/gemini-2.5-flash';
 const ANT_MODEL = process.env.LLM_MODEL || 'claude-haiku-4-5-20251001';
 const OAI_MODEL = process.env.LLM_MODEL || 'gpt-4o-mini';
 
+// If the primary model's account is out of credits / rate-limited, walk a
+// chain of free-tier models before giving up. LLM_FALLBACKS env overrides.
+const FALLBACKS = (process.env.LLM_FALLBACKS ||
+  'google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,z-ai/glm-5.3:free')
+  .split(',').map(s => s.trim()).filter(Boolean);
+
+async function orChat({ model, maxTokens, messages, timeoutMs = 45000 }) {
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+    body: JSON.stringify({ model, max_tokens: maxTokens, messages }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const j = await r.json().catch(() => null);
+  const content = j?.choices?.[0]?.message?.content;
+  if (content) return { content, model };
+  console.error(`[llm] ${model} →`, JSON.stringify(j?.error || j).slice(0, 140));
+  return null;
+}
+
+// try primary model, then each free fallback — first content wins
+async function orChatWithFallback(payload) {
+  const hit = await orChat({ ...payload, model: OR_MODEL }).catch(() => null);
+  if (hit) return hit;
+  for (const model of FALLBACKS) {
+    const alt = await orChat({ ...payload, model }).catch(() => null);
+    if (alt) return alt;
+  }
+  return null;
+}
+
 export function llmConfigured() {
   return !!(process.env.OPENROUTER_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
 }
@@ -14,17 +45,11 @@ export function llmConfigured() {
 // text completion. returns {provider, text} or null.
 export async function askText(prompt, { maxTokens = 700, system } = {}) {
   if (process.env.OPENROUTER_API_KEY) {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
-      body: JSON.stringify({
-        model: OR_MODEL,
-        max_tokens: maxTokens,
-        messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
-      }),
-      signal: AbortSignal.timeout(45000),
-    }).then(r => r.json()).catch(() => null);
-    return r?.choices?.[0]?.message?.content ? { provider: 'openrouter', text: r.choices[0].message.content } : null;
+    const hit = await orChatWithFallback({
+      maxTokens,
+      messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+    });
+    return hit ? { provider: 'openrouter', text: hit.content, model: hit.model } : null;
   }
   if (process.env.ANTHROPIC_API_KEY) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -60,19 +85,14 @@ export async function askText(prompt, { maxTokens = 700, system } = {}) {
 export async function askVision(prompt, pngBase64, { maxTokens = 900, system } = {}) {
   const dataUrl = `data:image/png;base64,${pngBase64}`;
   if (process.env.OPENROUTER_API_KEY) {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
-      body: JSON.stringify({
-        model: OR_MODEL, max_tokens: maxTokens,
-        messages: [
-          ...(system ? [{ role: 'system', content: system }] : []),
-          { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
-        ],
-      }),
-      signal: AbortSignal.timeout(60000),
-    }).then(r => r.json()).catch(() => null);
-    return r?.choices?.[0]?.message?.content || null;
+    const hit = await orChatWithFallback({
+      maxTokens, timeoutMs: 60000,
+      messages: [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
+      ],
+    });
+    return hit?.content || null;
   }
   if (process.env.ANTHROPIC_API_KEY) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {

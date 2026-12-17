@@ -34703,5 +34703,1377 @@
     "requiredInfo": [],
     "fieldCount": 0,
     "hasPassword": false
+  },
+  "Toolpasta": {
+    "name": "Toolpasta",
+    "domain": "toolpasta.com",
+    "probedAt": "2026-12-17T18:30:34.859Z",
+    "httpStatus": 200,
+    "landedHost": "robopost.app",
+    "status": "redirected",
+    "note": "lands on robopost.app"
+  },
+  "Toptools": {
+    "name": "Toptools",
+    "domain": "toptools.ai",
+    "probedAt": "2026-12-17T18:30:38.453Z",
+    "httpStatus": 200,
+    "landedHost": "toptools.ai",
+    "submitUrl": "https://toptools.ai/submit",
+    "submitLinkText": "(path /submit)",
+    "finalUrl": "https://toptools.ai/submit",
+    "forms": [],
+    "looseFields": [],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 0,
+    "hasPassword": false
+  },
+  "Toolshubai": {
+    "name": "Toolshubai",
+    "domain": "toolshubai.com",
+    "probedAt": "2026-12-17T18:30:43.396Z",
+    "httpStatus": 200,
+    "landedHost": "toolshubai.com",
+    "status": "no-submit-link"
+  },
+  "Thatsmy": {
+    "name": "Thatsmy",
+    "domain": "thatsmy.ai",
+    "probedAt": "2026-12-17T18:30:48.283Z",
+    "httpStatus": 200,
+    "landedHost": "thatsmy.ai",
+    "submitUrl": "https://thatsmy.ai/submit-tool",
+    "submitLinkText": "Submit Tool",
+    "finalUrl": "https://thatsmy.ai/submit-tool",
+    "forms": [
+      {
+        "action": "https://thatsmy.ai/submit-tool",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | authEmail | you@example.com | Email address | Email address",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "password | authPassword | Enter your password | Password | Password",
+            "required": true
+          }
+        ],
+        "hasPassword": true
+      },
+      {
+        "action": "https://thatsmy.ai/submit-tool",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "toolName | toolName | e.g., ChatGPT, Midjourney | Tool Name * | Tool Name *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "websiteUrl | websiteUrl | https://yourtool.com | Website URL * | Website URL *",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "shortDescription | shortDescription | Describe what your tool does in 2-3 sentences... | Short Description * | Short Des",
+            "required": true
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "toolCategory | toolCategory | Category * | Category *",
+            "required": true,
+            "options": [
+              "Select a category",
+              "Chatbots & Assistants",
+              "Text & Writing Tools",
+              "Image Generation & Editing",
+              "Video Creation & Editing",
+              "Audio & Voice Tools",
+              "Code Assistants",
+              "Productivity Tools",
+              "AI Agents",
+              "SEO & Marketing",
+              "Data & Analytics",
+              "Other"
+            ]
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "useCase | useCase | Primary Use Case * | Primary Use Case *",
+            "required": true,
+            "options": [
+              "Select a use case",
+              "For Students",
+              "For Developers",
+              "For Marketers",
+              "For Designers",
+              "For Writers",
+              "For Business",
+              "For Content Creators",
+              "For Researchers",
+              "General Purpose"
+            ]
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "listingPlan | Free\n$0\nBasic listing with SEO backlink",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "listingPlan | POPULAR\nPremium\n$49.99\nPremium placement + social promotion",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "listingPlan | Priority\n$99.99\nFeatured page + dedicated support",
+            "required": false
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "pricingModel | pricingModel | Tool Pricing Model * | Tool Pricing Model *",
+            "required": true,
+            "options": [
+              "Select your tool's pricing",
+              "Free",
+              "Freemium",
+              "Paid",
+              "Subscription",
+              "Lifetime Deal",
+              "Open Source",
+              "Free Trial",
+              "Contact for Pricing"
+            ]
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "contactEmail | contactEmail | you@company.com | Contact Email * | Contact Email *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "file",
+            "sig": "logoUpload | logoUpload | Tool Logo",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | authEmail | you@example.com | Email address | Email address",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "password | authPassword | Enter your password | Password | Password",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 🎓Student",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 💻Developer",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 🎨Designer",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 🚀Founder / Startup",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 📈Marketer",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 🎬Content Creator",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 🔬Researcher",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | 💼Business User",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "userType | ✨Other",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "toolName | toolName | e.g., ChatGPT, Midjourney | Tool Name * | Tool Name *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "websiteUrl | websiteUrl | https://yourtool.com | Website URL * | Website URL *",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "shortDescription | shortDescription | Describe what your tool does in 2-3 sentences... | Short Description * | Short Des",
+        "required": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "toolCategory | toolCategory | Category * | Category *",
+        "required": true,
+        "options": [
+          "Select a category",
+          "Chatbots & Assistants",
+          "Text & Writing Tools",
+          "Image Generation & Editing",
+          "Video Creation & Editing",
+          "Audio & Voice Tools",
+          "Code Assistants",
+          "Productivity Tools",
+          "AI Agents",
+          "SEO & Marketing",
+          "Data & Analytics",
+          "Other"
+        ]
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "useCase | useCase | Primary Use Case * | Primary Use Case *",
+        "required": true,
+        "options": [
+          "Select a use case",
+          "For Students",
+          "For Developers",
+          "For Marketers",
+          "For Designers",
+          "For Writers",
+          "For Business",
+          "For Content Creators",
+          "For Researchers",
+          "General Purpose"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "listingPlan | Free\n$0\nBasic listing with SEO backlink",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "listingPlan | POPULAR\nPremium\n$49.99\nPremium placement + social promotion",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "listingPlan | Priority\n$99.99\nFeatured page + dedicated support",
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "pricingModel | pricingModel | Tool Pricing Model * | Tool Pricing Model *",
+        "required": true,
+        "options": [
+          "Select your tool's pricing",
+          "Free",
+          "Freemium",
+          "Paid",
+          "Subscription",
+          "Lifetime Deal",
+          "Open Source",
+          "Free Trial",
+          "Contact for Pricing"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "contactEmail | contactEmail | you@company.com | Contact Email * | Contact Email *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "sig": "logoUpload | logoUpload | Tool Logo",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$49",
+        "$99",
+        "$0",
+        "$49",
+        "$99"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "email",
+      "password",
+      "toolName",
+      "websiteUrl",
+      "shortDescription",
+      "toolCategory",
+      "useCase",
+      "pricingModel",
+      "contactEmail"
+    ],
+    "fieldCount": 35,
+    "hasPassword": true
+  },
+  "Thenextaitool": {
+    "name": "Thenextaitool",
+    "domain": "thenextaitool.com",
+    "probedAt": "2026-12-17T18:30:53.252Z",
+    "httpStatus": 200,
+    "landedHost": "nextaitool.com",
+    "status": "no-submit-link"
+  },
+  "Trustlist": {
+    "name": "Trustlist",
+    "domain": "trustlist.ai",
+    "probedAt": "2026-12-17T18:31:01.895Z",
+    "httpStatus": 404,
+    "landedHost": "trustlist.ai",
+    "status": "no-submit-link"
+  },
+  "Toolkitly": {
+    "name": "Toolkitly",
+    "domain": "toolkitly.com",
+    "probedAt": "2026-12-17T18:31:06.050Z",
+    "httpStatus": 200,
+    "landedHost": "www.toolkitly.com",
+    "submitUrl": "https://www.toolkitly.com/submit",
+    "submitLinkText": "Submit a Tool",
+    "finalUrl": "https://www.toolkitly.com/login",
+    "forms": [
+      {
+        "action": "https://www.toolkitly.com/login",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | loginEmail | you@company.com | Email address",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "password | loginPassword | •••••••• | Password",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "checkbox",
+            "sig": "remember | Remember me",
+            "required": false
+          }
+        ],
+        "hasPassword": true
+      },
+      {
+        "action": "https://www.toolkitly.com/subscribe",
+        "method": "post",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | you@company.com | Email address",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | loginEmail | you@company.com | Email address",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "password | loginPassword | •••••••• | Password",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "sig": "remember | Remember me",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | you@company.com | Email address",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$20",
+        "$19"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": true,
+      "paywall": false
+    },
+    "status": "ok-captcha",
+    "requiredInfo": [
+      "email",
+      "password"
+    ],
+    "fieldCount": 8,
+    "hasPassword": true
+  },
+  "Tooldirs": {
+    "name": "Tooldirs",
+    "domain": "tooldirs.com",
+    "probedAt": "2026-12-17T18:31:11.784Z",
+    "httpStatus": 200,
+    "landedHost": "tooldirs.com",
+    "submitUrl": "https://tooldirs.com/submit",
+    "submitLinkText": "Submit Your Tool",
+    "finalUrl": "https://tooldirs.com/submit",
+    "forms": [
+      {
+        "action": "https://tooldirs.com/submit",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "url | https://example.com",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "name | _R_4j9bsnqbsdb_-form-item | Your tool name | Tool Name *",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "tagline | _R_6j9bsnqbsdb_-form-item | A short and catchy tagline for your tool | Tagline *",
+            "required": false
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "description | _R_8j9bsnqbsdb_-form-item | Tell the story of your tool. What problem does it solve? What makes it unique?",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "file",
+            "sig": "logo-image-upload",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "file",
+            "sig": "logo-image-upload",
+            "required": false
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "",
+            "required": false,
+            "options": [
+              "Free",
+              "Freemium",
+              "Paid"
+            ]
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "discountCode | _R_kr9bsnqbsdb_-form-item | e.g., LAUNCH20 | Discount Code",
+            "required": false
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "sig": "",
+            "required": false,
+            "options": [
+              "2026",
+              "2025",
+              "2024",
+              "2023",
+              "2022",
+              "2021",
+              "2020",
+              "2019",
+              "2018",
+              "2017",
+              "2016",
+              "2015"
+            ]
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "youtubeUrl | _R_mr9bsnqbsdb_-form-item | https://youtube.com/watch?v=... | YouTube Demo Video",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "githubUrl | _R_16r9bsnqbsdb_-form-item | https://github.com/username/repo | GitHub Repository",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "founderTwitter | _R_or9bsnqbsdb_-form-item | https://x.com/username | Founder's Twitter",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "affiliateUrl | _R_18r9bsnqbsdb_-form-item | https://example.com/affiliate | Affiliate Program",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://tooldirs.com/submit",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "your@email.com",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "url | https://example.com",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "name | _R_4j9bsnqbsdb_-form-item | Your tool name | Tool Name *",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "tagline | _R_6j9bsnqbsdb_-form-item | A short and catchy tagline for your tool | Tagline *",
+        "required": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "description | _R_8j9bsnqbsdb_-form-item | Tell the story of your tool. What problem does it solve? What makes it unique?",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "sig": "logo-image-upload",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "sig": "logo-image-upload",
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "",
+        "required": false,
+        "options": [
+          "Free",
+          "Freemium",
+          "Paid"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "discountCode | _R_kr9bsnqbsdb_-form-item | e.g., LAUNCH20 | Discount Code",
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "sig": "",
+        "required": false,
+        "options": [
+          "2026",
+          "2025",
+          "2024",
+          "2023",
+          "2022",
+          "2021",
+          "2020",
+          "2019",
+          "2018",
+          "2017",
+          "2016",
+          "2015"
+        ]
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "youtubeUrl | _R_mr9bsnqbsdb_-form-item | https://youtube.com/watch?v=... | YouTube Demo Video",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "githubUrl | _R_16r9bsnqbsdb_-form-item | https://github.com/username/repo | GitHub Repository",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "founderTwitter | _R_or9bsnqbsdb_-form-item | https://x.com/username | Founder's Twitter",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "affiliateUrl | _R_18r9bsnqbsdb_-form-item | https://example.com/affiliate | Affiliate Program",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "your@email.com",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "your@email.com"
+    ],
+    "fieldCount": 28,
+    "hasPassword": false
+  },
+  "Uno": {
+    "name": "Uno",
+    "domain": "uno.directory",
+    "probedAt": "2026-12-17T18:31:19.097Z",
+    "httpStatus": 200,
+    "landedHost": "uno.directory",
+    "submitUrl": "https://uno.directory/submit",
+    "submitLinkText": "Submit Listing",
+    "finalUrl": "https://uno.directory/auth/signin",
+    "forms": [
+      {
+        "action": "https://uno.directory/auth/signin",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | email | name@example.com | Email address",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | email | name@example.com | Email address",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": true,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok-google-signin",
+    "requiredInfo": [
+      "email"
+    ],
+    "fieldCount": 2,
+    "hasPassword": false
+  },
+  "Victrays": {
+    "name": "Victrays",
+    "domain": "victrays.com",
+    "probedAt": "2026-12-17T18:31:23.359Z",
+    "httpStatus": 200,
+    "landedHost": "victrays.com",
+    "submitUrl": "https://victrays.com/submit-ai-tool/",
+    "submitLinkText": "Submit Your Tool",
+    "finalUrl": "https://victrays.com/submit-ai-tool/",
+    "forms": [
+      {
+        "action": "https://victrays.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | elementor-search-form-5b79d787 | Search... | Search",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://victrays.com/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "sig": "s | elementor-search-form-710b377d | Search... | Search",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | elementor-search-form-5b79d787 | Search... | Search",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "search",
+        "sig": "s | elementor-search-form-710b377d | Search... | Search",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$9",
+        "$29"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 4,
+    "hasPassword": false
+  },
+  "Webspot": {
+    "name": "Webspot",
+    "domain": "webspot.app",
+    "probedAt": "2026-12-17T18:31:29.065Z",
+    "httpStatus": 200,
+    "landedHost": "webspot.app",
+    "submitUrl": "https://webspot.app/submit",
+    "submitLinkText": "Submit",
+    "finalUrl": "https://webspot.app/auth/login?callbackUrl=%2Fsubmit",
+    "forms": [
+      {
+        "action": "https://webspot.app/auth/login?callbackUrl=%2Fsubmit",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | :r0:-form-item | name@example.com | Email",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "password",
+            "sig": "password | :r1:-form-item | ****** | Password",
+            "required": false
+          }
+        ],
+        "hasPassword": true
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | :r0:-form-item | name@example.com | Email",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "sig": "password | :r1:-form-item | ****** | Password",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": false,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 4,
+    "hasPassword": true
+  },
+  "Whatsthebigdata": {
+    "name": "Whatsthebigdata",
+    "domain": "whatsthebigdata.com",
+    "probedAt": "2026-12-17T18:31:35.192Z",
+    "httpStatus": 200,
+    "landedHost": "whatsthebigdata.com",
+    "submitUrl": "https://whatsthebigdata.com/submit-new-ai-tool/",
+    "submitLinkText": "Submit AI Tool",
+    "finalUrl": "https://whatsthebigdata.com/submit-new-ai-tool/",
+    "forms": [
+      {
+        "action": "https://whatsthebigdata.com/submit-new-ai-tool/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "Enter your tool name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "https://yourtool.com",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "Provide a detailed description of your tool, its features, and benefits...",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "List the main features of your tool (one per line)",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "https://yourdomain.com/logo.png",
+            "required": false
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "https://yourdomain.com/screenshot1.png https://yourdomain.com/screenshot2.png",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "Your full name",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "your@email.com",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "Your company or organization",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "Enter your tool name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "https://yourtool.com",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "Provide a detailed description of your tool, its features, and benefits...",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "List the main features of your tool (one per line)",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "https://yourdomain.com/logo.png",
+        "required": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "https://yourdomain.com/screenshot1.png https://yourdomain.com/screenshot2.png",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "Your full name",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "your@email.com",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "Your company or organization",
+        "required": false
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": true,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "Enter your tool name",
+      "https://yourtool.com",
+      "Provide a detailed description of your tool, its features, and benefits...",
+      "Your full name",
+      "your@email.com"
+    ],
+    "fieldCount": 18,
+    "hasPassword": false
+  },
+  "Yaatd": {
+    "name": "Yaatd",
+    "domain": "yaatd.com",
+    "probedAt": "2026-12-17T18:31:40.187Z",
+    "httpStatus": 200,
+    "landedHost": "yaatd.com",
+    "submitUrl": "https://yaatd.com/submit",
+    "submitLinkText": "(path /submit)",
+    "finalUrl": "https://yaatd.com/submit/",
+    "forms": [],
+    "looseFields": [],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [
+        "$0",
+        "$49",
+        "$259"
+      ],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [],
+    "fieldCount": 0,
+    "hasPassword": false
+  },
+  "Zplatform": {
+    "name": "Zplatform",
+    "domain": "zplatform.ai",
+    "probedAt": "2026-12-17T18:31:45.203Z",
+    "httpStatus": 200,
+    "landedHost": "zplatform.ai",
+    "submitUrl": "https://zplatform.ai/submit-ai-tool/",
+    "submitLinkText": "EDITORIAL\nSubmit an AI Tool\nSubmit your tool for a founder-v",
+    "finalUrl": "https://zplatform.ai/submit-ai-tool/",
+    "forms": [
+      {
+        "action": "https://zplatform.ai/submit-ai-tool/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "website",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "tool_name | submit-form-tool_name | e.g. CoSupport AI | Tool name * | Tool name *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "tool_url | submit-form-tool_url | https://yourtool.com | Tool URL * | Tool URL *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "name | submit-form-name | Founder / contact name * | Founder / contact name *",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | submit-form-email | you@yourtool.com | Founder / work email * | Founder / work email *",
+            "required": true
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "description | submit-form-description | What it does, who it is for, and the problem it solves. | Short description * | ",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "sig": "pricing | submit-form-pricing | Free plan, paid from $19/month | Pricing model / starting price * | Pricing model / star",
+            "required": true
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "has_affiliate | Yes",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "has_affiliate | No",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "has_lifetime_deal | Yes",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "has_lifetime_deal | No",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "affiliate_url | submit-form-affiliate_url | https://yourtool.com/affiliates | Affiliate program page optional | Affiliat",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "launch_preference | Priority 24–48h Fast-Track / Hands-On Review / Founder Interview / Featured Category Placement (Emai",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "launch_preference | Partner Collaboration (We can place a zPlatform badge or contextual blog link on our site)",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "radio",
+            "sig": "launch_preference | Standard Editorial Queue (3–4 weeks if selected by our editors)",
+            "required": false
+          },
+          {
+            "tag": "input",
+            "type": "url",
+            "sig": "badge_url | submit-form-badge_url | https://yourtool.com (a page that links to zPlatform) | Partner link or badge URL op",
+            "required": false
+          }
+        ],
+        "hasPassword": false
+      },
+      {
+        "action": "https://zplatform.ai/submit-ai-tool/",
+        "method": "get",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "email",
+            "sig": "email | your@email.com | Email address",
+            "required": true
+          }
+        ],
+        "hasPassword": false
+      }
+    ],
+    "looseFields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "search-input | Search deals, reviews, tools...",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "website",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "tool_name | submit-form-tool_name | e.g. CoSupport AI | Tool name * | Tool name *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "tool_url | submit-form-tool_url | https://yourtool.com | Tool URL * | Tool URL *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "name | submit-form-name | Founder / contact name * | Founder / contact name *",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | submit-form-email | you@yourtool.com | Founder / work email * | Founder / work email *",
+        "required": true
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "description | submit-form-description | What it does, who it is for, and the problem it solves. | Short description * | ",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "sig": "pricing | submit-form-pricing | Free plan, paid from $19/month | Pricing model / starting price * | Pricing model / star",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "has_affiliate | Yes",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "has_affiliate | No",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "has_lifetime_deal | Yes",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "has_lifetime_deal | No",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "affiliate_url | submit-form-affiliate_url | https://yourtool.com/affiliates | Affiliate program page optional | Affiliat",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "launch_preference | Priority 24–48h Fast-Track / Hands-On Review / Founder Interview / Featured Category Placement (Emai",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "launch_preference | Partner Collaboration (We can place a zPlatform badge or contextual blog link on our site)",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "radio",
+        "sig": "launch_preference | Standard Editorial Queue (3–4 weeks if selected by our editors)",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "url",
+        "sig": "badge_url | submit-form-badge_url | https://yourtool.com (a page that links to zPlatform) | Partner link or badge URL op",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "sig": "email | your@email.com | Email address",
+        "required": true
+      }
+    ],
+    "signals": {
+      "googleSignin": false,
+      "githubSignin": false,
+      "emailVerificationMention": false,
+      "pricingWords": [],
+      "paidTiers": true,
+      "searchEngine": false,
+      "registerLink": false,
+      "captcha": false,
+      "paywall": false
+    },
+    "status": "ok",
+    "requiredInfo": [
+      "tool_name",
+      "tool_url",
+      "name",
+      "email",
+      "description",
+      "pricing"
+    ],
+    "fieldCount": 35,
+    "hasPassword": false
   }
 }
