@@ -807,7 +807,7 @@
   "G2": {
     "name": "G2",
     "domain": "g2.com",
-    "probedAt": "2026-12-17T10:58:35.424Z",
+    "probedAt": "2026-12-17T17:51:25.530Z",
     "httpStatus": 403,
     "landedHost": "www.g2.com",
     "status": "no-submit-link"
@@ -2715,7 +2715,7 @@
   "Bing Places": {
     "name": "Bing Places",
     "domain": "bingplaces.com",
-    "probedAt": "2026-12-17T10:58:44.951Z",
+    "probedAt": "2026-12-17T17:51:38.530Z",
     "httpStatus": 200,
     "landedHost": "www.bing.com",
     "status": "redirected",
@@ -2803,7 +2803,7 @@
   "Yellow Pages": {
     "name": "Yellow Pages",
     "domain": "yellowpages.com",
-    "probedAt": "2026-12-17T10:58:47.752Z",
+    "probedAt": "2026-12-17T17:51:41.583Z",
     "httpStatus": 403,
     "landedHost": "www.yellowpages.com",
     "status": "botwall"
@@ -2811,7 +2811,7 @@
   "Superpages": {
     "name": "Superpages",
     "domain": "superpages.com",
-    "probedAt": "2026-12-17T10:58:49.038Z",
+    "probedAt": "2026-12-17T17:51:42.962Z",
     "httpStatus": 403,
     "landedHost": "www.superpages.com",
     "status": "botwall"
@@ -2819,7 +2819,7 @@
   "Manta": {
     "name": "Manta",
     "domain": "manta.com",
-    "probedAt": "2026-12-17T10:58:50.173Z",
+    "probedAt": "2026-12-17T17:51:44.245Z",
     "httpStatus": 403,
     "landedHost": "www.manta.com",
     "status": "botwall"
@@ -2955,7 +2955,7 @@
   "Cylex USA": {
     "name": "Cylex USA",
     "domain": "cylex.us.com",
-    "probedAt": "2026-12-17T10:58:52.436Z",
+    "probedAt": "2026-12-17T17:51:45.983Z",
     "httpStatus": 403,
     "landedHost": "cylex.us.com",
     "status": "botwall"
@@ -2963,7 +2963,7 @@
   "Kompass": {
     "name": "Kompass",
     "domain": "kompass.com",
-    "probedAt": "2026-12-17T10:58:53.569Z",
+    "probedAt": "2026-12-17T17:51:47.534Z",
     "httpStatus": 403,
     "landedHost": "www.kompass.com",
     "status": "no-submit-link"
@@ -3043,7 +3043,7 @@
   "Bizapedia": {
     "name": "Bizapedia",
     "domain": "bizapedia.com",
-    "probedAt": "2026-12-17T10:59:11.830Z",
+    "probedAt": "2026-12-17T17:52:05.406Z",
     "httpStatus": 200,
     "landedHost": "www.bizapedia.com",
     "submitUrl": "https://www.bizapedia.com/company-add.aspx",
@@ -3051,7 +3051,7 @@
     "finalUrl": "https://www.bizapedia.com/company-add.aspx",
     "forms": [
       {
-        "action": "https://www.bizapedia.com/company-add.aspx?ordertypeid=7e7d3a61&si=74381b786b",
+        "action": "https://www.bizapedia.com/company-add.aspx?ordertypeid=239e47ee&si=600a124412",
         "method": "post",
         "fields": [
           {
@@ -4347,7 +4347,7 @@
   "ShowMeLocal": {
     "name": "ShowMeLocal",
     "domain": "showmelocal.com",
-    "probedAt": "2026-12-17T10:59:17.629Z",
+    "probedAt": "2026-12-17T17:52:12.391Z",
     "httpStatus": 200,
     "landedHost": "www.showmelocal.com",
     "status": "botwall"
@@ -4355,7 +4355,7 @@
   "Tupalo": {
     "name": "Tupalo",
     "domain": "tupalo.com",
-    "probedAt": "2026-12-17T10:59:20.530Z",
+    "probedAt": "2026-12-17T17:52:16.759Z",
     "httpStatus": 403,
     "landedHost": "tupalo.com",
     "status": "no-submit-link"
@@ -4538,7 +4538,7 @@
   "Storeboard": {
     "name": "Storeboard",
     "domain": "storeboard.com",
-    "probedAt": "2026-12-17T10:59:27.715Z",
+    "probedAt": "2026-12-17T17:52:23.068Z",
     "httpStatus": 403,
     "landedHost": "www.storeboard.com",
     "status": "botwall"
@@ -4546,7 +4546,7 @@
   "MerchantCircle": {
     "name": "MerchantCircle",
     "domain": "merchantcircle.com",
-    "probedAt": "2026-12-17T10:59:29.159Z",
+    "probedAt": "2026-12-17T17:52:24.425Z",
     "httpStatus": 200,
     "landedHost": "www.merchantcircle.com",
     "status": "no-submit-link"
@@ -4554,7 +4554,7 @@
   "iGlobal": {
     "name": "iGlobal",
     "domain": "iglobal.co",
-    "probedAt": "2026-12-17T10:59:43.280Z",
+    "probedAt": "2026-12-17T17:52:37.661Z",
     "httpStatus": 202,
     "landedHost": "iglobal.co",
     "status": "no-submit-link"
@@ -4627,7 +4627,7 @@
   "Callupcontact": {
     "name": "Callupcontact",
     "domain": "callupcontact.com",
-    "probedAt": "2026-12-17T10:59:57.921Z",
+    "probedAt": "2026-12-17T17:52:51.744Z",
     "httpStatus": 200,
     "landedHost": "callupcontact.com",
     "status": "no-submit-link"
@@ -4805,7 +4805,7 @@
   "LocalDatabase": {
     "name": "LocalDatabase",
     "domain": "localdatabase.com",
-    "probedAt": "2026-12-17T11:00:01.874Z",
+    "probedAt": "2026-12-17T17:52:55.555Z",
     "httpStatus": 200,
     "landedHost": "www.localdatabase.com",
     "status": "no-submit-link"
@@ -4820,7 +4820,7 @@
   "Salespider": {
     "name": "Salespider",
     "domain": "salespider.com",
-    "probedAt": "2026-12-17T11:00:11.894Z",
+    "probedAt": "2026-12-17T17:53:06.043Z",
     "httpStatus": 403,
     "landedHost": "salespider.com",
     "status": "botwall"
@@ -4828,7 +4828,7 @@
   "Tuugo": {
     "name": "Tuugo",
     "domain": "tuugo.us",
-    "probedAt": "2026-12-17T11:00:13.557Z",
+    "probedAt": "2026-12-17T17:53:07.516Z",
     "httpStatus": 403,
     "landedHost": "www.tuugo.us",
     "status": "botwall"
@@ -4942,7 +4942,7 @@
   "Enrollbusiness": {
     "name": "Enrollbusiness",
     "domain": "enrollbusiness.com",
-    "probedAt": "2026-12-17T11:00:14.845Z",
+    "probedAt": "2026-12-17T17:53:08.807Z",
     "httpStatus": 403,
     "landedHost": "enrollbusiness.com",
     "status": "botwall"
@@ -5191,7 +5191,7 @@
   "ZipLeaf": {
     "name": "ZipLeaf",
     "domain": "zipleaf.com",
-    "probedAt": "2026-12-17T11:00:16.425Z",
+    "probedAt": "2026-12-17T17:53:10.267Z",
     "httpStatus": 200,
     "landedHost": "zipleaf.com",
     "status": "no-submit-link"
@@ -5254,7 +5254,7 @@
   "Yalwa": {
     "name": "Yalwa",
     "domain": "yalwa.com",
-    "probedAt": "2026-12-17T11:00:26.727Z",
+    "probedAt": "2026-12-17T17:53:20.582Z",
     "httpStatus": 403,
     "landedHost": "yalwa.com",
     "status": "botwall"
@@ -5262,7 +5262,7 @@
   "All-biz": {
     "name": "All-biz",
     "domain": "all.biz",
-    "probedAt": "2026-12-17T11:00:28.308Z",
+    "probedAt": "2026-12-17T17:53:22.018Z",
     "httpStatus": 200,
     "landedHost": "all.biz",
     "status": "no-submit-link"
@@ -5270,7 +5270,7 @@
   "TechBehemoths": {
     "name": "TechBehemoths",
     "domain": "techbehemoths.com",
-    "probedAt": "2026-12-17T11:00:35.626Z",
+    "probedAt": "2026-12-17T17:53:31.079Z",
     "httpStatus": 403,
     "landedHost": "techbehemoths.com",
     "status": "botwall"
@@ -5278,7 +5278,7 @@
   "Crunchbase": {
     "name": "Crunchbase",
     "domain": "crunchbase.com",
-    "probedAt": "2026-12-17T11:00:36.881Z",
+    "probedAt": "2026-12-17T17:53:32.308Z",
     "httpStatus": 200,
     "landedHost": "www.crunchbase.com",
     "status": "no-submit-link"
@@ -5370,7 +5370,7 @@
   "F6S": {
     "name": "F6S",
     "domain": "f6s.com",
-    "probedAt": "2026-12-17T11:00:41.473Z",
+    "probedAt": "2026-12-17T17:53:37.620Z",
     "httpStatus": 200,
     "landedHost": "www.f6s.com",
     "status": "botwall"
@@ -5378,7 +5378,7 @@
   "Product Hunt": {
     "name": "Product Hunt",
     "domain": "producthunt.com",
-    "probedAt": "2026-12-17T11:00:44.381Z",
+    "probedAt": "2026-12-17T17:53:39.312Z",
     "httpStatus": 403,
     "landedHost": "producthunt.com",
     "status": "botwall"
@@ -5393,7 +5393,7 @@
   "StartupRanking": {
     "name": "StartupRanking",
     "domain": "startupranking.com",
-    "probedAt": "2026-12-17T11:00:45.386Z",
+    "probedAt": "2026-12-17T17:53:40.301Z",
     "httpStatus": 200,
     "landedHost": "www.startupranking.com",
     "status": "no-submit-link"
@@ -6577,7 +6577,7 @@
   "StackShare": {
     "name": "StackShare",
     "domain": "stackshare.io",
-    "probedAt": "2026-12-17T11:00:49.071Z",
+    "probedAt": "2026-12-17T17:53:44.908Z",
     "httpStatus": 200,
     "landedHost": "stackshare.io",
     "status": "no-submit-link"
@@ -6585,7 +6585,7 @@
   "StartUs Insights": {
     "name": "StartUs Insights",
     "domain": "startus-insights.com",
-    "probedAt": "2026-12-17T11:00:53.813Z",
+    "probedAt": "2026-12-17T17:53:50.949Z",
     "httpStatus": 200,
     "landedHost": "www.startus-insights.com",
     "status": "no-submit-link"
@@ -6593,7 +6593,7 @@
   "Gust": {
     "name": "Gust",
     "domain": "gust.com",
-    "probedAt": "2026-12-17T11:01:37.463Z",
+    "probedAt": "2026-12-17T17:54:30.614Z",
     "httpStatus": 200,
     "landedHost": "gust.com",
     "status": "no-submit-link"
@@ -6601,7 +6601,7 @@
   "SourceForge": {
     "name": "SourceForge",
     "domain": "sourceforge.net",
-    "probedAt": "2026-12-17T11:01:42.555Z",
+    "probedAt": "2026-12-17T17:54:36.992Z",
     "httpStatus": 200,
     "landedHost": "sourceforge.net",
     "status": "no-submit-link"
@@ -6609,7 +6609,7 @@
   "Slashdot": {
     "name": "Slashdot",
     "domain": "slashdot.org",
-    "probedAt": "2026-12-17T11:01:46.622Z",
+    "probedAt": "2026-12-17T17:54:40.859Z",
     "httpStatus": 200,
     "landedHost": "slashdot.org",
     "submitUrl": "https://slashdot.org/submission",
@@ -6620,7 +6620,7 @@
   "Capterra": {
     "name": "Capterra",
     "domain": "capterra.com",
-    "probedAt": "2026-12-17T11:01:51.136Z",
+    "probedAt": "2026-12-17T17:54:44.750Z",
     "httpStatus": 403,
     "landedHost": "www.capterra.com",
     "status": "no-submit-link"
@@ -6628,7 +6628,7 @@
   "GetApp": {
     "name": "GetApp",
     "domain": "getapp.com",
-    "probedAt": "2026-12-17T11:01:54.871Z",
+    "probedAt": "2026-12-17T17:54:48.630Z",
     "httpStatus": 403,
     "landedHost": "www.getapp.com",
     "status": "no-submit-link"
@@ -6636,7 +6636,7 @@
   "Software Advice": {
     "name": "Software Advice",
     "domain": "softwareadvice.com",
-    "probedAt": "2026-12-17T11:01:58.624Z",
+    "probedAt": "2026-12-17T17:54:50.990Z",
     "httpStatus": 200,
     "landedHost": "www.softwareadvice.com",
     "status": "no-submit-link"
@@ -6788,7 +6788,7 @@
   "Slant": {
     "name": "Slant",
     "domain": "slant.co",
-    "probedAt": "2026-12-17T11:02:04.988Z",
+    "probedAt": "2026-12-17T17:54:57.795Z",
     "httpStatus": 526,
     "landedHost": "www.slant.co",
     "status": "no-submit-link"
@@ -6933,7 +6933,7 @@
   "Crozdesk": {
     "name": "Crozdesk",
     "domain": "crozdesk.com",
-    "probedAt": "2026-12-17T11:02:13.055Z",
+    "probedAt": "2026-12-17T17:55:04.656Z",
     "httpStatus": 200,
     "landedHost": "crozdesk.com",
     "submitUrl": "https://vendor.revleads.com/user/signup",
@@ -7116,30 +7116,6 @@
         "type": "checkbox",
         "sig": "ppcInterest | I want to hear more about PPC campaigns on the Revleads network. Tell me more via email.",
         "required": false
-      },
-      {
-        "tag": "input",
-        "type": "checkbox",
-        "sig": "c-1 | c2-c-1 | \b",
-        "required": false
-      },
-      {
-        "tag": "input",
-        "type": "checkbox",
-        "sig": "c-2 | c2-c-2 | \b",
-        "required": false
-      },
-      {
-        "tag": "input",
-        "type": "checkbox",
-        "sig": "c-3 | c2-c-3 | \b",
-        "required": false
-      },
-      {
-        "tag": "input",
-        "type": "checkbox",
-        "sig": "c-4 | c2-c-4 | \b",
-        "required": false
       }
     ],
     "signals": {
@@ -7155,7 +7131,7 @@
     },
     "status": "paid",
     "requiredInfo": [],
-    "fieldCount": 32,
+    "fieldCount": 28,
     "hasPassword": false
   },
   "Serchen": {
@@ -7912,7 +7888,7 @@
   "SoftwareWorld": {
     "name": "SoftwareWorld",
     "domain": "softwareworld.co",
-    "probedAt": "2026-12-17T11:02:22.385Z",
+    "probedAt": "2026-12-17T17:55:11.586Z",
     "httpStatus": 403,
     "landedHost": "www.softwareworld.co",
     "status": "botwall"
@@ -7920,7 +7896,7 @@
   "ITQlick": {
     "name": "ITQlick",
     "domain": "itqlick.com",
-    "probedAt": "2026-12-17T11:02:24.019Z",
+    "probedAt": "2026-12-17T17:55:12.918Z",
     "httpStatus": 200,
     "landedHost": "www.itqlick.com",
     "status": "no-submit-link"
