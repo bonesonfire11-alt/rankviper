@@ -151,6 +151,24 @@ app.get('/api/orders/:publicId/reviewpack', async (req, res) => {
   });
 });
 
+// --- lead capture: every free-check click stores email+url before the audit runs
+app.post('/api/leads', async (req, res) => {
+  try {
+    const { email, url } = req.body || {};
+    if (!email || !url) return bad(res, 400, 'email and url required');
+    await q(`INSERT INTO leads (email, url) VALUES ($1,$2)`, [email.trim().toLowerCase(), url]);
+    res.json({ ok: true });
+  } catch (e) { bad(res, 500, e.message); }
+});
+app.post('/api/leads/score', async (req, res) => {
+  try {
+    const { email, url, score, auth } = req.body || {};
+    await q(`UPDATE leads SET score=$3, auth_score=$4 WHERE id=(SELECT id FROM leads WHERE email=$1 AND url=$2 ORDER BY created_at DESC LIMIT 1)`,
+      [(email||'').trim().toLowerCase(), url, score ?? null, auth ?? null]);
+    res.json({ ok: true });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- admin (protect with ADMIN_KEY)
 app.get('/api/admin/orders', async (req, res) => {
   if ((req.headers['x-admin-key'] || req.query.key) !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
@@ -166,6 +184,17 @@ app.get('/api/admin/orders', async (req, res) => {
 app.post('/api/admin/mark-paid/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   res.json({ ok: await markPaid(req.params.publicId) });
+});
+
+// mark fix-plan items resolved — dashboard progress → 100% as we complete fixes
+app.post('/api/admin/fix-done/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const row = await one(`SELECT s.id, s.audit FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!row?.audit?.fixPlan?.length) return bad(res, 404, 'no fix plan on this order');
+  const steps = Array.isArray(req.body?.steps) && req.body.steps.length ? new Set(req.body.steps.map(Number)) : null;
+  row.audit.fixPlan = row.audit.fixPlan.map(f => steps && !steps.has(f.step) ? f : { ...f, resolved: true });
+  await q(`UPDATE sites SET audit=$2::jsonb WHERE id=$1`, [row.id, JSON.stringify(row.audit)]);
+  res.json({ ok: true, resolved: row.audit.fixPlan.filter(f => f.resolved).length, total: row.audit.fixPlan.length });
 });
 
 // force an order to run now (clears drip schedule)

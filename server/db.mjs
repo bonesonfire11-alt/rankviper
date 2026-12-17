@@ -81,5 +81,12 @@ export async function initSchema() {
       order_id uuid REFERENCES orders(id) ON DELETE CASCADE,
       level text NOT NULL DEFAULT 'info', message text,
       created_at timestamptz NOT NULL DEFAULT now());
+
+    CREATE TABLE IF NOT EXISTS leads (
+      id bigserial PRIMARY KEY,
+      email text NOT NULL, url text NOT NULL,
+      score smallint, auth_score smallint, converted boolean DEFAULT false,
+      created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS leads_email_idx ON leads(email);
   `);
 }

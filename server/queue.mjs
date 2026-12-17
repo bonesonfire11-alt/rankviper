@@ -4,6 +4,7 @@ import { pool, q, one } from './db.mjs';
 import { SKUS, matchDirs, checkoutUrlFor } from './plans.mjs';
 import { kitFromUrl, kitGaps, mergeKitInfo } from './kitgen.mjs';
 import { auditSite } from './onpage.mjs';
+import { offpageAudit } from './offpage.mjs';
 
 const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 
@@ -16,7 +17,14 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
   const { info, kit } = await kitFromUrl(url, { country, segments });
   const gaps = kitGaps(kit);
   const dirs = plan.auditOnly ? [] : matchDirs({ country, segments, sku });
-  const audit = (plan.auditOnly || plan.includesAudit) ? await auditSite(info.url).catch(e => ({ error: e.message })) : null;
+  let audit = null;
+  if (plan.auditOnly || plan.includesAudit) {
+    const [a, off] = await Promise.all([
+      auditSite(info.url).catch(e => ({ error: e.message })),
+      offpageAudit(info.url).catch(() => null),
+    ]);
+    audit = { ...a, offpage: off };
+  }
 
   const client = await pool.connect();
   try {
@@ -55,6 +63,7 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
          offsetMs === null ? null : new Date(Date.now() + offsetMs).toISOString()]);
     }
     await client.query('COMMIT');
+    await q(`UPDATE leads SET converted=true WHERE email=$1`, [email.trim().toLowerCase()]).catch(() => {});
     return { order, kit, info, dirs };
   } catch (e) {
     await client.query('ROLLBACK');

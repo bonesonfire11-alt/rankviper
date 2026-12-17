@@ -106,33 +106,57 @@ async function tick() {
   const STATUS_ICON = { pass:'<span class="text-brand-600">✓</span>', warn:'<span class="text-amber-500">!</span>', fail:'<span class="text-red-500">✕</span>' };
   const scoreColor = a?.score >= 85 ? 'text-brand-600' : a?.score >= 50 ? 'text-amber-500' : 'text-red-500';
   const auditCardHtml = hasAudit ? `
-      <div class="card p-6 md:col-span-2">
-        <div class="flex flex-wrap items-center gap-8">
-          <div class="grade-ring rounded-full w-28 h-28 p-2" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-4xl font-black font-display ${scoreColor}">${a.score}</div><div class="text-[10px] text-ink-400 font-bold">GRADE ${a.grade}</div></div></div>
-          <div class="flex-1 min-w-[240px] grid grid-cols-2 gap-3">
+      <div class="card p-6 ${a.offpage?'md:col-span-1':'md:col-span-2'}">
+        <div class="text-xs text-ink-400 uppercase tracking-wider font-bold mb-3">On-page — scored /100</div>
+        <div class="flex flex-wrap items-center gap-6">
+          <div class="grade-ring rounded-full w-24 h-24 p-1.5" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-3xl font-black font-display ${scoreColor}">${a.score}</div><div class="text-[9px] text-ink-400 font-bold">GRADE ${a.grade}</div></div></div>
+          <div class="flex-1 min-w-[200px] grid gap-2.5">
             ${Object.entries(a.groups || {}).map(([g, v]) => `
               <div>
-                <div class="flex justify-between text-xs text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div>
+                <div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div>
                 <div class="mt-1 h-1.5 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-brand-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div>
               </div>`).join('')}
           </div>
         </div>
       </div>` : '';
+  const off = a?.offpage;
+  const offpageCardHtml = off ? `
+      <div class="card p-6 md:col-span-1">
+        <div class="text-xs text-ink-400 uppercase tracking-wider font-bold mb-3">Off-page — citations &amp; visibility</div>
+        <div class="flex items-center gap-4">
+          <div class="grade-ring rounded-full w-20 h-20 p-1.5 flex-shrink-0" style="--p:${off.authority?.score||0}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-2xl font-black font-display ${off.authority?.score>=45?'text-brand-600':'text-amber-500'}">${off.authority?.score||0}</div><div class="text-[8px] text-ink-400 font-bold">AUTH</div></div></div>
+          <div class="text-xs text-ink-500 space-y-1">
+            <div>authority — <b class="${off.authority?.score>=45?'text-brand-600':'text-amber-500'}">${off.authority?.label||'—'}</b></div>
+            <div><b>${off.mentions?.count||0}</b> sites mention you</div>
+            <div><b>${off.crawledPages??'—'}</b> pages in public crawls</div>
+            <div>${off.age?`domain age <b>${off.age.years}y</b>`:'domain age n/a'}</div>
+          </div>
+        </div>
+        ${off.alreadyListed?.length?`<div class="mt-3"><div class="text-[10px] font-bold text-brand-700 uppercase tracking-wider">already listed on</div><div class="mt-1.5 flex flex-wrap gap-1">${off.alreadyListed.map(n=>`<span class="pill bg-brand-50 text-brand-700 border border-brand-100">✓ ${n}</span>`).join('')}</div></div>`:''}
+        ${off.missingDirectories?.length?`<div class="mt-3"><div class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">missing from</div><div class="mt-1.5 flex flex-wrap gap-1">${off.missingDirectories.slice(0,10).map(n=>`<span class="pill bg-amber-50 text-amber-800 border border-amber-100">${n}</span>`).join('')}${off.missingDirectories.length>10?`<span class="pill bg-stone-100 text-ink-400">+${off.missingDirectories.length-10}</span>`:''}</div></div>`:''}
+      </div>` : '';
+  const resolved = a?.fixPlan?.filter(f => f.resolved).length || 0;
+  const fixTotal = a?.fixPlan?.length || 0;
+  const fixPct = fixTotal ? Math.round(resolved / fixTotal * 100) : 0;
   const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full'].includes(order.sku)) ? `
         <div class="card p-5 mt-4">
-          <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
-          <div class="text-[11px] text-ink-400 mb-3">we'll work through this list with you until every item passes</div>
-          ${a.fixPlan.map(f => `<div class="flex gap-3 py-1.5 border-b border-stone-100 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
+            <div class="text-xs"><b class="font-display text-base ${fixPct===100?'text-brand-600':'text-amber-600'}">${fixPct}%</b> <span class="text-ink-400">(${resolved}/${fixTotal} addressed)</span></div>
+          </div>
+          <div class="mt-2 h-2 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${fixPct===100?'bg-brand-500':'bg-amber-400'} transition-all duration-700" style="width:${fixPct}%"></div></div>
+          <div class="text-[11px] text-ink-400 mt-2 mb-3">${fixPct===100 ? 'All fixes verified — your on-page foundation is clean.' : 'we work through this list with you until every item passes — progress hits 100% when all fixes are verified'}</div>
+          ${a.fixPlan.map(f => `<div class="flex gap-3 py-1.5 border-b border-stone-100 text-xs ${f.resolved?'opacity-60':''}">
             <span class="text-ink-400 font-mono w-5">${f.step}.</span>
-            <span class="flex-1"><b>${f.label}</b> <span class="text-ink-400">(${f.group.replace('-',' ')}, ${f.impact})</span><div class="text-ink-500 mt-0.5">${f.fix}</div></span>
-            <span class="pill ${f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.status}</span>
+            <span class="flex-1"><b class="${f.resolved?'line-through':''}">${f.label}</b> <span class="text-ink-400">(${f.group.replace('-',' ')}, ${f.impact})</span><div class="text-ink-500 mt-0.5">${f.fix}</div></span>
+            <span class="pill ${f.resolved?'bg-brand-500 text-white':f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.resolved?'fixed ✓':f.status}</span>
           </div>`).join('')}
         </div>` : '';
   if (auditOnly) {
     document.getElementById('bar').style.width = '100%';
     if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
     document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
-    document.getElementById('extra').innerHTML = auditCardHtml;
+    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml;
     document.getElementById('alerts').innerHTML = needsInfoHtml + fixPlanHtml;
     document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
       <tr class="border-b border-stone-100">
@@ -145,7 +169,7 @@ async function tick() {
   }
   // 'full' package: audit summary above the stat cards, fix plan below
   if (hasAudit) {
-    document.getElementById('extra').innerHTML = auditCardHtml + document.getElementById('extra').innerHTML;
+    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + document.getElementById('extra').innerHTML;
     document.getElementById('alerts').innerHTML += fixPlanHtml;
   }
 
