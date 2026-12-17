@@ -70,6 +70,7 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS monitor_until timestamptz;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS kit_gaps jsonb;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS days int NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false;
     CREATE TABLE IF NOT EXISTS geo_checks (
       id bigserial PRIMARY KEY,
       order_id uuid REFERENCES orders(id) ON DELETE CASCADE,

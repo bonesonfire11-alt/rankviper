@@ -106,13 +106,15 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   // audit orders have nothing to run — paying unlocks the stored report.
   // orders with hard kit gaps park in needs_info until the buyer answers.
   const row = await one(
-    `UPDATE orders SET status = CASE
-        WHEN sku IN ('audit','auditfix') THEN 'done'
+    `UPDATE orders SET paid = true,
+        status = CASE
+        WHEN sku IN ('audit','auditfix','monitor') THEN 'done'
+        WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
         ELSE 'pending_payment' END,
-        finished_at = CASE WHEN sku IN ('audit','auditfix') THEN now() ELSE finished_at END
-     WHERE public_id = $1 AND status = 'pending_payment' RETURNING id`, [publicId, autoStart]);
+        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor') THEN now() ELSE finished_at END
+     WHERE public_id = $1 AND NOT paid RETURNING id`, [publicId, autoStart]);
   return !!row;
 }
 
@@ -120,16 +122,19 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
 // gaps → if clean, queue the order. Returns the new gap list.
 export async function submitInfo(publicId, fields) {
   const row = await one(
-    `SELECT o.id, o.status, s.id AS site_id, s.kit FROM orders o JOIN sites s ON s.id=o.site_id
+    `SELECT o.id, o.status, o.paid, s.id AS site_id, s.kit FROM orders o JOIN sites s ON s.id=o.site_id
      WHERE o.public_id=$1`, [publicId]);
   if (!row) throw new Error('order not found');
   const kit = mergeKitInfo(row.kit || {}, fields);
   const gaps = kitGaps(kit);
   await q(`UPDATE sites SET kit=$2 WHERE id=$1`, [row.site_id, JSON.stringify(kit)]);
-  await q(`UPDATE orders SET kit_gaps=$2::jsonb,
-           status=CASE WHEN status='needs_info' AND COALESCE(jsonb_array_length($2::jsonb->'hard'),0)=0 THEN 'queued' ELSE status END
-           WHERE id=$1`, [row.id, JSON.stringify(gaps)]);
-  return { gaps, queued: !gaps.hard.length };
+  // never queue unpaid work: needs_info → queued only once paid, else → pending_payment
+  const next = await one(`UPDATE orders SET kit_gaps=$2::jsonb,
+           status=CASE WHEN status='needs_info' AND paid AND COALESCE(jsonb_array_length($2::jsonb->'hard'),0)=0 THEN 'queued'
+                       WHEN status='needs_info' AND COALESCE(jsonb_array_length($2::jsonb->'hard'),0)=0 THEN 'pending_payment'
+                       ELSE status END
+           WHERE id=$1 RETURNING status`, [row.id, JSON.stringify(gaps)]);
+  return { gaps, queued: next.status === 'queued', status: next.status };
 }
 
 // Claim the oldest runnable order: queued or scheduled, with at least one
@@ -188,13 +193,47 @@ export async function finishOrder(orderId) {
   }
 }
 
+// Monthly re-audit for Monitor-plan sites: re-run the audit when the stored
+// one is 30+ days old, update it, and alert if the score moved.
+export async function reauditDue() {
+  const sites = await q(
+    `SELECT DISTINCT s.id, s.url, s.audit, o.public_id, o.id AS order_id
+     FROM sites s JOIN orders o ON o.site_id=s.id
+     WHERE o.sku='monitor' AND o.paid AND s.monitor_until > now()
+       AND (s.audit IS NULL OR (s.audit->>'auditedAt')::timestamptz < now() - interval '30 days')
+     LIMIT 3`);
+  let done = 0;
+  for (const s of sites) {
+    const [a, off] = await Promise.all([
+      auditSite(s.url).catch(() => null),
+      offpageAudit(s.url).catch(() => null),
+    ]);
+    if (!a || a.error) continue;
+    const audit = { ...a, offpage: off };
+    const prev = s.audit?.score;
+    await q(`UPDATE sites SET audit=$2::jsonb WHERE id=$1`, [s.id, JSON.stringify(audit)]);
+    if (prev !== undefined && prev !== a.score) {
+      const delta = a.score - prev;
+      await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,$2,$3)`,
+        [s.order_id, delta < 0 ? 'warn' : 'info',
+         `Monthly re-audit: score ${prev} → ${a.score} (${delta >= 0 ? '+' : ''}${delta}).`]).catch(() => {});
+    }
+    done++;
+  }
+  return done;
+}
+
 export async function orderStatus(publicId) {
   const order = await one(
-    `SELECT o.public_id, o.sku, o.status, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps,
+    `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps,
             s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, c.email
      FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
      WHERE o.public_id=$1`, [publicId]);
   if (!order) return null;
+  if (order.status === 'pending_payment') {
+    const co = await one(`SELECT checkout_url FROM orders WHERE public_id=$1`, [publicId]);
+    order.checkout_url = co?.checkout_url || null;
+  }
   const submissions = await q(
     `SELECT dir_name, domain, status, note, shot_path, final_url, dofollow, live_at, variant, updated_at
      FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY id`, [publicId]);

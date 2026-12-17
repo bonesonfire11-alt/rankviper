@@ -34,6 +34,18 @@ export async function sendReportEmail({ email, url, lid, score, grade, auth, iss
   });
 }
 
+export async function sendRecoveryEmail({ email, orders }) {
+  const rows = orders.map(o =>
+    `<li style="margin:8px 0"><a href="${BASE()}/o/${o.public_id}" style="color:#0e4f38;font-weight:600">${o.site_url || 'your site'} — ${o.sku.toUpperCase()}</a> <span style="color:#98a29a;font-size:12px">(order ${o.public_id})</span></li>`).join('');
+  return send({
+    to: email,
+    subject: 'Your RankViper order dashboards',
+    html: layout('Your dashboard links', `
+      <p style="font-size:14px;color:#3a463f">Here are the live dashboards for every order on this email — keep these links:</p>
+      <ul style="padding-left:18px">${rows}</ul>`),
+  });
+}
+
 export async function sendOrderEmail({ email, publicId, sku }) {
   const dash = `${BASE()}/o/${publicId}`;
   return send({

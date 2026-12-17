@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import 'dotenv/config';
 import { initSchema } from './db.mjs';
-import { ensureCustomerIndex, claimOrder, updateSubmission, finishOrder } from './queue.mjs';
+import { ensureCustomerIndex, claimOrder, updateSubmission, finishOrder, reauditDue } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
 import { runGeoCheck, geoDue } from './geo.mjs';
 import { recheckDue, monitorPass, recheckRecent } from './recheck.mjs';
@@ -88,7 +88,8 @@ async function maintenance() {
   const fresh = await recheckRecent().catch(e => (console.error('[maint] recent:', e.message), 0));
   const mon = await monitorPass().catch(e => (console.error('[maint] monitor:', e.message), 0));
   const geo = await geoDue().catch(e => (console.error('[maint] geo:', e.message), 0));
-  if (rec || fresh || mon || geo) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}`);
+  const reaud = await reauditDue().catch(e => (console.error('[maint] reaudit:', e.message), 0));
+  if (rec || fresh || mon || geo || reaud) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}`);
 }
 
 export async function workerLoop() {

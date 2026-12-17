@@ -72,6 +72,13 @@ async function tick() {
   document.getElementById('stats').textContent =
     `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ');
 
+  const paidParam = new URLSearchParams(location.search).get('paid');
+  const payHtml = order.status === 'pending_payment' ? `
+      <div class="card p-5 mt-4 !border-amber-300 !bg-amber-50/60">
+        <div class="font-bold text-sm text-amber-800">${paidParam ? 'Verifying your payment…' : 'Payment not completed yet'}</div>
+        <div class="text-xs text-ink-500 mt-1">${paidParam ? 'the page refreshes automatically — Stripe confirms in a few seconds' : 'your order is reserved — finish checkout to start the work'}</div>
+        ${order.checkout_url ? `<a href="${order.checkout_url}" class="mt-3 inline-block rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-5 py-2 transition">Finish payment →</a>` : ''}
+      </div>` : '';
   const needsInfoHtml = (order.status === 'needs_info' && order.kit_gaps) ? `
       <div class="card p-5 mt-4 border-orange-300">
         <div class="font-bold text-sm text-orange-600">We need a few details before submitting</div>
@@ -96,7 +103,7 @@ async function tick() {
       <div class="text-sm mt-2 text-ink-700">${geoLine}</div>
       <div class="text-[11px] text-ink-400 mt-1">AI assistant answers naming your brand, before vs after listings</div>
     </div>`;
-  document.getElementById('alerts').innerHTML = needsInfoHtml + (alerts.length ? alerts.map(a =>
+  document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + (alerts.length ? alerts.map(a =>
     `<div class="mt-2 text-xs ${a.level==='warn'?'text-amber-600':'text-ink-500'}">⚠ ${a.message}</div>`).join('') : '');
 
   // ── audit report (audit-only orders render it as the whole page; 'full' prepends it) ──
@@ -157,7 +164,7 @@ async function tick() {
     if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
     document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
     document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml;
-    document.getElementById('alerts').innerHTML = needsInfoHtml + fixPlanHtml;
+    document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + fixPlanHtml;
     document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
       <tr class="border-b border-stone-100">
         <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[11px] text-ink-400">${c.group.replace('-',' ')} · ${c.points}pts</div></td>
@@ -189,6 +196,7 @@ window.sendInfo = async () => {
   const msg = document.getElementById('gapMsg');
   if (r.error) { msg.innerHTML = `<span class="text-red-500">${r.error}</span>`; return; }
   if (r.queued) { msg.innerHTML = '<span class="text-brand-600 font-semibold">All set — your submission run is queued. Reloading…</span>'; setTimeout(tick, 1500); }
+  else if (r.status === 'pending_payment') { msg.innerHTML = '<span class="text-amber-600 font-semibold">Saved — now complete payment below to start the run.</span>'; setTimeout(tick, 1500); }
   else { msg.innerHTML = `<span class="text-amber-600">Saved — still needed: ${(r.gaps.hard||[]).join(', ')||'none'}</span>`; }
 };
 tick();

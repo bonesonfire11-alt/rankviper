@@ -18,7 +18,7 @@ import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
 import { ROOT } from '../src/state.mjs';
 import { q, one } from './db.mjs';
-import { sendReportEmail, sendOrderEmail } from './mail.mjs';
+import { sendReportEmail, sendOrderEmail, sendRecoveryEmail } from './mail.mjs';
 
 const app = express();
 
@@ -70,13 +70,16 @@ app.use('/runs', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 
 const BASE = () => process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 4321}`;
 const bad = (res, code, msg) => res.status(code).json({ error: msg });
+const OK_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,200}\.[^\s@.]{2,}$/;
+const OK_URL = u => { try { const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`); return /\./.test(x.hostname) && x.hostname.length > 3; } catch { return false; } };
 
 // Stripe Checkout Session via REST (no sdk). Returns session.url or null.
 async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !amountCents) return null;
+  const recurring = sku === 'monitor';
   const body = new URLSearchParams({
-    mode: 'payment',
+    mode: recurring ? 'subscription' : 'payment',
     success_url: `${BASE()}/o/${publicId}?paid=1`,
     cancel_url: `${BASE()}/#pricing`,
     customer_email: email,
@@ -85,6 +88,7 @@ async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(amountCents),
     'line_items[0][price_data][product_data][name]': `RankViper — ${name}`,
+    ...(recurring ? { 'line_items[0][price_data][recurring][interval]': 'month' } : {}),
   });
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -151,7 +155,10 @@ app.post('/api/orders', async (req, res) => {
   try {
     const { email, url, sku = 'growth', country = 'us', segments = [], days = 0 } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
+    if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
+    if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
     if (!SKUS[sku]) return bad(res, 400, `sku must be one of ${Object.keys(SKUS).join(', ')}`);
+    if (freeLimited(req.ip, 20)) return bad(res, 429, 'daily order limit reached — contact us for bulk');
     // free lead-magnet: one per customer, capped per IP, auto-queued
     if (sku === 'free') {
       if (freeLimited(req.ip)) return bad(res, 429, 'free limit reached for today');
@@ -165,6 +172,7 @@ app.post('/api/orders', async (req, res) => {
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && SKUS[sku].priceCents > 0) {
       checkoutUrl = await stripeCheckout({ publicId: order.public_id, sku, email, amountCents: SKUS[sku].priceCents, name: SKUS[sku].name }).catch(() => null);
+      if (checkoutUrl) await q(`UPDATE orders SET checkout_url=$2 WHERE public_id=$1`, [order.public_id, checkoutUrl]).catch(() => {});
     }
     sendOrderEmail({ email, publicId: order.public_id, sku }).catch(() => {});
     res.json({
@@ -186,6 +194,21 @@ app.get('/api/orders/:publicId', async (req, res) => {
   res.json(data);
 });
 
+// --- recover dashboard links: email every order for this address
+app.post('/api/orders/recover', async (req, res) => {
+  try {
+    const { email } = req.body || {};
+    if (!email || !OK_EMAIL.test(email)) return bad(res, 400, 'valid email required');
+    if (freeLimited(req.ip, 5)) return bad(res, 429, 'daily limit reached');
+    const orders = await q(
+      `SELECT o.public_id, o.sku, s.url AS site_url, o.created_at
+       FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
+       WHERE c.email=$1 ORDER BY o.created_at DESC LIMIT 10`, [email.trim().toLowerCase()]);
+    if (orders.length) sendRecoveryEmail({ email: email.trim().toLowerCase(), orders }).catch(() => {});
+    res.json({ ok: true, sent: orders.length }); // same response either way — no enumeration
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- review-link pack: ready-to-send "review us" links for claimed profiles
 // buyer submits missing info (needs_info orders) — no admin key: the order id
 // is the secret. Merges into the kit and queues the order when gaps clear.
@@ -198,10 +221,15 @@ app.get('/api/orders/:publicId/reviewpack', async (req, res) => {
   const data = await orderStatus(req.params.publicId);
   if (!data) return bad(res, 404, 'order not found');
   const domain = new URL(data.order.site_url).hostname;
-  res.json({
-    links: reviewLinks(domain, data.order.site_name || domain),
-    emailTemplate: reviewEmailTemplate(data.order.site_name || domain, domain),
-  });
+  const links = reviewLinks(domain, data.order.site_name || domain);
+  const tpl = reviewEmailTemplate(data.order.site_name || domain, domain);
+  if (req.query.format === 'json') return res.json({ links, emailTemplate: tpl });
+  res.type('text/html').send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review pack — ${domain}</title>
+<style>body{font-family:Inter,system-ui;background:#faf8f3;color:#161d19;max-width:640px;margin:40px auto;padding:0 16px}h1{font-family:Georgia,serif;font-weight:500}a{color:#0e4f38;font-weight:600}.card{background:#fffefb;border:1px solid #e8e2d5;border-radius:12px;padding:20px;margin:14px 0}pre{white-space:pre-wrap;background:#faf8f3;border:1px solid #e8e2d5;border-radius:8px;padding:14px;font-size:13px}.muted{color:#67726a;font-size:13px}</style></head><body>
+<h1>Review-link pack</h1><p class="muted">Claim each profile once, then share the link with happy customers.</p>
+${links.map(l => `<div class="card"><b>${l.platform}</b><div class="muted">${l.note || ''}</div><a href="${l.url}" target="_blank" style="word-break:break-all;font-size:13px">${l.url}</a></div>`).join('')}
+<h1>Ready-to-send email</h1><pre>${(tpl || '').replace(/</g, '&lt;')}</pre>
+<p class="muted"><a href="/o/${req.params.publicId}">← back to your dashboard</a></p></body></html>`);
 });
 
 // --- lead capture: every free-check click stores email+url before the audit runs
@@ -209,6 +237,7 @@ app.post('/api/leads', async (req, res) => {
   try {
     const { email, url } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
+    if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     const lid = crypto.randomBytes(8).toString('base64url');
     await q(`INSERT INTO leads (email, url, public_id) VALUES ($1,$2,$3)`, [email.trim().toLowerCase(), url, lid]);
     res.json({ ok: true, lid });

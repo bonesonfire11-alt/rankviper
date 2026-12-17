@@ -453,6 +453,7 @@
         <a href="#features" class="block hover:text-ink-900">What's included</a>
         <a href="#pricing" class="block hover:text-ink-900">Pricing</a>
         <a href="#faq" class="block hover:text-ink-900">FAQ</a>
+        <button onclick="recover()" class="block hover:text-ink-900 text-left">Lost your dashboard link?</button>
       </div>
     </div>
     <div>
@@ -465,6 +466,12 @@
 
 <script>
 const $ = id => document.getElementById(id);
+window.recover = async () => {
+  const email = prompt('The email you ordered with — we\'ll resend your dashboard links:');
+  if (!email || !email.includes('@')) return;
+  const r = await fetch('/api/orders/recover', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) }).then(r=>r.json());
+  alert(r.error || 'If that email has orders, your dashboard links are on the way — check your inbox (and spam).');
+};
 
 // ── deliverables ──
 $('deliverables').innerHTML = [
