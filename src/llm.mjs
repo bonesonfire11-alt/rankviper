@@ -5,7 +5,9 @@
 
 const OR_MODEL = process.env.LLM_MODEL || 'google/gemini-2.5-flash';
 const ANT_MODEL = process.env.LLM_MODEL || 'claude-haiku-4-5-20251001';
-const OAI_MODEL = process.env.LLM_MODEL || 'gpt-4o-mini';
+// LLM_MODEL may carry an OpenRouter-style slug (openai/gpt-4o-mini) —
+// the direct OpenAI API wants the bare name.
+const OAI_MODEL = (process.env.LLM_MODEL || 'gpt-4o-mini').replace(/^openai\//, '');
 
 // If the primary model's account is out of credits / rate-limited, walk a
 // chain of free-tier models before giving up. LLM_FALLBACKS env overrides.
@@ -44,7 +46,7 @@ export function llmConfigured() {
 }
 
 const GEM_KEY = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-const GEM_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEM_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 // Google AI Studio — free tier covers ~1,500 calls/day incl. vision.
 async function gemCall(parts, { maxTokens = 700 } = {}) {
@@ -63,13 +65,21 @@ async function gemCall(parts, { maxTokens = 700 } = {}) {
 }
 
 // text completion. returns {provider, text} or null.
+// Provider order: funded OpenAI → Gemini free tier → OpenRouter (paid or
+// free fallback models) → Anthropic. First non-null answer wins.
 export async function askText(prompt, { maxTokens = 700, system } = {}) {
-  if (process.env.OPENROUTER_API_KEY) {
-    const hit = await orChatWithFallback({
-      maxTokens,
-      messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
-    });
-    return hit ? { provider: 'openrouter', text: hit.content, model: hit.model } : null;
+  if (process.env.OPENAI_API_KEY) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: OAI_MODEL, max_tokens: maxTokens,
+        messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    }).then(r => r.json()).catch(() => null);
+    if (r?.choices?.[0]?.message?.content) return { provider: 'openai', text: r.choices[0].message.content };
+    if (r?.error) console.error('[llm] openai:', JSON.stringify(r.error).slice(0, 160));
   }
   if (GEM_KEY()) {
     const text = await gemCall([{ text: (system ? system + '\n\n' : '') + prompt }], { maxTokens });
@@ -89,17 +99,12 @@ export async function askText(prompt, { maxTokens = 700, system } = {}) {
     const text = (r?.content || []).map(c => c.text || '').join('\n');
     return text ? { provider: 'anthropic', text } : null;
   }
-  if (process.env.OPENAI_API_KEY) {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({
-        model: OAI_MODEL, max_tokens: maxTokens,
-        messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
-      }),
-      signal: AbortSignal.timeout(45000),
-    }).then(r => r.json()).catch(() => null);
-    return r?.choices?.[0]?.message?.content ? { provider: 'openai', text: r.choices[0].message.content } : null;
+  if (process.env.OPENROUTER_API_KEY) {
+    const hit = await orChatWithFallback({
+      maxTokens,
+      messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
+    });
+    return hit ? { provider: 'openrouter', text: hit.content, model: hit.model } : null;
   }
   return null;
 }
@@ -108,15 +113,21 @@ export async function askText(prompt, { maxTokens = 700, system } = {}) {
 // Anthropic takes {type:'image',source:{media_type,data}}.
 export async function askVision(prompt, pngBase64, { maxTokens = 900, system } = {}) {
   const dataUrl = `data:image/png;base64,${pngBase64}`;
-  if (process.env.OPENROUTER_API_KEY) {
-    const hit = await orChatWithFallback({
-      maxTokens, timeoutMs: 60000,
-      messages: [
-        ...(system ? [{ role: 'system', content: system }] : []),
-        { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
-      ],
-    });
-    return hit?.content || null;
+  if (process.env.OPENAI_API_KEY) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: OAI_MODEL, max_tokens: maxTokens,
+        messages: [
+          ...(system ? [{ role: 'system', content: system }] : []),
+          { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
+        ],
+      }),
+      signal: AbortSignal.timeout(60000),
+    }).then(r => r.json()).catch(() => null);
+    if (r?.choices?.[0]?.message?.content) return r.choices[0].message.content;
+    if (r?.error) console.error('[llm] openai vision:', JSON.stringify(r.error).slice(0, 160));
   }
   if (GEM_KEY()) {
     return gemCall([
@@ -140,17 +151,15 @@ export async function askVision(prompt, pngBase64, { maxTokens = 900, system } =
     }).then(r => r.json()).catch(() => null);
     return (r?.content || []).map(c => c.text || '').join('\n') || null;
   }
-  if (process.env.OPENAI_API_KEY) {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({
-        model: OAI_MODEL, max_tokens: maxTokens,
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }],
-      }),
-      signal: AbortSignal.timeout(60000),
-    }).then(r => r.json()).catch(() => null);
-    return r?.choices?.[0]?.message?.content || null;
+  if (process.env.OPENROUTER_API_KEY) {
+    const hit = await orChatWithFallback({
+      maxTokens, timeoutMs: 60000,
+      messages: [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
+      ],
+    });
+    return hit?.content || null;
   }
   return null;
 }
