@@ -1,3860 +1,6396 @@
 [
-  {
-    "_comment": "tier 1 = high-DA/high-value, worth it for any business | tier 2 = decent, real audience | tier 3 = niche/filler. segments = business types it fits: any, saas, ai, ecommerce, local, agency, dev, blog. auth: none|account|google|manual. Verified statuses land in probe-results.json — this file is the TARGET LIST."
-  },
-  {
-    "name": "Trustpilot",
-    "domain": "trustpilot.com",
-    "category": "review",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Claim/verify business profile — manual, top AI-citation source",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ResellerRatings",
-    "domain": "resellerratings.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Built for e-commerce resellers",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Reviews.io",
-    "domain": "reviews.io",
-    "category": "review",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Shopper Approved",
-    "domain": "shopperapproved.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Paid service — claim free profile if offered",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Scamadviser",
-    "domain": "scamadviser.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Site auto-indexed; claim the page",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Webwiki",
-    "domain": "webwiki.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "MyWOT",
-    "domain": "mywot.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Trustburn",
-    "domain": "trustburn.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "BestCompany",
-    "domain": "bestcompany.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ConsumerAffairs",
-    "domain": "consumeraffairs.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Claim/accredit flow",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "TrustedSite",
-    "domain": "trustedsite.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Trust certification + listing",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "G2",
-    "domain": "g2.com",
-    "category": "review",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Software products only — vendor claim flow, manual",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "TrustRadius",
-    "domain": "trustradius.com",
-    "category": "review",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Vendor claim",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "PeerSpot",
-    "domain": "peerspot.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "CrowdReviews",
-    "domain": "crowdreviews.com",
-    "category": "review",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "FeaturedCustomers",
-    "domain": "featuredcustomers.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "saas",
-      "agency"
-    ],
-    "notes": "Vendor/case-study platform",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "BBB",
-    "domain": "bbb.org",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "notes": "US/CA only, high trust + AI citation",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Yelp for Business",
-    "domain": "business.yelp.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "notes": "Online-only biz borderline",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Bing Places",
-    "domain": "bingplaces.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "notes": "Microsoft account + verification",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Apple Business Connect",
-    "domain": "business.apple.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "notes": "Apple ID; online-only may be rejected",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Nextdoor Business",
-    "domain": "business.nextdoor.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Yellow Pages",
-    "domain": "yellowpages.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Superpages",
-    "domain": "superpages.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Manta",
-    "domain": "manta.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Hotfrog",
-    "domain": "hotfrog.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Brownbook",
-    "domain": "brownbook.net",
-    "category": "citation",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Cylex USA",
-    "domain": "cylex.us.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Kompass",
-    "domain": "kompass.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Alignable",
-    "domain": "alignable.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "notes": "SMB network profile",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Bizapedia",
-    "domain": "bizapedia.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Claim flow pushes paid plan — free tier via /claim",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "ChamberofCommerce.com",
-    "domain": "chamberofcommerce.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "notes": "Pushes paid; free tier limited",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "eLocal",
-    "domain": "elocal.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "CitySquares",
-    "domain": "citysquares.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "ShowMeLocal",
-    "domain": "showmelocal.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "notes": "norobots.aspx interstitial — headed mode",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Tupalo",
-    "domain": "tupalo.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Cybo",
-    "domain": "cybo.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Auto-indexes; claim profile",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Storeboard",
-    "domain": "storeboard.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "MerchantCircle",
-    "domain": "merchantcircle.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "iGlobal",
-    "domain": "iglobal.co",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "n49",
-    "domain": "n49.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Callupcontact",
-    "domain": "callupcontact.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Ailoq",
-    "domain": "ailoq.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "LocalDatabase",
-    "domain": "localdatabase.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Salespider",
-    "domain": "salespider.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Tuugo",
-    "domain": "tuugo.us",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Lacartes",
-    "domain": "lacartes.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Enrollbusiness",
-    "domain": "enrollbusiness.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Fyple",
-    "domain": "fyple.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Askmap",
-    "domain": "askmap.net",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "2findlocal",
-    "domain": "2findlocal.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "ZipLeaf",
-    "domain": "zipleaf.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Express Business Directory",
-    "domain": "expressbusinessdirectory.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Yalwa",
-    "domain": "yalwa.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "All-biz",
-    "domain": "all.biz",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "B2B marketplace profile",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "TechBehemoths",
-    "domain": "techbehemoths.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "agency",
-      "saas"
-    ],
-    "notes": "IT-companies directory, decent DA",
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Crunchbase",
-    "domain": "crunchbase.com",
-    "category": "startup",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Self-edit company profile — huge AI-citation source",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Wellfound",
-    "domain": "wellfound.com",
-    "category": "startup",
-    "tier": 1,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Company profile (ex-AngelList)",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "F6S",
-    "domain": "f6s.com",
-    "category": "startup",
-    "tier": 1,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Product Hunt",
-    "domain": "producthunt.com",
-    "category": "startup",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas",
-      "dev",
-      "ai"
-    ],
-    "notes": "Launch flow — manual, day-of effort",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "StartupRanking",
-    "domain": "startupranking.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "StartupBase",
-    "domain": "startupbase.io",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "KillerStartups",
-    "domain": "killerstartups.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Launching Next",
-    "domain": "launchingnext.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev",
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "StartupBuffer",
-    "domain": "startupbuffer.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AllTopStartups",
-    "domain": "alltopstartups.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "VentureRadar",
-    "domain": "ventureradar.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "HackerNoon Brand",
-    "domain": "hackernoon.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "notes": "Company/brand pages",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "StackShare",
-    "domain": "stackshare.io",
-    "category": "startup",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "StartUs Insights",
-    "domain": "startus-insights.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Gust",
-    "domain": "gust.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Company profile for investor visibility",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SourceForge",
-    "domain": "sourceforge.net",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "notes": "Business software vendor portal — manual",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Slashdot",
-    "domain": "slashdot.org",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "notes": "Software listings via SourceForge network",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Capterra",
-    "domain": "capterra.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Gartner Digital Markets vendor portal",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "GetApp",
-    "domain": "getapp.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Same vendor portal as Capterra",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Software Advice",
-    "domain": "softwareadvice.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Same vendor portal",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SaaSHub",
-    "domain": "saashub.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev",
-      "ai"
-    ],
-    "notes": "Accepts software & web services",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AlternativeTo",
-    "domain": "alternativeto.net",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "notes": "Product-oriented",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Slant",
-    "domain": "slant.co",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "dev"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "GoodFirms",
-    "domain": "goodfirms.co",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Crozdesk",
-    "domain": "crozdesk.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Serchen",
-    "domain": "serchen.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ecommerce"
-    ],
-    "notes": "Online services marketplace",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SpotSaaS",
-    "domain": "spotsaas.com",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SoftwareSuggest",
-    "domain": "softwaresuggest.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SoftwareWorld",
-    "domain": "softwareworld.co",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ITQlick",
-    "domain": "itqlick.com",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "FinancesOnline",
-    "domain": "financesonline.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "saas"
-    ],
-    "notes": "Request review form",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "CompareCamp",
-    "domain": "comparecamp.com",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SaaSworthy",
-    "domain": "saasworthy.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Alternative.me",
-    "domain": "alternative.me",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Clutch",
-    "domain": "clutch.co",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "agency"
-    ],
-    "notes": "Agency profiles — review-driven, manual claim",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "DesignRush",
-    "domain": "designrush.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Sortlist",
-    "domain": "sortlist.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "The Manifest",
-    "domain": "themanifest.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "notes": "Clutch sister site",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SelectedFirms",
-    "domain": "selectedfirms.co",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ITFirms",
-    "domain": "itfirms.co",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Agency Spotter",
-    "domain": "agencyspotter.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AgencyVista",
-    "domain": "agencyvista.com",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "There's An AI For That",
-    "domain": "theresanaiforthat.com",
-    "category": "ai",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "Biggest AI tool dir, heavy AI-citation",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Futurepedia",
-    "domain": "futurepedia.io",
-    "category": "ai",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Toolify",
-    "domain": "toolify.ai",
-    "category": "ai",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Insidr.ai",
-    "domain": "insidr.ai",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AI Tools FYI",
-    "domain": "aitools.fyi",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "TopAI.tools",
-    "domain": "topai.tools",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Easy With AI",
-    "domain": "easywithai.com",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "OpenTools",
-    "domain": "opentools.ai",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AI Tool Board",
-    "domain": "aitoolboard.com",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "Confirmed listing target in the incumbent proof",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "FutureTools",
-    "domain": "futuretools.io",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Toolhunter",
-    "domain": "toolhunter.io",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent list — domain to verify",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AiAgents.Directory",
-    "domain": "aiagents.directory",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "Cited by Google AI Overview in the incumbent proof",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AgentLocker",
-    "domain": "agentlocker.ai",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "MCP Servers",
-    "domain": "mcpservers.org",
-    "category": "ai",
-    "tier": 2,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "dev",
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "EveryDev.ai",
-    "domain": "everydev.ai",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "dev",
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Dofollow.Tools",
-    "domain": "dofollow.tools",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SubmitMySaas",
-    "domain": "submitmysaas.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "TinyLaunch",
-    "domain": "tinylaunch.com",
-    "category": "ai",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "HuntScreens",
-    "domain": "huntscreens.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "LaunchVoid",
-    "domain": "launchvoid.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "BuildVoyage",
-    "domain": "buildvoyage.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AgentLaunch",
-    "domain": "agentlaunch.co",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Findoryx",
-    "domain": "findoryx.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas",
-      "ai"
-    ],
-    "notes": "the incumbent list — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Automateo",
-    "domain": "automateo.app",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent proof dir — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "LicenseSaaS",
-    "domain": "licensesaas.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "saas"
-    ],
-    "notes": "the incumbent proof dir — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AI Stack",
-    "domain": "aistack.io",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent proof dir — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AINave",
-    "domain": "ainave.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent proof dir — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AI Tools Capital",
-    "domain": "aitoolscapital.com",
-    "category": "ai",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "ai"
-    ],
-    "notes": "the incumbent proof dir — verify domain",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "DontPayFull",
-    "domain": "dontpayfull.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Store + coupons — real referral traffic",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "CouponBirds",
-    "domain": "couponbirds.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "CouponFollow",
-    "domain": "couponfollow.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "CouponChief",
-    "domain": "couponchief.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Dealhack",
-    "domain": "dealhack.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Goodshop",
-    "domain": "goodshop.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Giving Assistant",
-    "domain": "givingassistant.org",
-    "category": "deals",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Offers.com",
-    "domain": "offers.com",
-    "category": "deals",
-    "tier": 2,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Merchant submission form",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "RetailMeNot",
-    "domain": "retailmenot.com",
-    "category": "deals",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "ecommerce"
-    ],
-    "notes": "Merchant partner inquiry",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Savings.com",
-    "domain": "savings.com",
-    "category": "deals",
-    "tier": 3,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Brad's Deals",
-    "domain": "bradsdeals.com",
-    "category": "deals",
-    "tier": 3,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "About.me",
-    "domain": "about.me",
-    "category": "webdir",
-    "tier": 1,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "DA90+ profile page with link",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "LinkCentre",
-    "domain": "linkcentre.com",
-    "category": "webdir",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Verified working — multi-step account+submit",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Abilogic",
-    "domain": "abilogic.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Jasmine Directory",
-    "domain": "jasminedirectory.com",
-    "category": "webdir",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Human-reviewed",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Viesearch",
-    "domain": "viesearch.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Works — but pushes paid express listing; engine stops at paywall",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Gimpsy",
-    "domain": "gimpsy.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "WorldSiteIndex",
-    "domain": "worldsiteindex.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "OnTopList",
-    "domain": "ontoplist.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "notes": "Pushes paid listing — engine stops at paywall",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "9Sites",
-    "domain": "9sites.net",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Sonic Run",
-    "domain": "sonicrun.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Entireweb",
-    "domain": "entireweb.com",
-    "category": "webdir",
-    "tier": 2,
-    "fit": "med",
-    "auth": "none",
-    "segments": [
-      "any"
-    ],
-    "notes": "Free URL submit — Cloudflare-walled headless",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ExactSeek",
-    "domain": "exactseek.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "none",
-    "segments": [
-      "any"
-    ],
-    "notes": "Simple form + Turnstile",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Active Search Results",
-    "domain": "activesearchresults.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Submission4U",
-    "domain": "submission4u.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Directory World",
-    "domain": "directoryworld.net",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "GainWeb",
-    "domain": "gainweb.org",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SitePromotionDirectory",
-    "domain": "sitepromotiondirectory.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Weboworld",
-    "domain": "weboworld.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Marketing Internet Directory",
-    "domain": "marketinginternetdirectory.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ProLinkDirectory",
-    "domain": "prolinkdirectory.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "DirectoryFire",
-    "domain": "directoryfire.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "BOTW",
-    "domain": "botw.org",
-    "category": "webdir",
-    "tier": 2,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Paid review",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Aviva Directory",
-    "domain": "avivadirectory.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Paid",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "SoMuch",
-    "domain": "somuch.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "Paid",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Directory Critic",
-    "domain": "directorycritic.com",
-    "category": "webdir",
-    "tier": 3,
-    "fit": "low",
-    "auth": "none",
-    "segments": [
-      "any"
-    ],
-    "notes": "Meta-resource: mine for more dirs",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Wikidata",
-    "domain": "wikidata.org",
-    "category": "webdir",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "notes": "DA90+, entity entry — manual, needs notability",
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "FreeIndex",
-    "domain": "freeindex.co.uk",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "uk"
-    ],
-    "notes": "Big UK review+business directory, free listings"
-  },
-  {
-    "name": "Yell",
-    "domain": "yell.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ],
-    "notes": "Claim flow — top UK citation"
-  },
-  {
-    "name": "Thomson Local",
-    "domain": "thomsonlocal.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "192.com",
-    "domain": "192.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "Cylex UK",
-    "domain": "cylex-uk.co.uk",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "Hotfrog UK",
-    "domain": "hotfrog.co.uk",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "UK Small Business Directory",
-    "domain": "uksmallbusinessdirectory.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "Approved Business",
-    "domain": "approvedbusiness.co.uk",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "uk"
-    ],
-    "notes": "B2B"
-  },
-  {
-    "name": "Britaine",
-    "domain": "britaine.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "Bizify",
-    "domain": "bizify.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "BusinessMagnet",
-    "domain": "businessmagnet.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "FindOpen UK",
-    "domain": "find-open.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "YellowPages.ca",
-    "domain": "yellowpages.ca",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "ca"
-    ],
-    "notes": "Claim flow — top CA citation"
-  },
-  {
-    "name": "Profile Canada",
-    "domain": "profilecanada.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "FoundLocally",
-    "domain": "foundlocally.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "Cylex Canada",
-    "domain": "cylex-canada.ca",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "Hotfrog Canada",
-    "domain": "hotfrog.ca",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "Ourbis",
-    "domain": "ourbis.ca",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "iBegin",
-    "domain": "ibegin.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us",
-      "ca"
-    ]
-  },
-  {
-    "name": "Yellow Pages AU",
-    "domain": "yellowpages.com.au",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ],
-    "notes": "Claim flow — top AU citation"
-  },
-  {
-    "name": "True Local",
-    "domain": "truelocal.com.au",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ],
-    "notes": "Review+citation, high DA"
-  },
-  {
-    "name": "Local Search AU",
-    "domain": "localsearch.com.au",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "StartLocal",
-    "domain": "startlocal.com.au",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "AussieWeb",
-    "domain": "aussieweb.com.au",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "dLook",
-    "domain": "dlook.com.au",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "Word of Mouth",
-    "domain": "wordofmouth.com.au",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ],
-    "notes": "Review platform"
-  },
-  {
-    "name": "Hotfrog AU",
-    "domain": "hotfrog.com.au",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "Local Business Guide",
-    "domain": "localbusinessguide.com.au",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "au"
-    ]
-  },
-  {
-    "name": "Justdial",
-    "domain": "justdial.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local",
-      "any"
-    ],
-    "countries": [
-      "in"
-    ],
-    "notes": "Huge IN directory"
-  },
-  {
-    "name": "Sulekha",
-    "domain": "sulekha.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "IndiaMART",
-    "domain": "indiamart.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "in"
-    ],
-    "notes": "B2B marketplace, free listing"
-  },
-  {
-    "name": "TradeIndia",
-    "domain": "tradeindia.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "ExportersIndia",
-    "domain": "exportersindia.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "AskLaila",
-    "domain": "asklaila.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "Grotal",
-    "domain": "grotal.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "ClickIndia",
-    "domain": "clickindia.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "IndianYellowPages",
-    "domain": "indianyellowpages.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "Fundoodata",
-    "domain": "fundoodata.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "in"
-    ]
-  },
-  {
-    "name": "GoYellow",
-    "domain": "www.gelbeseiten.de",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Das Örtliche",
-    "domain": "dasoertliche.de",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "11880.com",
-    "domain": "11880.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "golocal",
-    "domain": "golocal.de",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Cylex DE",
-    "domain": "cylex.de",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Hotfrog DE",
-    "domain": "hotfrog.de",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "WLW (Wer liefert was)",
-    "domain": "wlw.de",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "de"
-    ],
-    "notes": "B2B, high DA"
-  },
-  {
-    "name": "PagesJaunes",
-    "domain": "pagesjaunes.fr",
-    "category": "citation",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "fr"
-    ],
-    "notes": "Claim flow"
-  },
-  {
-    "name": "Societe.com",
-    "domain": "societe.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "fr"
-    ],
-    "notes": "Auto-index + claim"
-  },
-  {
-    "name": "Hoodspot",
-    "domain": "annuaire.petitesaffiches.fr",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "fr"
-    ]
-  },
-  {
-    "name": "Cylex FR",
-    "domain": "www.cylex-locale.fr",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "fr"
-    ]
-  },
-  {
-    "name": "Local.com",
-    "domain": "local.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "EZlocal",
-    "domain": "ezlocal.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "USCity",
-    "domain": "uscity.net",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "ZipLocal",
-    "domain": "ziplocal.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "LocalPages",
-    "domain": "localpages.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "DiscoverOurTown",
-    "domain": "discoverourtown.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Hubbiz",
-    "domain": "hub.biz",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "YaSabe",
-    "domain": "yasabe.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ],
-    "notes": "US Hispanic market"
-  },
-  {
-    "name": "JudysBook",
-    "domain": "judysbook.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Citysearch",
-    "domain": "citysearch.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "GetFave",
-    "domain": "getfave.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "MagicYellow",
-    "domain": "magicyellow.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "auth": "account",
-    "segments": [
-      "local"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Europages",
-    "domain": "europages.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "high",
-    "segments": [
-      "b2b",
-      "business"
-    ],
-    "countries": [
-      "de",
-      "fr",
-      "uk",
-      "global"
-    ],
-    "notes": "EU B2B directory, free company profile"
-  },
-  {
-    "name": "TradeKey",
-    "domain": "tradekey.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "B2B marketplace free listing"
-  },
-  {
-    "name": "EC21",
-    "domain": "ec21.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "Global B2B marketplace"
-  },
-  {
-    "name": "ExportHub",
-    "domain": "exporthub.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Go4WorldBusiness",
-    "domain": "go4worldbusiness.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global",
-      "in"
-    ]
-  },
-  {
-    "name": "TradeFord",
-    "domain": "tradeford.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Bizbilla",
-    "domain": "bizbilla.com",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "ThomasNet",
-    "domain": "thomasnet.com",
-    "category": "catalog",
-    "tier": 1,
-    "fit": "high",
-    "segments": [
-      "b2b",
-      "manufacturing"
-    ],
-    "countries": [
-      "us"
-    ],
-    "notes": "US industrial supplier listing — free claim"
-  },
-  {
-    "name": "IndustryNet",
-    "domain": "industrynet.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b",
-      "manufacturing"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "MacRAEs Blue Book",
-    "domain": "macraesbluebook.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b",
-      "manufacturing"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Applegate",
-    "domain": "www.businessmagnet.co.uk",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "B2B Index",
-    "domain": "b2bindex.co.uk",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "ProvenExpert",
-    "domain": "provenexpert.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "high",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global",
-      "de"
-    ],
-    "notes": "Free review profile, aggregates ratings"
-  },
-  {
-    "name": "GoWork",
-    "domain": "gowork.com",
-    "category": "review",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Feefo",
-    "domain": "feefo.com",
-    "category": "review",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "ecommerce"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "mostly paid — probe only"
-  },
-  {
-    "name": "Opendi US",
-    "domain": "opendi.us",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ],
-    "notes": "Opendi network local dir"
-  },
-  {
-    "name": "Infobel",
-    "domain": "infobel.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "International phone/biz dirs"
-  },
-  {
-    "name": "Bunity",
-    "domain": "bunity.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Akama",
-    "domain": "akama.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us",
-      "ca"
-    ]
-  },
-  {
-    "name": "GoLocal247",
-    "domain": "golocal247.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "us"
-    ]
-  },
-  {
-    "name": "Bark",
-    "domain": "bark.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "high",
-    "segments": [
-      "services"
-    ],
-    "countries": [
-      "us",
-      "uk"
-    ],
-    "notes": "services marketplace, free pro profile"
-  },
-  {
-    "name": "Thumbtack",
-    "domain": "thumbtack.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "segments": [
-      "services"
-    ],
-    "countries": [
-      "us"
-    ],
-    "notes": "pro profile, claim-flow heavy"
-  },
-  {
-    "name": "Angi",
-    "domain": "angi.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "segments": [
-      "services"
-    ],
-    "countries": [
-      "us"
-    ],
-    "notes": "claim flow"
-  },
-  {
-    "name": "411.ca",
-    "domain": "411.ca",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "ca"
-    ],
-    "notes": "Major Canadian directory"
-  },
-  {
-    "name": "CanadaOne",
-    "domain": "canadaone.com",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "Opendi CA",
-    "domain": "opendi.ca",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "ca"
-    ]
-  },
-  {
-    "name": "Opendi UK",
-    "domain": "opendi.co.uk",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "MyLocalServices",
-    "domain": "mylocalservices.co.uk",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "The Wholesaler",
-    "domain": "thewholesaler.co.uk",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "uk"
-    ]
-  },
-  {
-    "name": "Opendi DE",
-    "domain": "www.stadtbranchenbuch.com",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Das Telefonbuch",
-    "domain": "dastelefonbuch.de",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "KennstDuEinen",
-    "domain": "kennstdueinen.de",
-    "category": "review",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Marktplatz Mittelstand",
-    "domain": "marktplatz-mittelstand.de",
-    "category": "catalog",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "b2b"
-    ],
-    "countries": [
-      "de"
-    ]
-  },
-  {
-    "name": "Manageo",
-    "domain": "manageo.fr",
-    "category": "citation",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "fr"
-    ]
-  },
-  {
-    "name": "Opendi FR",
-    "domain": "opendi.fr",
-    "category": "citation",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "fr"
-    ]
-  },
-  {
-    "name": "BetaPage",
-    "domain": "pitchwall.co",
-    "category": "startup",
-    "tier": 2,
-    "fit": "high",
-    "segments": [
-      "software",
-      "startup"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "free startup listing"
-  },
-  {
-    "name": "SideProjectors",
-    "domain": "sideprojectors.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "med",
-    "segments": [
-      "software"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Startup Info",
-    "domain": "startup.info",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "startup"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "interview/profile format"
-  },
-  {
-    "name": "Startup Stash",
-    "domain": "startupstash.com",
-    "category": "startup",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "startup"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Startup88",
-    "domain": "startup88.com",
-    "category": "startup",
-    "tier": 3,
-    "fit": "low",
-    "segments": [
-      "startup"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "AppFutura",
-    "domain": "appfutura.com",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "software",
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "TopDevelopers",
-    "domain": "topdevelopers.co",
-    "category": "catalog",
-    "tier": 2,
-    "fit": "med",
-    "segments": [
-      "software",
-      "agency"
-    ],
-    "countries": [
-      "global"
-    ]
-  },
-  {
-    "name": "Foursquare for Business",
-    "domain": "foursquare.com",
-    "category": "citation",
-    "tier": 1,
-    "fit": "high",
-    "auth": "manual",
-    "segments": [
-      "local",
-      "services"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "concierge claim"
-  },
-  {
-    "name": "Glassdoor",
-    "domain": "glassdoor.com",
-    "category": "review",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "employer profile"
-  },
-  {
-    "name": "Indeed Company Pages",
-    "domain": "indeed.com",
-    "category": "review",
-    "tier": 1,
-    "fit": "med",
-    "auth": "manual",
-    "segments": [
-      "any"
-    ],
-    "countries": [
-      "global"
-    ],
-    "notes": "employer page"
-  }
+ {
+  "_comment": "tier 1 = high-DA/high-value, worth it for any business | tier 2 = decent, real audience | tier 3 = niche/filler. segments = business types it fits: any, saas, ai, ecommerce, local, agency, dev, blog. auth: none|account|google|manual. Verified statuses land in probe-results.json — this file is the TARGET LIST."
+ },
+ {
+  "name": "Trustpilot",
+  "domain": "trustpilot.com",
+  "category": "review",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Claim/verify business profile — manual, top AI-citation source",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ResellerRatings",
+  "domain": "resellerratings.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Built for e-commerce resellers",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Reviews.io",
+  "domain": "reviews.io",
+  "category": "review",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Shopper Approved",
+  "domain": "shopperapproved.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Paid service — claim free profile if offered",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Scamadviser",
+  "domain": "scamadviser.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Site auto-indexed; claim the page",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Webwiki",
+  "domain": "webwiki.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "MyWOT",
+  "domain": "mywot.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Trustburn",
+  "domain": "trustburn.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "BestCompany",
+  "domain": "bestcompany.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ConsumerAffairs",
+  "domain": "consumeraffairs.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Claim/accredit flow",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "TrustedSite",
+  "domain": "trustedsite.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Trust certification + listing",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "G2",
+  "domain": "g2.com",
+  "category": "review",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Software products only — vendor claim flow, manual",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "TrustRadius",
+  "domain": "trustradius.com",
+  "category": "review",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Vendor claim",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "PeerSpot",
+  "domain": "peerspot.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "CrowdReviews",
+  "domain": "crowdreviews.com",
+  "category": "review",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "FeaturedCustomers",
+  "domain": "featuredcustomers.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "saas",
+   "agency"
+  ],
+  "notes": "Vendor/case-study platform",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "BBB",
+  "domain": "bbb.org",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "notes": "US/CA only, high trust + AI citation",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Yelp for Business",
+  "domain": "business.yelp.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "notes": "Online-only biz borderline",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Bing Places",
+  "domain": "bingplaces.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "notes": "Microsoft account + verification",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Apple Business Connect",
+  "domain": "business.apple.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "notes": "Apple ID; online-only may be rejected",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Nextdoor Business",
+  "domain": "business.nextdoor.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Yellow Pages",
+  "domain": "yellowpages.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Superpages",
+  "domain": "superpages.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Manta",
+  "domain": "manta.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Hotfrog",
+  "domain": "hotfrog.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Brownbook",
+  "domain": "brownbook.net",
+  "category": "citation",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Cylex USA",
+  "domain": "cylex.us.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Kompass",
+  "domain": "kompass.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Alignable",
+  "domain": "alignable.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "notes": "SMB network profile",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Bizapedia",
+  "domain": "bizapedia.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Claim flow pushes paid plan — free tier via /claim",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "ChamberofCommerce.com",
+  "domain": "chamberofcommerce.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "notes": "Pushes paid; free tier limited",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "eLocal",
+  "domain": "elocal.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "CitySquares",
+  "domain": "citysquares.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "ShowMeLocal",
+  "domain": "showmelocal.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "notes": "norobots.aspx interstitial — headed mode",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Tupalo",
+  "domain": "tupalo.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Cybo",
+  "domain": "cybo.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Auto-indexes; claim profile",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Storeboard",
+  "domain": "storeboard.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "MerchantCircle",
+  "domain": "merchantcircle.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "iGlobal",
+  "domain": "iglobal.co",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "n49",
+  "domain": "n49.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Callupcontact",
+  "domain": "callupcontact.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Ailoq",
+  "domain": "ailoq.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "LocalDatabase",
+  "domain": "localdatabase.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Salespider",
+  "domain": "salespider.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Tuugo",
+  "domain": "tuugo.us",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Lacartes",
+  "domain": "lacartes.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Enrollbusiness",
+  "domain": "enrollbusiness.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Fyple",
+  "domain": "fyple.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Askmap",
+  "domain": "askmap.net",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "2findlocal",
+  "domain": "2findlocal.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "ZipLeaf",
+  "domain": "zipleaf.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Express Business Directory",
+  "domain": "expressbusinessdirectory.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Yalwa",
+  "domain": "yalwa.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "All-biz",
+  "domain": "all.biz",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "B2B marketplace profile",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "TechBehemoths",
+  "domain": "techbehemoths.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "agency",
+   "saas"
+  ],
+  "notes": "IT-companies directory, decent DA",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Crunchbase",
+  "domain": "crunchbase.com",
+  "category": "startup",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Self-edit company profile — huge AI-citation source",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Wellfound",
+  "domain": "wellfound.com",
+  "category": "startup",
+  "tier": 1,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Company profile (ex-AngelList)",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "F6S",
+  "domain": "f6s.com",
+  "category": "startup",
+  "tier": 1,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Product Hunt",
+  "domain": "producthunt.com",
+  "category": "startup",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas",
+   "dev",
+   "ai"
+  ],
+  "notes": "Launch flow — manual, day-of effort",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartupRanking",
+  "domain": "startupranking.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartupBase",
+  "domain": "startupbase.io",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "KillerStartups",
+  "domain": "killerstartups.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Launching Next",
+  "domain": "launchingnext.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev",
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartupBuffer",
+  "domain": "startupbuffer.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AllTopStartups",
+  "domain": "alltopstartups.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "VentureRadar",
+  "domain": "ventureradar.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "HackerNoon Brand",
+  "domain": "hackernoon.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "notes": "Company/brand pages",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StackShare",
+  "domain": "stackshare.io",
+  "category": "startup",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartUs Insights",
+  "domain": "startus-insights.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Gust",
+  "domain": "gust.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Company profile for investor visibility",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SourceForge",
+  "domain": "sourceforge.net",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "notes": "Business software vendor portal — manual",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Slashdot",
+  "domain": "slashdot.org",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "notes": "Software listings via SourceForge network",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Capterra",
+  "domain": "capterra.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Gartner Digital Markets vendor portal",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "GetApp",
+  "domain": "getapp.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Same vendor portal as Capterra",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Software Advice",
+  "domain": "softwareadvice.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Same vendor portal",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SaaSHub",
+  "domain": "saashub.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev",
+   "ai"
+  ],
+  "notes": "Accepts software & web services",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AlternativeTo",
+  "domain": "alternativeto.net",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "notes": "Product-oriented",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Slant",
+  "domain": "slant.co",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "GoodFirms",
+  "domain": "goodfirms.co",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Crozdesk",
+  "domain": "crozdesk.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Serchen",
+  "domain": "serchen.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ecommerce"
+  ],
+  "notes": "Online services marketplace",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SpotSaaS",
+  "domain": "spotsaas.com",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SoftwareSuggest",
+  "domain": "softwaresuggest.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SoftwareWorld",
+  "domain": "softwareworld.co",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ITQlick",
+  "domain": "itqlick.com",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "FinancesOnline",
+  "domain": "financesonline.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "notes": "Request review form",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "CompareCamp",
+  "domain": "comparecamp.com",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SaaSworthy",
+  "domain": "saasworthy.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Alternative.me",
+  "domain": "alternative.me",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Clutch",
+  "domain": "clutch.co",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "agency"
+  ],
+  "notes": "Agency profiles — review-driven, manual claim",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "DesignRush",
+  "domain": "designrush.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Sortlist",
+  "domain": "sortlist.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "The Manifest",
+  "domain": "themanifest.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "notes": "Clutch sister site",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SelectedFirms",
+  "domain": "selectedfirms.co",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ITFirms",
+  "domain": "itfirms.co",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Agency Spotter",
+  "domain": "agencyspotter.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AgencyVista",
+  "domain": "agencyvista.com",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "There's An AI For That",
+  "domain": "theresanaiforthat.com",
+  "category": "ai",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "Biggest AI tool dir, heavy AI-citation",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Futurepedia",
+  "domain": "futurepedia.io",
+  "category": "ai",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toolify",
+  "domain": "toolify.ai",
+  "category": "ai",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Insidr.ai",
+  "domain": "insidr.ai",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Tools FYI",
+  "domain": "aitools.fyi",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "TopAI.tools",
+  "domain": "topai.tools",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Easy With AI",
+  "domain": "easywithai.com",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "OpenTools",
+  "domain": "opentools.ai",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Tool Board",
+  "domain": "aitoolboard.com",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "Confirmed listing target in the incumbent proof",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "FutureTools",
+  "domain": "futuretools.io",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toolhunter",
+  "domain": "toolhunter.io",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent list — domain to verify",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AiAgents.Directory",
+  "domain": "aiagents.directory",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "Cited by Google AI Overview in the incumbent proof",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AgentLocker",
+  "domain": "agentlocker.ai",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "MCP Servers",
+  "domain": "mcpservers.org",
+  "category": "ai",
+  "tier": 2,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "dev",
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "EveryDev.ai",
+  "domain": "everydev.ai",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "dev",
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Dofollow.Tools",
+  "domain": "dofollow.tools",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SubmitMySaas",
+  "domain": "submitmysaas.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "TinyLaunch",
+  "domain": "tinylaunch.com",
+  "category": "ai",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "HuntScreens",
+  "domain": "huntscreens.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "LaunchVoid",
+  "domain": "launchvoid.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "BuildVoyage",
+  "domain": "buildvoyage.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AgentLaunch",
+  "domain": "agentlaunch.co",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Findoryx",
+  "domain": "findoryx.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "the incumbent list — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Automateo",
+  "domain": "automateo.app",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent proof dir — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "LicenseSaaS",
+  "domain": "licensesaas.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "notes": "the incumbent proof dir — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Stack",
+  "domain": "aistack.io",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent proof dir — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AINave",
+  "domain": "ainave.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent proof dir — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Tools Capital",
+  "domain": "aitoolscapital.com",
+  "category": "ai",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "the incumbent proof dir — verify domain",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "DontPayFull",
+  "domain": "dontpayfull.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Store + coupons — real referral traffic",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "CouponBirds",
+  "domain": "couponbirds.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "CouponFollow",
+  "domain": "couponfollow.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "CouponChief",
+  "domain": "couponchief.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Dealhack",
+  "domain": "dealhack.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Goodshop",
+  "domain": "goodshop.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Giving Assistant",
+  "domain": "givingassistant.org",
+  "category": "deals",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Offers.com",
+  "domain": "offers.com",
+  "category": "deals",
+  "tier": 2,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Merchant submission form",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "RetailMeNot",
+  "domain": "retailmenot.com",
+  "category": "deals",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "notes": "Merchant partner inquiry",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Savings.com",
+  "domain": "savings.com",
+  "category": "deals",
+  "tier": 3,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Brad's Deals",
+  "domain": "bradsdeals.com",
+  "category": "deals",
+  "tier": 3,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "About.me",
+  "domain": "about.me",
+  "category": "webdir",
+  "tier": 1,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "DA90+ profile page with link",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "LinkCentre",
+  "domain": "linkcentre.com",
+  "category": "webdir",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Verified working — multi-step account+submit",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Abilogic",
+  "domain": "abilogic.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Jasmine Directory",
+  "domain": "jasminedirectory.com",
+  "category": "webdir",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Human-reviewed",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Viesearch",
+  "domain": "viesearch.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Works — but pushes paid express listing; engine stops at paywall",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Gimpsy",
+  "domain": "gimpsy.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "WorldSiteIndex",
+  "domain": "worldsiteindex.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "OnTopList",
+  "domain": "ontoplist.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Pushes paid listing — engine stops at paywall",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "9Sites",
+  "domain": "9sites.net",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Sonic Run",
+  "domain": "sonicrun.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Entireweb",
+  "domain": "entireweb.com",
+  "category": "webdir",
+  "tier": 2,
+  "fit": "med",
+  "auth": "none",
+  "segments": [
+   "any"
+  ],
+  "notes": "Free URL submit — Cloudflare-walled headless",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ExactSeek",
+  "domain": "exactseek.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "none",
+  "segments": [
+   "any"
+  ],
+  "notes": "Simple form + Turnstile",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Active Search Results",
+  "domain": "activesearchresults.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Submission4U",
+  "domain": "submission4u.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Directory World",
+  "domain": "directoryworld.net",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "GainWeb",
+  "domain": "gainweb.org",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SitePromotionDirectory",
+  "domain": "sitepromotiondirectory.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Weboworld",
+  "domain": "weboworld.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Marketing Internet Directory",
+  "domain": "marketinginternetdirectory.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ProLinkDirectory",
+  "domain": "prolinkdirectory.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "DirectoryFire",
+  "domain": "directoryfire.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "BOTW",
+  "domain": "botw.org",
+  "category": "webdir",
+  "tier": 2,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Paid review",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aviva Directory",
+  "domain": "avivadirectory.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Paid",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SoMuch",
+  "domain": "somuch.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "Paid",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Directory Critic",
+  "domain": "directorycritic.com",
+  "category": "webdir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "none",
+  "segments": [
+   "any"
+  ],
+  "notes": "Meta-resource: mine for more dirs",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Wikidata",
+  "domain": "wikidata.org",
+  "category": "webdir",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "notes": "DA90+, entity entry — manual, needs notability",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "FreeIndex",
+  "domain": "freeindex.co.uk",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "uk"
+  ],
+  "notes": "Big UK review+business directory, free listings"
+ },
+ {
+  "name": "Yell",
+  "domain": "yell.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ],
+  "notes": "Claim flow — top UK citation"
+ },
+ {
+  "name": "Thomson Local",
+  "domain": "thomsonlocal.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "192.com",
+  "domain": "192.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "Cylex UK",
+  "domain": "cylex-uk.co.uk",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "Hotfrog UK",
+  "domain": "hotfrog.co.uk",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "UK Small Business Directory",
+  "domain": "uksmallbusinessdirectory.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "Approved Business",
+  "domain": "approvedbusiness.co.uk",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "uk"
+  ],
+  "notes": "B2B"
+ },
+ {
+  "name": "Britaine",
+  "domain": "britaine.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "Bizify",
+  "domain": "bizify.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "BusinessMagnet",
+  "domain": "businessmagnet.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "FindOpen UK",
+  "domain": "find-open.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "YellowPages.ca",
+  "domain": "yellowpages.ca",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ],
+  "notes": "Claim flow — top CA citation"
+ },
+ {
+  "name": "Profile Canada",
+  "domain": "profilecanada.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "FoundLocally",
+  "domain": "foundlocally.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Cylex Canada",
+  "domain": "cylex-canada.ca",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Hotfrog Canada",
+  "domain": "hotfrog.ca",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Ourbis",
+  "domain": "ourbis.ca",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "iBegin",
+  "domain": "ibegin.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us",
+   "ca"
+  ]
+ },
+ {
+  "name": "Yellow Pages AU",
+  "domain": "yellowpages.com.au",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ],
+  "notes": "Claim flow — top AU citation"
+ },
+ {
+  "name": "True Local",
+  "domain": "truelocal.com.au",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ],
+  "notes": "Review+citation, high DA"
+ },
+ {
+  "name": "Local Search AU",
+  "domain": "localsearch.com.au",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "StartLocal",
+  "domain": "startlocal.com.au",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "AussieWeb",
+  "domain": "aussieweb.com.au",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "dLook",
+  "domain": "dlook.com.au",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "Word of Mouth",
+  "domain": "wordofmouth.com.au",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ],
+  "notes": "Review platform"
+ },
+ {
+  "name": "Hotfrog AU",
+  "domain": "hotfrog.com.au",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "Local Business Guide",
+  "domain": "localbusinessguide.com.au",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "Justdial",
+  "domain": "justdial.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "countries": [
+   "in"
+  ],
+  "notes": "Huge IN directory"
+ },
+ {
+  "name": "Sulekha",
+  "domain": "sulekha.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "IndiaMART",
+  "domain": "indiamart.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "in"
+  ],
+  "notes": "B2B marketplace, free listing"
+ },
+ {
+  "name": "TradeIndia",
+  "domain": "tradeindia.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "ExportersIndia",
+  "domain": "exportersindia.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "AskLaila",
+  "domain": "asklaila.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "Grotal",
+  "domain": "grotal.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "ClickIndia",
+  "domain": "clickindia.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "IndianYellowPages",
+  "domain": "indianyellowpages.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "Fundoodata",
+  "domain": "fundoodata.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "GoYellow",
+  "domain": "www.gelbeseiten.de",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Das Örtliche",
+  "domain": "dasoertliche.de",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "11880.com",
+  "domain": "11880.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "golocal",
+  "domain": "golocal.de",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Cylex DE",
+  "domain": "cylex.de",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Hotfrog DE",
+  "domain": "hotfrog.de",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "WLW (Wer liefert was)",
+  "domain": "wlw.de",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "de"
+  ],
+  "notes": "B2B, high DA"
+ },
+ {
+  "name": "PagesJaunes",
+  "domain": "pagesjaunes.fr",
+  "category": "citation",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "fr"
+  ],
+  "notes": "Claim flow"
+ },
+ {
+  "name": "Societe.com",
+  "domain": "societe.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "fr"
+  ],
+  "notes": "Auto-index + claim"
+ },
+ {
+  "name": "Hoodspot",
+  "domain": "annuaire.petitesaffiches.fr",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "fr"
+  ]
+ },
+ {
+  "name": "Cylex FR",
+  "domain": "www.cylex-locale.fr",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "fr"
+  ]
+ },
+ {
+  "name": "Local.com",
+  "domain": "local.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "EZlocal",
+  "domain": "ezlocal.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "USCity",
+  "domain": "uscity.net",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "ZipLocal",
+  "domain": "ziplocal.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "LocalPages",
+  "domain": "localpages.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "DiscoverOurTown",
+  "domain": "discoverourtown.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Hubbiz",
+  "domain": "hub.biz",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "YaSabe",
+  "domain": "yasabe.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ],
+  "notes": "US Hispanic market"
+ },
+ {
+  "name": "JudysBook",
+  "domain": "judysbook.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Citysearch",
+  "domain": "citysearch.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "GetFave",
+  "domain": "getfave.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "MagicYellow",
+  "domain": "magicyellow.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Europages",
+  "domain": "europages.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "high",
+  "segments": [
+   "b2b",
+   "business"
+  ],
+  "countries": [
+   "de",
+   "fr",
+   "uk",
+   "global"
+  ],
+  "notes": "EU B2B directory, free company profile"
+ },
+ {
+  "name": "TradeKey",
+  "domain": "tradekey.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "B2B marketplace free listing"
+ },
+ {
+  "name": "EC21",
+  "domain": "ec21.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "Global B2B marketplace"
+ },
+ {
+  "name": "ExportHub",
+  "domain": "exporthub.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Go4WorldBusiness",
+  "domain": "go4worldbusiness.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global",
+   "in"
+  ]
+ },
+ {
+  "name": "TradeFord",
+  "domain": "tradeford.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Bizbilla",
+  "domain": "bizbilla.com",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ThomasNet",
+  "domain": "thomasnet.com",
+  "category": "catalog",
+  "tier": 1,
+  "fit": "high",
+  "segments": [
+   "b2b",
+   "manufacturing"
+  ],
+  "countries": [
+   "us"
+  ],
+  "notes": "US industrial supplier listing — free claim"
+ },
+ {
+  "name": "IndustryNet",
+  "domain": "industrynet.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b",
+   "manufacturing"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "MacRAEs Blue Book",
+  "domain": "macraesbluebook.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b",
+   "manufacturing"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Applegate",
+  "domain": "www.businessmagnet.co.uk",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "B2B Index",
+  "domain": "b2bindex.co.uk",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "ProvenExpert",
+  "domain": "provenexpert.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "high",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global",
+   "de"
+  ],
+  "notes": "Free review profile, aggregates ratings"
+ },
+ {
+  "name": "GoWork",
+  "domain": "gowork.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Feefo",
+  "domain": "feefo.com",
+  "category": "review",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "mostly paid — probe only"
+ },
+ {
+  "name": "Opendi US",
+  "domain": "opendi.us",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ],
+  "notes": "Opendi network local dir"
+ },
+ {
+  "name": "Infobel",
+  "domain": "infobel.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "International phone/biz dirs"
+ },
+ {
+  "name": "Bunity",
+  "domain": "bunity.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Akama",
+  "domain": "akama.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us",
+   "ca"
+  ]
+ },
+ {
+  "name": "GoLocal247",
+  "domain": "golocal247.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Bark",
+  "domain": "bark.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "high",
+  "segments": [
+   "services"
+  ],
+  "countries": [
+   "us",
+   "uk"
+  ],
+  "notes": "services marketplace, free pro profile"
+ },
+ {
+  "name": "Thumbtack",
+  "domain": "thumbtack.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "segments": [
+   "services"
+  ],
+  "countries": [
+   "us"
+  ],
+  "notes": "pro profile, claim-flow heavy"
+ },
+ {
+  "name": "Angi",
+  "domain": "angi.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "segments": [
+   "services"
+  ],
+  "countries": [
+   "us"
+  ],
+  "notes": "claim flow"
+ },
+ {
+  "name": "411.ca",
+  "domain": "411.ca",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "ca"
+  ],
+  "notes": "Major Canadian directory"
+ },
+ {
+  "name": "CanadaOne",
+  "domain": "canadaone.com",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Opendi CA",
+  "domain": "opendi.ca",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Opendi UK",
+  "domain": "opendi.co.uk",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "MyLocalServices",
+  "domain": "mylocalservices.co.uk",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "The Wholesaler",
+  "domain": "thewholesaler.co.uk",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "uk"
+  ]
+ },
+ {
+  "name": "Opendi DE",
+  "domain": "www.stadtbranchenbuch.com",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Das Telefonbuch",
+  "domain": "dastelefonbuch.de",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "KennstDuEinen",
+  "domain": "kennstdueinen.de",
+  "category": "review",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Marktplatz Mittelstand",
+  "domain": "marktplatz-mittelstand.de",
+  "category": "catalog",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "b2b"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "Manageo",
+  "domain": "manageo.fr",
+  "category": "citation",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "fr"
+  ]
+ },
+ {
+  "name": "Opendi FR",
+  "domain": "opendi.fr",
+  "category": "citation",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "fr"
+  ]
+ },
+ {
+  "name": "BetaPage",
+  "domain": "pitchwall.co",
+  "category": "startup",
+  "tier": 2,
+  "fit": "high",
+  "segments": [
+   "software",
+   "startup"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "free startup listing"
+ },
+ {
+  "name": "SideProjectors",
+  "domain": "sideprojectors.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "med",
+  "segments": [
+   "software"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Startup Info",
+  "domain": "startup.info",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "startup"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "interview/profile format"
+ },
+ {
+  "name": "Startup Stash",
+  "domain": "startupstash.com",
+  "category": "startup",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "startup"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Startup88",
+  "domain": "startup88.com",
+  "category": "startup",
+  "tier": 3,
+  "fit": "low",
+  "segments": [
+   "startup"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AppFutura",
+  "domain": "appfutura.com",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "software",
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "TopDevelopers",
+  "domain": "topdevelopers.co",
+  "category": "catalog",
+  "tier": 2,
+  "fit": "med",
+  "segments": [
+   "software",
+   "agency"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Foursquare for Business",
+  "domain": "foursquare.com",
+  "category": "citation",
+  "tier": 1,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "local",
+   "services"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "concierge claim"
+ },
+ {
+  "name": "Glassdoor",
+  "domain": "glassdoor.com",
+  "category": "review",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "employer profile"
+ },
+ {
+  "name": "Indeed Company Pages",
+  "domain": "indeed.com",
+  "category": "review",
+  "tier": 1,
+  "fit": "med",
+  "auth": "manual",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ],
+  "notes": "employer page"
+ },
+ {
+  "name": "Sitejabber",
+  "domain": "sitejabber.com",
+  "category": "review",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "any",
+   "ecommerce"
+  ],
+  "notes": "Free business profile + reviews",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ProductReview",
+  "domain": "productreview.com.au",
+  "category": "review",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ecommerce",
+   "local"
+  ],
+  "notes": "Australia's big review platform",
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "MouthShut",
+  "domain": "mouthshut.com",
+  "category": "review",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "India-facing review site",
+  "countries": [
+   "in"
+  ]
+ },
+ {
+  "name": "ReviewCentre",
+  "domain": "reviewcentre.com",
+  "category": "review",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "BetaList",
+  "domain": "betalist.com",
+  "category": "launch",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai"
+  ],
+  "notes": "Pre-launch/early-stage startups",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Microlaunch",
+  "domain": "microlaunch.net",
+  "category": "launch",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "ai",
+   "dev"
+  ],
+  "notes": "Indie-maker launch platform",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartupLift",
+  "domain": "startuplift.com",
+  "category": "launch",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "StartupNation",
+  "domain": "startupnation.com",
+  "category": "community",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Toolpilot",
+  "domain": "toolpilot.ai",
+  "category": "ai-tools",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AIxploria",
+  "domain": "aixploria.com",
+  "category": "ai-tools",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "SERP AI",
+  "domain": "serp.ai",
+  "category": "ai-tools",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Tools Directory",
+  "domain": "aitoolsdirectory.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "GPT3 Demo",
+  "domain": "gpt3demo.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AI Tool Gide",
+  "domain": "aitoolsguide.co",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Drafter AI Tools",
+  "domain": "tools.drafter.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Appvizer",
+  "domain": "appvizer.com",
+  "category": "saas",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global",
+   "fr",
+   "es"
+  ]
+ },
+ {
+  "name": "TechnologyAdvice",
+  "domain": "technologyadvice.com",
+  "category": "saas",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Nextdoor",
+  "domain": "nextdoor.com",
+  "category": "local",
+  "tier": 1,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "notes": "Free business page — hyperlocal reach",
+  "countries": [
+   "us",
+   "ca",
+   "gb",
+   "au"
+  ]
+ },
+ {
+  "name": "Here WeGo",
+  "domain": "wego.here.com",
+  "category": "local",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "local"
+  ],
+  "notes": "Map data provider — feeds car nav/apps",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Cylex",
+  "domain": "cylex.com",
+  "category": "local",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local",
+   "any"
+  ],
+  "notes": "Multi-country local directory",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "InsiderPages",
+  "domain": "insiderpages.com",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "FindUsLocal",
+  "domain": "finduslocal.com",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "ExpressUpdate",
+  "domain": "expressupdate.com",
+  "category": "local",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "notes": "US business data aggregator — feeds many downstream directories",
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "Scoot",
+  "domain": "scoot.co.uk",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "gb"
+  ]
+ },
+ {
+  "name": "Canadopedia",
+  "domain": "canadopedia.com",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "ca"
+  ]
+ },
+ {
+  "name": "Local.com.au",
+  "domain": "local.com.au",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "au"
+  ]
+ },
+ {
+  "name": "Gelbe Seiten",
+  "domain": "gelbeseiten.de",
+  "category": "local",
+  "tier": 2,
+  "fit": "high",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "de"
+  ]
+ },
+ {
+  "name": "De Telefoongids",
+  "domain": "detelefoongids.nl",
+  "category": "local",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "nl"
+  ]
+ },
+ {
+  "name": "Páginas Amarillas",
+  "domain": "paginasamarillas.es",
+  "category": "local",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "es"
+  ]
+ },
+ {
+  "name": "PagineGialle",
+  "domain": "paginegialle.it",
+  "category": "local",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "local"
+  ],
+  "countries": [
+   "it"
+  ]
+ },
+ {
+  "name": "UpCity",
+  "domain": "upcity.com",
+  "category": "agency",
+  "tier": 2,
+  "fit": "high",
+  "auth": "manual",
+  "segments": [
+   "agency"
+  ],
+  "countries": [
+   "us"
+  ]
+ },
+ {
+  "name": "JoeAnt",
+  "domain": "joeant.com",
+  "category": "web-dir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Long-running general web directory",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Alive Directory",
+  "domain": "alivedirectory.com",
+  "category": "web-dir",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Feedspot",
+  "domain": "feedspot.com",
+  "category": "content",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "blog",
+   "any"
+  ],
+  "notes": "Blog/podcast directory + reader",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Blogarama",
+  "domain": "blogarama.com",
+  "category": "content",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "blog"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AllTop",
+  "domain": "alltop.com",
+  "category": "content",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "manual",
+  "segments": [
+   "blog"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Podchaser",
+  "domain": "podchaser.com",
+  "category": "content",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "any"
+  ],
+  "notes": "Podcast credits + guest profiles",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "ShopMania",
+  "domain": "shopmania.com",
+  "category": "ecommerce",
+  "tier": 3,
+  "fit": "low",
+  "auth": "manual",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "eComNames",
+  "domain": "ecomnames.com",
+  "category": "ecommerce",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ecommerce"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "AngelList Recruit",
+  "domain": "angel.co",
+  "category": "profile",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "saas"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Indie Hackers",
+  "domain": "indiehackers.com",
+  "category": "community",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "saas",
+   "dev"
+  ],
+  "notes": "Product page via post/profile",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Hacker News Launch",
+  "domain": "news.ycombinator.com",
+  "category": "community",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "dev",
+   "saas"
+  ],
+  "notes": "Show HN post — launch event, not directory",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "DEV Community",
+  "domain": "dev.to",
+  "category": "community",
+  "tier": 2,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "dev"
+  ],
+  "notes": "Org page + launch post",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Hashnode",
+  "domain": "hashnode.com",
+  "category": "community",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "dev",
+   "blog"
+  ],
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Altern",
+  "domain": "altern.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Productivity",
+  "domain": "productivity.directory",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Submitaitools",
+  "domain": "submitaitools.org",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aidirectory",
+  "domain": "aidirectory.website",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aicorner",
+  "domain": "aicorner.net",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aidirs",
+  "domain": "aidirs.best",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aifordevelopers",
+  "domain": "aifordevelopers.org",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aimiracle",
+  "domain": "aimiracle.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiagentstore",
+  "domain": "aiagentstore.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiagentslive",
+  "domain": "aiagentslive.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Trillionagent",
+  "domain": "trillionagent.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aihubs",
+  "domain": "aihubs.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aihuntlist",
+  "domain": "aihuntlist.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Theailibrary",
+  "domain": "theailibrary.co",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aimatch",
+  "domain": "aimatch.pro",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aipediahub",
+  "domain": "aipediahub.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aipulse",
+  "domain": "aipulse.fyi",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Airesource",
+  "domain": "airesource.pro",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Airespo",
+  "domain": "airespo.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Ai Sites",
+  "domain": "ai-sites.net",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolsarena",
+  "domain": "aitoolsarena.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolscorner",
+  "domain": "aitoolscorner.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aidirectory",
+  "domain": "aidirectory.wiki",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolspin",
+  "domain": "aitoolspin.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aisupersmart",
+  "domain": "aisupersmart.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Ai Tools",
+  "domain": "ai-tools.directory",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolslist",
+  "domain": "aitoolslist.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolsmarketer",
+  "domain": "aitoolsmarketer.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoptools",
+  "domain": "aitoptools.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolsmagazine",
+  "domain": "aitoolsmagazine.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Allaitools",
+  "domain": "allaitools.tech",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolex",
+  "domain": "aitoolex.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitooltrek",
+  "domain": "aitooltrek.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Alltheaitools",
+  "domain": "alltheaitools.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiex",
+  "domain": "aiex.me",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolsforme",
+  "domain": "aitoolsforme.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoollist",
+  "domain": "aitoollist.org",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolz",
+  "domain": "aitoolz.net",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolzdir",
+  "domain": "aitoolzdir.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiparabellum",
+  "domain": "aiparabellum.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiagentslist",
+  "domain": "aiagentslist.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiagentslisting",
+  "domain": "aiagentslisting.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiagentsdirectory",
+  "domain": "aiagentsdirectory.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Addaidirectory",
+  "domain": "addaidirectory.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Agenthunter",
+  "domain": "agenthunter.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Agentsindex",
+  "domain": "agentsindex.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolsaver",
+  "domain": "aitoolsaver.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aichief",
+  "domain": "aichief.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Askaiforit",
+  "domain": "askaiforit.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aiheadshothub",
+  "domain": "aiheadshothub.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aihustle",
+  "domain": "aihustle.tools",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Auraplusplus",
+  "domain": "auraplusplus.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Aitoolshunt",
+  "domain": "aitoolshunt.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Bestofai",
+  "domain": "bestofai.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Basedtools",
+  "domain": "basedtools.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Best Ai Tools",
+  "domain": "best-ai-tools.org",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Bestofweb",
+  "domain": "bestofweb.site",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Beyondaitools",
+  "domain": "beyondaitools.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Byblosai",
+  "domain": "byblosai.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Claudepro",
+  "domain": "claudepro.directory",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Cloudbooklet",
+  "domain": "cloudbooklet.net",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Chatdevelopers",
+  "domain": "chatdevelopers.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Dynamite Ai",
+  "domain": "dynamite-ai.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Dessign",
+  "domain": "dessign.net",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Desifounder",
+  "domain": "desifounder.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Direct2app",
+  "domain": "direct2app.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Deeplaunch",
+  "domain": "deeplaunch.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Eliteai",
+  "domain": "eliteai.tools",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Evolmagazine",
+  "domain": "evolmagazine.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Earlyhunt",
+  "domain": "earlyhunt.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Findanaitools",
+  "domain": "findanaitools.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Findyouragent",
+  "domain": "findyouragent.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Findmyaitool",
+  "domain": "findmyaitool.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Foundr",
+  "domain": "foundr.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Freeaitool",
+  "domain": "freeaitool.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Flowtools",
+  "domain": "flowtools.co",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Fastlaunch",
+  "domain": "fastlaunch.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Grabon",
+  "domain": "grabon.in",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Godofprompt",
+  "domain": "godofprompt.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Groupify",
+  "domain": "groupify.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Havnai",
+  "domain": "havnai.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Heyaiworld",
+  "domain": "heyaiworld.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Intelligenttools",
+  "domain": "intelligenttools.co",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Indiehunt",
+  "domain": "indiehunt.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Kickproduct",
+  "domain": "kickproduct.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Linezine",
+  "domain": "linezine.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Listyourtool",
+  "domain": "listyourtool.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Launchvault",
+  "domain": "launchvault.dev",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Makerlist",
+  "domain": "makerlist.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Marketingtoolslist",
+  "domain": "marketingtoolslist.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Mostpopularaitools",
+  "domain": "mostpopularaitools.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Makerhunt",
+  "domain": "makerhunt.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Navtools",
+  "domain": "navtools.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Neonrev",
+  "domain": "neonrev.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Nicklaunches",
+  "domain": "nicklaunches.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Nothumansearch",
+  "domain": "nothumansearch.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Openhunts",
+  "domain": "openhunts.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Opensaas",
+  "domain": "opensaas.directory",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Openfuture",
+  "domain": "openfuture.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Orbic",
+  "domain": "orbic.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Poweredbyai",
+  "domain": "poweredbyai.app",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Stratup",
+  "domain": "stratup.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Spiff",
+  "domain": "spiff.store",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Salestoolsai",
+  "domain": "salestoolsai.top",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Stackviv",
+  "domain": "stackviv.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Seeaifirst",
+  "domain": "seeaifirst.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Selljam",
+  "domain": "selljam.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Showmebest",
+  "domain": "showmebest.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Saascity",
+  "domain": "saascity.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Sidehunt",
+  "domain": "sidehunt.io",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Theaisurf",
+  "domain": "theaisurf.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Thankjohn",
+  "domain": "thankjohn.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toolpasta",
+  "domain": "toolpasta.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toptools",
+  "domain": "toptools.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toolshubai",
+  "domain": "toolshubai.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Thatsmy",
+  "domain": "thatsmy.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Thenextaitool",
+  "domain": "thenextaitool.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Trustlist",
+  "domain": "trustlist.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Toolkitly",
+  "domain": "toolkitly.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Tooldirs",
+  "domain": "tooldirs.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Uno",
+  "domain": "uno.directory",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Victrays",
+  "domain": "victrays.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Webspot",
+  "domain": "webspot.app",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Whatsthebigdata",
+  "domain": "whatsthebigdata.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Yaatd",
+  "domain": "yaatd.com",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "low",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "submit page not detected — attempt anyway",
+  "countries": [
+   "global"
+  ]
+ },
+ {
+  "name": "Zplatform",
+  "domain": "zplatform.ai",
+  "category": "ai-tools",
+  "tier": 3,
+  "fit": "medium",
+  "auth": "account",
+  "segments": [
+   "ai"
+  ],
+  "notes": "",
+  "countries": [
+   "global"
+  ]
+ }
 ]

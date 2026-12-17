@@ -1,0 +1,147 @@
+[
+ {
+  "domain": "10words.io",
+  "status": 200,
+  "submitLink": "https://app.10words.io/submit"
+ },
+ {
+  "domain": "thataicollection.com",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "allmyfaves.com",
+  "status": 200,
+  "submitLink": null
+ },
+ {
+  "domain": "apprater.net",
+  "status": 200,
+  "submitLink": "/#submit"
+ },
+ {
+  "domain": "appiod.com",
+  "status": 200,
+  "submitLink": "https://appiod.com/submit-app-for-review/"
+ },
+ {
+  "domain": "appslisto.com",
+  "status": 200,
+  "submitLink": "https://appslisto.com/submit-your-app/"
+ },
+ {
+  "domain": "appsmamma.com",
+  "status": 200,
+  "submitLink": "/submit-your-app/"
+ },
+ {
+  "domain": "appsthunder.com",
+  "status": 200,
+  "submitLink": "https://appsthunder.com/submit-your-app/"
+ },
+ {
+  "domain": "awesomeindie.com",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "betabound.com",
+  "status": 200,
+  "submitLink": "https://my.betabound.com/signup"
+ },
+ {
+  "domain": "betatesting.com",
+  "status": 200,
+  "submitLink": "/signup"
+ },
+ {
+  "domain": "builtinchicago.org",
+  "status": 200,
+  "submitLink": "/auth/signup?destination=%2f"
+ },
+ {
+  "domain": "ebool.com",
+  "status": 200,
+  "submitLink": "https://www.ebool.com/claim-listing"
+ },
+ {
+  "domain": "getworm.com",
+  "status": 200,
+  "submitLink": null
+ },
+ {
+  "domain": "inc42.com",
+  "status": 200,
+  "submitLink": "https://joinretailx.com/?utm_medium=referral&#038;utm_source=menu/"
+ },
+ {
+  "domain": "launchigniter.com",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "makeuseof.com",
+  "status": 200,
+  "submitLink": "/work-with-us/"
+ },
+ {
+  "domain": "microsaasexamples.com",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "nextbigwhat.com",
+  "status": 200,
+  "submitLink": "https://submit.nextbigwhat.com/"
+ },
+ {
+  "domain": "postmake.io",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "saasrow.com",
+  "status": 200,
+  "submitLink": "/submit"
+ },
+ {
+  "domain": "startupbeat.com",
+  "status": 200,
+  "submitLink": "https://startupbeat.com/solvd-joins-openais-partner-network-as-enterprises-shift-from-ai-pilots-to-owned-infrastructure/39616/"
+ },
+ {
+  "domain": "startupbenchmarks.com",
+  "status": 200,
+  "submitLink": "/get-started"
+ },
+ {
+  "domain": "startupinspire.com",
+  "status": 200,
+  "submitLink": null
+ },
+ {
+  "domain": "startups.gallery",
+  "status": 200,
+  "submitLink": "https://tally.so/r/3ylOB8"
+ },
+ {
+  "domain": "tapscape.com",
+  "status": 200,
+  "submitLink": "https://www.tapscape.com/submit-app-review/"
+ },
+ {
+  "domain": "techpluto.com",
+  "status": 200,
+  "submitLink": "https://www.techpluto.com/submit-startup/"
+ },
+ {
+  "domain": "webapprater.com",
+  "status": 200,
+  "submitLink": "https://webapprater.com/submit-your-web-application-for-review-html"
+ },
+ {
+  "domain": "websitehunt.co",
+  "status": 200,
+  "submitLink": "/accounts/signup/?next=/"
+ }
+]

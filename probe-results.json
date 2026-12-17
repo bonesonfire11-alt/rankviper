@@ -2,7 +2,7 @@
   "Trustpilot": {
     "name": "Trustpilot",
     "domain": "trustpilot.com",
-    "probedAt": "2026-12-17T10:57:28.047Z",
+    "probedAt": "2026-12-17T17:50:13.252Z",
     "httpStatus": 403,
     "landedHost": "www.trustpilot.com",
     "status": "no-submit-link"
@@ -98,7 +98,7 @@
   "Reviews.io": {
     "name": "Reviews.io",
     "domain": "reviews.io",
-    "probedAt": "2026-12-17T10:57:41.585Z",
+    "probedAt": "2026-12-17T17:50:23.431Z",
     "httpStatus": 403,
     "landedHost": "www.reviews.io",
     "status": "botwall"
@@ -106,7 +106,7 @@
   "Shopper Approved": {
     "name": "Shopper Approved",
     "domain": "shopperapproved.com",
-    "probedAt": "2026-12-17T10:57:43.007Z",
+    "probedAt": "2026-12-17T17:50:24.858Z",
     "httpStatus": 200,
     "landedHost": "www.shopperapproved.com",
     "submitUrl": "https://www.shopperapproved.com/#hs-chat-open",
@@ -200,6 +200,12 @@
             "type": "checkbox",
             "sig": "rmi_options | rmi_options8-c5855c5c-db0e-4ba4-96ae-c559df89591d | Schedule a Demo | Schedule a Demo | Schedule a Demo",
             "required": false
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "sig": "g-recaptcha-response | g-recaptcha-response",
+            "required": false
           }
         ],
         "hasPassword": false
@@ -289,6 +295,12 @@
         "type": "checkbox",
         "sig": "rmi_options | rmi_options8-c5855c5c-db0e-4ba4-96ae-c559df89591d | Schedule a Demo | Schedule a Demo | Schedule a Demo",
         "required": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "sig": "g-recaptcha-response | g-recaptcha-response",
+        "required": false
       }
     ],
     "signals": {
@@ -299,7 +311,7 @@
       "paidTiers": false,
       "searchEngine": false,
       "registerLink": false,
-      "captcha": false,
+      "captcha": true,
       "paywall": true
     },
     "status": "paid",
@@ -310,13 +322,13 @@
       "phone",
       "website"
     ],
-    "fieldCount": 28,
+    "fieldCount": 30,
     "hasPassword": false
   },
   "Scamadviser": {
     "name": "Scamadviser",
     "domain": "scamadviser.com",
-    "probedAt": "2026-12-17T10:57:48.036Z",
+    "probedAt": "2026-12-17T17:50:33.755Z",
     "httpStatus": 403,
     "landedHost": "scamadviser.com",
     "status": "botwall"
@@ -324,7 +336,7 @@
   "Webwiki": {
     "name": "Webwiki",
     "domain": "webwiki.com",
-    "probedAt": "2026-12-17T10:57:49.063Z",
+    "probedAt": "2026-12-17T17:50:34.938Z",
     "httpStatus": 403,
     "landedHost": "webwiki.com",
     "status": "botwall"
@@ -610,7 +622,7 @@
   "ConsumerAffairs": {
     "name": "ConsumerAffairs",
     "domain": "consumeraffairs.com",
-    "probedAt": "2026-12-17T10:57:50.773Z",
+    "probedAt": "2026-12-17T17:50:37.675Z",
     "httpStatus": 200,
     "landedHost": "www.consumeraffairs.com",
     "submitUrl": "https://www.consumeraffairs.com/business",

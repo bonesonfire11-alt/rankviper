@@ -13,6 +13,7 @@ import { SKUS, matchDirs } from './plans.mjs';
 import { runGeoCheck } from './geo.mjs';
 import { recheckOrder } from './recheck.mjs';
 import { reviewLinks, reviewEmailTemplate } from './reviewpack.mjs';
+import { buildOutreachPack } from './outreach.mjs';
 import { generateDrafts } from '../src/content.mjs';
 import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
@@ -215,6 +216,18 @@ app.post('/api/orders/recover', async (req, res) => {
 app.post('/api/orders/:publicId/info', async (req, res) => {
   try { res.json(await submitInfo(req.params.publicId, req.body || {})); }
   catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+// --- outreach pack: unlinked-mention reclamation + directory gaps.
+// Real deliverable for offpage/full — genuine backlink work, not spam.
+app.get('/api/orders/:publicId/outreach', async (req, res) => {
+  const data = await orderStatus(req.params.publicId);
+  if (!data) return bad(res, 404, 'order not found');
+  const pack = await buildOutreachPack({
+    siteUrl: data.order.site_url, siteName: data.order.site_name,
+    offpage: data.order.audit?.offpage || null,
+  });
+  res.json(pack);
 });
 
 app.get('/api/orders/:publicId/reviewpack', async (req, res) => {
