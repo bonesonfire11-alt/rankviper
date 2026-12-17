@@ -39,7 +39,27 @@ async function orChatWithFallback(payload) {
 }
 
 export function llmConfigured() {
-  return !!(process.env.OPENROUTER_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
+  return !!(process.env.OPENROUTER_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
+    || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
+}
+
+const GEM_KEY = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const GEM_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+// Google AI Studio — free tier covers ~1,500 calls/day incl. vision.
+async function gemCall(parts, { maxTokens = 700 } = {}) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEM_MODEL}:generateContent?key=${GEM_KEY()}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts }],
+      generationConfig: { maxOutputTokens: maxTokens },
+    }),
+    signal: AbortSignal.timeout(60000),
+  }).then(r => r.json()).catch(() => null);
+  const text = (r?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  if (!text && r?.error) console.error('[llm] gemini:', JSON.stringify(r.error).slice(0, 160));
+  return text || null;
 }
 
 // text completion. returns {provider, text} or null.
@@ -50,6 +70,10 @@ export async function askText(prompt, { maxTokens = 700, system } = {}) {
       messages: [...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }],
     });
     return hit ? { provider: 'openrouter', text: hit.content, model: hit.model } : null;
+  }
+  if (GEM_KEY()) {
+    const text = await gemCall([{ text: (system ? system + '\n\n' : '') + prompt }], { maxTokens });
+    return text ? { provider: 'gemini', text } : null;
   }
   if (process.env.ANTHROPIC_API_KEY) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -93,6 +117,12 @@ export async function askVision(prompt, pngBase64, { maxTokens = 900, system } =
       ],
     });
     return hit?.content || null;
+  }
+  if (GEM_KEY()) {
+    return gemCall([
+      { inline_data: { mime_type: 'image/png', data: pngBase64 } },
+      { text: prompt },
+    ], { maxTokens });
   }
   if (process.env.ANTHROPIC_API_KEY) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
