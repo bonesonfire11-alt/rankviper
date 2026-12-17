@@ -11,6 +11,7 @@ export const SKUS = {
   volume:  { name: 'Volume',  priceCents: 14900, cap: 300, tiers: [1, 2, 3], concierge: false, includeUnverified: true, monitorDays: 30 },
   offpage: { name: 'Off-page — High-Authority Listings', priceCents: 14999, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
   full:    { name: 'Complete SEO Package', priceCents: 19999, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 60, includesAudit: true, fixPlan: true },
+  monitor: { name: 'Monitor — monthly', priceCents: 1499, cap: 0, tiers: [], concierge: false, monitorDays: 365, auditOnly: true, fixPlan: true, recurring: true },
 };
 
 export function verifiedDirs() {

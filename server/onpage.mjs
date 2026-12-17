@@ -30,6 +30,10 @@ export async function auditSite(inputUrl) {
   const domain = finalUrl.hostname;
   const bytes = Buffer.byteLength(html);
 
+  // PageSpeed Insights runs in parallel with our own checks (free API, key optional)
+  const psiPromise = fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(finalUrl.href)}&strategy=mobile&category=performance&category=seo${process.env.PSI_API_KEY ? `&key=${process.env.PSI_API_KEY}` : ''}`, { signal: AbortSignal.timeout(30000) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+
   // ── technical ──
   const title = ($('title').first().text() || '').trim();
   add('technical', 'Title tag', 6, title ? (title.length >= 30 && title.length <= 65 ? 'pass' : 'warn') : 'fail',
@@ -132,6 +136,15 @@ export async function auditSite(inputUrl) {
   const analytics = /googletagmanager|gtag|analytics|plausible|umami|clarity/.test(html);
   add('performance', 'Analytics installed', 2, analytics ? 'pass' : 'warn', analytics ? 'detected' : 'none found',
     'Install analytics + Google Search Console — you can\'t improve what you don\'t measure.');
+  const psi = await psiPromise;
+  const psiPerf = psi?.lighthouseResult?.categories?.performance?.score;
+  if (psiPerf != null) {
+    const s = Math.round(psiPerf * 100);
+    const lab = psi.lighthouseResult?.audits || {};
+    const lcp = lab['largest-contentful-paint']?.displayValue || 'n/a';
+    add('performance', 'Google PageSpeed (mobile)', 6, s >= 90 ? 'pass' : s >= 50 ? 'warn' : 'fail', `${s}/100 · LCP ${lcp}`,
+      'Improve Core Web Vitals — compress images, defer JS, use a CDN.');
+  }
 
   // ── AI / LLM readiness (GEO — will ChatGPT, Perplexity, AI Overviews cite you?) ──
   let llmsTxt = null, robotsBody = '';

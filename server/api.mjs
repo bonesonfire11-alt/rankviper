@@ -18,6 +18,7 @@ import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
 import { ROOT } from '../src/state.mjs';
 import { q, one } from './db.mjs';
+import { sendReportEmail, sendOrderEmail } from './mail.mjs';
 
 const app = express();
 
@@ -41,6 +42,27 @@ app.post('/api/webhooks/payment', express.raw({ type: 'application/json' }), asy
   }
 });
 
+// --- Stripe webhook: verify stripe-signature (t,v1 HMAC-SHA256), mark order paid
+app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
+  try {
+    const secret = process.env.STRIPE_WEBHOOK_SECRET;
+    const body = req.body instanceof Buffer ? req.body : Buffer.from(JSON.stringify(req.body));
+    if (secret) {
+      const sigHeader = req.headers['stripe-signature'] || '';
+      const t = (sigHeader.match(/t=(\d+)/) || [])[1];
+      const v1 = (sigHeader.match(/v1=([a-f0-9]+)/) || [])[1];
+      const expect = crypto.createHmac('sha256', secret).update(`${t}.${body.toString('utf8')}`).digest('hex');
+      if (!t || v1 !== expect || Math.abs(Date.now() / 1000 - +t) > 300) return bad(res, 401, 'bad signature');
+    }
+    const evt = JSON.parse(body.toString('utf8'));
+    if (evt.type === 'checkout.session.completed') {
+      const publicId = evt.data?.object?.metadata?.publicId;
+      if (publicId) await markPaid(publicId);
+    }
+    res.json({ received: true });
+  } catch (e) { bad(res, 400, e.message); }
+});
+
 app.use(express.json({ limit: '256kb' }));
 app.use(express.static(path.join(ROOT, 'web')));
 app.use('/proof', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
@@ -49,11 +71,36 @@ app.use('/runs', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 const BASE = () => process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 4321}`;
 const bad = (res, code, msg) => res.status(code).json({ error: msg });
 
+// Stripe Checkout Session via REST (no sdk). Returns session.url or null.
+async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key || !amountCents) return null;
+  const body = new URLSearchParams({
+    mode: 'payment',
+    success_url: `${BASE()}/o/${publicId}?paid=1`,
+    cancel_url: `${BASE()}/#pricing`,
+    customer_email: email,
+    'metadata[publicId]': publicId,
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': 'usd',
+    'line_items[0][price_data][unit_amount]': String(amountCents),
+    'line_items[0][price_data][product_data][name]': `RankViper — ${name}`,
+  });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  const j = await r.json().catch(() => ({}));
+  return j.url || null;
+}
+
 // --- free preview: paste URL → generated kit summary + matched directory counts
 app.post('/api/preview', async (req, res) => {
   try {
     const { url, country = 'us', segments = [] } = req.body || {};
     if (!url) return bad(res, 400, 'url required');
+    if (freeLimited(req.ip, 15)) return bad(res, 429, 'daily limit reached — come back tomorrow');
     const { info, kit } = await kitFromUrl(url, { country, segments });
     const counts = {};
     for (const sku of Object.keys(SKUS)) counts[sku] = matchDirs({ country, segments, sku }).length;
@@ -76,10 +123,10 @@ app.post('/api/preview', async (req, res) => {
 
 // naive IP rate-limit for the free tier (in-memory; good enough at this scale)
 const freeHits = new Map();
-const freeLimited = ip => {
+const freeLimited = (ip, max = 3) => {
   const now = Date.now(), h = (freeHits.get(ip) || []).filter(t => now - t < 86400000);
   freeHits.set(ip, [...h, now]);
-  return h.length >= 3;
+  return h.length >= max;
 };
 
 // --- free SEO score teaser (full report = 'audit' SKU $99.99)
@@ -87,6 +134,7 @@ app.post('/api/audit', async (req, res) => {
   try {
     const { url } = req.body || {};
     if (!url) return bad(res, 400, 'url required');
+    if (freeLimited(req.ip, 10)) return bad(res, 429, 'daily limit reached — come back tomorrow');
     const [a, off] = await Promise.all([auditSite(url), offpageAudit(url).catch(() => null)]);
     if (a.error) return bad(res, 502, a.error);
     const checks = a.checks.map(({ fix, ...c }) => ({ ...c, fixLocked: c.status !== 'pass' }));
@@ -114,11 +162,16 @@ app.post('/api/orders', async (req, res) => {
     const { order, dirs } = await createOrder({ email, url, sku, country, segments,
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free' });
     if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
+    let checkoutUrl = order.checkout_url;
+    if (!checkoutUrl && SKUS[sku].priceCents > 0) {
+      checkoutUrl = await stripeCheckout({ publicId: order.public_id, sku, email, amountCents: SKUS[sku].priceCents, name: SKUS[sku].name }).catch(() => null);
+    }
+    sendOrderEmail({ email, publicId: order.public_id, sku }).catch(() => {});
     res.json({
       publicId: order.public_id,
       directories: dirs.length,
       dashboard: `${BASE()}/o/${order.public_id}`,
-      checkoutUrl: order.checkout_url || null,
+      checkoutUrl,
       devAutoPaid: process.env.DEV_AUTO_PAID === '1',
     });
   } catch (e) {
@@ -156,17 +209,47 @@ app.post('/api/leads', async (req, res) => {
   try {
     const { email, url } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
-    await q(`INSERT INTO leads (email, url) VALUES ($1,$2)`, [email.trim().toLowerCase(), url]);
-    res.json({ ok: true });
+    const lid = crypto.randomBytes(8).toString('base64url');
+    await q(`INSERT INTO leads (email, url, public_id) VALUES ($1,$2,$3)`, [email.trim().toLowerCase(), url, lid]);
+    res.json({ ok: true, lid });
   } catch (e) { bad(res, 500, e.message); }
 });
 app.post('/api/leads/score', async (req, res) => {
   try {
-    const { email, url, score, auth } = req.body || {};
-    await q(`UPDATE leads SET score=$3, auth_score=$4 WHERE id=(SELECT id FROM leads WHERE email=$1 AND url=$2 ORDER BY created_at DESC LIMIT 1)`,
-      [(email||'').trim().toLowerCase(), url, score ?? null, auth ?? null]);
+    const { email, url, lid, score, auth, audit } = req.body || {};
+    await q(`UPDATE leads SET score=$1, auth_score=$2, audit=$3::jsonb WHERE public_id=$4`,
+      [score ?? null, auth ?? null, audit ? JSON.stringify(audit) : null, lid || '']);
+    // email the report link — the lead gets value even if they never buy
+    const l = await one(`SELECT public_id FROM leads WHERE public_id=$1`, [lid || '']);
+    if (l && score !== undefined) sendReportEmail({
+      email, url, lid, score, grade: audit?.grade || '—', auth,
+      issues: audit?.checks ? audit.checks.filter(c => c.status !== 'pass').length : 0,
+    }).catch(() => {});
     res.json({ ok: true });
   } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- persistent public report page: GET /r/:lid renders stored audit
+app.get('/api/report/:lid', async (req, res) => {
+  const row = await one(`SELECT url, audit, score, auth_score, created_at FROM leads WHERE public_id=$1`, [req.params.lid]);
+  if (!row?.audit) return bad(res, 404, 'report not found');
+  res.json({ url: row.url, audit: row.audit, createdAt: row.created_at });
+});
+app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.html')));
+
+// --- embeddable score badge: <img src="/badge/:lid.svg">
+app.get('/badge/:lid.svg', async (req, res) => {
+  const row = await one(`SELECT score, audit FROM leads WHERE public_id=$1`, [req.params.lid]);
+  if (!row) return bad(res, 404, 'not found');
+  const score = row.audit?.score ?? row.score ?? '–';
+  const grade = row.audit?.grade || '';
+  const col = score >= 85 ? '#1d7a55' : score >= 50 ? '#d97706' : '#dc2626';
+  res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="34" font-family="Inter,Arial">
+    <rect width="220" height="34" rx="17" fill="#faf8f3" stroke="#e8e2d5"/>
+    <path d="M17 7 L24 12 L17 27 L10 12 Z" fill="#0e4f38"/>
+    <text x="32" y="21" font-size="11" fill="#3a463f">RankViper SEO score</text>
+    <text x="150" y="22" font-size="14" font-weight="700" fill="${col}">${score}/100 ${grade}</text>
+  </svg>`);
 });
 
 // --- admin (protect with ADMIN_KEY)

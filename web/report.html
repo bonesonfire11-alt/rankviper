@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your RankViper report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},colors:{paper:'#faf8f3',card:'#fffefb',line:'#e8e2d5',pine:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b'},ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}}}}}</script>
+<style>
+  body{background:#faf8f3;color:#161d19;font-family:Inter,system-ui}
+  h1,h2,.display{font-family:Fraunces,Georgia,serif}
+  .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem}
+  .pill{font-size:11px;padding:3px 10px;border-radius:9999px;font-weight:600;display:inline-block}
+  .btn{background:#0e4f38;color:#faf8f3;font-weight:600;border-radius:9999px;transition:.25s}
+  .btn:hover{background:#0a3d2b}
+  .btn-ghost{border:1.5px solid #d9d2c2;color:#161d19;font-weight:600;border-radius:9999px}
+  .grade-ring{background:conic-gradient(#136545 var(--p),#eee8db 0)}
+</style>
+</head>
+<body>
+<nav class="border-b border-line bg-paper/90 sticky top-0">
+  <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="/" class="font-display text-xl">Rank<em class="text-pine-600">Viper</em></a>
+    <a href="/#pricing" class="btn px-5 py-2 text-sm">Fix my site →</a>
+  </div>
+</nav>
+<main class="max-w-4xl mx-auto px-5 py-10">
+  <div id="report" class="text-sm text-ink-500">loading your report…</div>
+</main>
+<script>
+const lid = location.pathname.split('/').pop();
+const $ = id => document.getElementById(id);
+const ICON = { pass:'<span class="text-pine-600 font-bold">✓</span>', warn:'<span class="text-amber-600 font-bold">!</span>', fail:'<span class="text-red-500 font-bold">✕</span>' };
+window.choose = () => location.href = '/#pricing';
+(async () => {
+  const r = await fetch(`/api/report/${lid}`).then(r=>r.json());
+  if (r.error) { $('report').innerHTML = `<div class="card p-8 text-center">Report not found — <a href="/" class="text-pine-700 font-semibold">run a fresh check →</a></div>`; return; }
+  const a = r.audit, off = a.offpage;
+  const c = a.score >= 85 ? 'text-pine-600' : a.score >= 50 ? 'text-amber-600' : 'text-red-500';
+  const byGroup = {};
+  for (const ch of (a.checks||[])) (byGroup[ch.group] ||= []).push(ch);
+  $('report').innerHTML = `
+    <div class="text-center">
+      <div class="text-xs text-ink-400">${r.url} · audited ${new Date(r.createdAt).toLocaleDateString()}</div>
+      <h1 class="mt-2 text-3xl font-medium tracking-tight">Your SEO + AI visibility report</h1>
+      <img src="/badge/${lid}.svg" class="mx-auto mt-4" alt="RankViper score badge">
+    </div>
+    <div class="mt-8 grid md:grid-cols-2 gap-5">
+      <div class="card p-6">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">On-page — scored /100</div>
+        <div class="flex items-center gap-5">
+          <div class="grade-ring rounded-full w-24 h-24 p-1.5 flex-shrink-0" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${c}">${a.score}</div><div class="text-[9px] text-ink-400 font-bold">GRADE ${a.grade}</div></div></div>
+          <div class="text-sm text-ink-500 space-y-1">
+            <div><span class="text-pine-600 font-bold">${a.summary?.pass||0}</span> passed</div>
+            <div><span class="text-amber-600 font-bold">${a.summary?.warn||0}</span> warnings</div>
+            <div><span class="text-red-500 font-bold">${a.summary?.fail||0}</span> failed</div>
+          </div>
+        </div>
+        <div class="mt-4 space-y-1.5">
+          ${Object.entries(a.groups||{}).map(([g,v])=>`<div><div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div><div class="mt-1 h-1.5 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-pine-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div></div>`).join('')}
+        </div>
+      </div>
+      <div class="card p-6">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Off-page — citations &amp; visibility</div>
+        ${off?`
+        <div class="flex items-center gap-5">
+          <div class="grade-ring rounded-full w-24 h-24 p-1.5 flex-shrink-0" style="--p:${off.authority?.score||0}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${off.authority?.score>=45?'text-pine-600':'text-amber-600'}">${off.authority?.score||0}</div><div class="text-[8px] text-ink-400 font-bold">AUTH</div></div></div>
+          <div class="text-sm text-ink-500 space-y-1">
+            <div>authority — <b>${off.authority?.label||'—'}</b></div>
+            <div><b>${off.mentions?.count||0}</b> sites mention you</div>
+            <div><b>${off.crawledPages??'—'}</b> pages in public crawls</div>
+            <div>${off.age?`domain age <b>${off.age.years}y</b>`:'domain age n/a'}</div>
+          </div>
+        </div>
+        ${off.alreadyListed?.length?`<div class="mt-4"><div class="text-[10px] font-bold text-pine-700 uppercase tracking-wider">already listed on</div><div class="mt-1.5 flex flex-wrap gap-1">${off.alreadyListed.map(n=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">✓ ${n}</span>`).join('')}</div></div>`:''}
+        ${off.missingDirectories?.length?`<div class="mt-4"><div class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">missing from</div><div class="mt-1.5 flex flex-wrap gap-1">${off.missingDirectories.slice(0,10).map(n=>`<span class="pill bg-amber-50 text-amber-800 border border-amber-100">${n}</span>`).join('')}${off.missingDirectories.length>10?`<span class="pill bg-stone-100 text-ink-400">+${off.missingDirectories.length-10}</span>`:''}</div></div>`:''}`:'<div class="text-sm text-ink-400">off-page scan unavailable for this report</div>'}
+      </div>
+    </div>
+
+    <div class="mt-8 card p-6">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-4">All ${(a.checks||[]).length} checks</div>
+      ${Object.entries(byGroup).map(([g,items])=>`
+        <div class="mb-4"><div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-1.5">${g.replace('-',' ')}</div>
+        ${items.map(i=>`<div class="flex items-start gap-2 py-1.5 border-b border-paper text-[13px]"><span class="w-4 mt-0.5">${ICON[i.status]||''}</span><span class="flex-1"><b>${i.label}</b> <span class="text-ink-400">${i.detail||''}</span>${i.fixLocked?' <span class="text-ink-400">🔒 fix locked</span>':''}</span><span class="pill ${i.status==='pass'?'bg-pine-50 text-pine-700':i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span></div>`).join('')}</div>`).join('')}
+    </div>
+
+    <div class="mt-8 card p-6 !bg-pine-50/50 !border-pine-200 text-center">
+      <h2 class="text-2xl font-medium tracking-tight">Ready to fix it?</h2>
+      <div class="mt-5 grid sm:grid-cols-3 gap-3">
+        <a href="/#pricing" class="btn-ghost !bg-white py-3 px-4 text-sm">On-page fix · <b>$99.99</b></a>
+        <a href="/#pricing" class="btn-ghost !bg-white py-3 px-4 text-sm">High-authority listings · <b>$149.99</b></a>
+        <a href="/#pricing" class="btn py-3 px-4 text-sm">Both · <b>$199.99</b></a>
+      </div>
+    </div>
+
+    <details class="mt-6 card p-5">
+      <summary class="text-xs font-semibold text-pine-700 cursor-pointer">Embed your score badge on your site ↓</summary>
+      <pre class="mt-3 text-[11px] bg-paper border border-line rounded-lg p-3 overflow-x-auto">&lt;a href="https://rankviper.com/r/${lid}"&gt;&lt;img src="https://rankviper.com/badge/${lid}.svg" alt="RankViper SEO score"&gt;&lt;/a&gt;</pre>
+    </details>`;
+})();
+</script>
+</body>
+</html>

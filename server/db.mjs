@@ -88,5 +88,8 @@ export async function initSchema() {
       score smallint, auth_score smallint, converted boolean DEFAULT false,
       created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS leads_email_idx ON leads(email);
+    ALTER TABLE leads ADD COLUMN IF NOT EXISTS public_id text;
+    ALTER TABLE leads ADD COLUMN IF NOT EXISTS audit jsonb;
+    CREATE UNIQUE INDEX IF NOT EXISTS leads_public_id_idx ON leads(public_id);
   `);
 }

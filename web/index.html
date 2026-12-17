@@ -160,7 +160,7 @@
           <div class="flex gap-3"><div class="num">1</div><div class="text-sm"><b>Crawls your page</b><div class="text-ink-500 text-[13px]">HTML, meta, schema, headers, speed signals, mobile rendering</div></div></div>
           <div class="flex gap-3"><div class="num">2</div><div class="text-sm"><b>Scores 6 areas</b><div class="text-ink-500 text-[13px]">weighted points → /100 score + letter grade</div></div></div>
           <div class="flex gap-3"><div class="num">3</div><div class="text-sm"><b>Every failure gets a fix</b><div class="text-ink-500 text-[13px]">not "error found" — the actual change to make</div></div></div>
-          <div class="flex gap-3"><div class="num">4</div><div class="text-sm"><b>Option: we fix it</b><div class="text-ink-500 text-[13px]">$99.99 — prioritized fix plan implemented with you until it passes</div></div></div>
+          <div class="flex gap-3"><div class="num">4</div><div class="text-sm"><b>Option: fix kit + verification</b><div class="text-ink-500 text-[13px]">$99.99 — prioritized plan + step-by-step kit, we verify each fix until it passes</div></div></div>
         </div>
         <div class="mt-6 flex flex-wrap gap-1.5">
           <span class="pill bg-stone-100 text-ink-500">technical · 42pts</span><span class="pill bg-stone-100 text-ink-500">content · 25</span><span class="pill bg-stone-100 text-ink-500">links · 15</span><span class="pill bg-stone-100 text-ink-500">performance · 20</span><span class="pill bg-pine-50 text-pine-700 border border-pine-100">AI-readiness · 33</span><span class="pill bg-stone-100 text-ink-500">programmatic · 23</span>
@@ -497,7 +497,7 @@ $('markets').innerHTML = [
 
 // ── pricing ──
 const AUDIT_CARDS = [
-  { sku:'auditfix', name:'On-page Fix', price:'$99.99', per:'one-time', dirs:'we fix every failed check', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','We implement the fixes with you','Support until every check passes'] },
+  { sku:'auditfix', name:'On-page Fix Kit', price:'$99.99', per:'one-time', dirs:'all fixes + verification', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','Step-by-step fix kit for your site','We verify each fix after you apply it','Progress tracked to 100% on dashboard'] },
   { sku:'offpage', name:'Off-page — High DA/PA', price:'$149.99', per:'one-time', dirs:'top-authority directories only', feats:['Highest-authority verified directories','Unique copy written per listing','Screenshot proof + live dashboard','45-day monitoring + drop alerts','Email confirmations auto-handled'] },
   { sku:'full', name:'Go For Both', price:'$199.99', per:'one-time', dirs:'on-page fixes + off-page listings', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','30-day monitoring + AI citation report','The entire service, one price'], hot:true },
 ];
@@ -507,6 +507,7 @@ const PLANS = [
   { sku:'growth', name:'Growth', price:'$79', per:'~53¢/listing', dirs:'~150 verified + country pack', feats:['Every verified directory','US/UK/CA/AU/IN/DE/FR packs','30-day monitoring + drop alerts','AI citation report (day 0 vs 30)','Review-link pack + indexing pings'], hot:true },
   { sku:'pro', name:'Pro', price:'$129', per:'+ concierge claims', dirs:'Growth + manual claims', feats:['Everything in Growth','Humans claim the big review sites','90-day monitoring','Priority queue'] },
   { sku:'volume', name:'Volume', price:'$149', per:'~53¢/listing', dirs:'Verified + ~100 bonus dirs', feats:['Everything in Growth','Bonus pack, honestly labeled','Agency/reseller friendly','Bulk Excel import'] },
+  { sku:'monitor', name:'Monitor', price:'$14.99', per:'per month', dirs:'keep what you earned', feats:['Monthly re-audit of your site','Dropped-listing alerts','Monthly AI citation check','Cancel anytime'] },
 ];
 const renderPlan = p => `
   <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
@@ -593,7 +594,9 @@ $('previewBtn').onclick = async () => {
   }
   $('emailWrap').classList.remove('!border-red-400');
   // lead capture — fires before the check so we keep the email even if the scan fails
-  fetch('/api/leads', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, url }) }).catch(()=>{});
+  let leadId = null;
+  fetch('/api/leads', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, url }) })
+    .then(r=>r.json()).then(j=>{ leadId = j.lid; }).catch(()=>{});
   $('out').innerHTML = `
     <div class="card p-10 text-center">
       <div class="spin mx-auto"></div>
@@ -611,7 +614,7 @@ $('previewBtn').onclick = async () => {
   const p = pr.status==='fulfilled' ? pr.value : { error:'directory match failed' };
   const a = ar.status==='fulfilled' ? ar.value : { error:'on-page report failed' };
   if (a.score !== undefined) fetch('/api/leads/score', { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ email, url, score: a.score, auth: a.offpage?.authority?.score ?? null }) }).catch(()=>{});
+    body: JSON.stringify({ email, url, lid: leadId, score: a.score, auth: a.offpage?.authority?.score ?? null, audit: a }) }).catch(()=>{});
   const ICON = { pass:'<span class="text-pine-600 font-bold">✓</span>', warn:'<span class="text-amber-600 font-bold">!</span>', fail:'<span class="text-red-500 font-bold">✕</span>' };
   const c = a.score >= 85 ? 'text-pine-600' : a.score >= 50 ? 'text-amber-600' : 'text-red-500';
   const byGroup = {};
@@ -683,7 +686,7 @@ $('previewBtn').onclick = async () => {
           <button onclick="choose('auditfix')" class="btn-ghost !border-pine-300 !bg-white p-4 text-center flex flex-col items-center justify-center min-h-[118px]">
             <div class="text-[13px] font-semibold min-h-[32px] flex items-center">On-page fix</div>
             <div class="font-display text-2xl mt-1">$99.99</div>
-            <div class="text-[10px] text-ink-400 mt-1.5">every fix unlocked + we implement</div>
+            <div class="text-[10px] text-ink-400 mt-1.5">fix kit + we verify until 100%</div>
           </button>
           <button onclick="choose('offpage')" class="btn-ghost !border-pine-300 !bg-white p-4 text-center flex flex-col items-center justify-center min-h-[118px]">
             <div class="text-[13px] font-semibold min-h-[32px] flex items-center">Off-page — high DA/PA only</div>
@@ -729,7 +732,9 @@ $('previewBtn').onclick = async () => {
         <button onclick="choose('free')" class="text-xs font-semibold text-ink-500 hover:text-pine-700 transition">or try ${p.counts?.free||5} listings free first →</button>
         <span class="text-[11px] text-ink-400">unique copy written per directory · screenshot proof</span>
       </div>
+      <div id="leadNote" class="mt-3 text-[11px] text-ink-400"></div>
     </div>`;
+  setTimeout(()=>{ const n=$('leadNote'); if(n&&leadId) n.innerHTML=`📧 report link sent to <b>${email}</b> · share: <a href="/r/${leadId}" target="_blank" class="text-pine-700 font-semibold">rankviper.com/r/${leadId}</a>`; },1200);
   showVar(0);
 };
 
@@ -772,7 +777,7 @@ window.runFreeAudit = async () => {
       <div class="mt-5 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
         <div class="text-xs text-ink-400">${r.lockedFixes} fixes locked — unlock them all, or have us do everything</div>
         <div class="flex gap-2">
-          <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Unlock fixes + we implement — $99.99</button>
+          <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Unlock fixes + verified to 100% — $99.99</button>
           <button onclick="choose('full')" class="btn text-xs px-5 py-2.5">Fix everything + 150 listings — $199.99</button>
         </div>
       </div>`;
