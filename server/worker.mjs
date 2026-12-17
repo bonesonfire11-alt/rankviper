@@ -8,6 +8,7 @@ import { ensureCustomerIndex, claimOrder, updateSubmission, finishOrder, reaudit
 import { kitFromUrl } from './kitgen.mjs';
 import { runGeoCheck, geoDue } from './geo.mjs';
 import { recheckDue, monitorPass, recheckRecent } from './recheck.mjs';
+import { journoPass } from './journos.mjs';
 import { q, one } from './db.mjs';
 import { runDirectory, launchBrowser, newContext } from '../src/run.mjs';
 import { llmVariant, kitWithVariant } from '../src/variants.mjs';
@@ -89,7 +90,8 @@ async function maintenance() {
   const mon = await monitorPass().catch(e => (console.error('[maint] monitor:', e.message), 0));
   const geo = await geoDue().catch(e => (console.error('[maint] geo:', e.message), 0));
   const reaud = await reauditDue().catch(e => (console.error('[maint] reaudit:', e.message), 0));
-  if (rec || fresh || mon || geo || reaud) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}`);
+  const jour = await journoPass().catch(e => (console.error('[maint] journo:', e.message), 0));
+  if (rec || fresh || mon || geo || reaud || jour) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}`);
 }
 
 export async function workerLoop() {

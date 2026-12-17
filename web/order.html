@@ -99,7 +99,13 @@ async function tick() {
       <div class="text-[11px] text-ink-400 mt-1">Rechecked automatically${order.monitor_until ? ' until ' + new Date(order.monitor_until).toLocaleDateString() : ''}</div>
     </div>
     <div class="card p-5">
-      <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check · <a href="/api/orders/${pid}/reviewpack" target="_blank" class="text-brand-700 normal-case">review-link pack →</a> · <a href="/api/orders/${pid}/outreach" target="_blank" class="text-brand-700 normal-case">outreach pack →</a></div>
+      <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check</div>
+      <div class="text-[11px] text-ink-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+        <a href="/api/orders/${pid}/reviewpack" target="_blank" class="text-brand-700 font-semibold">review-link pack →</a>
+        <a href="/api/orders/${pid}/outreach" target="_blank" class="text-brand-700 font-semibold">outreach pack →</a>
+        <a href="/api/orders/${pid}/launchkit" target="_blank" class="text-brand-700 font-semibold">launch kit →</a>
+        <a href="/api/orders/${pid}/ecopack" target="_blank" class="text-brand-700 font-semibold">profile pack →</a>
+      </div>
       <div class="text-sm mt-2 text-ink-700">${geoLine}</div>
       <div class="text-[11px] text-ink-400 mt-1">AI assistant answers naming your brand, before vs after listings</div>
     </div>`;

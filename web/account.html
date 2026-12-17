@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account — RankViper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},colors:{paper:'#faf8f3',card:'#fffefb',line:'#e8e2d5',pine:{50:'#edf5f0',100:'#d8ebe0',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b'},ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}}}}}</script>
+<style>
+  body{background:#faf8f3;color:#161d19;font-family:Inter,system-ui}
+  h1,h2,.display{font-family:Fraunces,Georgia,serif}
+  .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem}
+  .inp{background:#f2efe6;border:1px solid #ddd6c5;border-radius:.6rem;padding:.55rem .9rem;font-size:.875rem;outline:none;width:100%}
+  .inp:focus{border-color:#136545;background:#fff}
+  .btn{background:#0e4f38;color:#faf8f3;font-weight:600;border-radius:9999px;transition:.25s}
+  .btn:hover{background:#0a3d2b}
+  .pill{font-size:11px;padding:2px 9px;border-radius:9999px;font-weight:600;display:inline-block}
+  .tab{padding:.4rem 1rem;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer}
+  .tab.on{background:#0e4f38;color:#faf8f3}
+  .tab.off{color:#67726a}
+</style>
+</head>
+<body>
+<nav class="border-b border-line bg-paper/90 sticky top-0 z-40">
+  <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="/" class="font-display text-xl">Rank<em class="text-pine-600">Viper</em></a>
+    <div id="navRight" class="flex items-center gap-3 text-sm"></div>
+  </div>
+</nav>
+<main class="max-w-5xl mx-auto px-5 py-10">
+
+  <!-- signed out: sign in / register -->
+  <div id="authBox" class="hidden">
+    <div class="max-w-md mx-auto card p-8">
+      <div class="flex gap-2 justify-center mb-6">
+        <button id="tabIn" class="tab on">Sign in</button>
+        <button id="tabUp" class="tab off">Register</button>
+      </div>
+      <h1 class="text-2xl font-medium tracking-tight text-center" id="authTitle">Welcome back</h1>
+      <p class="text-xs text-ink-400 text-center mt-1" id="authSub">your orders + reports live behind your account</p>
+      <div id="claimNote" class="hidden mt-3 text-xs bg-pine-50 border border-pine-100 text-pine-700 rounded-lg p-3"></div>
+      <div id="errNote" class="hidden mt-3 text-xs bg-red-50 border border-red-100 text-red-600 rounded-lg p-3"></div>
+      <div class="mt-5 space-y-3">
+        <input id="em" type="email" class="inp" placeholder="you@yourdomain.com" autocomplete="email">
+        <input id="pw" type="password" class="inp" placeholder="password (8+ characters)" autocomplete="current-password">
+        <button id="go" class="btn w-full py-3 text-sm">Sign in</button>
+      </div>
+      <button id="recoverLink" class="mt-4 text-xs text-ink-400 hover:text-pine-700 w-full text-center">Lost your dashboard link? Recover by email →</button>
+    </div>
+  </div>
+
+  <!-- signed in -->
+  <div id="meBox" class="hidden">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h1 class="text-3xl font-medium tracking-tight">My account</h1>
+        <div class="text-sm text-ink-500 mt-1" id="meEmail"></div>
+      </div>
+      <div class="flex gap-2">
+        <a href="/" class="pill bg-stone-100 text-ink-500 border border-line !py-2 !px-4">+ new check</a>
+        <button onclick="logout()" class="pill bg-stone-100 text-ink-500 border border-line !py-2 !px-4 hover:text-red-600">Sign out</button>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Orders</div>
+      <div id="orders" class="space-y-2"></div>
+    </div>
+    <div class="mt-8">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Free reports</div>
+      <div id="reports" class="space-y-2"></div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'in';
+const PILL = { queued:'bg-stone-100 text-ink-500', running:'bg-blue-100 text-blue-800', done:'bg-pine-50 text-pine-700',
+  needs_info:'bg-orange-100 text-orange-700', scheduled:'bg-indigo-100 text-indigo-700', pending_payment:'bg-amber-100 text-amber-800' };
+
+function setMode(m) {
+  mode = m;
+  $('tabIn').className = 'tab ' + (m==='in'?'on':'off');
+  $('tabUp').className = 'tab ' + (m==='up'?'on':'off');
+  $('authTitle').textContent = m==='in' ? 'Welcome back' : 'Create your account';
+  $('authSub').textContent = m==='in' ? 'your orders + reports live behind your account' : 'orders, dashboards + reports — one login';
+  $('go').textContent = m==='in' ? 'Sign in' : 'Create account';
+  $('pw').autocomplete = m==='in' ? 'current-password' : 'new-password';
+}
+$('tabIn').onclick = () => setMode('in');
+$('tabUp').onclick = () => setMode('up');
+
+function note(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
+$('go').onclick = async () => {
+  $('errNote').classList.add('hidden'); $('claimNote').classList.add('hidden');
+  const email = $('em').value.trim(), password = $('pw').value;
+  const r = await fetch(`/api/auth/${mode==='in'?'login':'register'}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password }) }).then(r=>r.json());
+  if (r.error) return note($('errNote'), r.error);
+  if (r.claimSent) return note($('claimNote'), 'That email has existing orders — we sent a claim link to your inbox. Click it to set this password and take ownership.');
+  location.href = '/account';
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('recoverLink').onclick = async () => {
+  const email = $('em').value.trim() || prompt('The email you ordered with:');
+  if (!email) return;
+  const r = await fetch('/api/orders/recover', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) }).then(r=>r.json());
+  note($('claimNote'), r.error || 'If that email has orders, your dashboard links are on the way — check your inbox.');
+};
+window.logout = async () => { await fetch('/api/auth/logout', { method:'POST' }); location.href = '/'; };
+
+(async () => {
+  const me = await fetch('/api/auth/me').then(r=>r.json());
+  if (!me.customer) {
+    $('authBox').classList.remove('hidden');
+    $('navRight').innerHTML = '<a href="/" class="text-ink-500 hover:text-pine-700">← back to site</a>';
+    if (new URLSearchParams(location.search).get('error') === 'claim-expired')
+      note($('errNote'), 'That claim link expired — register again for a fresh one.');
+    return;
+  }
+  $('meBox').classList.remove('hidden');
+  $('meEmail').textContent = me.customer.email;
+  $('navRight').innerHTML = `<span class="text-ink-400">${me.customer.email}</span><button onclick="logout()" class="pill bg-stone-100 text-ink-500 border border-line !py-1.5 !px-3">Sign out</button>`;
+  $('orders').innerHTML = me.orders.length ? me.orders.map(o => `
+    <a href="/o/${o.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
+      <div><b class="text-sm">${o.site_name || o.site_url}</b><div class="text-[11px] text-ink-400">${o.sku.toUpperCase()} · ${new Date(o.created_at).toLocaleDateString()} · ${o.live_count} live</div></div>
+      <span class="pill ${PILL[o.status]||'bg-stone-100 text-ink-500'}">${o.status.replace('_',' ')}</span>
+    </a>`).join('')
+    : '<div class="card p-6 text-sm text-ink-400">No orders yet — run a free check on the homepage.</div>';
+  $('reports').innerHTML = me.reports.length ? me.reports.map(r => `
+    <a href="/r/${r.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
+      <div><b class="text-sm">${r.url}</b><div class="text-[11px] text-ink-400">${new Date(r.created_at).toLocaleDateString()}</div></div>
+      <span class="pill ${r.score>=85?'bg-pine-50 text-pine-700':r.score>=50?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${r.score}/100</span>
+    </a>`).join('')
+    : '<div class="card p-6 text-sm text-ink-400">No reports yet.</div>';
+})();
+</script>
+</body>
+</html>

@@ -34,6 +34,17 @@ export async function sendReportEmail({ email, url, lid, score, grade, auth, iss
   });
 }
 
+export async function sendClaimEmail({ email, url }) {
+  return send({
+    to: email,
+    subject: 'Claim your RankViper account',
+    html: layout('Finish creating your account', `
+      <p style="font-size:14px;color:#3a463f">This email already has RankViper orders. To prove it's you, confirm via this link (expires in 24h):</p>
+      <a href="${url}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">Set my password + sign in</a>
+      <p style="font-size:13px;color:#67726a">Didn't ask for this? Ignore it — nothing changes.</p>`),
+  });
+}
+
 export async function sendRecoveryEmail({ email, orders }) {
   const rows = orders.map(o =>
     `<li style="margin:8px 0"><a href="${BASE()}/o/${o.public_id}" style="color:#0e4f38;font-weight:600">${o.site_url || 'your site'} — ${o.sku.toUpperCase()}</a> <span style="color:#98a29a;font-size:12px">(order ${o.public_id})</span></li>`).join('');

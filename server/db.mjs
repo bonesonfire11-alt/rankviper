@@ -71,6 +71,23 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS kit_gaps jsonb;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS days int NOT NULL DEFAULT 0;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false;
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id bigserial PRIMARY KEY,
+      token_hash text UNIQUE NOT NULL,
+      customer_id uuid REFERENCES customers(id) ON DELETE CASCADE,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL);
+    CREATE INDEX IF NOT EXISTS sessions_customer_idx ON sessions(customer_id);
+
+    CREATE TABLE IF NOT EXISTS claim_tokens (
+      id bigserial PRIMARY KEY,
+      token_hash text UNIQUE NOT NULL,
+      customer_id uuid REFERENCES customers(id) ON DELETE CASCADE,
+      password_hash text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      expires_at timestamptz NOT NULL);
     CREATE TABLE IF NOT EXISTS geo_checks (
       id bigserial PRIMARY KEY,
       order_id uuid REFERENCES orders(id) ON DELETE CASCADE,

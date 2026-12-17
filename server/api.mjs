@@ -14,12 +14,14 @@ import { runGeoCheck } from './geo.mjs';
 import { recheckOrder } from './recheck.mjs';
 import { reviewLinks, reviewEmailTemplate } from './reviewpack.mjs';
 import { buildOutreachPack } from './outreach.mjs';
+import { launchKit, ecoPack, packPage } from './growthpack.mjs';
 import { generateDrafts } from '../src/content.mjs';
 import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
 import { ROOT } from '../src/state.mjs';
 import { q, one } from './db.mjs';
-import { sendReportEmail, sendOrderEmail, sendRecoveryEmail } from './mail.mjs';
+import { sendReportEmail, sendOrderEmail, sendRecoveryEmail, sendClaimEmail } from './mail.mjs';
+import { register, login, consumeClaim, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports } from './auth.mjs';
 
 const app = express();
 
@@ -245,6 +247,101 @@ ${links.map(l => `<div class="card"><b>${l.platform}</b><div class="muted">${l.n
 <p class="muted"><a href="/o/${req.params.publicId}">← back to your dashboard</a></p></body></html>`);
 });
 
+// --- launch-platform kit: PH / BetaList / Microlaunch playbook built from the kit
+app.get('/api/orders/:publicId/launchkit', async (req, res) => {
+  const data = await orderStatus(req.params.publicId);
+  if (!data) return bad(res, 404, 'order not found');
+  const site = await one(`SELECT s.kit FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [req.params.publicId]);
+  const kit = launchKit({ name: data.order.site_name, url: data.order.site_url, kit: site?.kit || {} });
+  if (req.query.format === 'json') return res.json(kit);
+  res.type('text/html').send(packPage({
+    title: 'Launch-platform kit', back: `/o/${req.params.publicId}`,
+    intro: 'A coordinated launch-day spike — high-authority links + real users in one push. Run it on a Tuesday.',
+    body: `
+      <h2>Your assets — prep these first</h2>
+      <div class="card">${kit.assets.map(a => `<div class="asset"><b>${a.asset}</b><div class="muted">${a.why}</div></div>`).join('')}</div>
+      <h2>Platforms — in launch order</h2>
+      ${kit.platforms.map(p => `<div class="card"><h3>${p.name}<span class="pill">${p.authority}</span><span class="pill">${p.when}</span></h3>
+        <a href="${p.url}" target="_blank" class="muted">${p.url}</a><ol>${p.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join('')}
+      <h2>Timeline</h2><div class="card">${kit.timeline.map(t => `<div class="tl"><b>${t.day}</b><span>${t.action}</span></div>`).join('')}</div>
+      <h2>Launch-day email draft</h2><pre>Subject: ${esc(kit.emailDraft.subject)}\n\n${esc(kit.emailDraft.body)}</pre>`,
+  }));
+});
+
+// --- ecosystem profile pack: claimable brand profiles with a backlink each
+app.get('/api/orders/:publicId/ecopack', async (req, res) => {
+  const data = await orderStatus(req.params.publicId);
+  if (!data) return bad(res, 404, 'order not found');
+  const site = await one(`SELECT s.kit FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [req.params.publicId]);
+  const pack = ecoPack({ name: data.order.site_name, url: data.order.site_url, kit: site?.kit || {} });
+  if (req.query.format === 'json') return res.json(pack);
+  res.type('text/html').send(packPage({
+    title: 'Ecosystem profile pack', back: `/o/${req.params.publicId}`,
+    intro: 'Free claimable profiles — each one is a real backlink + a "real company" trust signal. ~2 hours total.',
+    body: pack.map(p => `<div class="card"><h3>${p.name}<span class="pill">${p.da}</span><span class="pill">${p.effort}</span></h3>
+      <div class="muted">${p.type} · link: ${p.link}</div>
+      <a href="${p.url}" target="_blank" class="muted">${p.url}</a>
+      ${p.note ? `<div class="muted" style="color:#b45309;margin-top:4px">⚠ ${p.note}</div>` : ''}
+      <ol>${p.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join(''),
+  }));
+});
+
+// --- auth: register / login / logout / me / claim (account takeover by email verify)
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    if (!email || !OK_EMAIL.test(email)) return bad(res, 400, 'valid email required');
+    if (!password || password.length < 8) return bad(res, 400, 'password must be 8+ characters');
+    if (freeLimited(req.ip, 10)) return bad(res, 429, 'too many attempts — try tomorrow');
+    const r = await register({
+      email, password,
+      sendClaim: token => sendClaimEmail({ email, url: `${BASE()}/account?claim=${token}` }),
+    });
+    if (r.error) return bad(res, 409, r.error);
+    if (r.claimSent) return res.json({ ok: true, claimSent: true });
+    res.setHeader('Set-Cookie', sessionCookie(await createSession(r.customerId)));
+    res.json({ ok: true });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  const { email, password } = req.body || {};
+  if (!email || !password) return bad(res, 400, 'email and password required');
+  if (freeLimited(req.ip, 10)) return bad(res, 429, 'too many attempts — try tomorrow');
+  const token = await login({ email, password });
+  if (!token) {
+    const exists = await one(`SELECT password_hash FROM customers WHERE email=$1`, [String(email).trim().toLowerCase()]);
+    return bad(res, 401, exists && !exists.password_hash
+      ? 'no password on this email yet — register to claim your account'
+      : 'wrong email or password');
+  }
+  res.setHeader('Set-Cookie', sessionCookie(token));
+  res.json({ ok: true });
+});
+
+app.post('/api/auth/logout', async (req, res) => {
+  await destroySession(req);
+  res.setHeader('Set-Cookie', 'rv_session=; HttpOnly; Path=/; Max-Age=0');
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/claim', async (req, res) => {
+  const customerId = await consumeClaim(req.query.token || '');
+  if (!customerId) return res.redirect('/account?error=claim-expired');
+  res.setHeader('Set-Cookie', sessionCookie(await createSession(customerId)));
+  res.redirect('/account');
+});
+
+app.get('/api/auth/me', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return res.json({ customer: null });
+  res.json({
+    customer: { email: c.email },
+    orders: await customerOrders(c.id),
+    reports: await customerReports(c.email),
+  });
+});
+
 // --- lead capture: every free-check click stores email+url before the audit runs
 app.post('/api/leads', async (req, res) => {
   try {
@@ -387,6 +484,7 @@ app.post('/api/admin/import', upload.single('file'), async (req, res) => {
 });
 
 app.get('/o/:publicId', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'order.html')));
+app.get('/account', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'account.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'admin.html')));
 
 export async function startServer() {
