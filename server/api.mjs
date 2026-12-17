@@ -15,6 +15,7 @@ import { recheckOrder } from './recheck.mjs';
 import { reviewLinks, reviewEmailTemplate } from './reviewpack.mjs';
 import { generateDrafts } from '../src/content.mjs';
 import { auditSite } from './onpage.mjs';
+import { offpageAudit } from './offpage.mjs';
 import { ROOT } from '../src/state.mjs';
 import { q, one } from './db.mjs';
 
@@ -86,13 +87,13 @@ app.post('/api/audit', async (req, res) => {
   try {
     const { url } = req.body || {};
     if (!url) return bad(res, 400, 'url required');
-    const a = await auditSite(url);
+    const [a, off] = await Promise.all([auditSite(url), offpageAudit(url).catch(() => null)]);
     if (a.error) return bad(res, 502, a.error);
     const checks = a.checks.map(({ fix, ...c }) => ({ ...c, fixLocked: c.status !== 'pass' }));
     res.json({
       url: a.url, score: a.score, grade: a.grade, summary: a.summary, groups: a.groups,
-      checks, lockedFixes: checks.filter(c => c.fixLocked).length,
-      upsell: 'Unlock every fix + we implement it — $99.99 · Complete package (audit + fixes + 150 directory listings) — $199.99',
+      checks, lockedFixes: checks.filter(c => c.fixLocked).length, offpage: off,
+      upsell: 'On-page fix — $99.99 · Off-page high-authority listings — $149.99 · Both — $199.99',
     });
   } catch (e) { bad(res, 500, e.message); }
 });

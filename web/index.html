@@ -490,9 +490,9 @@ $('markets').innerHTML = [
 
 // ── pricing ──
 const AUDIT_CARDS = [
-  { sku:'freereport', name:'AI SEO Report', price:'$0', per:'always free', dirs:'full 45-check report', feats:['On-page SEO scored like a pro tool','AI-readiness: llms.txt, AI crawlers, schema','Every check listed, no page locked','Score /100 + letter grade, instant'], free:true },
-  { sku:'auditfix', name:'Report + We Fix It', price:'$99.99', per:'one-time', dirs:'all fixes, implemented', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','We implement the fixes with you','Support until every check passes'] },
-  { sku:'full', name:'Complete Package', price:'$199.99', per:'one-time', dirs:'on-page + off-page, done', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','30-day monitoring + AI citation report','The entire service, one price'], hot:true },
+  { sku:'auditfix', name:'On-page Fix', price:'$99.99', per:'one-time', dirs:'we fix every failed check', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','We implement the fixes with you','Support until every check passes'] },
+  { sku:'offpage', name:'Off-page — High DA/PA', price:'$149.99', per:'one-time', dirs:'top-authority directories only', feats:['Highest-authority verified directories','Unique copy written per listing','Screenshot proof + live dashboard','45-day monitoring + drop alerts','Email confirmations auto-handled'] },
+  { sku:'full', name:'Go For Both', price:'$199.99', per:'one-time', dirs:'on-page fixes + off-page listings', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','30-day monitoring + AI citation report','The entire service, one price'], hot:true },
 ];
 const PLANS = [
   { sku:'free', name:'Try free', price:'$0', per:'no card needed', dirs:'5 verified listings', feats:['Real submissions, real proof','Live dashboard access','See the product before paying'] },
@@ -603,19 +603,62 @@ $('previewBtn').onclick = async () => {
       ${p.error?`<div class="mt-3 text-xs text-red-600">${p.error}</div>`:''}
       ${a.error?`<div class="mt-3 text-xs text-red-600">${a.error}</div>`:''}
 
-      ${a.score!==undefined?`
-      <div class="mt-5 pt-5 border-t hairline">
-        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">On-page report — 45 checks · <span class="text-pine-600">${a.summary?.pass||0} pass</span> · <span class="text-amber-600">${a.summary?.warn||0} warn</span> · <span class="text-red-500">${a.summary?.fail||0} fail</span></div>
-        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-          ${Object.entries(a.groups||{}).map(([g,v])=>`<div><div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div><div class="mt-1 h-1 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-pine-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div></div>`).join('')}
-        </div>
-        <details class="mt-4"><summary class="text-xs font-semibold text-pine-700 cursor-pointer">See all ${(a.checks||[]).length} checks ↓</summary>
-          <div class="mt-3 space-y-3">${Object.entries(byGroup).map(([g,items])=>`
-            <div><div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-1">${g.replace('-',' ')}</div>
-            ${items.map(i=>`<div class="flex items-start gap-2 py-1 border-b border-paper text-[12.5px]"><span class="w-4">${ICON[i.status]||''}</span><span class="flex-1"><b>${i.label}</b> <span class="text-ink-400">${i.detail||''}</span>${i.fixLocked?' <span class="text-ink-400">🔒 fix locked</span>':''}</span><span class="pill ${i.status==='pass'?'bg-pine-50 text-pine-700':i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span></div>`).join('')}</div>`).join('')}
+      <div class="mt-5 pt-5 border-t hairline grid md:grid-cols-2 gap-6">
+        <!-- LEFT: on-page -->
+        <div>
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">On-page — ${(a.checks||[]).length} checks, scored /100</div>
+          ${a.score!==undefined?`
+          <div class="flex items-center gap-4">
+            <div class="grade-ring rounded-full w-16 h-16 p-1 flex-shrink-0" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-xl ${c}">${a.score}</div><div class="text-[8px] text-ink-400 font-bold">${a.grade}</div></div></div>
+            <div class="text-xs text-ink-500 space-y-0.5">
+              <div><span class="text-pine-600 font-bold">${a.summary?.pass||0}</span> passed</div>
+              <div><span class="text-amber-600 font-bold">${a.summary?.warn||0}</span> warnings</div>
+              <div><span class="text-red-500 font-bold">${a.summary?.fail||0}</span> failed · ${a.lockedFixes||0} fixes locked</div>
+            </div>
           </div>
-        </details>
-      </div>`:''}
+          <div class="mt-3 space-y-1.5">
+            ${Object.entries(a.groups||{}).map(([g,v])=>`<div><div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div><div class="mt-1 h-1 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-pine-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div></div>`).join('')}
+          </div>
+          <div class="mt-3 space-y-1">
+            ${(a.checks||[]).filter(i=>i.status!=='pass').slice(0,6).map(i=>`<div class="flex items-start gap-2 text-[12px]"><span class="w-3.5 mt-0.5">${ICON[i.status]}</span><span><b>${i.label}</b> <span class="text-ink-400">🔒 fix locked</span></span></div>`).join('')||'<div class="text-xs text-pine-600">All checks passed.</div>'}
+          </div>
+          `:`<div class="text-xs text-red-500">${a.error||'on-page check failed'}</div>`}
+        </div>
+
+        <!-- RIGHT: off-page -->
+        <div>
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Off-page — citations &amp; visibility</div>
+          ${a.offpage?`
+          <div class="flex items-center gap-4">
+            <div class="grade-ring rounded-full w-16 h-16 p-1 flex-shrink-0" style="--p:${a.offpage.authority?.score||0}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-xl ${a.offpage.authority?.score>=45?'text-pine-600':'text-amber-600'}">${a.offpage.authority?.score||0}</div><div class="text-[8px] text-ink-400 font-bold">AUTH</div></div></div>
+            <div class="text-xs text-ink-500 space-y-0.5">
+              <div>estimated authority — <b class="${a.offpage.authority?.score>=45?'text-pine-600':'text-amber-600'}">${a.offpage.authority?.label}</b></div>
+              <div><b>${a.offpage.mentions?.count||0}</b> unique sites mention you</div>
+              <div>${a.offpage.age?`domain age <b>${a.offpage.age.years}y</b> (reg. ${a.offpage.age.registered})`:'domain age unavailable'}</div>
+            </div>
+          </div>
+          ${a.offpage.alreadyListed?.length?`
+          <div class="mt-3"><div class="text-[10px] font-bold text-pine-700 uppercase tracking-wider">already listed on</div>
+          <div class="mt-1.5 flex flex-wrap gap-1">${a.offpage.alreadyListed.map(n=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">✓ ${n}</span>`).join('')}</div></div>`:''}
+          ${a.offpage.missingDirectories?.length?`
+          <div class="mt-3"><div class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">missing from these high-authority sites</div>
+          <div class="mt-1.5 flex flex-wrap gap-1">${a.offpage.missingDirectories.slice(0,8).map(n=>`<span class="pill bg-amber-50 text-amber-800 border border-amber-100">${n}</span>`).join('')}${a.offpage.missingDirectories.length>8?`<span class="pill bg-stone-100 text-ink-400">+${a.offpage.missingDirectories.length-8} more</span>`:''}</div></div>`:''}
+          ${a.offpage.mentions?.samples?.length?`
+          <div class="mt-3"><div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider">mentions found on the public web</div>
+          <div class="mt-1 space-y-0.5">${a.offpage.mentions.samples.slice(0,5).map(m=>`<div class="text-[11px] text-ink-500 truncate">↳ ${m.host}</div>`).join('')}</div></div>`:''}
+          <div class="mt-3 text-[10px] text-ink-400">authority &amp; mentions are estimates from public data — link indexes cost money, we don't fake them</div>
+          `:`<div class="text-xs text-ink-400">off-page scan unavailable right now</div>`}
+        </div>
+      </div>
+
+      <div class="mt-5 card !bg-pine-50/60 !border-pine-200 p-5">
+        <div class="text-[10px] font-bold text-pine-800 uppercase tracking-[.15em]">Increase visibility — pick your fix</div>
+        <div class="mt-3 grid sm:grid-cols-3 gap-2.5">
+          <button onclick="choose('auditfix')" class="btn-ghost !border-pine-300 !bg-white text-xs py-3 px-3 text-left"><b>On-page fix</b><div class="font-display text-lg mt-0.5">$99.99</div><div class="text-[10px] text-ink-400">every fix unlocked + we implement</div></button>
+          <button onclick="choose('offpage')" class="btn-ghost !border-pine-300 !bg-white text-xs py-3 px-3 text-left"><b>Off-page — high DA/PA only</b><div class="font-display text-lg mt-0.5">$149.99</div><div class="text-[10px] text-ink-400">top-authority directories only</div></button>
+          <button onclick="choose('full')" class="btn text-xs py-3 px-3 text-left"><b>Go for both</b><div class="font-display text-lg mt-0.5">$199.99</div><div class="text-[10px] text-pine-100/80">on-page fixes + all listings</div></button>
+        </div>
+      </div>
 
       ${p.kitPreview?`
       <div class="mt-5 pt-5 border-t hairline">
@@ -644,10 +687,9 @@ $('previewBtn').onclick = async () => {
         <div class="mt-2 text-[11px] text-ink-400">Free: ${p.counts.free||0} · Starter: ${p.counts.starter||0} · Growth: ${p.counts.growth||0} · Pro: ${p.counts.pro||0} · Volume: ${p.counts.volume||0}</div>
       </div>`:''}
 
-      <div class="mt-6 pt-5 border-t hairline flex flex-wrap items-center gap-3">
-        <button onclick="choose('free')" class="btn text-xs px-5 py-2.5">Try free — ${p.counts?.free||5} listings</button>
-        <a href="#pricing" class="btn-ghost text-xs px-5 py-2.5">Choose a plan ↓</a>
-        <button onclick="choose('full')" class="text-xs font-bold text-pine-700 underline decoration-pine-300 underline-offset-4">or fix + list everything — $199.99</button>
+      <div class="mt-4 flex items-center justify-between flex-wrap gap-2">
+        <button onclick="choose('free')" class="text-xs font-semibold text-ink-500 hover:text-pine-700 transition">or try ${p.counts?.free||5} listings free first →</button>
+        <span class="text-[11px] text-ink-400">unique copy written per directory · screenshot proof</span>
       </div>
     </div>`;
   showVar(0);

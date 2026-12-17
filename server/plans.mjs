@@ -9,6 +9,7 @@ export const SKUS = {
   growth:  { name: 'Growth',  priceCents: 7900, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30 },
   pro:     { name: 'Pro',     priceCents: 12900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 90 },
   volume:  { name: 'Volume',  priceCents: 14900, cap: 300, tiers: [1, 2, 3], concierge: false, includeUnverified: true, monitorDays: 30 },
+  offpage: { name: 'Off-page — High-Authority Listings', priceCents: 14999, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
   full:    { name: 'Complete SEO Package', priceCents: 19999, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 60, includesAudit: true, fixPlan: true },
 };
 
