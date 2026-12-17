@@ -1,0 +1,15 @@
+[Unit]
+Description=RankViper free captcha solver (FastAPI)
+After=network.target
+
+[Service]
+User=rankviper
+WorkingDirectory=/opt/rankviper/app/solver
+Environment=PORT=8100
+ExecStart=/opt/rankviper/solver-venv/bin/uvicorn server:app --host 127.0.0.1 --port 8100
+Restart=always
+RestartSec=5
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

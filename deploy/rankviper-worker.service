@@ -1,0 +1,16 @@
+[Unit]
+Description=RankViper submission worker (Playwright)
+After=network.target rankviper-api.service
+
+[Service]
+User=rankviper
+WorkingDirectory=/opt/rankviper/app
+EnvironmentFile=/opt/rankviper/app/.env
+Environment=NODE_ENV=production DL_SOLVER_URL=http://localhost:8100
+ExecStart=/usr/bin/node server/worker.mjs
+Restart=always
+RestartSec=10
+MemoryMax=8G
+
+[Install]
+WantedBy=multi-user.target

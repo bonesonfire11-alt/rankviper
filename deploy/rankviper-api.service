@@ -1,0 +1,16 @@
+[Unit]
+Description=RankViper API + web
+After=network.target
+
+[Service]
+User=rankviper
+WorkingDirectory=/opt/rankviper/app
+EnvironmentFile=/opt/rankviper/app/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server/api.mjs
+Restart=always
+RestartSec=5
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target
