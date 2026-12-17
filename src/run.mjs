@@ -8,7 +8,8 @@ import { ROOT, loadKit, saveEntry, credsFor, loadJSON } from './state.mjs';
 import { findSubmitLink } from './discover.mjs';
 import { fillForm, submitForm, detectCaptcha, detectBotWall, dismissOverlays, detectPaywall, preferFreeOptions, maybeSwitchToRegister } from './fill.mjs';
 import { solveCaptcha, solverConfigured } from './captcha.mjs';
-import { agentRepair } from './agent.mjs';
+import { agentRepair, lastExecuted } from './agent.mjs';
+import { playbookFor, savePlaybook, replayPlaybook } from './memory.mjs';
 import { findOtpCode, inboxConfigured } from './inbox.mjs';
 
 const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under review|check your (e-?mail|inbox)|approval|has been (added|submitted|received)|complete/i;
@@ -51,6 +52,7 @@ async function trySiteLogin(page, creds) {
   return /log ?out|sign ?out|my account|dashboard|add (a )?(site|listing|business)|submit (a )?(site|listing)/i.test(t);
 }
 const PROVIDER_NOTE = 'auto-solved';
+const PAY_RE = /pay|checkout|purchase|buy|cart|upgrade|premium|billing|paypal|stripe|donate|subscribe|pricing/i;
 
 // phrases present in postText that were NOT in preText (avoids matching the
 // "Submit your site" copy that was already on the form page)
@@ -107,6 +109,59 @@ async function handleOtp(page, creds) {
   return null;
 }
 
+// Click a control by its visible text — cards, list items and divs included,
+// since modern signup modals often aren't <button>/<a>.
+async function clickByText(page, re, { maxLen = 60 } = {}) {
+  const els = await page.$$('a, button, [role=button], [role=tab], [role=option], li, div, span, label');
+  for (const el of els) {
+    if (!(await el.isVisible().catch(() => false))) continue;
+    const txt = (await el.evaluate(n => (n.innerText || n.value || '').trim()).catch(() => '')) || '';
+    if (!txt || txt.length > maxLen || PAY_RE.test(txt)) continue;
+    if (!re.test(txt)) continue;
+    // skip big containers — prefer leaf-ish clickables
+    const leaf = await el.evaluate(n => n.children.length <= 4 || /^(a|button|li|label|span)$/i.test(n.tagName)).catch(() => false);
+    if (!leaf) continue;
+    await el.click().catch(() => null);
+    return txt;
+  }
+  return null;
+}
+
+const GATE_RE = /(need|must|please|required|have) to (log ?in|sign ?in|register|sign ?up|create an? account|join|be a member)|only registered|members? (can|must)|sign ?in to (submit|add|list|post|continue)|register(ing)? (first|to submit|before)|create an? account to|you need to register|log ?in to submit/i;
+
+// Registration-gated flows: choice modals (Clutch-style "get listed"),
+// "you need to register" banners, login walls. Resolve the gate — click the
+// right option/link so the form loop can continue on whatever page lands.
+async function handleGate(page) {
+  const text = (await pageText(page)).toLowerCase();
+  const url = page.url().toLowerCase();
+  const loginish = /log ?in|sign ?in|login|\/auth|\/session/.test(url);
+  const gateMsg = GATE_RE.test(text);
+  const choice = /hire a (business|partner)|get listed|how will you|what brings you|choose (an? )?(option|plan)|i want to (list|sell|submit)/i.test(text);
+  if (!loginish && !gateMsg && !choice) return false;
+
+  // 1. choice modal — pick the "list/submit/sell" path over "hire/buy"
+  if (choice) {
+    const picked = await clickByText(page, /get listed|list (your|my|a)? ?(business|site|product|company|services)?|sell (your|my)|submit (a )?(product|site|listing|business)|i want to (sell|list|submit)/i);
+    if (picked) {
+      await page.waitForTimeout(1200);
+      await clickByText(page, /^(continue|next|proceed|get started)/i);
+      await Promise.race([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 8000 }).catch(() => null), page.waitForTimeout(2500)]);
+      await dismissOverlays(page);
+      return true;
+    }
+  }
+  // 2. navigate to the registration/signup form
+  if (!/register|sign ?up|join|create/.test(url)) {
+    const reg = await clickByText(page, /^(register|sign ?up|create (an? )?account|join( now)?|get started|new (user|account|member)|become a member)/i);
+    if (reg) {
+      await Promise.race([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 8000 }).catch(() => null), page.waitForTimeout(2500)]);
+      await dismissOverlays(page);
+    }
+  }
+  return true;
+}
+
 export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
   const page = await context.newPage();
   const entry = { name: dir.name, domain: dir.domain, category: dir.category };
@@ -148,9 +203,18 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     await dismissOverlays(page);
     entry.landedUrl = page.url();
 
-    // 3. multi-step form loop: fill → submit → reassess (max 4 steps)
+    // 3. multi-step form loop: fill → submit → reassess (max 6 steps —
+    // registration journeys consume steps before the listing form appears)
     const creds = credsFor(siteId, dir.name, kit);
     entry.account = { email: creds.signupEmail };
+    // A recorded playbook for this directory? Replay it — free, deterministic.
+    // A diverged page just falls through to the normal fill + agent path.
+    const playbook = playbookFor(dir.domain);
+    if (playbook) {
+      const rb = await replayPlaybook(page, playbook, creds, kit).catch(() => 'diverged');
+      entry.playbook = rb;
+      if (rb !== 'diverged') await dismissOverlays(page);
+    }
     let submittedText = null;
     const originalText = await pageText(page); // form page text, for final classification
     const startUrl = page.url();
@@ -159,7 +223,11 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     let sawDuplicate = false;
     let retriedUsername = false;
     let triedLogin = false;
-    for (let step = 0; step < 4; step++) {
+    let backToSubmit = false;
+    for (let step = 0; step < 6; step++) {
+      // resolve login/register/choice gates before trying to fill —
+      // directory funnels (register → verify → back to submit) eat steps
+      const wasGated = await handleGate(page).catch(() => false);
       if (await detectPaywall(page)) {
         entry.status = 'paid-wall';
         entry.note = 'directory pushed a paid listing/checkout — stopped before payment';
@@ -184,7 +252,17 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
         }
       }
       const btn = await submitForm(page);
-      if (!btn) break;
+      if (!btn) {
+        // gated journey left us on a dashboard/empty page with no submit —
+        // go back to the listing form with the new session and continue
+        if (wasGated && !backToSubmit && !sawError) {
+          backToSubmit = true;
+          await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null);
+          await page.waitForTimeout(1200); await dismissOverlays(page);
+          continue;
+        }
+        break;
+      }
       submittedText = btn;
       clickedAnything = true;
       await Promise.race([
@@ -289,6 +367,11 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
           entry.note += ' | ' + agentNote;
         }
       }
+    }
+    // Learn: a submission that reached a real outcome becomes a playbook —
+    // the next customer replays the winning path deterministically.
+    if (['submitted', 'awaiting-email', 'pending_review', 'link_posted', 'live', 'already-listed'].includes(entry.status) && lastExecuted.length >= 2) {
+      savePlaybook(dir.domain, lastExecuted);
     }
     entry.shot = await shot(page, runDir, 'after-submit', dir.name);
   } catch (e) {
