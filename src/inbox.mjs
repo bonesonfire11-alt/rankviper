@@ -8,8 +8,8 @@
 //   signup+<dir>-<customer>@launchyourdir.com — all land in one box.
 import { ImapFlow } from 'imapflow';
 
-const CONFIRM_RE = /https?:\/\/[^\s"'<>)\]]+(verify|confirm|activate|validation|token|email-confirm|confirm-email|registration|auth)[^\s"'<>)\]]*/gi;
-const MAIL_RE = /(verify|confirm|activat|validat|welcome|account|sign ?up|registration)/i;
+const CONFIRM_RE = /https?:\/\/[^\s"'<>)\]]+(verify|confirm|activate|validation|token|email-confirm|confirm-email|registration|auth|set-?password|finish|complete)[^\s"'<>)\]]*/gi;
+const MAIL_RE = /(verify|confirm|activat|validat|welcome|account|sign ?up|registration|listing|profile|complete|finish|password)/i;
 
 export function inboxConfigured() {
   return !!(process.env.DL_IMAP_HOST && process.env.DL_IMAP_USER && process.env.DL_IMAP_PASS);

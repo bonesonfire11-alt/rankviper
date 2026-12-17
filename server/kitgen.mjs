@@ -3,6 +3,11 @@
 // upgrade descriptions with an LLM pass later (hook is in polishKit()).
 const TAG = (html, re) => (html.match(re)?.[1] || '').trim();
 
+const fetchPage = u => fetch(u, {
+  headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RankViper/1.0)' },
+  signal: AbortSignal.timeout(15000), redirect: 'follow',
+}).then(r => r.text()).catch(() => '');
+
 export async function fetchSiteInfo(url) {
   const u = url.startsWith('http') ? url : `https://${url}`;
   const res = await fetch(u, {
@@ -12,6 +17,13 @@ export async function fetchSiteInfo(url) {
   const html = await res.text();
   const finalUrl = res.url || u;
   const domain = new URL(finalUrl).hostname.replace(/^www\./, '');
+  // Contact details usually live on /contact or /about — follow and merge.
+  const contactHref = html.match(/href=["']([^"']*(contact|about-us|about|impressum)[^"']*)["']/i)?.[1];
+  let contactHtml = '';
+  if (contactHref) {
+    try { contactHtml = await fetchPage(new URL(contactHref, finalUrl).href); } catch { /* single page is fine */ }
+  }
+  const blob = html + '\n' + contactHtml;
   const name = TAG(html, /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']+)/i)
     || TAG(html, /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:site_name/i)
     || TAG(html, /<title[^>]*>([^<]+)/i).split(/[\|\-–—]/)[0].trim()
@@ -20,13 +32,18 @@ export async function fetchSiteInfo(url) {
     || TAG(html, /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)/i)
     || TAG(html, /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description/i);
   const h1 = TAG(html, /<h1[^>]*>([^<]+)/i);
-  const email = (html.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [])[0] || '';
-  const phone = (html.match(/\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/) || [])[0] || '';
+  const email = (blob.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [])[0] || '';
+  // international first, US-style fallback — skip obvious non-phones
+  const phone = (blob.match(/\+\d[\d\s().\/-]{6,17}\d/) || blob.match(/\(\d{2,5}\)[\s.-]?\d{3,4}[\s.-]?\d{4}/)
+    || blob.match(/\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/) || [])[0] || '';
+  // street-ish address (US/UK/EU common formats)
+  const address = (blob.match(/\d{1,6}\s+[\w\s.,'-]{2,40}\b(street|st|road|rd|avenue|ave|boulevard|blvd|lane|ln|drive|dr|way|court|ct|suite|ste|plaza|square|sq)\b[^\n<"\\]{0,30}/i) || [])[0]?.trim() || '';
+  const city = (blob.match(/\b([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)\s*,?\s+([A-Z]{2}|[A-Z][a-z]+)\s+(\d{4,6}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/) || [])[0] || '';
   const logo = TAG(html, /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i)
     || TAG(html, /<link[^>]+rel=["'](?:apple-touch-icon|icon)["'][^>]+href=["']([^"']+)/i);
   const socials = [...html.matchAll(/https?:\/\/(www\.)?(twitter\.com|x\.com|facebook\.com|linkedin\.com|instagram\.com|youtube\.com)\/[^\s"'<>]+/gi)]
     .map(m => m[0]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 6);
-  return { url: finalUrl, domain, name, description, h1, email, phone, logo, socials };
+  return { url: finalUrl, domain, name, description, h1, email, phone, address, city, logo, socials };
 }
 
 export function buildKit(info, { country = 'us', segments = [] } = {}) {
@@ -47,6 +64,13 @@ export function buildKit(info, { country = 'us', segments = [] } = {}) {
       email: info.email || `contact@${info.domain}`,
       signupEmailMode: process.env.SIGNUP_EMAIL_MODE || 'plain',
       phone: info.phone || '',
+      phoneDisplay: info.phone || '',
+      // name fields split from the site name — many dirs require them and a
+      // brand-name split beats an empty required field
+      firstName: n.trim().split(/\s+/)[0],
+      lastName: n.trim().split(/\s+/).slice(1).join(' ') || n.trim().split(/\s+/)[0],
+      address1: info.address || '',
+      city: info.city || '',
       website: info.url,
     },
     socials: info.socials || [],

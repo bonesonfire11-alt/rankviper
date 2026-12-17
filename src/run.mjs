@@ -19,6 +19,37 @@ const ERROR_RE = /please (enter|fill|complete|provide|check|correct)|required|in
 const DUP_RE = /already (listed|submitted|registered|in our (directory|database|index))|duplicate (listing|submission|entry|domain)|this (website|url|site|domain) (has been |is )?already|domain already exists|link already exists|url.{0,20}already (exists|submitted)/i;
 // "username is taken" — retryable with a fresh handle.
 const USERNAME_TAKEN_RE = /(user ?name|handle|screen ?name|display ?name|\blogin\b).{0,50}(taken|in use|already (exists|used|registered|taken)|not available|unavailable)/i;
+// "this email is already registered" — account exists (retry, prior run, or
+// another signup) → switch to the login flow instead of failing.
+const EMAIL_EXISTS_RE = /(e-?mail|account|user).{0,50}(already (registered|exists|in use|taken)|is registered|in use)|already have an account|account already exists|email address is (already )?in use/i;
+
+// Sign in on the current site with the deterministic creds — either by
+// following a "log in / already registered" link, or the page's own form.
+async function trySiteLogin(page, creds) {
+  const link = await page.evaluate(() => {
+    for (const a of document.querySelectorAll('a[href]')) {
+      const t = (a.innerText + ' ' + a.href).toLowerCase();
+      if (/(log ?in|sign ?in|already (have|registered)|my account|member login)/.test(t) && !/sign ?up|register/.test(t)) return a.href;
+    }
+    return null;
+  });
+  if (link) {
+    await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null);
+    await dismissOverlays(page);
+    await page.waitForTimeout(800);
+  }
+  const fill = await fillForm(page, {}, creds); // email + password rules read ctx
+  if (!fill.filled.length) return false;
+  const btn = await submitForm(page);
+  if (!btn) return false;
+  await Promise.race([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 }).catch(() => null),
+    page.waitForTimeout(4000),
+  ]);
+  await dismissOverlays(page);
+  const t = (await pageText(page)).toLowerCase();
+  return /log ?out|sign ?out|my account|dashboard|add (a )?(site|listing|business)|submit (a )?(site|listing)/i.test(t);
+}
 const PROVIDER_NOTE = 'auto-solved';
 
 // phrases present in postText that were NOT in preText (avoids matching the
@@ -127,6 +158,7 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     let sawError = false;
     let sawDuplicate = false;
     let retriedUsername = false;
+    let triedLogin = false;
     for (let step = 0; step < 4; step++) {
       if (await detectPaywall(page)) {
         entry.status = 'paid-wall';
@@ -175,6 +207,16 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
       // stop when the page acknowledges the submission or an error appears
       if (newMatches(originalText, text, EMAIL_RE) || newMatches(originalText, text, SUCCESS_RE)) break;
       if (newMatches(originalText, text, DUP_RE)) { sawDuplicate = true; break; }
+      // "email already registered" — the account exists (earlier run, resubmit):
+      // sign in and continue the flow with the authenticated session.
+      if (!triedLogin && EMAIL_EXISTS_RE.test(text)) {
+        triedLogin = true;
+        const logged = await trySiteLogin(page, creds).catch(() => false);
+        if (logged) {
+          entry.note = (entry.note ? entry.note + ' ' : '') + 'account existed — signed in, continuing';
+          continue;
+        }
+      }
       if (newMatches(originalText, text, ERROR_RE)) {
         // "username taken" → swap in the unique handle, clear the field, retry
         if (!retriedUsername && USERNAME_TAKEN_RE.test(text) && creds.usernameAlt) {
