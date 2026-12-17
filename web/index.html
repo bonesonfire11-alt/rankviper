@@ -2,386 +2,356 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RankViper — Your site on 150+ verified directories, submitted by agents</title>
-<meta name="description" content="RankViper submits your website to 150+ verified directories — accounts, email confirmations, CAPTCHAs and proof screenshots handled by AI agents. Free listings only, real proof for every listing.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%2310b981'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23052215'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23052215'/%3E%3C/svg%3E">
+<title>RankViper — Directory submissions, done for you</title>
+<meta name="description" content="RankViper submits your website to 150+ verified directories. Real forms, real screenshots, real proof — handled end-to-end by agents.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{
-  fontFamily:{sans:['Inter','system-ui'],display:['Sora','Inter']},
-  colors:{brand:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b'},
-          viper:{300:'#bef264',400:'#a3e635',500:'#84cc16',600:'#65a30d'},
-          ink:{900:'#0c1512',700:'#33413a',500:'#5c6f66',400:'#8a9b93'},
-          cream:{50:'#fbfbf8',100:'#f6f6f0',200:'#eee9'}}
+  fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},
+  colors:{
+    paper:'#faf8f3', card:'#fffefb', line:'#e8e2d5',
+    pine:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',300:'#6fb894',400:'#3d9870',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b',900:'#072c1f'},
+    venom:'#c8f169',
+    ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}
+  }
 }}}</script>
 <style>
-  body{font-family:Inter,system-ui;-webkit-font-smoothing:antialiased;background:#fbfbf8;color:#0c1512}
-  h1,h2,h3,.display{font-family:Sora,Inter,sans-serif}
-  .card{background:#fff;border:1px solid #e7e5e0;border-radius:1.25rem;box-shadow:0 1px 2px rgba(12,21,18,.04)}
-  .card-hover{transition:.25s}.card-hover:hover{transform:translateY(-3px);box-shadow:0 12px 32px -12px rgba(5,150,105,.18);border-color:#a7f3d0}
+  body{background:#faf8f3;color:#161d19;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:Fraunces,Georgia,serif}
+  em{font-style:italic;font-weight:500}
+  .hairline{border-color:#e8e2d5}
+  .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem}
+  .lift{transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s,border-color .3s}
+  .lift:hover{transform:translateY(-2px);box-shadow:0 16px 40px -16px rgba(14,79,56,.16);border-color:#a8d4bd}
+  .label{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0e4f38;display:flex;align-items:center;gap:10px}
+  .label:before{content:'';width:24px;height:1.5px;background:#0e4f38}
+  .btn{background:#0e4f38;color:#faf8f3;font-weight:600;border-radius:9999px;transition:.25s}
+  .btn:hover{background:#0a3d2b;transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(14,79,56,.5)}
+  .btn-ghost{border:1.5px solid #d9d2c2;color:#161d19;font-weight:600;border-radius:9999px;transition:.25s}
+  .btn-ghost:hover{border-color:#0e4f38;color:#0e4f38}
   .pill{font-size:11px;padding:3px 10px;border-radius:9999px;font-weight:600;display:inline-block}
-  .btn-p{background:#10b981;color:#fff;font-weight:700;border-radius:.8rem;transition:.2s;box-shadow:0 4px 14px -4px rgba(16,185,129,.5)}
-  .btn-p:hover{background:#059669;transform:translateY(-1px)}
-  .btn-s{background:#fff;border:1.5px solid #d6d3cd;color:#0c1512;font-weight:600;border-radius:.8rem;transition:.2s}
-  .btn-s:hover{border-color:#10b981;color:#059669}
-  .hero-glow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-  .hero-glow:before{content:'';position:absolute;width:900px;height:500px;top:-200px;left:50%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(16,185,129,.14),transparent);border-radius:50%}
-  .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-  .marquee-track{display:flex;gap:2rem;width:max-content;animation:scroll 55s linear infinite}
-  @keyframes scroll{to{transform:translateX(-50%)}}
-  .demo-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
-  .tick{color:#10b981;font-weight:700;margin-right:.4rem}
-  .check-ic{width:20px;height:20px;border-radius:50%;background:#d1fae5;color:#047857;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
-  .x-ic{width:20px;height:20px;border-radius:50%;background:#fee2e2;color:#b91c1c;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
-  .step-num{width:36px;height:36px;border-radius:12px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#047857;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:Sora}
-  .ic{width:40px;height:40px;border-radius:12px;background:#ecfdf5;border:1px solid #d1fae5;display:flex;align-items:center;justify-content:center;color:#059669}
-  .grade-ring{background:conic-gradient(#10b981 var(--p),#e7e5e0 0)}
+  .num{font-family:Fraunces;color:#0e4f38;font-size:14px;font-weight:600;width:30px;height:30px;border:1.5px solid #a8d4bd;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tick{width:18px;height:18px;border-radius:50%;background:#d8ebe0;color:#0e4f38;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px}
+  .xtick{width:18px;height:18px;border-radius:50%;background:#f6e4e0;color:#a63a2b;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+  .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .mq{display:flex;gap:10px;width:max-content;animation:mq 60s linear infinite}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .browser{border:1px solid #e8e2d5;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(14,79,56,.18)}
+  .browser-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#fffefb;border-bottom:1px solid #e8e2d5}
+  .bdot{width:9px;height:9px;border-radius:50%}
+  .grade-ring{background:conic-gradient(#136545 var(--p),#eee8db 0)}
   details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
-  details[open] .faq-plus{transform:rotate(45deg)}
-  .faq-plus{transition:.2s;color:#10b981;font-weight:700}
+  details[open] .fp{transform:rotate(45deg)}.fp{transition:.2s;color:#0e4f38}
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
 </style>
 </head>
 <body>
 
-<!-- ═══ NAV ═══ -->
-<header class="sticky top-0 z-50 bg-[#fbfbf8]/90 backdrop-blur border-b border-stone-200/80">
-  <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-16">
+<!-- NAV -->
+<header class="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b hairline">
+  <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-[68px]">
     <a href="/" class="flex items-center gap-2.5">
-      <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="url(#vg)"/><circle cx="12" cy="11.5" r="1.8" fill="#052215"/><circle cx="20" cy="11.5" r="1.8" fill="#052215"/><path d="M13 22 L16 26 L19 22" stroke="#052215" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="font-display font-bold text-lg tracking-tight">Rank<span class="text-brand-600">Viper</span></span>
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-7 text-sm font-medium text-ink-500">
-      <a href="#how" class="hover:text-ink-900 transition">How it works</a>
-      <a href="#demo" class="hover:text-ink-900 transition">Live demo</a>
-      <a href="#included" class="hover:text-ink-900 transition">What's included</a>
+    <div class="hidden lg:flex items-center gap-8 text-[13.5px] font-medium text-ink-500">
+      <a href="#how" class="hover:text-ink-900 transition">Process</a>
+      <a href="#proof" class="hover:text-ink-900 transition">Proof</a>
+      <a href="#features" class="hover:text-ink-900 transition">Included</a>
       <a href="#directories" class="hover:text-ink-900 transition">Directories</a>
       <a href="#pricing" class="hover:text-ink-900 transition">Pricing</a>
-      <a href="#faq" class="hover:text-ink-900 transition">FAQ</a>
     </div>
-    <a href="#pricing" class="btn-p px-5 py-2.5 text-sm">Get listed →</a>
+    <a href="#pricing" class="btn px-5 py-2.5 text-sm">Start a run</a>
   </nav>
 </header>
 
-<!-- ═══ HERO ═══ -->
-<section class="relative pt-16 pb-14">
-  <div class="hero-glow"></div>
-  <div class="relative max-w-6xl mx-auto px-5">
-    <div class="max-w-3xl mx-auto text-center">
-      <div class="inline-flex items-center gap-2 pill bg-brand-50 border border-brand-200 text-brand-800">
-        <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
-        AI agents online — submissions start within the hour
-      </div>
-      <h1 class="mt-6 text-4xl md:text-[56px] leading-[1.05] font-extrabold tracking-tight">
-        Your website on <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-viper-600">150+ verified directories</span>.<br class="hidden md:block">
-        Submitted by agents. Proven by screenshots.
-      </h1>
-      <p class="mt-5 text-lg text-ink-500 max-w-2xl mx-auto">We create the accounts, fill every form, solve the CAPTCHAs and click the confirmation emails — then show you a screenshot of every single listing. Free directories only. No spam, no paid placements.</p>
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="glow w-[700px] h-[400px] -top-40 left-1/2 -translate-x-1/2 bg-pine-200/50"></div>
+  <div class="relative max-w-6xl mx-auto px-5 pt-20 pb-16 text-center">
+    <div class="inline-flex items-center gap-2 pill bg-pine-50 border border-pine-200 text-pine-700">
+      <span class="w-1.5 h-1.5 rounded-full bg-pine-500 animate-pulse"></span> Agents online — runs start within the hour
+    </div>
+    <h1 class="mt-7 text-[42px] md:text-[68px] leading-[1.02] tracking-tight font-medium">
+      Your site, listed on every<br class="hidden md:block"> directory <em class="text-pine-600">that matters.</em>
+    </h1>
+    <p class="mt-6 text-lg text-ink-500 max-w-xl mx-auto leading-relaxed">We fill every form, create every account, click every confirmation email and photograph every submission — across <b class="text-ink-900">150+ verified directories</b>. You watch it happen from a live dashboard.</p>
 
-      <!-- free check -->
-      <div class="mt-8 max-w-xl mx-auto">
-        <div class="flex gap-2 p-2 card rounded-2xl">
-          <input id="url" placeholder="https://yourwebsite.com" class="flex-1 rounded-xl bg-cream-100 border border-transparent focus:border-brand-400 focus:bg-white px-4 py-3 text-sm outline-none transition">
-          <button id="previewBtn" class="btn-p px-5 py-3 text-sm whitespace-nowrap">Check my site free</button>
+    <div class="mt-9 max-w-xl mx-auto">
+      <div class="flex gap-2 p-1.5 card rounded-full shadow-sm">
+        <input id="url" placeholder="https://yourwebsite.com" class="flex-1 rounded-full bg-transparent px-5 py-3 text-sm outline-none placeholder:text-ink-400">
+        <button id="previewBtn" class="btn px-6 py-3 text-sm whitespace-nowrap">Check my site — free</button>
+      </div>
+      <button id="auditBtn" class="mt-3 text-[13px] font-semibold text-pine-700 hover:text-pine-500 transition underline decoration-pine-300 underline-offset-4">or score my SEO + AI visibility → 45 checks, free</button>
+    </div>
+    <div id="out" class="mt-5 max-w-2xl mx-auto text-left"></div>
+    <div id="auditOut" class="mt-5 hidden card p-6 max-w-2xl mx-auto text-left"></div>
+
+    <div class="mt-9 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[13px] text-ink-500">
+      <span><b class="text-ink-900 font-display" id="statDirs">149</b> verified directories</span>
+      <span><b class="text-ink-900 font-display">7</b> country packs</span>
+      <span><b class="text-ink-900 font-display">100%</b> screenshot proof</span>
+      <span><b class="text-ink-900 font-display">$0</b> spent on placements</span>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE ORDER — browser mockup -->
+<section id="proof" class="pb-20">
+  <div class="max-w-4xl mx-auto px-5">
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="bdot bg-[#f0b7ae]"></span><span class="bdot bg-[#f5dfa8]"></span><span class="bdot bg-[#b9e2c6]"></span>
+        <div class="ml-3 flex-1 bg-paper border hairline rounded-md text-[11px] text-ink-400 px-3 py-1">rankviper.com/o/<span id="demoPid">…</span> — live order</div>
+        <span class="pill bg-pine-50 text-pine-700 border border-pine-200">● live</span>
+      </div>
+      <div class="bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b hairline">
+          <div><div class="font-semibold text-sm" id="demoSite">loading…</div><div class="text-xs text-ink-400" id="demoMeta"></div></div>
+          <div class="flex items-center gap-5 text-xs text-ink-500">
+            <span><span class="dot bg-pine-500"></span><b class="text-ink-900" id="demoLive">0</b> live</span>
+            <span><span class="dot bg-teal-500"></span><b class="text-ink-900" id="demoPosted">0</b> posted</span>
+            <span><span class="dot bg-amber-500"></span><b class="text-ink-900" id="demoWait">0</b> working</span>
+          </div>
         </div>
-        <button id="auditBtn" class="mt-2.5 text-sm font-semibold text-brand-700 hover:text-brand-600 transition">→ or get a free 45-point SEO + AI visibility score</button>
-      </div>
-
-      <div id="out" class="mt-5 text-left"></div>
-      <div id="auditOut" class="mt-5 hidden card p-6 text-left"></div>
-
-      <div class="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm text-ink-500">
-        <span><b class="text-ink-900" id="statDirs">149</b> verified directories</span>
-        <span><b class="text-ink-900">7</b> country packs</span>
-        <span><b class="text-ink-900">100%</b> screenshot proof</span>
-        <span><b class="text-ink-900">$0</b> paid placements</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ LIVE DEMO ═══ -->
-<section id="demo" class="py-14 bg-white border-y border-stone-200/70">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="text-center max-w-2xl mx-auto">
-      <div class="pill bg-brand-50 text-brand-700 border border-brand-200 font-bold">LIVE — REAL ORDER, RIGHT NOW</div>
-      <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight">Watch a real launch happen.</h2>
-      <p class="mt-3 text-ink-500">This is an actual customer order being processed — statuses update live. Every customer gets a dashboard exactly like this.</p>
-    </div>
-    <div class="mt-10 card overflow-hidden max-w-4xl mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-stone-100 bg-cream-50">
-        <div>
-          <div class="font-bold text-sm" id="demoSite">loading…</div>
-          <div class="text-xs text-ink-400" id="demoMeta"></div>
-        </div>
-        <div class="flex items-center gap-5 text-xs">
-          <span><span class="demo-dot bg-brand-500"></span><b id="demoLive">0</b> live</span>
-          <span><span class="demo-dot bg-teal-500"></span><b id="demoPosted">0</b> posted</span>
-          <span><span class="demo-dot bg-amber-500"></span><b id="demoWait">0</b> in progress</span>
-        </div>
-      </div>
-      <div class="h-1 bg-stone-100"><div id="demoBar" class="h-1 bg-gradient-to-r from-brand-500 to-viper-500 transition-all duration-700" style="width:0%"></div></div>
-      <table class="w-full text-sm">
-        <thead><tr class="text-left text-xs text-ink-400 uppercase tracking-wider border-b border-stone-100">
-          <th class="py-2.5 px-6 font-semibold">Directory</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-6 font-semibold">Proof</th>
-        </tr></thead>
-        <tbody id="demoRows"></tbody>
-      </table>
-      <div class="px-6 py-3.5 bg-cream-50 border-t border-stone-100 flex items-center justify-between">
-        <span class="text-xs text-ink-400">auto-refreshing every 8 seconds</span>
-        <a href="/o/qgbhtgm5" class="text-xs font-bold text-brand-700 hover:text-brand-600">open full dashboard →</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ HOW IT WORKS ═══ -->
-<section id="how" class="py-16">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">You paste a URL. We do everything else.</h2>
-      <p class="mt-3 text-ink-500">The boring 12 hours of signup forms — handled by AI agents that read each page like a human.</p>
-    </div>
-    <div class="mt-12 grid md:grid-cols-4 gap-5">
-      <div class="card card-hover p-6">
-        <div class="step-num">1</div>
-        <h3 class="mt-4 font-bold">We read your site</h3>
-        <p class="mt-2 text-sm text-ink-500">Our agent scans your homepage and builds a complete listing kit — name, tagline, descriptions in 3 lengths, categories, contact details, logo.</p>
-      </div>
-      <div class="card card-hover p-6">
-        <div class="step-num">2</div>
-        <h3 class="mt-4 font-bold">Unique copy per directory</h3>
-        <p class="mt-2 text-sm text-ink-500">Every directory gets freshly written copy — different title, different description. Never the same pasted text twice, so listings read like manual submissions.</p>
-      </div>
-      <div class="card card-hover p-6">
-        <div class="step-num">3</div>
-        <h3 class="mt-4 font-bold">Agents submit like humans</h3>
-        <p class="mt-2 text-sm text-ink-500">Real browser, real forms. Accounts created on our own email addresses, CAPTCHAs solved, multi-step wizards navigated, objection errors read and fixed.</p>
-      </div>
-      <div class="card card-hover p-6">
-        <div class="step-num">4</div>
-        <h3 class="mt-4 font-bold">Proof + live tracking</h3>
-        <p class="mt-2 text-sm text-ink-500">Screenshot of every submission on your dashboard. Then we re-check every listing for days — status moves to "live" only when your link is actually published.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ WHAT'S INCLUDED ═══ -->
-<section id="included" class="py-16 bg-white border-y border-stone-200/70">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Everything included in every order.</h2>
-      <p class="mt-3 text-ink-500">This is what you're paying for — no hidden tiers for the basics.</p>
-    </div>
-    <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="features"></div>
-  </div>
-</section>
-
-<!-- ═══ DELIVERABLES ═══ -->
-<section class="py-16">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="grid lg:grid-cols-2 gap-10 items-center">
-      <div>
-        <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">What lands in your hands.</h2>
-        <p class="mt-3 text-ink-500">Not a promise — artifacts. Everything a submission service should hand over, most don't.</p>
-        <ul class="mt-8 space-y-4" id="deliverables"></ul>
-      </div>
-      <div class="space-y-4">
-        <div class="card p-5">
-          <div class="text-xs font-bold text-ink-400 uppercase tracking-wider mb-3">Proof gallery — real screenshots from a real order</div>
-          <div class="grid grid-cols-2 gap-3" id="shots"></div>
+        <div class="h-[3px] bg-paper"><div id="demoBar" class="h-[3px] bg-pine-500 transition-all duration-700" style="width:0%"></div></div>
+        <table class="w-full text-sm">
+          <thead><tr class="text-left text-[10px] text-ink-400 uppercase tracking-[.15em] border-b hairline">
+            <th class="py-2.5 px-6 font-semibold">Directory</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-6 font-semibold">Proof</th>
+          </tr></thead>
+          <tbody id="demoRows"></tbody>
+        </table>
+        <div class="px-6 py-3 bg-paper/60 border-t hairline flex items-center justify-between">
+          <span class="text-xs text-ink-400">a real order, refreshing every 8s — every customer gets this dashboard</span>
+          <a href="/o/qgbhtgm5" class="text-xs font-bold text-pine-700">open →</a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ DIRECTORIES + MARKETS ═══ -->
-<section id="directories" class="py-16 bg-white border-y border-stone-200/70 overflow-hidden">
+<!-- HOW -->
+<section id="how" class="py-20 bg-white border-y hairline">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="label">The process</div>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <h2 class="text-3xl md:text-[44px] leading-tight font-medium tracking-tight">You paste a URL.<br>We do <em class="text-pine-600">twelve hours</em> of tedium.</h2>
+      <p class="text-ink-500 max-w-sm text-[15px]">Four stages, all automated, all visible on your dashboard while they run.</p>
+    </div>
+    <div class="mt-12 grid md:grid-cols-4 gap-px bg-line rounded-2xl overflow-hidden border hairline">
+      <div class="bg-white p-7"><div class="num">1</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Read</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Our agent scans your homepage and drafts the full listing kit — tagline, three description lengths, categories, contact details.</p></div>
+      <div class="bg-white p-7"><div class="num">2</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Write</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Fresh copy for every directory — a different title and description each time, so nothing looks machine-pasted.</p></div>
+      <div class="bg-white p-7"><div class="num">3</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Submit</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">A real browser walks each flow — signup, forms, CAPTCHAs, wizards, uploads. Errors get read by a vision model and retried.</p></div>
+      <div class="bg-white p-7"><div class="num">4</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Prove</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Screenshot every submission, recheck every listing for weeks, flip status to "live" only when the link is really published.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO FEATURES -->
+<section id="features" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="label">What's included</div>
+    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-2xl">One price. The whole pipeline — <em class="text-pine-600">invisible</em> until you check.</h2>
+
+    <div class="mt-12 grid md:grid-cols-6 gap-4">
+      <!-- vision agent — big -->
+      <div class="card lift p-7 md:col-span-3 md:row-span-2 flex flex-col">
+        <div class="text-2xl">◉</div>
+        <h3 class="mt-4 font-semibold text-xl tracking-tight">A vision model at the wheel</h3>
+        <p class="mt-2.5 text-sm text-ink-500 leading-relaxed">When a form errors, a layout confuses, or a page has no obvious submit — a vision model reads a screenshot of the page, decides what a human would do, and executes the clicks and fills to fix it. Then it tries again.</p>
+        <div class="mt-auto pt-5 flex flex-wrap gap-2">
+          <span class="pill bg-pine-50 text-pine-700 border border-pine-100">reads error text</span>
+          <span class="pill bg-pine-50 text-pine-700 border border-pine-100">finds hidden fields</span>
+          <span class="pill bg-pine-50 text-pine-700 border border-pine-100">retries up to 2×</span>
+        </div>
+      </div>
+      <!-- email -->
+      <div class="card lift p-7 md:col-span-3">
+        <h3 class="font-semibold text-xl tracking-tight">Our inboxes, not yours</h3>
+        <p class="mt-2.5 text-sm text-ink-500 leading-relaxed">Each directory gets its own generated signup address on our domain. Confirmation mail lands with us — we click the verify link automatically. Your email is only used for receipts and the public listing contact.</p>
+      </div>
+      <!-- unique copy -->
+      <div class="card lift p-7 md:col-span-3">
+        <h3 class="font-semibold text-xl tracking-tight">Fresh copy on every directory</h3>
+        <p class="mt-2.5 text-sm text-ink-500 leading-relaxed">150 identical descriptions is how spam filters catch bulk submitters. Each directory gets its own written title and description — you can read all of them on your dashboard.</p>
+      </div>
+      <!-- proof -->
+      <div class="card lift p-7 md:col-span-2">
+        <h3 class="font-semibold text-lg tracking-tight">Screenshot per submission</h3>
+        <p class="mt-2 text-sm text-ink-500 leading-relaxed">Every attempt is photographed — form filled, confirmation shown. Permanent, shareable proof.</p>
+        <img src="/demo/hotfrog-form.png" class="mt-4 rounded-lg border hairline" loading="lazy" alt="Real submission screenshot">
+      </div>
+      <!-- monitoring -->
+      <div class="card lift p-7 md:col-span-2">
+        <h3 class="font-semibold text-lg tracking-tight">Live means <em>live</em></h3>
+        <p class="mt-2 text-sm text-ink-500 leading-relaxed">We recheck every listing every 4 hours for weeks. Status only says "live" when your link is actually published — then we ping search indexes to get it discovered.</p>
+      </div>
+      <!-- geo -->
+      <div class="card lift p-7 md:col-span-2">
+        <h3 class="font-semibold text-lg tracking-tight">AI citation report</h3>
+        <p class="mt-2 text-sm text-ink-500 leading-relaxed">We ask AI assistants 10 buyer questions on day 0 and day 30, and report how many answers name your brand — the measurable outcome of listings.</p>
+      </div>
+      <!-- small row -->
+      <div class="card lift p-5 md:col-span-2"><h3 class="font-semibold text-sm">CAPTCHA solving</h3><p class="mt-1.5 text-xs text-ink-500">ALTCHA native-free; reCAPTCHA &amp; Turnstile via our solver.</p></div>
+      <div class="card lift p-5 md:col-span-2"><h3 class="font-semibold text-sm">Natural pacing</h3><p class="mt-1.5 text-xs text-ink-500">Dripped over hours/days — no bot-blast patterns filters catch.</p></div>
+      <div class="card lift p-5 md:col-span-2"><h3 class="font-semibold text-sm">Review-link pack</h3><p class="mt-1.5 text-xs text-ink-500">Ready "leave a review" links + the customer email that gets reviews.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERABLES -->
+<section class="py-20 bg-white border-y hairline">
+  <div class="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <div class="label">Deliverables</div>
+      <h2 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight">Artifacts, not promises.</h2>
+      <p class="mt-4 text-ink-500 text-[15px] leading-relaxed">Most submission services email you a spreadsheet. You get a permanent, verifiable record of everything — including the misses.</p>
+      <ul class="mt-8 space-y-4" id="deliverables"></ul>
+    </div>
+    <div class="card p-5">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">From a real order</div>
+      <div class="grid grid-cols-2 gap-3" id="shots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIRECTORIES -->
+<section id="directories" class="py-20 overflow-hidden">
   <div class="max-w-6xl mx-auto px-5 text-center">
-    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">150+ directories, each one verified by hand.</h2>
-    <p class="mt-3 text-ink-500 max-w-2xl mx-auto">Every directory in our database was probed individually — submit page found, fields mapped, requirements recorded. Dead, parked and paywalled sites don't make the list.</p>
+    <div class="label justify-center" style="justify-content:center">The network</div>
+    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">150+ directories.<br>Every one <em class="text-pine-600">hand-verified.</em></h2>
+    <p class="mt-4 text-ink-500 max-w-xl mx-auto text-[15px]">We probe each directory before it enters the list — submit page found, fields mapped, requirements logged. Dead, parked and paywalled sites never make it.</p>
   </div>
-  <div class="marquee mt-10"><div class="marquee-track" id="marquee"></div></div>
-  <div class="max-w-4xl mx-auto px-5 mt-10">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="markets"></div>
-  </div>
+  <div class="marquee mt-10"><div class="mq" id="marquee"></div></div>
+  <div class="max-w-4xl mx-auto px-5 mt-10 grid grid-cols-2 md:grid-cols-4 gap-3" id="markets"></div>
 </section>
 
-<!-- ═══ WHY IT WORKS ═══ -->
-<section class="py-16">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="text-center max-w-2xl mx-auto">
-      <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">What directory listings actually do for you.</h2>
-      <p class="mt-3 text-ink-500">No hype — here's the honest mechanism.</p>
-    </div>
-    <div class="mt-12 grid md:grid-cols-3 gap-5">
-      <div class="card p-6">
-        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
-        <h3 class="mt-4 font-bold">Backlinks that count</h3>
-        <p class="mt-2 text-sm text-ink-500">Live listings create real dofollow + nofollow links to your domain. We verify which ones actually went live — you see the honest count, not an inflated "accepted" number.</p>
+<!-- HONEST SPLIT -->
+<section class="py-20 bg-white border-y hairline">
+  <div class="max-w-4xl mx-auto px-5">
+    <div class="label">Straight talk</div>
+    <h2 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight">What we promise — and what nobody should.</h2>
+    <div class="mt-10 grid md:grid-cols-2 gap-px bg-line rounded-2xl overflow-hidden border hairline">
+      <div class="bg-white p-7">
+        <div class="font-semibold text-sm flex items-center"><span class="tick">✓</span>We guarantee</div>
+        <ul class="mt-5 space-y-3 text-sm text-ink-700">
+          <li class="flex"><span class="tick">✓</span>A real-browser attempt on every directory</li>
+          <li class="flex"><span class="tick">✓</span>Screenshot proof of each submission</li>
+          <li class="flex"><span class="tick">✓</span>Live-link verification — links you can click</li>
+          <li class="flex"><span class="tick">✓</span>Failures reported as failures, on the same page</li>
+          <li class="flex"><span class="tick">✓</span>Refund the gap if we miss the directory count</li>
+        </ul>
       </div>
-      <div class="card p-6">
-        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
-        <h3 class="mt-4 font-bold">You own page 1 for your brand</h3>
-        <p class="mt-2 text-sm text-ink-500">Search your business name — listings fill the results under your site. Controlled brand SERP, more trust signals, and AI assistants start finding you when people ask.</p>
-      </div>
-      <div class="card p-6">
-        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
-        <h3 class="mt-4 font-bold">AI-citation footprint</h3>
-        <p class="mt-2 text-sm text-ink-500">When ChatGPT-style answers recommend services, they cite directory pages. We measure your before/after: how many AI answers name your brand on day 0 vs day 30.</p>
-      </div>
-    </div>
-    <div class="mt-10 card p-6 md:p-8 max-w-4xl mx-auto">
-      <div class="grid md:grid-cols-2 gap-8">
-        <div>
-          <div class="font-bold text-sm flex items-center gap-2"><span class="check-ic">✓</span> What we guarantee</div>
-          <ul class="mt-4 space-y-2.5 text-sm text-ink-700">
-            <li class="flex gap-2.5"><span class="check-ic mt-0.5">✓</span>Every directory is attempted with a real browser</li>
-            <li class="flex gap-2.5"><span class="check-ic mt-0.5">✓</span>Screenshot proof for every single submission</li>
-            <li class="flex gap-2.5"><span class="check-ic mt-0.5">✓</span>Live-link verification — we count links you can click</li>
-            <li class="flex gap-2.5"><span class="check-ic mt-0.5">✓</span>Honest reporting — failures are reported as failures</li>
-            <li class="flex gap-2.5"><span class="check-ic mt-0.5">✓</span>Refund the gap if we miss the directory count</li>
-          </ul>
-        </div>
-        <div>
-          <div class="font-bold text-sm flex items-center gap-2"><span class="x-ic">✕</span> What we never promise</div>
-          <ul class="mt-4 space-y-2.5 text-sm text-ink-500">
-            <li class="flex gap-2.5"><span class="x-ic mt-0.5">✕</span>"Guaranteed #1 on Google" — nobody can promise that</li>
-            <li class="flex gap-2.5"><span class="x-ic mt-0.5">✕</span>Instant traffic spikes — directories build foundations, not floods</li>
-            <li class="flex gap-2.5"><span class="x-ic mt-0.5">✕</span>Every submission going live — directories publish on their own schedule</li>
-            <li class="flex gap-2.5"><span class="x-ic mt-0.5">✕</span>Same description everywhere — that's how spam filters catch you</li>
-            <li class="flex gap-2.5"><span class="x-ic mt-0.5">✕</span>Paid placement upsells inside "free" directories</li>
-          </ul>
-        </div>
+      <div class="bg-white p-7">
+        <div class="font-semibold text-sm flex items-center"><span class="xtick">✕</span>We never promise</div>
+        <ul class="mt-5 space-y-3 text-sm text-ink-500">
+          <li class="flex"><span class="xtick">✕</span>"Guaranteed #1 on Google" — nobody can</li>
+          <li class="flex"><span class="xtick">✕</span>Instant traffic — directories build foundations, not floods</li>
+          <li class="flex"><span class="xtick">✕</span>Every listing publishing — directories approve on their schedule</li>
+          <li class="flex"><span class="xtick">✕</span>One pasted description everywhere — that's how filters catch you</li>
+          <li class="flex"><span class="xtick">✕</span>"1,200 directories" — padded lists of dead sites</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ PRICING ═══ -->
-<section id="pricing" class="py-16 bg-white border-y border-stone-200/70">
+<!-- PRICING -->
+<section id="pricing" class="py-20">
   <div class="max-w-6xl mx-auto px-5">
-    <div class="text-center max-w-2xl mx-auto">
-      <div class="pill bg-brand-50 text-brand-700 border border-brand-200 font-bold">PRICING</div>
-      <h2 class="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight">Paid once. Nothing renews.</h2>
-      <p class="mt-3 text-ink-500">Free listings only — directories that demand payment are skipped and honestly reported, never paid on your dime.</p>
+    <div class="text-center">
+      <div class="label" style="justify-content:center">Pricing</div>
+      <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">Paid once. <em class="text-pine-600">Nothing renews.</em></h2>
+      <p class="mt-4 text-ink-500 max-w-lg mx-auto text-[15px]">Free listings only — directories demanding payment get skipped and honestly reported, never paid on your dime.</p>
     </div>
     <div class="mt-12">
-      <div class="text-[11px] font-bold text-ink-400 uppercase tracking-widest mb-3 text-center">Diagnose first — 45-point SEO + AI audit</div>
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] mb-4 text-center">First, know where you stand</div>
       <div class="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto" id="audit-plans"></div>
-      <div class="text-[11px] font-bold text-ink-400 uppercase tracking-widest my-4 mt-10 text-center">Then build the foundation — directory + citation submissions</div>
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] my-4 mt-12 text-center">Then build the foundation</div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="plans"></div>
     </div>
   </div>
 </section>
 
-<!-- ═══ FAQ ═══ -->
-<section id="faq" class="py-16">
-  <div class="max-w-3xl mx-auto px-5">
-    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-center">Questions, answered straight.</h2>
-    <div class="mt-10 space-y-3" id="faqList"></div>
+<!-- FAQ -->
+<section id="faq" class="py-20 bg-white border-y hairline">
+  <div class="max-w-2xl mx-auto px-5">
+    <div class="label">Questions</div>
+    <h2 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight">Answered straight.</h2>
+    <div class="mt-10 divide-y divide-line" id="faqList"></div>
   </div>
 </section>
 
-<!-- ═══ FINAL CTA ═══ -->
-<section class="py-16 bg-gradient-to-br from-brand-700 via-brand-600 to-viper-600 text-white">
-  <div class="max-w-3xl mx-auto px-5 text-center">
-    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Be on 150+ directories by next week.</h2>
-    <p class="mt-4 text-brand-50/90">Free preview first. One-time payment. Full proof for every listing.</p>
-    <div class="mt-8 flex gap-3 justify-center flex-wrap">
-      <button onclick="document.getElementById('url').focus();window.scrollTo({top:0,behavior:'smooth'})" class="rounded-xl bg-white text-brand-800 font-bold px-7 py-3.5 text-sm hover:bg-brand-50 transition shadow-lg">Check my site free</button>
-      <a href="#pricing" class="rounded-xl bg-brand-800/60 border border-white/30 font-bold px-7 py-3.5 text-sm hover:bg-brand-800 transition">See plans</a>
+<!-- CTA -->
+<section class="py-24 relative overflow-hidden bg-pine-800">
+  <div class="glow w-[500px] h-[500px] -bottom-64 left-1/2 -translate-x-1/2 bg-pine-500/30"></div>
+  <div class="relative max-w-2xl mx-auto px-5 text-center">
+    <h2 class="text-3xl md:text-[48px] font-medium tracking-tight text-paper">Be on 150+ directories<br>by <em class="text-venom">next week.</em></h2>
+    <p class="mt-5 text-pine-100/80">Free preview first. One-time payment. Full proof for every listing.</p>
+    <div class="mt-9 flex gap-3 justify-center flex-wrap">
+      <button onclick="document.getElementById('url').focus();window.scrollTo({top:0,behavior:'smooth'})" class="rounded-full bg-paper text-pine-800 font-bold px-7 py-3.5 text-sm hover:bg-white transition">Check my site free</button>
+      <a href="#pricing" class="rounded-full border border-paper/30 text-paper font-semibold px-7 py-3.5 text-sm hover:bg-paper/10 transition">See plans</a>
     </div>
   </div>
 </section>
 
-<footer class="bg-white border-t border-stone-200">
-  <div class="max-w-6xl mx-auto px-5 py-10 grid md:grid-cols-3 gap-8 text-sm">
+<footer class="bg-paper border-t hairline">
+  <div class="max-w-6xl mx-auto px-5 py-12 grid md:grid-cols-3 gap-8 text-sm">
     <div>
-      <div class="flex items-center gap-2 font-display font-bold">Rank<span class="text-brand-600">Viper</span></div>
-      <p class="mt-3 text-ink-500 leading-relaxed max-w-xs">Verified directory submissions with screenshot proof. Free listings only — no paid placements, no spam.</p>
+      <div class="flex items-center gap-2 font-display text-lg">Rank<em class="text-pine-600">Viper</em></div>
+      <p class="mt-3 text-ink-500 leading-relaxed max-w-xs text-[13px]">Verified directory submissions with screenshot proof. Free listings only — no paid placements, no spam, no inflated numbers.</p>
     </div>
     <div>
-      <div class="font-bold text-xs text-ink-400 uppercase tracking-wider">Product</div>
-      <div class="mt-3 space-y-2 text-ink-500">
-        <a href="#how" class="block hover:text-ink-900">How it works</a>
-        <a href="#included" class="block hover:text-ink-900">What's included</a>
+      <div class="font-bold text-[10px] text-ink-400 uppercase tracking-[.18em]">Product</div>
+      <div class="mt-3 space-y-2 text-[13px] text-ink-500">
+        <a href="#how" class="block hover:text-ink-900">Process</a>
+        <a href="#features" class="block hover:text-ink-900">What's included</a>
         <a href="#pricing" class="block hover:text-ink-900">Pricing</a>
         <a href="#faq" class="block hover:text-ink-900">FAQ</a>
       </div>
     </div>
     <div>
-      <div class="font-bold text-xs text-ink-400 uppercase tracking-wider">The honest numbers</div>
-      <p class="mt-3 text-ink-500 leading-relaxed">We report what really happened — submitted, live, blocked, failed. Your dashboard shows the truth, including the misses.</p>
+      <div class="font-bold text-[10px] text-ink-400 uppercase tracking-[.18em]">The honest numbers</div>
+      <p class="mt-3 text-ink-500 leading-relaxed text-[13px]">We report what really happened — submitted, live, blocked, failed. Your dashboard shows the truth, including the misses.</p>
     </div>
   </div>
-  <div class="border-t border-stone-100 py-5 text-center text-xs text-ink-400">© 2026 RankViper · rankviper.com</div>
+  <div class="border-t hairline py-5 text-center text-xs text-ink-400">© 2026 RankViper · rankviper.com</div>
 </footer>
 
 <script>
 const $ = id => document.getElementById(id);
 
-// ── features grid ──
-const FEATURES = [
-  ['AI listing kit','We scrape your site and write the full listing kit — taglines, 3 description lengths, categories, keywords, contact details.','M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z'],
-  ['Unique copy every time','Fresh title and description per directory — listings read like a human wrote each one.','M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z'],
-  ['Accounts on our emails','Signup addresses generated per directory on our domain — verification mail lands in our inbox, not yours.','M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z'],
-  ['Auto email confirmation','Our system watches the inbox and clicks every verification link — no manual confirms needed.','M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
-  ['CAPTCHA solving','ALTCHA solved natively free; reCAPTCHA/hCaptcha/Turnstile via our solver service.','M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z'],
-  ['Multi-step wizards','Registration flows, plan pickers (always picks free), terms checkboxes, file uploads for logos.','M13 5l7 7-7 7M5 5l7 7-7 7'],
-  ['Vision repair agent','When a form fails, a vision model reads the page, finds what went wrong, fixes it and retries — like a person would.','M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'],
-  ['Screenshot proof','A real screenshot of every submission — form filled, confirmation shown. Yours to keep forever.','M3 9a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 10.07 4h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 18.07 7H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z M15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
-  ['Live dashboard','Watch submissions happen in real time — status per directory, notes, proof links.','M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z'],
-  ['Live-link verification','We revisit every listing for days and verify the link is actually published — live means live.','M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'],
-  ['Drop monitoring','Directories quietly remove listings. We recheck for 14–90 days (per plan) and alert you to drops.','M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6.002 6.002 0 0 0-4-5.659V5a2 2 0 1 0-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9'],
-  ['AI citation report','We ask AI assistants 10 buyer questions before and after — did they start naming you?','M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-5 5v-5z'],
-  ['Instant indexing pings','The moment a listing verifies live, we ping search indexes so it gets discovered faster.','M13 10V3L4 14h7v7l9-11h-7z'],
-  ['Review-link pack','Ready-made "leave us a review" links for the big review platforms + an email template to send customers.','M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 0 0 .95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 0 0-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 0 0-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 0 0-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 0 0 .951-.69l1.519-4.674z'],
-  ['Natural pacing','Submissions drip over hours or days — not a 500-in-one-hour bot blast that filters catch.','M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
-  ['Country packs','Beyond global dirs: United States, UK, Canada, Australia, India, Germany, France listings.','M3.055 11H5a2 2 0 0 1 2 2v1a2 2 0 0 0 2 2 2 2 0 0 1 2 2v2.945M8 3.935V5.5A2.5 2.5 0 0 0 10.5 8h.5a2 2 0 0 1 2 2 2 2 0 1 0 4 0 2 2 0 0 1 2-2h1.064M15 20.488V18a2 2 0 0 1 2-2h3.064M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
-];
-document.getElementById('features').innerHTML = FEATURES.map(([t,d,p]) => `
-  <div class="card card-hover p-5">
-    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></div>
-    <div class="mt-3.5 font-bold text-sm">${t}</div>
-    <div class="mt-1.5 text-sm text-ink-500 leading-relaxed">${d}</div>
-  </div>`).join('');
-
 // ── deliverables ──
-document.getElementById('deliverables').innerHTML = [
-  ['Live dashboard link','Your permanent status page — every directory, its status, its note, its screenshot.'],
-  ['Screenshot per directory','Visual proof the form was filled and submitted — saved forever, shareable anywhere.'],
-  ['Exact submitted copy','See the unique title + description we wrote for each directory.'],
-  ['Live-link report','Which listings verified live, which are dofollow, which dropped — rechecked for weeks.'],
-  ['AI citation report','Day 0 vs day 30: do AI assistants name your brand when asked buyer questions?'],
-  ['Review-link pack','Send-ready review links + a customer email template that actually gets reviews.'],
-  ['Missing-info asks','If your site lacks something a directory needs, we ask — you fill a simple form, run resumes.'],
-].map(([t,d]) => `<li class="flex gap-3"><span class="check-ic mt-0.5">✓</span><div><b class="text-sm">${t}</b><div class="text-sm text-ink-500 mt-0.5">${d}</div></div></li>`).join('');
+$('deliverables').innerHTML = [
+  ['Live dashboard','Your permanent status page — every directory, status, note, screenshot.'],
+  ['Screenshot per directory','Visual proof the form was filled and submitted. Forever yours.'],
+  ['Exact submitted copy','The unique title + description written for each directory.'],
+  ['Live-link report','Which listings verified live, which are dofollow, which dropped.'],
+  ['AI citation report','Day 0 vs day 30: do AI assistants name your brand?'],
+  ['Review-link pack','Send-ready review links + the email template that gets reviews.'],
+  ['Missing-info asks','If your site lacks something a directory needs, we ask — run resumes.'],
+].map(([t,d]) => `<li class="flex items-start"><span class="tick mt-0.5">✓</span><div><b class="text-[15px]">${t}</b><div class="text-[13.5px] text-ink-500 mt-0.5">${d}</div></div></li>`).join('');
 
-// ── proof shots (real captured screenshots) ──
-const SHOTS = [
+// ── proof shots ──
+$('shots').innerHTML = [
   ['demo/saashub-submit.png','SaaSHub — submit page'],
   ['demo/multi-step-signup.png','Multi-step signup, mid-fill'],
   ['demo/hotfrog-form.png','Hotfrog — form filled'],
   ['demo/captcha-detected.png','CAPTCHA detected + handled'],
-];
-document.getElementById('shots').innerHTML = SHOTS.map(([s,c]) => `
-  <a href="/${s}" target="_blank" class="group block">
-    <img src="/${s}" class="rounded-xl border border-stone-200 group-hover:border-brand-400 transition w-full aspect-[4/3] object-cover object-top" loading="lazy">
-    <div class="text-xs text-ink-500 mt-1.5">${c}</div>
-  </a>`).join('');
+].map(([s,c]) => `<a href="/${s}" target="_blank" class="group block"><img src="/${s}" class="rounded-lg border hairline group-hover:border-pine-300 transition w-full aspect-[4/3] object-cover object-top" loading="lazy"><div class="text-[11px] text-ink-400 mt-1.5">${c}</div></a>`).join('');
 
 // ── marquee ──
-const DIRS = ['SaaSHub','AlternativeTo','TrustRadius','BBB','Yelp for Business','Clutch','Futurepedia','Toolify','Wellfound','Wikidata',"There's An AI For That",'Hotfrog','Brownbook','Alignable','Chamber of Commerce','GoodFirms','DesignRush','Sortlist','KillerStartups','FreeIndex','192.com','Justdial','IndiaMART','YellowPages.ca','AussieWeb','LinkCentre','Viesearch','n49','About.me','RetailMeNot','ThomasNet','F6S','Product Hunt','SourceForge','411.ca','ProvenExpert','Bark','Thumbtack','Foursquare','Cybo','Startup Stash','SideProjectors','Bunity'];
-document.getElementById('marquee').innerHTML = [...DIRS,...DIRS].map(d => `<span class="pill bg-white border border-stone-200 text-ink-700 text-sm px-4 py-2 whitespace-nowrap shadow-sm">${d}</span>`).join('');
+const DIRS = ['SaaSHub','AlternativeTo','TrustRadius','BBB','Yelp for Business','Clutch','Futurepedia','Toolify','Wellfound','Wikidata',"There's An AI For That",'Hotfrog','Brownbook','Alignable','Chamber of Commerce','GoodFirms','DesignRush','Sortlist','KillerStartups','FreeIndex','192.com','Justdial','IndiaMART','YellowPages.ca','AussieWeb','LinkCentre','Viesearch','n49','About.me','ThomasNet','F6S','Product Hunt','SourceForge','411.ca','ProvenExpert','Bark','Thumbtack','Foursquare','Cybo','Startup Stash','SideProjectors','Bunity'];
+$('marquee').innerHTML = [...DIRS,...DIRS].map(d => `<span class="pill bg-white border hairline text-ink-700 text-[13px] px-4 py-2 whitespace-nowrap shadow-sm">${d}</span>`).join('');
 
 // ── markets ──
-document.getElementById('markets').innerHTML = [
-  ['Global','91 dirs — works for any site','🌐'],['USA','27 — local biz + national','🇺🇸'],['India','11 — Justdial, IndiaMART…','🇮🇳'],['UK','9 — FreeIndex, 192…','🇬🇧'],
-  ['Canada','6 — 411.ca, YellowPages…','🇨🇦'],['Australia','4 — AussieWeb, WoM…','🇦🇺'],['Germany','4 — KennstDuEinen…','🇩🇪'],['France + EU','4+ — expanding','🇫🇷'],
-].map(([t,d,e]) => `<div class="card p-4 text-left"><div class="text-xl">${e}</div><div class="font-bold text-sm mt-1.5">${t}</div><div class="text-xs text-ink-500 mt-0.5">${d}</div></div>`).join('');
+$('markets').innerHTML = [
+  ['Global','91 dirs — any site','◍'],['USA','27 — local + national','◉'],['India','11 — Justdial, IndiaMART','◎'],['UK','9 — FreeIndex, 192','◈'],
+  ['Canada','6 — 411.ca, YellowPages','◇'],['Australia','4 — AussieWeb, WoM','◆'],['Germany','4 — KennstDuEinen','▣'],['France + EU','4+ — expanding','▤'],
+].map(([t,d,e]) => `<div class="card p-4 text-left"><div class="text-pine-600 text-lg">${e}</div><div class="font-semibold text-sm mt-1">${t}</div><div class="text-xs text-ink-400 mt-0.5">${d}</div></div>`).join('');
 
 // ── pricing ──
 const AUDIT_CARDS = [
@@ -396,65 +366,59 @@ const PLANS = [
   { sku:'volume', name:'Volume', price:'$149', per:'~53¢/listing', dirs:'Verified + ~100 bonus dirs', feats:['Everything in Growth','Bonus pack, honestly labeled','Agency/reseller friendly','Bulk Excel import'] },
 ];
 const renderPlan = p => `
-  <div class="card card-hover p-5 flex flex-col relative ${p.hot?'ring-2 ring-brand-500':''}">
-    ${p.hot?'<div class="absolute -top-3 left-1/2 -translate-x-1/2 pill bg-brand-500 text-white font-bold shadow">BEST VALUE</div>':''}
-    <div class="font-bold">${p.name}</div>
-    <div class="mt-2 text-3xl font-extrabold font-display">${p.price}<span class="text-xs font-normal text-ink-400"> once</span></div>
-    <div class="text-xs text-brand-700 font-semibold mt-1">${p.dirs}</div>
+  <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
+    ${p.hot?'<div class="absolute -top-3 left-1/2 -translate-x-1/2 pill bg-pine-700 text-paper font-bold">MOST CHOSEN</div>':''}
+    <div class="font-display text-lg">${p.name}</div>
+    <div class="mt-2 font-display text-[38px] leading-none">${p.price}<span class="text-xs font-sans font-normal text-ink-400"> once</span></div>
+    <div class="text-xs text-pine-700 font-semibold mt-1.5">${p.dirs}</div>
     <div class="text-[11px] text-ink-400">${p.per}</div>
-    <ul class="mt-4 space-y-2 text-sm text-ink-700 flex-1">${p.feats.map(f=>`<li class="flex gap-2"><span class="tick">·</span>${f}</li>`).join('')}</ul>
-    <button onclick="choose('${p.sku}')" class="mt-5 ${p.hot?'btn-p':'btn-s'} text-sm py-2.5">${p.sku==='free'?'Claim free listings':'Choose '+p.name}</button>
+    <ul class="mt-4 space-y-2 text-[13px] text-ink-700 flex-1">${p.feats.map(f=>`<li class="flex items-start"><span class="tick mt-0.5">✓</span>${f}</li>`).join('')}</ul>
+    <button onclick="choose('${p.sku}')" class="mt-5 ${p.hot?'btn':'btn-ghost'} text-sm py-2.5">${p.sku==='free'?'Claim free listings':'Choose '+p.name}</button>
   </div>`;
-document.getElementById('audit-plans').innerHTML = AUDIT_CARDS.map(renderPlan).join('');
-document.getElementById('plans').innerHTML = PLANS.map(renderPlan).join('');
+$('audit-plans').innerHTML = AUDIT_CARDS.map(renderPlan).join('');
+$('plans').innerHTML = PLANS.map(renderPlan).join('');
 
 // ── FAQ ──
-const FAQ = [
-  ['What exactly counts as a submission?','A directory\'s form accepted your listing, it asked for email verification, or it already lists you — each with a screenshot saved to your dashboard. Directories that demanded payment or blocked automation get reported honestly, never counted as wins.'],
-  ['When do my links go live?','Some directories publish instantly, most review within days, a few take weeks. That\'s why we keep rechecking every 4 hours for your whole monitoring window — the status flips to "live" the moment the link actually appears.'],
-  ['Will this hurt my Google ranking?','No — we only use free, legitimate directories, pace submissions naturally, and write unique copy per site. Paid-placement and spam networks are excluded by design.'],
-  ['Do you need my email password or accounts?','Never. Accounts are created on our own generated email addresses, and confirmation emails land in our inbox — we click them automatically. Your real email is only used for your receipt, dashboard link, and as the public contact on listings.'],
+$('faqList').innerHTML = [
+  ['What exactly counts as a submission?','A directory accepted your listing, asked for email verification, or already lists you — each with a screenshot on your dashboard. Directories that demanded payment or blocked automation are reported honestly, never counted as wins.'],
+  ['When do my links go live?','Some publish instantly, most review within days, a few take weeks. We recheck every 4 hours for your whole monitoring window — status flips to "live" the moment the link appears.'],
+  ['Will this hurt my Google ranking?','No — only free, legitimate directories, natural pacing, unique copy per site. Paid placements and spam networks are excluded by design.'],
+  ['Do you need my email password or accounts?','Never. Accounts are created on our own generated addresses and confirmations land in our inbox — clicked automatically. Your email is only for your receipt, dashboard, and the public listing contact.'],
   ['What if a directory needs info my site doesn\'t show?','The order pauses and asks you — a small form on your dashboard collects the missing pieces (phone, address, logo…), then the run resumes automatically.'],
-  ['What\'s the AI citation report?','Before submissions we ask AI assistants 10 questions buyers ask ("best X service", "is Y legit"). 30 days later we ask again and compare how many answers name your brand. It\'s the measurable part of directory listings.'],
-  ['Can I submit multiple sites or clients?','Yes — Volume plan handles bulk via Excel import. Agencies: each client gets their own dashboard link you can forward.'],
-  ['Why is it cheaper than similar services?','Verified directory list instead of inflated counts, free CAPTCHA solving, and honest plans. We sell the real ~150 directories that matter, not 1,200 padded names.'],
-];
-document.getElementById('faqList').innerHTML = FAQ.map(([q,a]) => `
-  <details class="card px-5 py-4">
-    <summary class="flex items-center justify-between font-semibold text-sm">${q}<span class="faq-plus text-xl ml-4">+</span></summary>
-    <p class="mt-3 text-sm text-ink-500 leading-relaxed">${a}</p>
-  </details>`).join('');
+  ['What\'s the AI citation report?','Before submissions we ask AI assistants 10 questions buyers ask. 30 days later we ask again and compare how many answers name your brand.'],
+  ['Can I submit multiple sites or clients?','Yes — Volume handles bulk via Excel import. Each site gets its own dashboard link you can forward to clients.'],
+  ['Why cheaper than similar services?','A verified list instead of inflated counts, free CAPTCHA solving, and honest plans. We sell the ~150 directories that matter, not 1,200 padded names.'],
+].map(([q,a]) => `<details class="group py-4"><summary class="flex items-center justify-between font-semibold text-[15px]">${q}<span class="fp text-xl ml-4 font-normal">+</span></summary><p class="mt-3 text-sm text-ink-500 leading-relaxed pr-8">${a}</p></details>`).join('');
 
 // ── live demo table ──
-const DEMO_ORDER = 'qgbhtgm5';
 const DEMO_LBL = { queued:'queued', submitted:'submitted', 'awaiting-email':'awaiting email', 'email-confirmed':'posted', link_posted:'posted', pending_review:'under review', live:'live', dropped:'dropped', failed:'failed', blocked:'blocked', 'paid-wall':'paid-only', 'no-form':'no form', unclear:'verifying', 'error-shown':'retry', 'no-submit-found':'no page', 'needs-manual':'manual' };
-const DOT = { live:'bg-brand-500', link_posted:'bg-teal-500', 'email-confirmed':'bg-teal-500', submitted:'bg-sky-500', 'awaiting-email':'bg-amber-500', pending_review:'bg-indigo-500', queued:'bg-stone-300', failed:'bg-red-400', blocked:'bg-red-400', dropped:'bg-red-400' };
+const DOT = { live:'bg-pine-500', link_posted:'bg-teal-500', 'email-confirmed':'bg-teal-500', submitted:'bg-sky-500', 'awaiting-email':'bg-amber-500', pending_review:'bg-indigo-400', queued:'bg-stone-300', failed:'bg-red-400', blocked:'bg-red-400', dropped:'bg-red-400' };
 async function demo() {
   try {
-    const r = await fetch(`/api/orders/${DEMO_ORDER}`).then(r=>r.json());
+    const r = await fetch('/api/orders/qgbhtgm5').then(r=>r.json());
     const { order, submissions } = r;
-    document.getElementById('demoSite').textContent = order.site_name || order.site_url;
-    document.getElementById('demoMeta').textContent = `${order.sku.toUpperCase()} plan · order ${order.public_id} · ${submissions.length} directories`;
+    $('demoPid').textContent = order.public_id;
+    $('demoSite').textContent = order.site_name || order.site_url;
+    $('demoMeta').textContent = `${order.sku.toUpperCase()} plan · ${submissions.length} directories`;
     const done = submissions.filter(s=>s.status!=='queued').length;
-    document.getElementById('demoBar').style.width = Math.round(done/submissions.length*100)+'%';
-    document.getElementById('demoLive').textContent = submissions.filter(s=>s.status==='live').length;
-    document.getElementById('demoPosted').textContent = submissions.filter(s=>['link_posted','email-confirmed','submitted'].includes(s.status)).length;
-    document.getElementById('demoWait').textContent = submissions.filter(s=>['queued','awaiting-email','pending_review','unclear','error-shown'].includes(s.status)).length;
-    document.getElementById('demoRows').innerHTML = submissions.slice(0,14).map(s => `
-      <tr class="border-b border-stone-100 hover:bg-cream-50 transition">
-        <td class="py-2.5 px-6 font-medium text-sm">${s.dir_name}<div class="text-[11px] text-ink-400 font-normal">${s.domain||''}</div></td>
-        <td><span class="pill ${s.status==='live'?'bg-brand-100 text-brand-800':['failed','blocked','dropped'].includes(s.status)?'bg-red-50 text-red-700':'bg-stone-100 text-ink-700'}"><span class="demo-dot ${DOT[s.status]||'bg-stone-300'}" style="margin-right:5px"></span>${DEMO_LBL[s.status]||s.status}</span></td>
-        <td class="text-xs text-ink-500 max-w-[260px] truncate">${s.note||''}</td>
-        <td class="pr-6">${s.shot_path?`<a href="/${s.shot_path}" target="_blank" class="text-xs font-semibold text-brand-700">view</a>`:'<span class="text-stone-300">—</span>'}</td>
+    $('demoBar').style.width = Math.round(done/submissions.length*100)+'%';
+    $('demoLive').textContent = submissions.filter(s=>s.status==='live').length;
+    $('demoPosted').textContent = submissions.filter(s=>['link_posted','email-confirmed','submitted'].includes(s.status)).length;
+    $('demoWait').textContent = submissions.filter(s=>['queued','awaiting-email','pending_review','unclear','error-shown'].includes(s.status)).length;
+    $('demoRows').innerHTML = submissions.slice(0,10).map(s => `
+      <tr class="border-b border-paper hover:bg-paper/60 transition">
+        <td class="py-2.5 px-6 font-medium text-[13px]">${s.dir_name}<div class="text-[11px] text-ink-400 font-normal">${s.domain||''}</div></td>
+        <td><span class="pill ${s.status==='live'?'bg-pine-100 text-pine-700':['failed','blocked','dropped'].includes(s.status)?'bg-red-50 text-red-700':'bg-stone-100 text-ink-500'}"><span class="dot ${DOT[s.status]||'bg-stone-300'}"></span>${DEMO_LBL[s.status]||s.status}</span></td>
+        <td class="text-xs text-ink-500 max-w-[240px] truncate">${s.note||''}</td>
+        <td class="pr-6">${s.shot_path?`<a href="/${s.shot_path}" target="_blank" class="text-xs font-semibold text-pine-700">view</a>`:'<span class="text-stone-300">—</span>'}</td>
       </tr>`).join('');
   } catch {}
 }
 demo(); setInterval(demo, 8000);
 
 // ── free preview ──
-document.getElementById('previewBtn').onclick = async () => {
-  const url = document.getElementById('url').value.trim();
-  if (!url) return;
+$('previewBtn').onclick = async () => {
+  const url = $('url').value.trim(); if (!url) return;
   $('out').innerHTML = '<div class="card p-6 text-sm text-ink-500 text-center">Reading your site + matching directories…</div>';
   try {
     const r = await fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json());
@@ -462,43 +426,42 @@ document.getElementById('previewBtn').onclick = async () => {
     $('out').innerHTML = `
       <div class="card p-6">
         <div class="flex flex-wrap items-center gap-4">
-          <div><div class="text-2xl font-extrabold font-display">${r.site.name}</div><div class="text-sm text-ink-400">${r.site.url}</div></div>
-          <div class="ml-auto text-right"><div class="text-2xl font-extrabold font-display text-brand-600">${r.matchedCount}</div><div class="text-xs text-ink-400">directories match</div></div>
+          <div><div class="font-display text-xl">${r.site.name}</div><div class="text-sm text-ink-400">${r.site.url}</div></div>
+          <div class="ml-auto text-right"><div class="font-display text-3xl text-pine-600">${r.matchedCount}</div><div class="text-xs text-ink-400">directories match</div></div>
         </div>
         <div class="text-sm text-ink-500 mt-3">${(r.site.description||'').slice(0,160)}</div>
-        <div class="mt-4 flex flex-wrap gap-1.5">${r.dirs.slice(0,18).map(d=>`<span class="pill bg-brand-50 text-brand-800 border border-brand-100">${d.name}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,r.dirs.length-18)} more</span></div>
-        <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between flex-wrap gap-3">
+        <div class="mt-4 flex flex-wrap gap-1.5">${r.dirs.slice(0,18).map(d=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">${d.name}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,r.dirs.length-18)} more</span></div>
+        <div class="mt-5 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
           <span class="text-xs text-ink-400">kit generated from your live site — unique copy written per directory at submission time</span>
-          <button onclick="choose('growth')" class="btn-p text-xs px-4 py-2.5">Submit to all →</button>
+          <button onclick="choose('growth')" class="btn text-xs px-5 py-2.5">Submit to all →</button>
         </div>
       </div>`;
   } catch (e) { $('out').innerHTML = `<div class="card p-6 text-sm text-red-600">${e.message}</div>`; }
 };
 
-// ── free audit score ──
-document.getElementById('auditBtn').onclick = async () => {
-  const url = document.getElementById('url').value.trim();
-  const out = $('auditOut');
+// ── free audit ──
+$('auditBtn').onclick = async () => {
+  const url = $('url').value.trim(); const out = $('auditOut');
   if (!url) return;
   out.classList.remove('hidden');
   out.innerHTML = '<div class="text-sm text-ink-500">Running 45-point SEO + AI audit…</div>';
   try {
     const r = await fetch('/api/audit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json());
     if (r.error) { out.innerHTML = `<div class="text-sm text-red-600">${r.error}</div>`; return; }
-    const c = r.score >= 85 ? 'text-brand-600' : r.score >= 50 ? 'text-amber-500' : 'text-red-500';
+    const c = r.score >= 85 ? 'text-pine-600' : r.score >= 50 ? 'text-amber-600' : 'text-red-500';
     out.innerHTML = `
       <div class="flex items-center gap-6 flex-wrap">
-        <div class="grade-ring rounded-full w-24 h-24 p-1.5" style="--p:${r.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-2xl font-extrabold font-display ${c}">${r.score}</div><div class="text-[9px] text-ink-400 font-bold">GRADE ${r.grade}</div></div></div>
+        <div class="grade-ring rounded-full w-24 h-24 p-1.5" style="--p:${r.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${c}">${r.score}</div><div class="text-[9px] text-ink-400 font-bold font-sans">GRADE ${r.grade}</div></div></div>
         <div class="text-sm text-ink-500 flex-1 min-w-[220px]">
-          <div class="flex gap-3 text-xs font-semibold"><span class="text-brand-600">${r.summary.pass} passed</span><span class="text-amber-500">${r.summary.warn} warnings</span><span class="text-red-500">${r.summary.fail} failed</span></div>
+          <div class="flex gap-3 text-xs font-semibold"><span class="text-pine-600">${r.summary.pass} passed</span><span class="text-amber-600">${r.summary.warn} warnings</span><span class="text-red-500">${r.summary.fail} failed</span></div>
           <div class="mt-2.5 space-y-1.5">${r.topIssues.map(i=>`<div><span class="text-red-500 font-bold">✕</span> ${i.label} <span class="text-ink-400">— ${(i.fix||'').slice(0,70)}…</span></div>`).join('')}</div>
         </div>
       </div>
-      <div class="mt-4 pt-4 border-t border-stone-100 flex items-center justify-between flex-wrap gap-3">
+      <div class="mt-4 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
         <div class="text-xs text-ink-400">+ ${r.locked} more checks in the full report</div>
         <div class="flex gap-2">
-          <button onclick="choose('audit')" class="btn-p text-xs px-4 py-2.5">Full report — $19.99</button>
-          <button onclick="choose('auditfix')" class="btn-s text-xs px-4 py-2.5">Report + we fix it — $99.99</button>
+          <button onclick="choose('audit')" class="btn text-xs px-5 py-2.5">Full report — $19.99</button>
+          <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Report + we fix it — $99.99</button>
         </div>
       </div>`;
   } catch (e) { out.innerHTML = `<div class="text-sm text-red-600">${e.message}</div>`; }
@@ -506,7 +469,7 @@ document.getElementById('auditBtn').onclick = async () => {
 
 // ── order ──
 window.choose = async (sku) => {
-  const url = document.getElementById('url').value.trim();
+  const url = $('url').value.trim();
   if (!url) { alert('Enter your site URL in the box at the top first.'); window.scrollTo({top:0,behavior:'smooth'}); return; }
   const email = prompt('Your email (order receipt + dashboard link):');
   if (!email || !email.includes('@')) return;

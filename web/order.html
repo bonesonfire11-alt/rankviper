@@ -4,28 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Order status — RankViper</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Sora','Inter']},colors:{brand:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46'},ink:{900:'#0c1512',700:'#33413a',500:'#5c6f66',400:'#8a9b93'},cream:{50:'#fbfbf8',100:'#f6f6f0'}}}}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},colors:{brand:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',300:'#6fb894',400:'#3d9870',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b'},ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'},cream:{50:'#faf8f3',100:'#f2efe6'}}}}}</script>
 <style>
-  body{font-family:Inter,system-ui;background:#fbfbf8;color:#0c1512}
-  h1,.display{font-family:Sora,Inter}
-  .card{background:#fff;border:1px solid #e7e5e0;border-radius:1.1rem;box-shadow:0 1px 2px rgba(12,21,18,.04)}
+  body{font-family:Inter,system-ui;background:#faf8f3;color:#161d19}
+  h1,.display{font-family:Fraunces,Georgia,serif}
+  .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem;box-shadow:0 1px 2px rgba(22,29,25,.04)}
   .pill{font-size:11px;padding:2px 9px;border-radius:9999px;font-weight:600;display:inline-block}
-  .grade-ring{background:conic-gradient(#10b981 var(--p),#e7e5e0 0)}
+  .grade-ring{background:conic-gradient(#136545 var(--p),#eee8db 0)}
 </style>
 </head>
 <body>
 <nav class="bg-[#fbfbf8]/90 backdrop-blur border-b border-stone-200/80 sticky top-0 z-40">
   <div class="max-w-6xl mx-auto px-5 h-14 flex items-center gap-3">
     <a href="/" class="font-display font-extrabold flex items-center gap-2">
-      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#10b981"/><circle cx="12" cy="11.5" r="1.8" fill="#052215"/><circle cx="20" cy="11.5" r="1.8" fill="#052215"/></svg>
-      Rank<span class="text-brand-600">Viper</span></a>
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/></svg>
+      Rank<span class="text-brand-700 italic">Viper</span></a>
     <span class="text-xs text-ink-400">order dashboard</span>
   </div>
 </nav>
 <main class="max-w-6xl mx-auto px-5 py-8">
   <div id="head"></div>
-  <div class="h-2 bg-stone-200 rounded-full overflow-hidden mt-4"><div id="bar" class="h-full bg-gradient-to-r from-brand-500 to-lime-500 transition-all duration-700" style="width:0%"></div></div>
+  <div class="h-2 bg-cream-100 rounded-full overflow-hidden mt-4"><div id="bar" class="h-full bg-gradient-to-r from-brand-600 to-brand-400 transition-all duration-700" style="width:0%"></div></div>
   <div id="stats" class="text-sm text-ink-500 mt-2"></div>
   <div id="extra" class="grid md:grid-cols-2 gap-4 mt-5"></div>
   <div id="alerts"></div>
@@ -78,7 +78,7 @@ async function tick() {
         <div class="text-xs text-ink-400 mb-3">your site didn't expose these — fill what you can and the run starts automatically</div>
         ${[...(order.kit_gaps.hard||[]), ...(order.kit_gaps.soft||[])].map(f => `<label class="block text-xs text-ink-500 mt-2 font-medium">${f.replace(/_/g,' ')}${(order.kit_gaps.hard||[]).includes(f)?' <span class="text-red-500">*</span>':''}
           <input id="gap-${f}" class="mt-1 w-full rounded-lg bg-cream-100 border border-stone-200 px-3 py-1.5 text-sm outline-none focus:border-brand-400" placeholder="${f==='social_profiles'?'one URL per space':'…'}"/></label>`).join('')}
-        <button onclick="sendInfo()" class="mt-4 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold px-4 py-2 transition">Save + start submissions</button>
+        <button onclick="sendInfo()" class="mt-4 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-5 py-2 transition">Save + start submissions</button>
         <div id="gapMsg" class="text-xs mt-2"></div>
       </div>` : '';
 
