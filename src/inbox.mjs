@@ -51,7 +51,7 @@ export async function findConfirmationLinks(toAddr, { days = 2, mailbox = 'INBOX
         if (!MAIL_RE.test(subject + ' ' + body.slice(0, 2000))) continue;
         const links = body.match(CONFIRM_RE) || [];
         // decode quoted-printable soft breaks in long URLs
-        const clean = links.map(l => l.replace(/=\r?\n/g, '').replace(/=3D/g, '=').replace(/&amp;/g, '&'));
+        const clean = links.map(l => l.replace(/=\r?\n/g, '').replace(/=3D/g, '=').replace(/&amp;/g, '&').replace(/[.,;:!?'")\]]+$/, ''));
         found.push({ subject, from: msg.envelope.from?.[0]?.address, date: msg.envelope.date, links: clean });
       }
     } finally { lock.release(); }
