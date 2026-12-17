@@ -43,8 +43,10 @@ export function credsFor(siteId, dirName, kit) {
   const hash = crypto.createHmac('sha256', secret).update(`${siteId}:${dirName}`).digest('base64url');
   const password = 'Dl!' + hash.slice(0, 14) + '9';
   const mode = kit.contact.signupEmailMode || 'plain';
-  const [local, domain] = kit.contact.email.split('@');
-  const tag = dirName.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const signupEmail = mode === 'plus' ? `${local}+${tag}@${domain}` : mode === 'plain' ? kit.contact.email : mode;
+  // Our mailbox (catch-all) receives every confirmation — never the customer's.
+  const base = process.env.DL_SIGNUP_EMAIL || kit.contact.email;
+  const [local, domain] = base.split('@');
+  const tag = `${siteId.toString().replace(/[^a-z0-9]/gi, '').slice(0, 6)}${dirName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24)}`;
+  const signupEmail = mode === 'plus' ? `${local}+${tag}@${domain}` : mode === 'plain' ? base : mode;
   return { email: kit.contact.email, signupEmail, password };
 }
