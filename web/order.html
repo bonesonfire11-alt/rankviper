@@ -99,15 +99,13 @@ async function tick() {
   document.getElementById('alerts').innerHTML = needsInfoHtml + (alerts.length ? alerts.map(a =>
     `<div class="mt-2 text-xs ${a.level==='warn'?'text-amber-600':'text-ink-500'}">⚠ ${a.message}</div>`).join('') : '');
 
-  // ── audit orders render the report instead of the directory table ──
-  if (['audit','auditfix'].includes(order.sku)) {
-    document.getElementById('bar').style.width = '100%';
-    const a = order.audit;
-    if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
-    const STATUS_ICON = { pass:'<span class="text-brand-600">✓</span>', warn:'<span class="text-amber-500">!</span>', fail:'<span class="text-red-500">✕</span>' };
-    const scoreColor = a.score >= 85 ? 'text-brand-600' : a.score >= 50 ? 'text-amber-500' : 'text-red-500';
-    document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
-    document.getElementById('extra').innerHTML = `
+  // ── audit report (audit-only orders render it as the whole page; 'full' prepends it) ──
+  const a = order.audit;
+  const auditOnly = ['audit','auditfix'].includes(order.sku);
+  const hasAudit = a && a.score !== undefined;
+  const STATUS_ICON = { pass:'<span class="text-brand-600">✓</span>', warn:'<span class="text-amber-500">!</span>', fail:'<span class="text-red-500">✕</span>' };
+  const scoreColor = a?.score >= 85 ? 'text-brand-600' : a?.score >= 50 ? 'text-amber-500' : 'text-red-500';
+  const auditCardHtml = hasAudit ? `
       <div class="card p-6 md:col-span-2">
         <div class="flex flex-wrap items-center gap-8">
           <div class="grade-ring rounded-full w-28 h-28 p-2" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-4xl font-black font-display ${scoreColor}">${a.score}</div><div class="text-[10px] text-ink-400 font-bold">GRADE ${a.grade}</div></div></div>
@@ -119,16 +117,8 @@ async function tick() {
               </div>`).join('')}
           </div>
         </div>
-      </div>`;
-    document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
-      <tr class="border-b border-stone-100">
-        <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[11px] text-ink-400">${c.group.replace('-',' ')} · ${c.points}pts</div></td>
-        <td class="pr-3"><span class="pill ${c.status==='pass'?'bg-brand-100 text-brand-800':c.status==='warn'?'bg-amber-100 text-amber-800':'bg-red-100 text-red-700'}">${c.status}</span></td>
-        <td class="pr-3 text-xs text-ink-500 max-w-[220px]">${c.detail||''}<div class="text-[11px] text-ink-400 mt-0.5">${c.status!=='pass'?'→ '+c.fix:''}</div></td>
-        <td class="pr-5 text-xs text-ink-400">${c.got}/${c.points}</td>
-      </tr>`).join('');
-    if (order.sku === 'auditfix' && a.fixPlan?.length) {
-      document.getElementById('alerts').innerHTML = needsInfoHtml + `
+      </div>` : '';
+  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full'].includes(order.sku)) ? `
         <div class="card p-5 mt-4">
           <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
           <div class="text-[11px] text-ink-400 mb-3">we'll work through this list with you until every item passes</div>
@@ -137,9 +127,26 @@ async function tick() {
             <span class="flex-1"><b>${f.label}</b> <span class="text-ink-400">(${f.group.replace('-',' ')}, ${f.impact})</span><div class="text-ink-500 mt-0.5">${f.fix}</div></span>
             <span class="pill ${f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.status}</span>
           </div>`).join('')}
-        </div>`;
-    }
+        </div>` : '';
+  if (auditOnly) {
+    document.getElementById('bar').style.width = '100%';
+    if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
+    document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
+    document.getElementById('extra').innerHTML = auditCardHtml;
+    document.getElementById('alerts').innerHTML = needsInfoHtml + fixPlanHtml;
+    document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
+      <tr class="border-b border-stone-100">
+        <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[11px] text-ink-400">${c.group.replace('-',' ')} · ${c.points}pts</div></td>
+        <td class="pr-3"><span class="pill ${c.status==='pass'?'bg-brand-100 text-brand-800':c.status==='warn'?'bg-amber-100 text-amber-800':'bg-red-100 text-red-700'}">${c.status}</span></td>
+        <td class="pr-3 text-xs text-ink-500 max-w-[220px]">${c.detail||''}<div class="text-[11px] text-ink-400 mt-0.5">${c.status!=='pass'?'→ '+c.fix:''}</div></td>
+        <td class="pr-5 text-xs text-ink-400">${c.got}/${c.points}</td>
+      </tr>`).join('');
     return;
+  }
+  // 'full' package: audit summary above the stat cards, fix plan below
+  if (hasAudit) {
+    document.getElementById('extra').innerHTML = auditCardHtml + document.getElementById('extra').innerHTML;
+    document.getElementById('alerts').innerHTML += fixPlanHtml;
   }
 
   document.getElementById('rows').innerHTML = submissions.map(s => `

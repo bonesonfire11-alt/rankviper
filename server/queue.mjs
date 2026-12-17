@@ -16,7 +16,7 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
   const { info, kit } = await kitFromUrl(url, { country, segments });
   const gaps = kitGaps(kit);
   const dirs = plan.auditOnly ? [] : matchDirs({ country, segments, sku });
-  const audit = plan.auditOnly ? await auditSite(info.url).catch(e => ({ error: e.message })) : null;
+  const audit = (plan.auditOnly || plan.includesAudit) ? await auditSite(info.url).catch(e => ({ error: e.message })) : null;
 
   const client = await pool.connect();
   try {
@@ -197,7 +197,7 @@ export async function orderStatus(publicId) {
     `SELECT g.day, g.named, g.total, g.provider, g.created_at FROM geo_checks g
      JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]);
   // unpaid audit orders only see the teaser — full report unlocks on payment
-  if (['audit','auditfix'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
+  if (['audit','auditfix','full'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
     order.audit = { score: order.audit.score, grade: order.audit.grade, summary: order.audit.summary, locked: true };
   }
   return { order, submissions, counts, alerts, geo };

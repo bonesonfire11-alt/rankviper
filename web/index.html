@@ -85,7 +85,7 @@
         <input id="url" placeholder="https://yourwebsite.com" class="flex-1 rounded-full bg-transparent px-5 py-3 text-sm outline-none placeholder:text-ink-400">
         <button id="previewBtn" class="btn px-6 py-3 text-sm whitespace-nowrap">Check my site — free</button>
       </div>
-      <button id="auditBtn" class="mt-3 text-[13px] font-semibold text-pine-700 hover:text-pine-500 transition underline decoration-pine-300 underline-offset-4">or score my SEO + AI visibility → 45 checks, free</button>
+      <button id="auditBtn" class="mt-3 text-[13px] font-semibold text-pine-700 hover:text-pine-500 transition underline decoration-pine-300 underline-offset-4">or run my free 45-point SEO + AI report → all checks included</button>
     </div>
     <div id="out" class="mt-5 max-w-2xl mx-auto text-left"></div>
     <div id="auditOut" class="mt-5 hidden card p-6 max-w-2xl mx-auto text-left"></div>
@@ -145,7 +145,7 @@
     <div class="mt-12 grid lg:grid-cols-2 gap-5">
       <!-- ON-SITE -->
       <div id="onsite" class="card p-8 flex flex-col">
-        <div class="pill bg-amber-50 text-amber-700 border border-amber-200 self-start font-bold">ON-SITE SEO · $19.99</div>
+        <div class="pill bg-amber-50 text-amber-700 border border-amber-200 self-start font-bold">ON-SITE SEO · FREE REPORT</div>
         <h3 class="mt-5 font-semibold text-2xl tracking-tight">First, find what's broken on the site itself.</h3>
         <p class="mt-3 text-sm text-ink-500 leading-relaxed">A 45-check audit that reads your homepage the way Google and AI crawlers do — then scores it like a professional tool and writes every fix in plain English.</p>
         <div class="mt-6 space-y-3">
@@ -402,9 +402,9 @@
       <p class="mt-4 text-ink-500 max-w-lg mx-auto text-[15px]">Free listings only — directories demanding payment get skipped and honestly reported, never paid on your dime.</p>
     </div>
     <div class="mt-12">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] mb-4 text-center">First, know where you stand</div>
-      <div class="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto" id="audit-plans"></div>
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] my-4 mt-12 text-center">Then build the foundation</div>
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] mb-4 text-center">Step 1 — know where you stand</div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto" id="audit-plans"></div>
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.18em] my-4 mt-12 text-center">Step 2 — build the citation layer</div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="plans"></div>
     </div>
   </div>
@@ -489,8 +489,9 @@ $('markets').innerHTML = [
 
 // ── pricing ──
 const AUDIT_CARDS = [
-  { sku:'audit', name:'SEO + AI Audit', price:'$19.99', per:'one-time', dirs:'45-point audit report', feats:['On-page SEO scored like a pro tool','AI-readiness: llms.txt, AI crawlers, schema','AI citation & entity signals','Programmatic SEO readiness','Every check + plain-English fix, instant'] },
-  { sku:'auditfix', name:'Audit + We Fix It', price:'$99.99', per:'report included', dirs:'45-point audit + fix package', feats:['Everything in the report','Prioritized fix plan by impact','We implement the fixes with you','Support until every check passes','Pairs perfectly with a Growth run'] },
+  { sku:'freereport', name:'AI SEO Report', price:'$0', per:'always free', dirs:'full 45-check report', feats:['On-page SEO scored like a pro tool','AI-readiness: llms.txt, AI crawlers, schema','Every check listed, no page locked','Score /100 + letter grade, instant'], free:true },
+  { sku:'auditfix', name:'Report + We Fix It', price:'$99.99', per:'one-time', dirs:'all fixes, implemented', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','We implement the fixes with you','Support until every check passes'] },
+  { sku:'full', name:'Complete Package', price:'$199.99', per:'one-time', dirs:'on-page + off-page, done', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','30-day monitoring + AI citation report','The entire service, one price'], hot:true },
 ];
 const PLANS = [
   { sku:'free', name:'Try free', price:'$0', per:'no card needed', dirs:'5 verified listings', feats:['Real submissions, real proof','Live dashboard access','See the product before paying'] },
@@ -507,7 +508,7 @@ const renderPlan = p => `
     <div class="text-xs text-pine-700 font-semibold mt-1.5">${p.dirs}</div>
     <div class="text-[11px] text-ink-400">${p.per}</div>
     <ul class="mt-4 space-y-2 text-[13px] text-ink-700 flex-1">${p.feats.map(f=>`<li class="flex items-start"><span class="tick mt-0.5">✓</span>${f}</li>`).join('')}</ul>
-    <button onclick="choose('${p.sku}')" class="mt-5 ${p.hot?'btn':'btn-ghost'} text-sm py-2.5">${p.sku==='free'?'Claim free listings':'Choose '+p.name}</button>
+    <button onclick="${p.free?"runFreeAudit()":`choose('${p.sku}')`}" class="mt-5 ${p.hot?'btn':'btn-ghost'} text-sm py-2.5">${p.free?'Run my free report':p.sku==='free'?'Claim free listings':'Choose '+p.name}</button>
   </div>`;
 $('audit-plans').innerHTML = AUDIT_CARDS.map(renderPlan).join('');
 $('plans').innerHTML = PLANS.map(renderPlan).join('');
@@ -521,7 +522,7 @@ $('faqList').innerHTML = [
   ['What if a directory needs info my site doesn\'t show?','The order pauses and asks you — a small form on your dashboard collects the missing pieces (phone, address, logo…), then the run resumes automatically.'],
   ['What\'s the AI citation report?','Before submissions we ask AI assistants 10 questions buyers ask. 30 days later we ask again and compare how many answers name your brand.'],
   ['Is this the SEO that works in 2026, or outdated tricks?','The playbook we follow is current: entity building (consistent NAP + sameAs links so machines know who you are), answer-first and FAQ-structured content that AI can quote, llms.txt + AI-crawler access, review profiles with real data, and a citation footprint on the directories AI answers are assembled from. We don\'t sell keyword stuffing, PBN links or "meta tag secrets".'],
-  ['Do I need the audit before buying directory submissions?','Not required — but the audit usually explains why the site isn\'t ranking in the first place. Broken on-page basics + zero citations is the most common combination we see. Fix order that works: audit ($19.99) → fix blockers → directory run ($39+).'],
+  ['Do I need the audit before buying directory submissions?','Not required — the report is free and takes a minute. But it usually explains why the site isn\'t ranking: broken on-page basics + zero citations is the most common combination we see. Fix order that works: free report → fix blockers (we do it for $99.99, or everything including listings for $199.99) → directory run.'],
   ['Can I submit multiple sites or clients?','Yes — Volume handles bulk via Excel import. Each site gets its own dashboard link you can forward to clients.'],
   ['Why cheaper than similar services?','A verified list instead of inflated counts, free CAPTCHA solving, and honest plans. We sell the ~150 directories that matter, not 1,200 padded names.'],
 ].map(([q,a]) => `<details class="group py-4"><summary class="flex items-center justify-between font-semibold text-[15px]">${q}<span class="fp text-xl ml-4 font-normal">+</span></summary><p class="mt-3 text-sm text-ink-500 leading-relaxed pr-8">${a}</p></details>`).join('');
@@ -577,33 +578,52 @@ $('previewBtn').onclick = async () => {
   } catch (e) { $('out').innerHTML = `<div class="card p-6 text-sm text-red-600">${e.message}</div>`; }
 };
 
-// ── free audit ──
-$('auditBtn').onclick = async () => {
+// ── free audit — full report, fixes locked ──
+window.runFreeAudit = async () => {
   const url = $('url').value.trim(); const out = $('auditOut');
-  if (!url) return;
+  if (!url) { window.scrollTo({top:0,behavior:'smooth'}); $('url').focus(); return; }
+  window.scrollTo({top:0,behavior:'smooth'});
   out.classList.remove('hidden');
-  out.innerHTML = '<div class="text-sm text-ink-500">Running 45-point SEO + AI audit…</div>';
+  out.innerHTML = '<div class="text-sm text-ink-500">Running the full 45-point SEO + AI report…</div>';
   try {
     const r = await fetch('/api/audit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json());
     if (r.error) { out.innerHTML = `<div class="text-sm text-red-600">${r.error}</div>`; return; }
     const c = r.score >= 85 ? 'text-pine-600' : r.score >= 50 ? 'text-amber-600' : 'text-red-500';
+    const ICON = { pass:'<span class="text-pine-600 font-bold">✓</span>', warn:'<span class="text-amber-600 font-bold">!</span>', fail:'<span class="text-red-500 font-bold">✕</span>' };
+    const byGroup = {};
+    for (const ch of r.checks) (byGroup[ch.group] ||= []).push(ch);
     out.innerHTML = `
       <div class="flex items-center gap-6 flex-wrap">
         <div class="grade-ring rounded-full w-24 h-24 p-1.5" style="--p:${r.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${c}">${r.score}</div><div class="text-[9px] text-ink-400 font-bold font-sans">GRADE ${r.grade}</div></div></div>
         <div class="text-sm text-ink-500 flex-1 min-w-[220px]">
           <div class="flex gap-3 text-xs font-semibold"><span class="text-pine-600">${r.summary.pass} passed</span><span class="text-amber-600">${r.summary.warn} warnings</span><span class="text-red-500">${r.summary.fail} failed</span></div>
-          <div class="mt-2.5 space-y-1.5">${r.topIssues.map(i=>`<div><span class="text-red-500 font-bold">✕</span> ${i.label} <span class="text-ink-400">— ${(i.fix||'').slice(0,70)}…</span></div>`).join('')}</div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            ${Object.entries(r.groups||{}).map(([g,v])=>`<div><div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div><div class="mt-1 h-1 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-pine-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div></div>`).join('')}
+          </div>
         </div>
       </div>
-      <div class="mt-4 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
-        <div class="text-xs text-ink-400">+ ${r.locked} more checks in the full report</div>
+      <div class="mt-5 space-y-4">
+        ${Object.entries(byGroup).map(([g, items]) => `
+          <div>
+            <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-1.5">${g.replace('-',' ')}</div>
+            ${items.map(i => `<div class="flex items-start gap-2.5 py-1.5 border-b border-paper text-[13px]">
+              <span class="w-4 mt-0.5">${ICON[i.status]||''}</span>
+              <div class="flex-1"><b>${i.label}</b> <span class="text-ink-400">${i.detail||''}</span>
+                ${i.fixLocked?'<div class="text-[11px] text-ink-400 mt-0.5">🔒 fix + how-to — unlocked in the fix package</div>':''}</div>
+              <span class="pill ${i.status==='pass'?'bg-pine-50 text-pine-700':i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span>
+            </div>`).join('')}
+          </div>`).join('')}
+      </div>
+      <div class="mt-5 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
+        <div class="text-xs text-ink-400">${r.lockedFixes} fixes locked — unlock them all, or have us do everything</div>
         <div class="flex gap-2">
-          <button onclick="choose('audit')" class="btn text-xs px-5 py-2.5">Full report — $19.99</button>
-          <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Report + we fix it — $99.99</button>
+          <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Unlock fixes + we implement — $99.99</button>
+          <button onclick="choose('full')" class="btn text-xs px-5 py-2.5">Fix everything + 150 listings — $199.99</button>
         </div>
       </div>`;
   } catch (e) { out.innerHTML = `<div class="text-sm text-red-600">${e.message}</div>`; }
 };
+$('auditBtn').onclick = runFreeAudit;
 
 // ── order ──
 window.choose = async (sku) => {

@@ -77,11 +77,11 @@ app.post('/api/audit', async (req, res) => {
     if (!url) return bad(res, 400, 'url required');
     const a = await auditSite(url);
     if (a.error) return bad(res, 502, a.error);
+    const checks = a.checks.map(({ fix, ...c }) => ({ ...c, fixLocked: c.status !== 'pass' }));
     res.json({
       url: a.url, score: a.score, grade: a.grade, summary: a.summary, groups: a.groups,
-      topIssues: a.topIssues.slice(0, 4),
-      locked: a.checks.length - Math.min(4, a.topIssues.length) + a.topIssues.length,
-      upsell: 'Full 45-point report — $19.99 · Report + we-fix-it package — $99.99',
+      checks, lockedFixes: checks.filter(c => c.fixLocked).length,
+      upsell: 'Unlock every fix + we implement it — $99.99 · Complete package (audit + fixes + 150 directory listings) — $199.99',
     });
   } catch (e) { bad(res, 500, e.message); }
 });
@@ -101,7 +101,7 @@ app.post('/api/orders', async (req, res) => {
     }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments,
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free' });
-    if (process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
+    if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     res.json({
       publicId: order.public_id,
       directories: dirs.length,

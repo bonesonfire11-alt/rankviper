@@ -3,12 +3,13 @@ import { loadJSON } from '../src/state.mjs';
 
 export const SKUS = {
   free:    { name: 'Free taste', priceCents: 0, cap: 5, tiers: [1, 2], concierge: false, monitorDays: 0 },
-  audit:   { name: 'SEO + AI Audit Report', priceCents: 1999, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
-  auditfix:{ name: 'Audit + Fix Package', priceCents: 9999, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true },
+  audit:   { name: 'SEO + AI Audit Report', priceCents: 0, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
+  auditfix:{ name: 'Audit + We Fix It', priceCents: 9999, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true },
   starter: { name: 'Starter', priceCents: 3900, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 14 },
   growth:  { name: 'Growth',  priceCents: 7900, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30 },
   pro:     { name: 'Pro',     priceCents: 12900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 90 },
   volume:  { name: 'Volume',  priceCents: 14900, cap: 300, tiers: [1, 2, 3], concierge: false, includeUnverified: true, monitorDays: 30 },
+  full:    { name: 'Complete SEO Package', priceCents: 19999, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 60, includesAudit: true, fixPlan: true },
 };
 
 export function verifiedDirs() {
