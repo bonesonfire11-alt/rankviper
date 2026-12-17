@@ -40,8 +40,25 @@ async function detectOnPage(page) {
     else if ((sitekey = grab('.h-captcha')) || /hcaptcha\.com/.test(iframe)) type = 'hcaptcha';
     else if ((sitekey = grab('.g-recaptcha')) || /google\.com\/recaptcha|recaptcha\/api/.test(iframe)) type = 'recaptcha-v2';
     if (type && !sitekey) {
-      const m = iframe.match(/[?&]k=([0-9A-Za-z_-]{10,})/);
+      // recaptcha iframes use ?k=; hcaptcha iframes use ?sitekey= (incl. in #hash)
+      const m = iframe.match(/[?&#]k=([0-9A-Za-z_-]{10,})/) || iframe.match(/[?&#]sitekey=([0-9A-Za-z_-]{10,})/);
       sitekey = m?.[1] || null;
+    }
+    if (type && !sitekey) {
+      // any element carrying data-sitekey (lazy/explicit renders)
+      sitekey = grab('[data-sitekey]') || null;
+    }
+    if (!sitekey) {
+      // api.js?render=KEY (v3/invisible) or grecaptcha.render({sitekey:'KEY'}) inline
+      const scripts = [...document.querySelectorAll('script[src]')].map(s => s.src).join(' ');
+      const rm = scripts.match(/recaptcha\/api\.js[^"' ]*[?&]render=([0-9A-Za-z_-]{10,})/)
+        || scripts.match(/[?&]render=([0-9A-Za-z_-]{10,})/);
+      if (rm) { sitekey = rm[1]; if (!type) type = 'recaptcha-v3'; }
+      if (!sitekey) {
+        const inline = document.documentElement.innerHTML.match(/sitekey['"\s:=]+['"]([0-9A-Za-z_-]{10,})['"]/)
+          || document.documentElement.innerHTML.match(/['"]sitekey['"]\s*:\s*['"]([0-9A-Za-z_-]{10,})['"]/);
+        if (inline) sitekey = inline[1];
+      }
     }
     return { type, sitekey };
   });
@@ -84,7 +101,15 @@ async function twoCaptchaRequest(params) {
 
 export async function solveCaptcha(page) {
   if (!PROVIDER) return false;
-  const { type, sitekey } = await detectOnPage(page);
+  let { type, sitekey } = await detectOnPage(page);
+  console.log(`[captcha] detected type=${type || 'none'} sitekey=${sitekey ? sitekey.slice(0, 8) + '…' : 'missing'} on ${page.url()}`);
+  // Widgets often lazy-render after form interaction — retry a few times
+  // for the iframe/sitekey to appear before giving up.
+  for (let i = 0; i < 4 && !(type && sitekey); i++) {
+    await page.waitForTimeout(2500);
+    ({ type, sitekey } = await detectOnPage(page));
+    console.log(`[captcha] retry ${i + 1}: type=${type || 'none'} sitekey=${sitekey ? 'found' : 'missing'}`);
+  }
   if (!type || !sitekey) return false;
   const url = page.url();
 
@@ -124,16 +149,26 @@ export async function solveCaptcha(page) {
     token = await selfHostedSolve(page, type, sitekey, url);
   } else {
     let solution;
-    if (PROVIDER === 'capsolver') {
-      const taskType = { 'recaptcha-v2': 'ReCaptchaV2TaskProxyless', 'hcaptcha': 'HCaptchaTaskProxyless', 'turnstile': 'AntiTurnstileTaskProxyless' }[type];
-      solution = await capSolverRequest({ type: taskType, websiteURL: url, websiteKey: sitekey });
-    } else {
-      const params = type === 'recaptcha-v2' ? { method: 'userrecaptcha', googlekey: sitekey, pageurl: url }
-        : type === 'hcaptcha' ? { method: 'hcaptcha', sitekey, pageurl: url }
-        : { method: 'turnstile', sitekey, pageurl: url };
-      solution = await twoCaptchaRequest(params);
+    try {
+      if (PROVIDER === 'capsolver') {
+        const taskType = { 'recaptcha-v2': 'ReCaptchaV2TaskProxyless', 'recaptcha-v3': 'ReCaptchaV3TaskProxyless', 'hcaptcha': 'HCaptchaTaskProxyless', 'turnstile': 'AntiTurnstileTaskProxyless' }[type];
+        if (!taskType) { console.log(`[captcha] no capsolver task for type=${type}`); return false; }
+        solution = await capSolverRequest({ type: taskType, websiteURL: url, websiteKey: sitekey });
+      } else {
+        const params = type === 'recaptcha-v2' ? { method: 'userrecaptcha', googlekey: sitekey, pageurl: url }
+          : type === 'recaptcha-v3' ? { method: 'userrecaptcha', version: 'v3', action: 'submit', min_score: '0.3', googlekey: sitekey, pageurl: url }
+          : type === 'hcaptcha' ? { method: 'hcaptcha', sitekey, pageurl: url }
+          : type === 'turnstile' ? { method: 'turnstile', sitekey, pageurl: url }
+          : null;
+        if (!params) { console.log(`[captcha] no 2captcha method for type=${type}`); return false; }
+        solution = await twoCaptchaRequest(params);
+      }
+    } catch (e) {
+      console.log(`[captcha] solve failed: ${e.message}`);
+      return false;
     }
     token = solution?.token || solution?.gRecaptchaResponse;
+    console.log(`[captcha] ${PROVIDER} ${token ? 'solved' : 'no token'} (type=${type})`);
   }
   if (!token) return false;
   // inject token into the response textarea + call the widget's callback

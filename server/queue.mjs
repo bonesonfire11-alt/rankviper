@@ -5,6 +5,7 @@ import { SKUS, matchDirs, checkoutUrlFor } from './plans.mjs';
 import { kitFromUrl, kitGaps, mergeKitInfo } from './kitgen.mjs';
 import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
+import { solverConfigured } from '../src/captcha.mjs';
 
 const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 
@@ -185,13 +186,16 @@ export async function resumeOrder(publicId) {
 }
 
 // Re-queue retryable submissions (transient failures, post-fix reruns).
-// needs-manual (CAPTCHA), paid-wall, blocked stay — retrying won't change them.
+// needs-manual retries only when a CAPTCHA solver is configured;
+// paid-wall, blocked stay — retrying won't change them.
 export async function retryFailed(publicId) {
+  const retryable = ['failed', 'error-shown', 'unclear', 'no-form'];
+  if (solverConfigured()) retryable.push('needs-manual');
   const n = await q(
     `UPDATE submissions SET status='queued', run_after=NULL
      WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)
-       AND status IN ('failed','error-shown','unclear','no-form')
-     RETURNING dir_name`, [publicId]);
+       AND status = ANY($2)
+     RETURNING dir_name`, [publicId, retryable]);
   if (n.length) await one(`UPDATE orders SET status='queued', paused=false WHERE public_id=$1 RETURNING id`, [publicId]);
   return { retried: n.length };
 }
