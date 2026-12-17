@@ -85,9 +85,10 @@
         <input id="url" placeholder="https://yourwebsite.com" class="flex-1 rounded-full bg-transparent px-5 py-3 text-sm outline-none placeholder:text-ink-400">
         <button id="previewBtn" class="btn px-6 py-3 text-sm whitespace-nowrap">Check my site — free</button>
       </div>
-      <button id="auditBtn" class="mt-3 text-[13px] font-semibold text-pine-700 hover:text-pine-500 transition underline decoration-pine-300 underline-offset-4">or run my free 45-point SEO + AI report → all checks included</button>
+      <input id="email" placeholder="your@email.com — for your order + dashboard link" class="mt-2.5 w-full rounded-full bg-transparent border hairline px-5 py-2.5 text-[13px] outline-none focus:border-pine-400 placeholder:text-ink-400 text-center">
+      <div class="mt-2.5 text-[11px] text-ink-400">one free check = full on-page report + off-page directory match</div>
     </div>
-    <div id="out" class="mt-5 max-w-2xl mx-auto text-left"></div>
+    <div id="out" class="mt-5 max-w-3xl mx-auto text-left"></div>
     <div id="auditOut" class="mt-5 hidden card p-6 max-w-2xl mx-auto text-left"></div>
 
     <div class="mt-9 flex flex-wrap justify-center gap-2.5">
@@ -553,29 +554,103 @@ async function demo() {
 }
 demo(); setInterval(demo, 8000);
 
-// ── free preview ──
+// ── combined free check: on-page report + off-page match ──
+let V = [], vIdx = 0;
+window.showVar = i => {
+  vIdx = Math.max(0, Math.min(V.length - 1, i));
+  const v = V[vIdx], el = $('varBox');
+  if (!el || !v) return;
+  el.innerHTML = `
+    <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em]">Example — written for ${v.dir}</div>
+    <div class="mt-2"><span class="text-[10px] text-ink-400 uppercase tracking-wider">title</span><div class="font-semibold text-sm">${v.title||v.tagline||''}</div></div>
+    <div class="mt-1.5"><span class="text-[10px] text-ink-400 uppercase tracking-wider">tagline</span><div class="text-sm">${v.tagline||''}</div></div>
+    <div class="mt-1.5"><span class="text-[10px] text-ink-400 uppercase tracking-wider">short description</span><div class="text-[13px] text-ink-500">${v.descriptionShort||''}</div></div>
+    <div class="mt-1.5"><span class="text-[10px] text-ink-400 uppercase tracking-wider">full description</span><div class="text-[13px] text-ink-500">${(v.descriptionMedium||v.descriptionLong||'').slice(0,220)}</div></div>`;
+  $('varIdx').textContent = `${vIdx+1} / ${V.length}`;
+};
+
+const FIELD_ROWS = k => !k ? '' : [
+  ['Business name', k.name], ['Tagline (≤80 chars)', k.tagline],
+  ['Short description (≤120)', k.shortDesc], ['Full description', (k.longDesc||'').slice(0,180)+'…'],
+  ['Categories', (k.categories||[]).join(', ')], ['Tags / keywords', (k.keywords||[]).slice(0,6).join(', ')],
+  ['Website', k.url], ['Contact email', k.contactEmail || 'yours — set at order time'],
+].map(([l,v]) => `<div class="flex gap-3 py-1.5 border-b border-paper text-[13px]"><span class="w-44 flex-shrink-0 text-ink-400 font-medium">${l}</span><span class="flex-1 text-ink-700">${v||'—'}</span></div>`).join('');
+
 $('previewBtn').onclick = async () => {
   const url = $('url').value.trim(); if (!url) return;
-  $('out').innerHTML = '<div class="card p-6 text-sm text-ink-500 text-center">Reading your site + matching directories…</div>';
-  try {
-    const r = await fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json());
-    if (r.error) { $('out').innerHTML = `<div class="card p-6 text-sm text-red-600">${r.error}</div>`; return; }
-    $('out').innerHTML = `
-      <div class="card p-6">
-        <div class="flex flex-wrap items-center gap-4">
-          <div><div class="font-display text-xl">${r.site.name}</div><div class="text-sm text-ink-400">${r.site.url}</div></div>
-          <div class="ml-auto text-right"><div class="font-display text-3xl text-pine-600">${r.counts.growth||0}</div><div class="text-xs text-ink-400">directories match</div></div>
+  $('out').innerHTML = '<div class="card p-6 text-sm text-ink-500 text-center">Running your free check — on-page report + off-page directory match… (~10s)</div>';
+  $('auditOut').classList.add('hidden');
+  const [pr, ar] = await Promise.allSettled([
+    fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json()),
+    fetch('/api/audit',   { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) }).then(r=>r.json()),
+  ]);
+  const p = pr.status==='fulfilled' ? pr.value : { error:'directory match failed' };
+  const a = ar.status==='fulfilled' ? ar.value : { error:'on-page report failed' };
+  const ICON = { pass:'<span class="text-pine-600 font-bold">✓</span>', warn:'<span class="text-amber-600 font-bold">!</span>', fail:'<span class="text-red-500 font-bold">✕</span>' };
+  const c = a.score >= 85 ? 'text-pine-600' : a.score >= 50 ? 'text-amber-600' : 'text-red-500';
+  const byGroup = {};
+  for (const ch of (a.checks||[])) (byGroup[ch.group] ||= []).push(ch);
+  V = p.variants || []; vIdx = 0;
+  $('out').innerHTML = `
+    <div class="card p-6">
+      <div class="flex flex-wrap items-center gap-4">
+        <div><div class="font-display text-xl">${p.site?.name||a.url||url}</div><div class="text-sm text-ink-400">${p.site?.url||''}</div></div>
+        <div class="ml-auto flex gap-6 text-right">
+          ${a.score!==undefined?`<div><div class="font-display text-3xl ${c}">${a.score}<span class="text-sm text-ink-400">/${a.grade}</span></div><div class="text-[10px] text-ink-400 font-bold uppercase tracking-wider">on-page</div></div>`:''}
+          ${p.counts?`<div><div class="font-display text-3xl text-pine-600">${p.counts.growth||0}</div><div class="text-[10px] text-ink-400 font-bold uppercase tracking-wider">off-page match</div></div>`:''}
         </div>
-        ${r.tagline?`<div class="mt-3 text-sm text-ink-500">Generated tagline: <i>"${r.tagline}"</i></div>`:''}
-        <div class="text-sm text-ink-500 mt-2">${(r.site.description||'').slice(0,160)}</div>
-        <div class="mt-4 flex flex-wrap gap-1.5">${(r.sample||[]).map(d=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">${d.name}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,(r.counts.growth||0)-(r.sample||[]).length)} more</span></div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px] text-ink-400">Free: ${r.counts.free||0} · Starter: ${r.counts.starter||0} · Growth: ${r.counts.growth||0} · Pro: ${r.counts.pro||0} · Volume: ${r.counts.volume||0}</div>
-        <div class="mt-5 pt-4 border-t hairline flex items-center justify-between flex-wrap gap-3">
-          <span class="text-xs text-ink-400">kit generated from your live site — unique copy written per directory at submission time</span>
-          <button onclick="choose('growth')" class="btn text-xs px-5 py-2.5">Submit to all →</button>
+      </div>
+      ${p.error?`<div class="mt-3 text-xs text-red-600">${p.error}</div>`:''}
+      ${a.error?`<div class="mt-3 text-xs text-red-600">${a.error}</div>`:''}
+
+      ${a.score!==undefined?`
+      <div class="mt-5 pt-5 border-t hairline">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">On-page report — 45 checks · <span class="text-pine-600">${a.summary?.pass||0} pass</span> · <span class="text-amber-600">${a.summary?.warn||0} warn</span> · <span class="text-red-500">${a.summary?.fail||0} fail</span></div>
+        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+          ${Object.entries(a.groups||{}).map(([g,v])=>`<div><div class="flex justify-between text-[11px] text-ink-500"><span class="capitalize">${g.replace('-',' ')}</span><span>${v.got}/${v.max}</span></div><div class="mt-1 h-1 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${v.got/v.max>=0.8?'bg-pine-500':v.got/v.max>=0.5?'bg-amber-400':'bg-red-400'}" style="width:${Math.round(v.got/v.max*100)}%"></div></div></div>`).join('')}
         </div>
-      </div>`;
-  } catch (e) { $('out').innerHTML = `<div class="card p-6 text-sm text-red-600">${e.message}</div>`; }
+        <details class="mt-4"><summary class="text-xs font-semibold text-pine-700 cursor-pointer">See all ${(a.checks||[]).length} checks ↓</summary>
+          <div class="mt-3 space-y-3">${Object.entries(byGroup).map(([g,items])=>`
+            <div><div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-1">${g.replace('-',' ')}</div>
+            ${items.map(i=>`<div class="flex items-start gap-2 py-1 border-b border-paper text-[12.5px]"><span class="w-4">${ICON[i.status]||''}</span><span class="flex-1"><b>${i.label}</b> <span class="text-ink-400">${i.detail||''}</span>${i.fixLocked?' <span class="text-ink-400">🔒 fix locked</span>':''}</span><span class="pill ${i.status==='pass'?'bg-pine-50 text-pine-700':i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span></div>`).join('')}</div>`).join('')}
+          </div>
+        </details>
+      </div>`:''}
+
+      ${p.kitPreview?`
+      <div class="mt-5 pt-5 border-t hairline">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-2">What directories actually ask for — your listing kit</div>
+        ${FIELD_ROWS(p.kitPreview)}
+      </div>`:''}
+
+      ${V.length?`
+      <div class="mt-5 pt-5 border-t hairline">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em]">Unique copy per directory — no two listings identical</div>
+          <div class="flex items-center gap-2 text-xs">
+            <button onclick="showVar(vIdx-1)" class="btn-ghost px-2.5 py-1">←</button>
+            <span id="varIdx" class="text-ink-400 font-mono">${vIdx+1} / ${V.length}</span>
+            <button onclick="showVar(vIdx+1)" class="btn-ghost px-2.5 py-1">→</button>
+          </div>
+        </div>
+        <div id="varBox" class="mt-3 bg-paper/60 border hairline rounded-xl p-4"></div>
+        <div class="text-[11px] text-ink-400 mt-1.5">final copy is regenerated live for every directory — these are examples</div>
+      </div>`:''}
+
+      ${p.counts?`
+      <div class="mt-5 pt-5 border-t hairline">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-2">Your directory match</div>
+        <div class="flex flex-wrap gap-1.5">${(p.sample||[]).map(d=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">${d.name}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,(p.counts.growth||0)-(p.sample||[]).length)} more</span></div>
+        <div class="mt-2 text-[11px] text-ink-400">Free: ${p.counts.free||0} · Starter: ${p.counts.starter||0} · Growth: ${p.counts.growth||0} · Pro: ${p.counts.pro||0} · Volume: ${p.counts.volume||0}</div>
+      </div>`:''}
+
+      <div class="mt-6 pt-5 border-t hairline flex flex-wrap items-center gap-3">
+        <button onclick="choose('free')" class="btn text-xs px-5 py-2.5">Try free — ${p.counts?.free||5} listings</button>
+        <a href="#pricing" class="btn-ghost text-xs px-5 py-2.5">Choose a plan ↓</a>
+        <button onclick="choose('full')" class="text-xs font-bold text-pine-700 underline decoration-pine-300 underline-offset-4">or fix + list everything — $199.99</button>
+      </div>
+    </div>`;
+  showVar(0);
 };
 
 // ── free audit — full report, fixes locked ──
@@ -623,13 +698,12 @@ window.runFreeAudit = async () => {
       </div>`;
   } catch (e) { out.innerHTML = `<div class="text-sm text-red-600">${e.message}</div>`; }
 };
-$('auditBtn').onclick = runFreeAudit;
 
 // ── order ──
 window.choose = async (sku) => {
   const url = $('url').value.trim();
   if (!url) { alert('Enter your site URL in the box at the top first.'); window.scrollTo({top:0,behavior:'smooth'}); return; }
-  const email = prompt('Your email (order receipt + dashboard link):');
+  const email = $('email').value.trim() || prompt('Your email (order receipt + dashboard link):');
   if (!email || !email.includes('@')) return;
   const r = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url, email, sku }) }).then(r=>r.json());
   if (r.error) { alert(r.error); return; }

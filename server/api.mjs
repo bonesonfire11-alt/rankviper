@@ -8,6 +8,7 @@ import 'dotenv/config';
 import { initSchema } from './db.mjs';
 import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
+import { spunVariant } from '../src/variants.mjs';
 import { SKUS, matchDirs } from './plans.mjs';
 import { runGeoCheck } from './geo.mjs';
 import { recheckOrder } from './recheck.mjs';
@@ -56,7 +57,17 @@ app.post('/api/preview', async (req, res) => {
     const counts = {};
     for (const sku of Object.keys(SKUS)) counts[sku] = matchDirs({ country, segments, sku }).length;
     const sample = matchDirs({ country, segments, sku: 'growth' }).slice(0, 12).map(d => ({ name: d.name, tier: d.tier }));
-    res.json({ site: { name: info.name, url: info.url, description: info.description }, tagline: kit.tagline, counts, sample });
+    const variants = sample.slice(0, 4).map(d => ({ dir: d.name, ...spunVariant(kit, d.name) }));
+    res.json({
+      site: { name: info.name, url: info.url, description: info.description },
+      tagline: kit.tagline, counts, sample, variants,
+      kitPreview: {
+        name: kit.name, tagline: kit.tagline,
+        shortDesc: kit.descriptions?.short, longDesc: kit.descriptions?.medium || kit.descriptions?.long,
+        categories: kit.categories, keywords: kit.keywords,
+        url: info.url, contactEmail: kit.contact?.email || null,
+      },
+    });
   } catch (e) {
     bad(res, 502, `couldn't read that site: ${e.message}`);
   }
