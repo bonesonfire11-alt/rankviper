@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heading Analyzer — Free, No Sign-Up | RankViper</title>
+<meta name="description" content="Pull the heading outline from any URL and find missing H1s, skipped levels, and empty headings. Free online tool — no account, no limits, instant results.">
+<link rel="canonical" href="https://rankviper.com/tools/headings/">
+<style>
+:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff;--ok:#3fb96c;--warn:#e0a03c;--err:#e05c5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
+nav .sp{flex:1}
+.hero{padding:44px 0 8px}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero p{color:var(--mut);font-size:17px;max-width:640px}
+.free{display:inline-block;background:#123a24;color:var(--ok);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:14px}
+form{margin:26px 0;display:flex;flex-direction:column;gap:12px}
+.tin{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:12px 14px;font:inherit;width:100%}
+.tin:focus{outline:none;border-color:var(--acc)}
+.chk{color:var(--mut);display:flex;gap:8px;align-items:center}
+.tgo{background:var(--acc);color:#06121f;border:0;border-radius:8px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
+.tgo:hover{filter:brightness(1.1)}
+#out{margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+pre{background:#0a0e13;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13px;position:relative}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px}
+.pill.ok{background:#123a24;color:var(--ok)}.pill.bad{background:#3a1616;color:var(--err)}.pill.warn{background:#3a2c10;color:var(--warn)}
+.copy{position:absolute;top:8px;right:8px;background:var(--line);color:var(--txt);border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+.csv{display:inline-block;margin:8px 0;background:var(--line);color:var(--txt);border:0;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer}
+.faq{margin:44px 0}.faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{color:var(--mut)}
+.cta{background:linear-gradient(135deg,#12233a,#0f1a29);border:1px solid var(--line);border-radius:14px;padding:30px;margin:44px 0;text-align:center}
+.cta h2{margin:0 0 8px}.cta p{color:var(--mut)}
+.cta a.btn{display:inline-block;background:var(--acc);color:#06121f;font-weight:700;padding:12px 26px;border-radius:8px;margin-top:12px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;margin-top:40px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{color:var(--err)}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:30px 0}
+.more a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--txt)}
+.more a small{display:block;color:var(--mut);margin-top:4px}
+.more a:hover{border-color:var(--acc);text-decoration:none}
+</style>
+</head><body><div class="wrap">
+<nav><a class="logo" href="https://rankviper.com">RankViper</a><a href="/tools/">All free tools</a><span class="sp"></span><a href="https://rankviper.com/#pricing">Get ranked everywhere</a></nav>
+<div class="hero">
+<span class="free">FREE — NO SIGN-UP</span>
+<h1>Heading Analyzer</h1>
+<p>Pull the heading outline from any URL and find missing H1s, skipped levels, and empty headings.</p>
+</div>
+<form id="tform" data-tool="headings"><input class="tin" id="f-url" type="text" placeholder="example.com or full URL" required><button class="tgo" type="submit">Run free check</button></form>
+<div id="out"></div>
+<div class="faq">
+<h2>FAQ</h2>
+<details><summary>Is this tool really free?</summary><p>Yes — no account, no trial, no usage cap beyond a light per-minute rate limit. Nothing you enter is stored.</p></details>
+<details><summary>Can I use it on client sites?</summary><p>Yes. It fetches public pages the same way any browser or crawler does — nothing to install, nothing to verify.</p></details>
+<details><summary>Who built this?</summary><p>RankViper — the platform that gets businesses listed, cited, and ranking in Google and AI search. These tools exist because people who need them eventually need the product.</p></details>
+</div>
+<div class="cta">
+<h2>Want the whole SEO job done for you?</h2>
+<p>RankViper submits your business to 150+ directories, writes content that ranks in Google and AI answers, and proves everything with screenshots.</p>
+<a class="btn" href="https://rankviper.com/#pricing">See plans</a>
+</div>
+<h3>More free tools</h3>
+<div class="more"><a href="/tools/robots-test/"><b>Robots.txt Tester</b><small>Fetch any site's robots.txt, validate it, and test whether a URL is bl…</small></a><a href="/tools/robots-gen/"><b>Robots.txt Generator</b><small>Build a valid robots.txt from presets, including rules for the AI craw…</small></a><a href="/tools/sitemap-validate/"><b>XML Sitemap Validator</b><small>Fetch a sitemap, follow its index files, and check every URL, tag, and…</small></a><a href="/tools/redirect-check/"><b>Bulk Redirect Checker</b><small>Trace the full redirect chain for one URL or a whole list, and find th…</small></a><a href="/tools/broken-links/"><b>Broken Link Checker</b><small>Crawl every link on a page and report which ones are dead, redirected,…</small></a><a href="/tools/headers/"><b>Bulk HTTP Header Checker</b><small>Inspect response headers of any URL, including caching, security, and …</small></a></div>
+<footer>© 2026 RankViper — <a href="https://rankviper.com">rankviper.com</a> · <a href="/tools/">all free tools</a></footer>
+</div>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Heading Analyzer","description":"Pull the heading outline from any URL and find missing H1s, skipped levels, and empty headings.","url":"https://rankviper.com/tools/headings/","applicationCategory":"SEO Tool","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script src="/tools/tool.js"></script>
+</body></html>

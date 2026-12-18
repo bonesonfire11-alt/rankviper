@@ -67,6 +67,7 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
 });
 
 app.use(express.json({ limit: '256kb' }));
+app.use('/tools', express.static(path.join(ROOT, 'web', 'tools')));
 app.use(express.static(path.join(ROOT, 'web')));
 app.use('/proof', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 app.use('/runs', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
@@ -101,6 +102,39 @@ async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
   const j = await r.json().catch(() => ({}));
   return j.url || null;
 }
+
+// --- free SEO tools: no accounts, light per-IP rate limit
+import { TOOLS } from './tools.mjs';
+const toolHits = new Map();
+setInterval(() => toolHits.clear(), 60000).unref();
+app.post('/api/tools/:name', async (req, res) => {
+  try {
+    const tool = TOOLS[req.params.name];
+    if (!tool) return bad(res, 404, 'unknown tool');
+    const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '?';
+    const key = `${ip}:${tool.ai ? 'ai' : 'util'}`;
+    const n = (toolHits.get(key) || 0) + 1;
+    toolHits.set(key, n);
+    if (n > (tool.ai ? 8 : 40)) return bad(res, 429, 'rate limit — try again in a minute');
+    const out = await tool.fn(req.body || {});
+    res.json(out);
+  } catch (e) {
+    bad(res, 400, e.message);
+  }
+});
+app.get('/api/tools', (_req, res) => res.json(Object.fromEntries(Object.entries(TOOLS).map(([k, t]) => [k, { label: t.label, desc: t.desc, cat: t.cat, ai: !!t.ai }]))));
+
+// --- AI Visibility Score: the flagship free checker
+import { visibilityScore } from './visibility.mjs';
+app.post('/api/visibility', async (req, res) => {
+  try {
+    const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '?';
+    const n = (toolHits.get(`${ip}:vis`) || 0) + 1;
+    toolHits.set(`${ip}:vis`, n);
+    if (n > 5) return bad(res, 429, 'rate limit — try again in a minute');
+    res.json(await visibilityScore(req.body || {}));
+  } catch (e) { bad(res, 400, e.message); }
+});
 
 // --- free preview: paste URL → generated kit summary + matched directory counts
 app.post('/api/preview', async (req, res) => {

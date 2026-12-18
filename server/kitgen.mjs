@@ -82,6 +82,8 @@ export function buildKit(info, { country = 'us', segments = [] } = {}) {
     tagline: (info.h1 || short).slice(0, 80),
     descriptions: { short, medium, long },
     categories: segments.length ? segments : ['business'],
+    founded: info.founded || '2020',
+    employees: info.employees || '1-10',
     keywords: [n, info.domain.split('.')[0], ...segments],
     contact: {
       email: info.email || `contact@${info.domain}`,

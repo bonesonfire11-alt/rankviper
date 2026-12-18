@@ -197,6 +197,8 @@ function kitContext(kit, creds) {
     `short description: ${decode(d.short || kit.descriptionShort).slice(0, 200)}`,
     `full description: ${decode(d.long || d.medium || kit.descriptionLong).slice(0, 600)}`,
     `categories: ${cats.join(', ')}`,
+    `founding year: ${kit.founded || ''}`,
+    `team size: ${kit.employees || ''}`,
     `keywords/tags: ${kws.slice(0, 10).join(', ')}`,
     `logo image url: ${kit.assets?.logo || ''}`,
     `social profiles: ${(kit.socials || []).join(', ')}`,
@@ -356,7 +358,31 @@ async function runActions(page, actions, st, c, state) {
           n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true }));
           return true;
         }, want).catch(() => false);
-        if (!ok) { await el.click({ timeout: 3000 }).catch(() => {}); log.push(`select [${idx}] "${a.value}" — not a native dropdown / no such option; clicked it open instead`); break; }
+        if (!ok) {
+          // typeahead/combobox (country pickers, category search): type the value,
+          // wait for the suggestion list, click the matching option
+          const isInput = await el.evaluate(n => /^(input|textarea)$/.test(n.tagName)).catch(() => false);
+          if (isInput) {
+            await el.click({ timeout: 2000 }).catch(() => {});
+            await el.fill(String(a.value), { timeout: 3000 }).catch(async () => { await page.keyboard.type(String(a.value), { delay: 18 }); });
+            await page.waitForTimeout(1300);
+            const picked = await page.evaluate(w => {
+              const t = s => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+              const items = [...document.querySelectorAll('[role=option],[role=listbox] li,[class*=suggestion],[class*=autocomplete] li,.select2-results__option,[class*=dropdown-menu] li,[class*=option]')]
+                .filter(n => n.offsetParent && t(n.innerText).length > 0 && t(n.innerText).length < 80);
+              const it = items.find(n => t(n.innerText) === w)
+                || items.find(n => t(n.innerText).startsWith(w))
+                || items.find(n => t(n.innerText).includes(w));
+              if (it) { it.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); it.click(); return (it.innerText || '').trim().slice(0, 60); }
+              return null;
+            }, want).catch(() => null);
+            if (picked) { lastExecuted.push({ op: 'select', txt: label, value: a.value, url: st.url }); log.push(`typeahead picked "${picked}" for [${idx}]`); }
+            else log.push(`typeahead [${idx}]: typed "${a.value}" — no suggestion matched yet`);
+            break;
+          }
+          await el.click({ timeout: 3000 }).catch(() => {});
+          log.push(`select [${idx}] "${a.value}" — not a native dropdown / no such option; clicked it open instead`); break;
+        }
         lastExecuted.push({ op: 'select', txt: label, value: a.value, url: st.url });
         log.push(`selected "${a.value}" in [${idx}]`);
       } else if (a.op === 'click') {
@@ -400,7 +426,9 @@ export async function agentJourney(page, ctx) {
     await p.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
     const u = p.url();
     await p.close().catch(() => {});
-    if (/^https?:/.test(u)) state.popupUrl = u;
+    // legal/docs popups (terms, privacy, help) are dead ends, not flow pages —
+    // following them hijacks the main tab mid-registration
+    if (/^https?:/.test(u) && !/terms|privacy|policy|legal|imprint|impressum|faq|help|docs|support|guidelines|conditions/i.test(u)) state.popupUrl = u;
   };
   page.context().on('page', onPopup);
   const finish = (outcome, note, evidence) => ({ outcome, note, evidence, trace, steps: trace.length, emailVerified: state.emailVerified });
