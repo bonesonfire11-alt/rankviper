@@ -89,7 +89,16 @@ async function processOrder(job) {
 
 // periodic maintenance: re-verify live links, monitoring subscriptions,
 // day-30 AI-citation reports — runs when no order is waiting
-let lastMaintenance = 0;
+let lastMaintenance = 0, lastConfirm = 0;
+// confirm pass runs on its own faster clock — verification emails land
+// within minutes and shouldn't wait for the slow maintenance loop. It fires
+// between order claims AND while idle.
+async function confirmTick() {
+  if (Date.now() - lastConfirm < 2 * 60_000) return;
+  lastConfirm = Date.now();
+  const conf = await confirmPass().catch(e => (console.error('[maint] confirm:', e.message), 0));
+  if (conf) console.log(`[maint] confirmed ${conf}`);
+}
 async function maintenance() {
   if (Date.now() - lastMaintenance < 10 * 60_000) return;
   lastMaintenance = Date.now();
@@ -101,8 +110,7 @@ async function maintenance() {
   const { closeBrowser } = await import('./recheck.mjs');
   await closeBrowser().catch(() => {});
   const jour = await journoPass().catch(e => (console.error('[maint] journo:', e.message), 0));
-  const conf = await confirmPass().catch(e => (console.error('[maint] confirm:', e.message), 0));
-  if (rec || fresh || mon || geo || reaud || jour || conf) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}, confirmed ${conf}`);
+  if (rec || fresh || mon || geo || reaud || jour) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}`);
 }
 
 export async function workerLoop() {
@@ -110,6 +118,7 @@ export async function workerLoop() {
   await ensureCustomerIndex();
   console.log('[worker] polling for queued orders…');
   for (;;) {
+    await confirmTick();
     const job = await claimOrder().catch(e => { console.error('[worker] claim error:', e.message); return null; });
     if (!job) { await maintenance(); await new Promise(r => setTimeout(r, POLL_MS)); continue; }
     await processOrder(job).catch(async e => {

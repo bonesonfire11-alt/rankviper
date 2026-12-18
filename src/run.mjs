@@ -10,7 +10,7 @@ import { fillForm, submitForm, detectCaptcha, detectBotWall, dismissOverlays, de
 import { solveCaptcha, solverConfigured } from './captcha.mjs';
 import { agentRepair, lastExecuted } from './agent.mjs';
 import { playbookFor, savePlaybook, replayPlaybook } from './memory.mjs';
-import { findOtpCode, inboxConfigured } from './inbox.mjs';
+import { findOtpCode, inboxConfigured, findConfirmationLinks, linksForDomain } from './inbox.mjs';
 
 const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under review|check your (e-?mail|inbox)|approval|has been (added|submitted|received)|complete/i;
 const REVIEW_RE = /under review|pending (review|approval|moderation)|awaiting (approval|moderation|review)|in (the )?queue|moderation|will be (reviewed|published|approved)/i;
@@ -368,9 +368,33 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
         }
       }
     }
+    // Verification emails usually land within seconds — poll the inbox in
+    // this live session and click the confirm link the moment it arrives,
+    // instead of leaving it all to the background confirm pass.
+    if (entry.status === 'awaiting-email' && inboxConfigured()) {
+      for (let a = 0; a < 3; a++) {
+        await page.waitForTimeout(25_000);
+        const mails = await findConfirmationLinks(creds.signupEmail, { days: 1 }).catch(() => []);
+        const link = linksForDomain(mails, dir.domain)[0];
+        if (!link) continue;
+        await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => null);
+        await page.waitForTimeout(2000);
+        const t = await pageText(page);
+        entry.finalUrl = page.url();
+        if (/verified|confirmed|activated|success|welcome/i.test(t) || newMatches(originalText, t, SUCCESS_RE)) {
+          entry.status = 'email-confirmed';
+          entry.note = 'verification email clicked in-session — address confirmed';
+        } else {
+          entry.status = 'email-confirmed';
+          entry.note = 'verification link opened in-session';
+        }
+        break;
+      }
+    }
+
     // Learn: a submission that reached a real outcome becomes a playbook —
     // the next customer replays the winning path deterministically.
-    if (['submitted', 'awaiting-email', 'pending_review', 'link_posted', 'live', 'already-listed'].includes(entry.status) && lastExecuted.length >= 2) {
+    if (['submitted', 'awaiting-email', 'email-confirmed', 'pending_review', 'link_posted', 'live', 'already-listed'].includes(entry.status) && lastExecuted.length >= 2) {
       savePlaybook(dir.domain, lastExecuted);
     }
     entry.shot = await shot(page, runDir, 'after-submit', dir.name);

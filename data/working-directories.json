@@ -1,0 +1,125 @@
+[
+  {
+    "dir_name": "Active Search Results",
+    "domain": "activesearchresults.com",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "Agency Spotter",
+    "domain": "agencyspotter.com",
+    "statuses": [
+      "awaiting-email"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "AgentLaunch",
+    "domain": "agentlaunch.co",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "Brownbook",
+    "domain": "brownbook.net",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "Clutch",
+    "domain": "clutch.co",
+    "statuses": [
+      "awaiting-email",
+      "queued"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "Fyple",
+    "domain": "fyple.com",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "GoodFirms",
+    "domain": "goodfirms.co",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "Insidr.ai",
+    "domain": "insidr.ai",
+    "statuses": [
+      "awaiting-email"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "Marketing Internet Directory",
+    "domain": "marketinginternetdirectory.com",
+    "statuses": [
+      "pending_review"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "ProvenExpert",
+    "domain": "provenexpert.com",
+    "statuses": [
+      "awaiting-email"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "SaaSHub",
+    "domain": "saashub.com",
+    "statuses": [
+      "link_posted"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "SelectedFirms",
+    "domain": "selectedfirms.co",
+    "statuses": [
+      "queued",
+      "submitted"
+    ],
+    "runs": "2"
+  },
+  {
+    "dir_name": "The Manifest",
+    "domain": "themanifest.com",
+    "statuses": [
+      "submitted"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "Viesearch",
+    "domain": "viesearch.com",
+    "statuses": [
+      "live"
+    ],
+    "runs": "1"
+  },
+  {
+    "dir_name": "Wikidata",
+    "domain": "wikidata.org",
+    "statuses": [
+      "queued",
+      "submitted"
+    ],
+    "runs": "2"
+  }
+]

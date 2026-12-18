@@ -37,7 +37,10 @@ export async function findConfirmationLinks(toAddr, { days = 2, mailbox = 'INBOX
     const lock = await client.getMailboxLock(mailbox);
     try {
       const since = new Date(Date.now() - days * 864e5);
-      for await (const msg of client.fetch({ seen: false, since }, { envelope: true, source: true })) {
+      // NB: no seen-filter — IMAP fetches and the user reading mail in Zoho
+      // both mark messages \Seen, which would make links invisible. markSeen
+      // keeps our own scans from consuming unread state.
+      for await (const msg of client.fetch({ since }, { envelope: true, source: true }, { markSeen: false })) {
         const to = (msg.envelope.to || []).map(a => a.address?.toLowerCase());
         const toList = to.join(',');
         const target = toAddr.toLowerCase();
@@ -61,6 +64,29 @@ export async function findConfirmationLinks(toAddr, { days = 2, mailbox = 'INBOX
   return found;
 }
 
+// Filter confirmation links to the directory that owns them. The sender
+// domain proves ownership — the link itself may route through an ESP
+// redirect domain (sendgrid, mailgun, ...), so link-host matching alone
+// misses real confirmations.
+export function linksForDomain(mails, domain) {
+  const dom = (domain || '').toLowerCase().replace(/^www\./, '');
+  const out = [];
+  for (const m of mails || []) {
+    let senderOk = false;
+    try {
+      const fromHost = (m.from || '').split('@')[1]?.toLowerCase().replace(/^www\./, '');
+      senderOk = fromHost === dom || !!fromHost?.endsWith('.' + dom);
+    } catch { /* skip */ }
+    for (const l of m.links || []) {
+      try {
+        const host = new URL(l).hostname.toLowerCase().replace(/^www\./, '');
+        if (host === dom || host.endsWith('.' + dom) || senderOk) out.push(l);
+      } catch { /* unparseable link — skip */ }
+    }
+  }
+  return out;
+}
+
 // Some directories email a numeric OTP/verification code instead of a link.
 // Scan recent mail TO `toAddr`, return the newest plausible code.
 const OTP_CTX_RE = /(code|verification|verify|otp|pin|confirm|activation)/i;
@@ -72,7 +98,7 @@ export async function findOtpCode(toAddr, { minutes = 15, mailbox = 'INBOX' } = 
     const lock = await client.getMailboxLock(mailbox);
     try {
       const since = new Date(Date.now() - minutes * 60e3);
-      for await (const msg of client.fetch({ seen: false, since }, { envelope: true, source: true })) {
+      for await (const msg of client.fetch({ since }, { envelope: true, source: true }, { markSeen: false })) {
         const to = (msg.envelope.to || []).map(a => a.address?.toLowerCase());
         const target = toAddr.toLowerCase();
         const [local, domain] = target.split('@');

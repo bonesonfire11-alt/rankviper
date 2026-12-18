@@ -93,12 +93,20 @@ async function tick() {
 
   const live = submissions.filter(s=>s.status==='live').length;
   const df = submissions.filter(s=>s.dofollow).length;
+  const liveLinks = submissions.filter(s=>['live','link_posted'].includes(s.status) && (s.check_url || s.final_url));
   const geoLine = geo.length ? geo.map(g=>`day ${g.day}: <b class="text-brand-600">${g.named}/${g.total}</b> AI answers name you`).join(' → ') : 'AI-citation report pending (runs day 0 + day 30)';
   document.getElementById('extra').innerHTML = `
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Verified live links</div>
       <div class="text-3xl font-black mt-1 font-display">${live} <span class="text-sm font-normal text-ink-400">live</span> · ${df} <span class="text-sm font-normal text-ink-400">dofollow</span></div>
-      <div class="text-[11px] text-ink-400 mt-1">Rechecked automatically${order.monitor_until ? ' until ' + new Date(order.monitor_until).toLocaleDateString() : ''}</div>
+      ${liveLinks.length ? `<div class="mt-3 max-h-48 overflow-y-auto space-y-1.5">${liveLinks.map(s => `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-brand-600">✓</span>
+          <span class="font-medium text-ink-700">${s.dir_name}</span>
+          <a href="${s.check_url || s.final_url}" target="_blank" class="text-brand-700 font-semibold hover:underline truncate">view listing →</a>
+          ${s.dofollow ? '<span class="pill bg-teal-100 text-teal-800">dofollow</span>' : ''}
+        </div>`).join('')}</div>` : '<div class="text-[11px] text-ink-400 mt-2">Live listing URLs appear here as directories publish them.</div>'}
+      <div class="text-[11px] text-ink-400 mt-2">Rechecked automatically${order.monitor_until ? ' until ' + new Date(order.monitor_until).toLocaleDateString() : ''}</div>
     </div>
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check</div>

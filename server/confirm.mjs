@@ -6,24 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { q } from './db.mjs';
 import { updateSubmission } from './queue.mjs';
-import { findConfirmationLinks, clickConfirmation, inboxConfigured } from '../src/inbox.mjs';
+import { findConfirmationLinks, clickConfirmation, inboxConfigured, linksForDomain } from '../src/inbox.mjs';
 import { credsFor, ROOT } from '../src/state.mjs';
 import { launchBrowser, newContext, runDirectory } from '../src/run.mjs';
 import { fillForm, submitForm, dismissOverlays } from '../src/fill.mjs';
-
-// Links must belong to the directory that sent them — every dir shares one
-// signup inbox, so domain matching keeps confirmations from crossing.
-function linksForDomain(mails, domain) {
-  const dom = (domain || '').toLowerCase().replace(/^www\./, '');
-  const out = [];
-  for (const m of mails || []) for (const l of m.links || []) {
-    try {
-      const host = new URL(l).hostname.toLowerCase().replace(/^www\./, '');
-      if (host === dom || host.endsWith('.' + dom)) out.push(l);
-    } catch { /* unparseable link — skip */ }
-  }
-  return out;
-}
 
 // Did the confirmation land on (or bounce to) a login form?
 async function needsLogin(url) {
