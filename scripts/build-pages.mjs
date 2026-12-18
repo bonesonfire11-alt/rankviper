@@ -64,7 +64,7 @@ write('on-page-seo', assemble({
   <p>Every finding comes with the exact fix in plain English: what to change, where, and why it matters. Issues are ordered by impact so the first hour of work produces the biggest movement. For WordPress sites, most fixes are copy-paste. For anything else, your developer gets unambiguous instructions.</p>
   <p>After you apply fixes, we re-verify each one on the live page — the dashboard tracks your progress to 100%, so nothing is "fixed" until the crawler agrees.</p>`)
 + section('Pricing', 'Start free, fix when ready', `
-  <p>The scan itself is free — you see the score and the top issues immediately. The full report, prioritized fix plan, and fix-verification tracking are a one-time <b class="text-ink-900">$99.99</b>. If you want the citations layer too, the combined package covers both for <b class="text-ink-900">$199.99</b> — the whole service at one price.</p>`, true)
+  <p>The scan itself is free — you see the score and the top issues immediately. The full report, prioritized fix plan, and fix-verification tracking are a one-time <b class="text-ink-900">$87.99</b>. If you want the citations layer too, Go For Both covers everything for <b class="text-ink-900">$187.99</b>.</p>`, true)
 + cta('Get your free score in 30 seconds', 'Enter your URL on the homepage — the scan runs live, no signup.')));
 
 /* ───────────── OFF-PAGE SEO ───────────── */
@@ -83,7 +83,7 @@ write('off-page-seo', assemble({
   <p><b class="text-ink-900">Unique copy per directory</b> — 150 identical descriptions is how filters catch bulk submitters. Every directory gets its own written title and description, readable on your dashboard.</p>
   <p><b class="text-ink-900">Screenshot proof</b> — every submission is photographed mid-process. You see the filled form, the confirmation, and the live link when it publishes.</p>`, true)
 + section('After the run', 'Listings decay — we watch them', `
-  <p>Directories remove listings, change URLs, or go offline. Your monitoring window (14–90 days by plan) rechecks every listing every 4 hours and flags drops immediately — status only says "live" when the link is actually published right now.</p>
+  <p>Directories remove listings, change URLs, or go offline. Your monitoring window (14 days–12 months by plan) rechecks every listing every 4 hours and flags drops immediately — status only says "live" when the link is actually published right now.</p>
   <p>On day 30 we re-probe what AI assistants answer about you and compare against the day-0 baseline: named or not named, before versus after. That's the measurable outcome of citation work — not a vanity metric.</p>`)
 + section('What we never do', 'The lines we do not cross', `
   <p>No paid placements disguised as organic listings. No link exchanges or reciprocal schemes — Google's spam policy explicitly names them, and competitors who run them put your domain at risk. No invented reviews. No inflated counts padded with dead directories.</p>`, true)
@@ -92,7 +92,7 @@ write('off-page-seo', assemble({
 /* ───────────── CONTENT AUTOPILOT ───────────── */
 write('content-autopilot', assemble({
   title: 'Content Autopilot — Answer-First Articles That Rank and Get Cited | RankViper',
-  desc: 'Researched, answer-first articles published to your site on autopilot — built to rank in Google and be cited by ChatGPT, Perplexity and Gemini. $69/mo, cancel anytime.',
+  desc: 'Researched, answer-first articles published to your site on autopilot — built to rank in Google and be cited by ChatGPT, Perplexity and Gemini. $77.99/mo, cancel anytime.',
   canonical: 'https://rankviper.com/content-autopilot/',
 }, hero('Content autopilot', 'Articles that rank in Google<br><em class="text-pine-600">and get quoted by AI.</em>',
   'The format AI engines cite is specific: direct answer first, depth after, real citations, FAQ with schema. Every article we publish to your site is built in exactly that format — researched against live top-ranking pages, not invented.')
@@ -107,9 +107,8 @@ write('content-autopilot', assemble({
 + section('What happens over time', 'Content compounds — we maintain it', `
   <p>Articles aging past 90 days get rewritten in place with fresh research — same URL, keeping whatever rankings they earned. Weekly, we probe what ChatGPT, Perplexity and Gemini actually answer about your brand and graph the trend, so you watch citations grow instead of hoping.</p>
   <p>Site Guard watches your pages continuously: titles that decay, schema that breaks, links that die — scored weekly with plain-English fixes.</p>`, true)
-+ section('Pricing', '$69/mo — cancel anytime', `
-  <p>20-30 articles per month, the monitoring, the refresh engine, and the AI visibility tracking — all included. Compare: RankYak charges $99/mo for content alone, and their site-health monitoring is another $99 on top. Citations aren't part of their product at all.</p>
-  <p>Need the big platforms maintained by hand too? Autopilot + Concierge at $149/mo adds humans keeping your Google Business Profile, Yelp and Bing Places optimized.</p>`)
++ section('Pricing', '$77.99/mo — cancel anytime', `
+  <p>20-30 articles per month, the monitoring, the refresh engine, and the AI visibility tracking — all included. Compare: RankYak charges $99/mo for content alone, and their site-health monitoring is another $99 on top. Citations aren't part of their product at all.</p>`)
 + cta('Connect your site, articles start this week', 'WordPress connects in two minutes — or use webhooks for anything else.', 'Start autopilot', '/pricing/')));
 
 /* ───────────── PROCESS ───────────── */
@@ -136,33 +135,30 @@ write('process', assemble({
 
 /* ───────────── PRICING ───────────── */
 write('pricing', assemble({
-  title: 'Pricing — Directory Citations from $39, Content Autopilot $69/mo | RankViper',
-  desc: 'One-time citation packages from $39, content autopilot at $69/mo, or everything in one $799/year payment. Every plan includes screenshot proof and the live dashboard.',
+  title: 'Pricing — Citations from $47.99, Autopilot $77.99/mo | RankViper',
+  desc: 'On-page fix kit $87.99, verified directory citations from $47.99, Go For Both $187.99, or the complete All-in-One package at $397. Monthly: Content Autopilot $77.99 and the Monitor add-on $17.99. Screenshot proof on everything.',
   canonical: 'https://rankviper.com/pricing/',
 }, hero('Pricing', 'Simple prices.<br><em class="text-pine-600">Proof included in all of them.</em>',
-  'One-time citation packages, monthly content autopilot, or the whole stack in one payment. Every tier includes the live dashboard and screenshot proof — those are not add-ons.')
+  'Directory submissions build your citation footprint — the work. The AI citation report measures whether ChatGPT, Perplexity and Gemini actually name you — the proof. Pick the layer you need; every paid plan includes the live dashboard and screenshot proof.')
 + `<section class="pb-6"><div class="max-w-6xl mx-auto px-5">
     <div class="card p-6 text-center max-w-3xl mx-auto">
       <p class="text-ink-500 text-[15px] leading-relaxed">The interactive pricing table with live checkout is on the homepage — scan your site free first, then pick the plan that fits.</p>
       <a class="btn px-7 py-3 text-sm mt-4" href="/#pricing">See plans &amp; start</a>
     </div>
   </div></section>`
-+ section('One-time citation packages', 'Pay once, listings forever', `
++ section('Step 1 — on-page', 'Fix the foundation first', `
+  <p><b class="text-ink-900">On-page Fix Kit — $87.99 once:</b> the full 47-check audit report, prioritized fix plan, step-by-step instructions, and verification after you apply each fix — tracked to 100% on your dashboard.</p>`)
++ section('Step 2 — off-page', 'Citation packages, pay once', `
   <p><b class="text-ink-900">Free taste — $0:</b> 5 real verified submissions with real proof. See the product before paying.</p>
-  <p><b class="text-ink-900">Starter — $39:</b> 50 verified directories, highest-value first, 14-day live-link rechecks.</p>
-  <p><b class="text-ink-900">Growth — $79:</b> every verified directory that fits (~150), country pack included, 30-day monitoring, day-0 vs day-30 AI citation report, review-link pack.</p>
-  <p><b class="text-ink-900">Pro — $129:</b> Growth plus humans claiming the tier-1 platforms by hand — Google Business, Yelp, Bing Places, Wikidata — and 90-day monitoring.</p>
-  <p><b class="text-ink-900">Volume — $149:</b> everything in Growth plus the honestly-labeled bonus pool beyond the verified list — agency and reseller friendly.</p>`, true)
-+ section('The fix packages', 'On-page, off-page, or both', `
-  <p><b class="text-ink-900">On-page Fix Kit — $99.99:</b> the full 47-check audit report, prioritized fix plan, step-by-step instructions, verification after you apply fixes.</p>
-  <p><b class="text-ink-900">Off-page High-Authority — $149.99:</b> only the highest-authority verified directories, unique copy per listing, 45-day monitoring.</p>
-  <p><b class="text-ink-900">Go For Both — $199.99:</b> the entire service — full audit fixes plus the citation run — at one combined price.</p>`)
-+ section('Monthly — the compounding layer', 'Content autopilot', `
-  <p><b class="text-ink-900">Content Autopilot — $69/mo:</b> 20-30 researched answer-first articles published to your site, weekly AI visibility tracking, content refresh, Site Guard. Cancel anytime.</p>
-  <p><b class="text-ink-900">Autopilot + Concierge — $149/mo:</b> adds humans maintaining your Google Business, Yelp and Bing Places plus monthly optimization of your top pages.</p>
-  <p><b class="text-ink-900">Monitor — $14.99/mo:</b> keep what you earned — monthly re-audit, dropped-listing alerts, monthly AI citation check.</p>`, true)
-+ section('One payment for everything', 'The yearly bundle — $799', `
-  <p>Growth citations with tier-1 concierge claiming, plus 12 months of Content Autopilot: a $957 combined value for $799. The complete 2026 visibility stack on one invoice — listings once, content compounding all year.</p>`)
+  <p><b class="text-ink-900">Starter — $47.99 once:</b> up to 50 verified directories, highest-value first, unique copy per listing, 14-day live-link rechecks.</p>
+  <p><b class="text-ink-900">Growth — $97.99 once:</b> every verified directory that fits your site and market (typically 80–130), all country packs, 30-day monitoring with drop alerts, the day-0 vs day-30 AI citation report, and the review-link pack.</p>
+  <p><b class="text-ink-900">Off-page — High DA/PA — $137.99 once:</b> the premium tier — humans claim the big platforms by hand (Google Business, Yelp, Bing Places, Apple, Wikidata and more) plus the ~10–15 highest-authority directories, with 45-day monitoring.</p>`, true)
++ section('Step 3 — complete packages', 'Both layers, or literally everything', `
+  <p><b class="text-ink-900">Go For Both — $187.99 once:</b> the full on-page fix kit plus the complete citation run — both layers of the job in one order, with 60-day monitoring and the AI citation report.</p>
+  <p><b class="text-ink-900">All-in-One — $397 once:</b> everything in Go For Both, plus humans claiming the ten big platforms by hand (Google Business, Yelp, Bing Places, Apple Business, Facebook, LinkedIn, Wikidata, Crunchbase, Trustpilot, Instagram), a full year of monitoring, monthly re-audits, monthly AI citation checks, and priority queue.</p>`)
++ section('Step 4 — monthly', 'The compounding layer', `
+  <p><b class="text-ink-900">Content Autopilot — $77.99/mo:</b> 20-30 researched answer-first articles published to your site, weekly AI visibility tracking, content refresh, Site Guard. Cancel anytime.</p>
+  <p><b class="text-ink-900">Monitor — $17.99/mo (add-on):</b> keeps what a paid plan earns — monthly re-audit, weekly dropped-listing alerts, monthly AI citation check. It is offered as an optional add-on when you check out any paid plan — one combined payment, only the Monitor part renews monthly.</p>`, true)
 + cta('Scan first, decide after', 'The free scan shows your audit score and matched directories before any payment.')));
 
 console.log('service pages done');

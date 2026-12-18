@@ -13,7 +13,7 @@ const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 // the run spread over a week etc.). days = 0 → all runnable immediately.
 export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
                                     days = 0, source = 'web', autoQueue = false, info: buyerInfo = null,
-                                    prefetched = null }) {
+                                    prefetched = null, monitorAddon = false }) {
   const plan = SKUS[sku];
   if (!plan) throw new Error(`unknown sku ${sku}`);
   const { info, kit: rawKit } = prefetched || await kitFromUrl(url, { country, segments });
@@ -50,14 +50,16 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
     // hard kit gaps → order parks in needs_info until the buyer answers
     const startStatus = gaps.hard.length ? 'needs_info' : (autoQueue ? 'queued' : 'pending_payment');
     const order = (await client.query(
-      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, public_id`,
+      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id, public_id`,
       [pid(), cust.id, site.id, sku, plan.priceCents, checkoutUrlFor(sku), dirs.length,
-       days, source, startStatus, JSON.stringify(gaps)])).rows[0];
-    // monitoring window per plan (live-link rechecks + drop alerts)
-    if (plan.monitorDays) {
+       days, source, startStatus, JSON.stringify(gaps), monitorAddon])).rows[0];
+    // monitoring window per plan (live-link rechecks + drop alerts);
+    // the Monitor add-on extends coverage to a year on the same site
+    const monitorDays = Math.max(plan.monitorDays || 0, monitorAddon ? 365 : 0);
+    if (monitorDays) {
       await client.query(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now() + make_interval(days => $2)) WHERE id=$1`,
-        [site.id, plan.monitorDays]);
+        [site.id, monitorDays]);
     }
     for (const [i, d] of dirs.entries()) {
       // even spread across `days` + up to 30min jitter so dirs don't fire in bursts
@@ -232,13 +234,14 @@ export async function finishOrder(orderId) {
   }
 }
 
-// Monthly re-audit for Monitor-plan sites: re-run the audit when the stored
-// one is 30+ days old, update it, and alert if the score moved.
+// Monthly re-audit for Monitor-covered sites (standalone monitor orders,
+// the Monitor checkout add-on, and the All-in-One bundle): re-run the audit
+// when the stored one is 30+ days old, update it, alert if the score moved.
 export async function reauditDue() {
   const sites = await q(
     `SELECT DISTINCT s.id, s.url, s.audit, o.public_id, o.id AS order_id
      FROM sites s JOIN orders o ON o.site_id=s.id
-     WHERE o.sku='monitor' AND o.paid AND s.monitor_until > now()
+     WHERE (o.sku='monitor' OR o.monitor_addon OR o.sku='bundle') AND o.paid AND s.monitor_until > now()
        AND (s.audit IS NULL OR (s.audit->>'auditedAt')::timestamptz < now() - interval '30 days')
      LIMIT 3`);
   let done = 0;

@@ -127,7 +127,7 @@ export async function monitorPass() {
   const sites = await q(
     `SELECT s.id, s.url, o.id AS order_id, o.public_id FROM sites s
      JOIN orders o ON o.site_id=s.id
-     WHERE s.monitor_until > now() ORDER BY o.created_at DESC`);
+     WHERE s.monitor_until > now() AND o.paid IS TRUE ORDER BY o.created_at DESC`);
   const seen = new Set();
   let checked = 0;
   for (const s of sites) {

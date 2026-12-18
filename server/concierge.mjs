@@ -4,6 +4,7 @@
 // the per-order checklist, pre-compiles every fact the operator needs, and
 // exposes progress on the customer dashboard.
 import { q, one } from './db.mjs';
+import { SKUS } from './plans.mjs';
 
 export async function ensureConciergeSchema() {
   await q(`CREATE TABLE IF NOT EXISTS concierge_tasks (
@@ -46,10 +47,12 @@ export async function createConciergeChecklist(orderId) {
 // fire checklists for paid concierge orders that lack one — called from maintenance
 export async function conciergeSweep() {
   await ensureConciergeSchema();
+  const conciergeSkus = Object.keys(SKUS).filter(k => SKUS[k].concierge);
   const rows = await q(
     `SELECT o.id FROM orders o
-      WHERE o.paid IS TRUE AND o.sku IN ('pro','full','offpage','bundle','autopilotpro')
-        AND NOT EXISTS (SELECT 1 FROM concierge_tasks t WHERE t.order_id=o.id)`);
+      WHERE o.paid IS TRUE AND o.sku = ANY($1)
+        AND NOT EXISTS (SELECT 1 FROM concierge_tasks t WHERE t.order_id=o.id)`,
+    [conciergeSkus]);
   for (const r of rows) await createConciergeChecklist(r.id);
   return rows.length;
 }

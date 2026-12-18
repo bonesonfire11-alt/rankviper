@@ -79,12 +79,20 @@ export async function geoHistory(publicId) {
 }
 
 // day-30 checks due: orders finished >30 days ago without a day-30 check.
+// Monitor-covered orders (standalone monitor, checkout add-on, All-in-One)
+// additionally get a fresh citation check every 30 days while monitoring
+// is active — that's the "monthly AI citation check" they paid for.
 export async function geoDue() {
   const rows = await q(
-    `SELECT o.public_id FROM orders o
+    `SELECT o.public_id, 30 AS day FROM orders o
      WHERE o.status='done' AND o.sku != 'free' AND o.finished_at < now() - interval '30 days'
-       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.day=30)`);
+       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.day=30)
+     UNION
+     SELECT o.public_id, EXTRACT(day FROM now() - o.finished_at)::int AS day FROM orders o
+     WHERE o.status='done' AND o.paid AND (o.sku='monitor' OR o.monitor_addon OR o.sku='bundle')
+       AND o.finished_at < now() - interval '30 days'
+       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.created_at > now() - interval '30 days')`);
   let n = 0;
-  for (const o of rows.slice(0, 2)) { await runGeoCheck(o.public_id, 30).catch(() => {}); n++; }
+  for (const o of rows.slice(0, 2)) { await runGeoCheck(o.publicId ?? o.public_id, o.day).catch(() => {}); n++; }
   return n;
 }

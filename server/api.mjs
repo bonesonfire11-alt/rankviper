@@ -78,21 +78,26 @@ const OK_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,200}\.[^\s@.]{2,}$/;
 const OK_URL = u => { try { const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`); return /\./.test(x.hostname) && x.hostname.length > 3; } catch { return false; } };
 
 // Stripe Checkout Session via REST (no sdk). Returns session.url or null.
-async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
+// items: [{ amountCents, name, recurring }] — a subscription-mode session can
+// carry one-time + recurring line items in a single combined payment (that is
+// how the Monitor add-on is billed: plan once, Monitor monthly).
+async function stripeCheckout({ publicId, email, items }) {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key || !amountCents) return null;
-  const recurring = ['monitor', 'autopilot', 'autopilotpro'].includes(sku);
+  if (!key || !items?.length) return null;
+  const hasSub = items.some(i => i.recurring);
   const body = new URLSearchParams({
-    mode: recurring ? 'subscription' : 'payment',
+    mode: hasSub ? 'subscription' : 'payment',
     success_url: `${BASE()}/o/${publicId}?paid=1`,
     cancel_url: `${BASE()}/#pricing`,
     customer_email: email,
     'metadata[publicId]': publicId,
-    'line_items[0][quantity]': '1',
-    'line_items[0][price_data][currency]': 'usd',
-    'line_items[0][price_data][unit_amount]': String(amountCents),
-    'line_items[0][price_data][product_data][name]': `RankViper — ${name}`,
-    ...(recurring ? { 'line_items[0][price_data][recurring][interval]': 'month' } : {}),
+  });
+  items.forEach((it, i) => {
+    body.set(`line_items[${i}][quantity]`, '1');
+    body.set(`line_items[${i}][price_data][currency]`, 'usd');
+    body.set(`line_items[${i}][price_data][unit_amount]`, String(it.amountCents));
+    body.set(`line_items[${i}][price_data][product_data][name]`, `RankViper — ${it.name}`);
+    if (it.recurring) body.set(`line_items[${i}][price_data][recurring][interval]`, 'month');
   });
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -245,11 +250,15 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null } = req.body || {};
+    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
     if (!SKUS[sku]) return bad(res, 400, `sku must be one of ${Object.keys(SKUS).join(', ')}`);
+    if (SKUS[sku].legacy) return bad(res, 400, 'that plan is no longer sold — pick a current plan');
+    // Monitor is a checkout add-on to a paid plan — never a standalone purchase
+    if (sku === 'monitor') return bad(res, 400, 'Monitor is a monthly add-on — choose a plan first, then add Monitor during checkout');
+    if (addMonitor && (sku === 'free' || sku === 'audit' || SKUS[sku].priceCents === 0)) return bad(res, 400, 'Monitor can only be added to a paid plan');
     if (freeLimited(req.ip, 20)) return bad(res, 429, 'daily order limit reached — contact us for bulk');
     // free lead-magnet: one per customer, capped per IP, auto-queued
     if (sku === 'free') {
@@ -264,11 +273,15 @@ app.post('/api/orders', async (req, res) => {
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments,
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
-      info: buyerInfo, prefetched });
+      info: buyerInfo, prefetched, monitorAddon: !!addMonitor });
     if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && SKUS[sku].priceCents > 0) {
-      checkoutUrl = await stripeCheckout({ publicId: order.public_id, sku, email, amountCents: SKUS[sku].priceCents, name: SKUS[sku].name }).catch(() => null);
+      const items = [{ amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
+      // env-provided checkout URLs can't combine line items — when one is set,
+      // the add-on is skipped rather than silently unbilled
+      if (addMonitor && !order.checkout_url) items.push({ amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+      checkoutUrl = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
       if (checkoutUrl) await q(`UPDATE orders SET checkout_url=$2 WHERE public_id=$1`, [order.public_id, checkoutUrl]).catch(() => {});
     }
     sendOrderEmail({ email, publicId: order.public_id, sku }).catch(() => {});
@@ -499,7 +512,7 @@ app.post('/api/content/sites', async (req, res) => {
     // content SKU (or an admin override) before connecting sites
     const entitled = await one(
       `SELECT 1 FROM orders WHERE customer_id=$1 AND paid IS TRUE
-         AND sku IN ('autopilot','autopilotpro','bundle','full') LIMIT 1`, [c.id]);
+         AND sku IN ('autopilot','autopilotpro') LIMIT 1`, [c.id]);
     const isAdmin = process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY;
     if (!entitled && !isAdmin) {
       return bad(res, 402, 'Content Autopilot is a paid plan — grab it at rankviper.com/#pricing, then connect your site here');

@@ -4,17 +4,19 @@ import { loadJSON } from '../src/state.mjs';
 export const SKUS = {
   free:    { name: 'Free taste', priceCents: 0, cap: 5, tiers: [1, 2], concierge: false, monitorDays: 0 },
   audit:   { name: 'SEO + AI Audit Report', priceCents: 0, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
-  auditfix:{ name: 'Audit + We Fix It', priceCents: 9999, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true },
-  starter: { name: 'Starter', priceCents: 3900, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 14 },
-  growth:  { name: 'Growth',  priceCents: 7900, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30 },
-  pro:     { name: 'Pro',     priceCents: 12900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 90 },
-  volume:  { name: 'Volume',  priceCents: 14900, cap: 300, tiers: [1, 2, 3], concierge: false, includeUnverified: true, monitorDays: 30 },
-  offpage: { name: 'Off-page — High-Authority Listings', priceCents: 14999, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
-  full:    { name: 'Complete SEO Package', priceCents: 19999, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 60, includesAudit: true, fixPlan: true },
-  monitor: { name: 'Monitor — monthly', priceCents: 1499, cap: 0, tiers: [], concierge: false, monitorDays: 365, auditOnly: true, fixPlan: true, recurring: true },
-  autopilot: { name: 'Content Autopilot — monthly', priceCents: 6900, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true },
-  autopilotpro: { name: 'Autopilot + Concierge — monthly', priceCents: 14900, cap: 0, tiers: [], concierge: true, auditOnly: true, recurring: true, content: true },
-  bundle: { name: 'Everything Bundle — yearly', priceCents: 79900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, content: true },
+  auditfix:{ name: 'On-page Fix Kit', priceCents: 8799, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true },
+  starter: { name: 'Starter', priceCents: 4799, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 14 },
+  growth:  { name: 'Growth',  priceCents: 9799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30 },
+  offpage: { name: 'Off-page — High DA/PA', priceCents: 13799, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
+  full:    { name: 'Go For Both', priceCents: 18799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 60, includesAudit: true, fixPlan: true },
+  bundle:  { name: 'All-in-One — Complete', priceCents: 39700, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, includesAudit: true, fixPlan: true },
+  // Monitor is sold ONLY as a checkout add-on to a paid plan — never standalone.
+  monitor: { name: 'Monitor — monthly add-on', priceCents: 1799, cap: 0, tiers: [], concierge: false, monitorDays: 365, auditOnly: true, fixPlan: true, recurring: true },
+  autopilot: { name: 'Content Autopilot — monthly', priceCents: 7799, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true },
+  // ── legacy SKUs: no longer sold, kept so existing orders keep working ──
+  pro:     { name: 'Pro (legacy)',     priceCents: 12900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 90, legacy: true },
+  volume:  { name: 'Volume (legacy)',  priceCents: 14900, cap: 300, tiers: [1, 2, 3], concierge: false, includeUnverified: true, monitorDays: 30, legacy: true },
+  autopilotpro: { name: 'Autopilot + Concierge (legacy)', priceCents: 14900, cap: 0, tiers: [], concierge: true, auditOnly: true, recurring: true, content: true, legacy: true },
 };
 
 export function verifiedDirs() {
