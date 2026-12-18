@@ -15,14 +15,16 @@ const write = (route, html) => {
 const assemble = (opts, body) => head(opts) + '\n' + nav() + '\n' + body + '\n' + footer();
 
 const legalHero = (h1, sub) => `
-  <div class="max-w-3xl mx-auto px-5 pt-16 pb-8">
-    <h1 class="text-3xl md:text-4xl font-medium tracking-tight">${h1}</h1>
-    <p class="mt-3 text-ink-500 text-[15.5px] leading-relaxed">${sub}</p>
+  <div class="max-w-6xl mx-auto px-5 pt-20 pb-10">
+    <div class="max-w-3xl">
+      <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-[1.1]">${h1}</h1>
+      <p class="mt-3 text-ink-500 text-[15.5px] leading-relaxed">${sub}</p>
+    </div>
   </div>`;
 
 const legalBody = inner => `
-  <section class="pb-16"><div class="max-w-3xl mx-auto px-5 text-ink-500 text-[15px] leading-relaxed space-y-5">
-  ${inner}</div></section>`;
+  <section class="pb-20"><div class="max-w-6xl mx-auto px-5"><div class="max-w-3xl text-ink-500 text-[15px] leading-relaxed space-y-5">
+  ${inner}</div></div></section>`;
 
 const h3 = t => `<h3 class="font-display text-lg text-ink-900 pt-2">${t}</h3>`;
 const updated = `<p class="text-xs text-ink-400">Last updated: December 2026</p>`;
@@ -98,11 +100,13 @@ write('contact', assemble({
   desc: 'Reach the RankViper team — order support, questions about plans, or partnership inquiries.',
   canonical: 'https://rankviper.com/contact/',
 }, `
-  <div class="max-w-3xl mx-auto px-5 pt-16 pb-8 text-center">
-    <h1 class="text-3xl md:text-4xl font-medium tracking-tight">Talk to a human.</h1>
-    <p class="mt-3 text-ink-500 text-[15.5px] leading-relaxed">Fastest for order questions: include your dashboard link or order email. We answer within one business day, usually much faster.</p>
+  <div class="max-w-6xl mx-auto px-5 pt-20 pb-10 text-center">
+    <div class="max-w-2xl mx-auto">
+      <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-[1.1]">Talk to a human.</h1>
+      <p class="mt-3 text-ink-500 text-[15.5px] leading-relaxed">Fastest for order questions: include your dashboard link or order email. We answer within one business day, usually much faster.</p>
+    </div>
   </div>
-  <section class="pb-16"><div class="max-w-3xl mx-auto px-5">
+  <section class="pb-20"><div class="max-w-6xl mx-auto px-5"><div class="max-w-4xl mx-auto">
     <div class="grid md:grid-cols-2 gap-5">
       <div class="card lift p-6">
         <h3 class="font-semibold text-lg">Order support</h3>
@@ -125,6 +129,6 @@ write('contact', assemble({
         <a class="btn-ghost px-6 py-2.5 text-sm mt-4" href="mailto:support@rankviper.com?subject=Agency%20inquiry">Ask about volume</a>
       </div>
     </div>
-  </div></section>`));
+  </div></div></section>`));
 
 console.log('legal pages done');

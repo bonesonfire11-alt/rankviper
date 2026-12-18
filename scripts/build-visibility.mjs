@@ -29,10 +29,10 @@ const css = `
 `;
 
 const body = `
-<main class="max-w-3xl mx-auto px-5 py-14">
-  <div class="text-center">
+<main class="max-w-6xl mx-auto px-5 py-20">
+  <div class="text-center max-w-3xl mx-auto">
     <span class="pill bg-pine-100 text-pine-700">FREE — LIVE PROBE</span>
-    <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-tight">Does AI search even know<br><em class="text-pine-600">your business exists?</em></h1>
+    <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-[1.08]">Does AI search even know<br><em class="text-pine-600">your business exists?</em></h1>
     <p class="mt-4 text-ink-500 text-[16px] max-w-xl mx-auto leading-relaxed">ChatGPT, Perplexity and Gemini answer your buyers' questions. This free check probes what each of them actually says about you — live, with real citations.</p>
     <form class="flex gap-2.5 max-w-lg mx-auto mt-8" id="vf">
       <input class="tin flex-1" id="vurl" type="text" placeholder="yourdomain.com" autocomplete="off">
@@ -43,11 +43,13 @@ const body = `
       <span>ChatGPT</span><span>Perplexity</span><span>Gemini</span>
     </div>
   </div>
+  <div class="max-w-3xl mx-auto">
   <div id="out"></div>
   <div class="card mt-12 p-8 text-center !border-pine-200 bg-pine-50">
     <h2 class="text-2xl tracking-tight">Invisible is fixable.</h2>
     <p class="mt-2.5 text-ink-500 text-sm max-w-md mx-auto">RankViper gets your business listed in the directories AI engines trust, publishes answer-first content they can cite, and tracks your AI visibility every week — with proof in your dashboard.</p>
     <a class="btn px-7 py-3 text-sm mt-5" href="/pricing/">See how it works</a>
+  </div>
   </div>
 </main>
 <script>

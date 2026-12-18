@@ -16,27 +16,31 @@ const assemble = (opts, body) =>
   head(opts) + '\n' + nav() + '\n' + body + '\n' + footer();
 
 const hero = (label, h1, sub) => `
-  <div class="max-w-3xl mx-auto px-5 pt-16 pb-10 text-center">
-    <div class="label" style="justify-content:center">${label}</div>
-    <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-tight">${h1}</h1>
-    <p class="mt-4 text-ink-500 text-[16.5px] leading-relaxed max-w-xl mx-auto">${sub}</p>
+  <div class="max-w-6xl mx-auto px-5 pt-20 pb-14 text-center">
+    <div class="max-w-3xl mx-auto">
+      <div class="label" style="justify-content:center">${label}</div>
+      <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-[1.08]">${h1}</h1>
+      <p class="mt-4 text-ink-500 text-[16.5px] leading-relaxed max-w-xl mx-auto">${sub}</p>
+    </div>
   </div>`;
 
 const cta = (h2, p, btn = 'Start free scan', href = '/#pricing') => `
-  <div class="max-w-3xl mx-auto px-5 pb-16">
-    <div class="card p-8 text-center !border-pine-200 bg-pine-50">
-      <h2 class="text-2xl tracking-tight">${h2}</h2>
+  <div class="max-w-6xl mx-auto px-5 pb-20">
+    <div class="card p-8 text-center !border-pine-200 bg-pine-50 max-w-3xl mx-auto">
+      <h2 class="text-2xl tracking-tight leading-[1.15]">${h2}</h2>
       <p class="mt-2.5 text-ink-500 text-sm max-w-md mx-auto">${p}</p>
       <a class="btn px-7 py-3 text-sm mt-5" href="${href}">${btn}</a>
     </div>
   </div>`;
 
 const section = (label, h2, inner, white = false) => `
-  <section class="py-14 ${white ? 'bg-white border-y hairline' : ''}">
-    <div class="max-w-3xl mx-auto px-5">
-      <div class="label">${label}</div>
-      <h2 class="mt-3 text-2xl md:text-3xl font-medium tracking-tight">${h2}</h2>
-      <div class="mt-5 text-ink-500 text-[15px] leading-relaxed space-y-4">${inner}</div>
+  <section class="py-20 ${white ? 'bg-white border-y hairline' : ''}">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="max-w-3xl">
+        <div class="label">${label}</div>
+        <h2 class="mt-3 text-2xl md:text-3xl font-medium tracking-tight leading-[1.15]">${h2}</h2>
+        <div class="mt-5 text-ink-500 text-[15px] leading-relaxed space-y-4">${inner}</div>
+      </div>
     </div>
   </section>`;
 
@@ -137,8 +141,8 @@ write('pricing', assemble({
   canonical: 'https://rankviper.com/pricing/',
 }, hero('Pricing', 'Simple prices.<br><em class="text-pine-600">Proof included in all of them.</em>',
   'One-time citation packages, monthly content autopilot, or the whole stack in one payment. Every tier includes the live dashboard and screenshot proof — those are not add-ons.')
-+ `<section class="pb-6"><div class="max-w-3xl mx-auto px-5">
-    <div class="card p-6 text-center">
++ `<section class="pb-6"><div class="max-w-6xl mx-auto px-5">
+    <div class="card p-6 text-center max-w-3xl mx-auto">
       <p class="text-ink-500 text-[15px] leading-relaxed">The interactive pricing table with live checkout is on the homepage — scan your site free first, then pick the plan that fits.</p>
       <a class="btn px-7 py-3 text-sm mt-4" href="/#pricing">See plans &amp; start</a>
     </div>

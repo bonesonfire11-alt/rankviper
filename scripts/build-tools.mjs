@@ -59,9 +59,10 @@ const toolCss = `
 
 const page = (key, t) => {
   const body = `
-<main class="max-w-3xl mx-auto px-5 py-14">
+<main class="max-w-6xl mx-auto px-5 py-20">
+  <div class="max-w-3xl">
   <span class="pill bg-pine-100 text-pine-700">FREE — NO SIGN-UP</span>
-  <h1 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight">${esc(t.label)}</h1>
+  <h1 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight leading-[1.08]">${esc(t.label)}</h1>
   <p class="mt-3 text-ink-500 text-[16px] leading-relaxed max-w-xl">${esc(t.desc)}</p>
   ${formHtml(key, t)}
   <div id="out"></div>
@@ -83,6 +84,7 @@ const page = (key, t) => {
 
   <h3 class="mt-12 font-display text-lg">More free tools</h3>
   <div class="grid sm:grid-cols-2 gap-3 mt-4 mb-14">${Object.entries(TOOLS).filter(([k]) => k !== key).slice(0, 6).map(([k, x]) => `<a class="card lift p-4 block" href="/tools/${k}/"><b class="text-sm">${esc(x.label)}</b><div class="text-xs text-ink-400 mt-1">${esc(x.desc.slice(0, 70))}…</div></a>`).join('')}</div>
+  </div>
 </main>
 <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebApplication', name: t.label,
@@ -101,9 +103,9 @@ const page = (key, t) => {
 
 // tool index page
 const indexBody = `
-<main class="max-w-6xl mx-auto px-5 py-14">
+<main class="max-w-6xl mx-auto px-5 py-20">
   <div class="label">Free tools</div>
-  <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">${Object.keys(TOOLS).length} free SEO tools.<br><em class="text-pine-600">No sign-up, no limits.</em></h1>
+  <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-[1.08]">${Object.keys(TOOLS).length} free SEO tools.<br><em class="text-pine-600">No sign-up, no limits.</em></h1>
   <p class="mt-4 text-ink-500 max-w-xl text-[16px] leading-relaxed">Enter a URL and get the answer. Every tool works on a live page, most work on a whole list of them, and none of them ask for an account.</p>
   ${Object.entries(CATS).map(([cat, label]) => `
   <div class="mt-12">
