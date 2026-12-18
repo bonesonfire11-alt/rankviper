@@ -89,11 +89,12 @@ ${research ? `RESEARCH BRIEF (use it — match what ranks, cite real sources):\n
 
 STRICT FORMAT — this is for AI answer engines AND Google:
 1. Start with a direct 2-3 sentence answer to the question the keyword implies (this exact passage gets lifted by AI engines — make it self-contained and declarative).
-2. Then an <h2>-structured body, 1400-2200 words total: practical, specific, non-generic. Include real examples, numbers, steps.
+2. Then an <h2>-structured body, 1500-1800 words: practical, specific, non-generic. Real examples, numbers, steps — zero filler.
 3. One section must naturally reference ${biz} where genuinely relevant — no hard selling.
 4. End with an FAQ section: 4-6 questions as <h3>, each answered in 2-4 declarative sentences.
 5. Output HTML body only (no <html>/<head>): <p>, <h2>, <h3>, <ul>/<ol>, <strong>, <a href> for citations.
 6. Also return metadata.
+7. Human voice, plagiarism-free: original phrasing and examples only, varied sentence lengths, contractions where natural, address "you". Banned AI tells: "delve", "furthermore", "it's important to note", "in today's fast-paced world", "navigate the landscape". Current year is ${new Date().getFullYear()}.
 
 Return JSON only:
 {"title":"60-char max title tag","metaDescription":"155-char max","slug":"url-slug","answerFirst":"the exact opening answer text","headings":["h2 list"],"faq":[{"q":"...","a":"..."}],"html":"<p>the full article html…</p>"}`, { maxTokens: 4200, system: 'You are an expert SEO writer producing non-commodity, answer-first content. The current year is ' + new Date().getFullYear() + ' — use current-year references where helpful, never outdated years. Return only valid JSON.' });
@@ -129,22 +130,35 @@ function withSchema(out, biz, domain) {
 // article — uses the operator's Devin subscription instead of per-call LLM
 // credits. Devin saves article.json in its work dir; the runner posts it back.
 function articleJobPrompt(site, article, biz, meta) {
-  return `Write a complete SEO article for the keyword "${article.keyword}" and save it as article.json in this directory.
+  return `You are a professional SEO content writer producing an article indistinguishable from expert human writing.
+
+TASK: Write a complete, publication-ready article for the keyword "${article.keyword}", then quality-check and revise it, then save the FINAL version as article.json in this directory.
 
 BUSINESS: ${biz} (${site.domain}) — ${site.niche || ''}
 INTENT: ${meta.intent || 'informational'}
+YEAR: ${new Date().getFullYear()} — every fact, stat and example must be current. No outdated years.
 
-STRICT FORMAT — for AI answer engines AND Google:
-1. Open with a direct 2-3 sentence answer to the question the keyword implies — self-contained, declarative (AI engines lift this verbatim).
-2. <h2>-structured body, 1400-2200 words: practical, specific, real examples/numbers/steps. Current year is ${new Date().getFullYear()} — no outdated references.
-3. One section references ${biz} naturally where relevant — no hard selling.
-4. End with FAQ: 4-6 questions as <h3>, 2-4 declarative sentences each.
-5. html field = HTML body only (<p>, <h2>, <h3>, <ul>, <strong>, <a href>).
+PROCESS (do all three steps — do not skip):
+1. DRAFT — write the full article to draft.md.
+2. SELF-REVIEW — re-read draft.md against the checklist below and honestly score each item. Note what's weak.
+3. REVISE — fix every weak point, then write the final result to article.json.
+
+QUALITY CHECKLIST (all must pass before saving):
+- 1500–1800 words in the html body (count them — under 1500 is a fail, expand the weakest section)
+- Opens with a direct 2–3 sentence answer to the keyword's question — declarative, self-contained, no "In this article we will"
+- 5–8 <h2> sections with descriptive (not cute) headings; logical flow a reader could skim
+- Every claim is specific: real steps, numbers, comparisons, examples — zero filler like "in today's fast-paced world"
+- Written ENTIRELY by you — plagiarism-free by construction: original phrasing, original structure, original examples. Never copy sentences from sources; synthesize.
+- Human voice: vary sentence length, use contractions where natural, occasional short punchy lines, address "you" — no AI tells ("delve", "furthermore", "it's important to note", "navigate the landscape")
+- One section references ${biz} naturally where genuinely relevant — no hard selling, no superlatives
+- FAQ at the end: 4–6 real questions searchers ask, answered in 2–4 declarative sentences each
+- SEO: keyword (or close variant) in title, opening, one H2, and meta description — naturally, not stuffed
+- html = body only: <p>, <h2>, <h3>, <ul>/<ol>, <strong>, <a href> for real citations. No <html>/<head>/<img>.
 
 article.json must contain exactly:
-{"title":"60-char max","metaDescription":"155-char max","slug":"url-slug","answerFirst":"opening answer text","faq":[{"q":"...","a":"..."}],"html":"<p>full article html…</p>"}
+{"title":"≤60 chars, keyword-forward, click-worthy but honest","metaDescription":"140–155 chars, benefit + soft CTA","slug":"url-slug","answerFirst":"the exact 2–3 sentence opening answer","faq":[{"q":"...","a":"..."}],"html":"<p>…</p>"}
 
-Reply with just a one-line confirmation when the file is written.`;
+Reply with one line only: final word count + what you fixed in revision.`;
 }
 
 export async function queueAgentArticle(site, article) {
@@ -169,6 +183,10 @@ export async function applyAgentArticle(articleId, payloadText) {
   try { out = JSON.parse(payloadText.slice(payloadText.indexOf('{'), payloadText.lastIndexOf('}') + 1)); }
   catch { throw new Error('agent article JSON parse failed'); }
   if (!out.title || !out.html) throw new Error('agent article missing title/html');
+  // quality gate: thin content gets rejected back to the queue instead of
+  // publishing something that can't rank — count real words in the body
+  const words = out.html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  if (words < 1100) throw new Error(`quality gate: only ${words} words — below the 1500-word target`);
   out.slug = out.slug || out.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
   out = withSchema(out, kit.name || site.domain, site.domain);
   const pub = await publishTo(site, article, out);
