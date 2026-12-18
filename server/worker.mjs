@@ -48,9 +48,11 @@ async function processOrder(job) {
   const list = MAX_DIRS ? subs.slice(0, MAX_DIRS) : subs;
   console.log(`[worker] order ${order.public_id} (${order.sku}) — ${list.length} dirs, site ${site.url}`);
 
-  // day-0 AI-citation baseline — before any listings exist
+  // day-0 AI-citation baseline — before any listings exist.
+  // paying SKUs only: the citation report is a paid feature, and each check
+  // is 30 live engine probes — free tastes must not burn that budget.
   const hasGeo = await one(`SELECT 1 FROM geo_checks WHERE order_id=$1 AND day=0`, [order.id]);
-  if (!hasGeo) runGeoCheck(order.public_id, 0).catch(() => {});
+  if (!hasGeo && order.sku !== 'free') runGeoCheck(order.public_id, 0).catch(() => {});
   const browser = await launchBrowser({ headed: process.env.DL_HEADED === '1' });
   try {
     const context = await newContext(browser, kit);

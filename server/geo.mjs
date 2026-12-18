@@ -82,7 +82,7 @@ export async function geoHistory(publicId) {
 export async function geoDue() {
   const rows = await q(
     `SELECT o.public_id FROM orders o
-     WHERE o.status='done' AND o.finished_at < now() - interval '30 days'
+     WHERE o.status='done' AND o.sku != 'free' AND o.finished_at < now() - interval '30 days'
        AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.day=30)`);
   let n = 0;
   for (const o of rows.slice(0, 2)) { await runGeoCheck(o.public_id, 30).catch(() => {}); n++; }
