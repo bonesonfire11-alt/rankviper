@@ -12,6 +12,9 @@ export const SKUS = {
   offpage: { name: 'Off-page — High-Authority Listings', priceCents: 14999, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
   full:    { name: 'Complete SEO Package', priceCents: 19999, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 60, includesAudit: true, fixPlan: true },
   monitor: { name: 'Monitor — monthly', priceCents: 1499, cap: 0, tiers: [], concierge: false, monitorDays: 365, auditOnly: true, fixPlan: true, recurring: true },
+  autopilot: { name: 'Content Autopilot — monthly', priceCents: 6900, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true },
+  autopilotpro: { name: 'Autopilot + Concierge — monthly', priceCents: 14900, cap: 0, tiers: [], concierge: true, auditOnly: true, recurring: true, content: true },
+  bundle: { name: 'Everything Bundle — yearly', priceCents: 79900, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, content: true },
 };
 
 export function verifiedDirs() {

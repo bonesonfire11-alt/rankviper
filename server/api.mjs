@@ -81,7 +81,7 @@ const OK_URL = u => { try { const x = new URL(/^https?:\/\//i.test(u) ? u : `htt
 async function stripeCheckout({ publicId, sku, email, amountCents, name }) {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !amountCents) return null;
-  const recurring = sku === 'monitor';
+  const recurring = ['monitor', 'autopilot', 'autopilotpro'].includes(sku);
   const body = new URLSearchParams({
     mode: recurring ? 'subscription' : 'payment',
     success_url: `${BASE()}/o/${publicId}?paid=1`,
