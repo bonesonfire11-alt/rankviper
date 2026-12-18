@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RankViper — Directory submissions, done for you</title>
+<title>RankViper — Found by Google. Cited by AI. | SEO + AI Visibility</title>
 <meta name="description" content="RankViper gets your business listed on ~150 verified directories — manual + verified submissions, delivered within 7 days, with screenshot proof and live listing links on your private dashboard.">
+<link rel="canonical" href="https://rankviper.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RankViper — Found by Google. Cited by AI.">
+<meta property="og:description" content="Verified directory citations, answer-first content on autopilot, and weekly AI visibility tracking — with screenshot proof for everything.">
+<meta property="og:url" content="https://rankviper.com/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,7 +117,7 @@
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024){e.preventDefault();window.location=n.href;}})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}}).catch(()=>{})</script>
 
 <!-- HERO -->
@@ -297,12 +303,12 @@
           </div>
         </div>
         <div class="h-[3px] bg-paper"><div id="demoBar" class="h-[3px] bg-pine-500 transition-all duration-700" style="width:0%"></div></div>
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-sm min-w-[560px]">
           <thead><tr class="text-left text-[10px] text-ink-400 uppercase tracking-[.15em] border-b hairline">
             <th class="py-2.5 px-6 font-semibold">Directory</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-6 font-semibold">Proof</th>
           </tr></thead>
           <tbody id="demoRows"></tbody>
-        </table>
+        </table></div>
         <div class="px-6 py-3 bg-paper/60 border-t hairline flex items-center justify-between">
           <span class="text-xs text-ink-400">sample data — your real dashboard is private to you, with screenshot proof for every listing</span>
           <a href="#pricing" class="text-xs font-bold text-pine-700">get yours →</a>
@@ -461,7 +467,7 @@
     <div class="label">Why RankViper</div>
     <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-2xl">What we do that the rest of this industry doesn't.</h2>
     <div class="mt-12 card overflow-hidden">
-      <table class="w-full text-sm">
+      <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-sm min-w-[560px]">
         <thead><tr class="border-b hairline bg-paper/70 text-left text-[11px] uppercase tracking-[.15em]">
           <th class="py-3.5 px-6 font-semibold text-ink-400 w-1/3"></th>
           <th class="font-semibold text-ink-400">Typical submission services</th>
@@ -478,7 +484,7 @@
           <tr class="border-b hairline"><td class="py-4 px-6 font-semibold text-[13px]">AI search</td><td class="text-ink-500 text-[13px]">still selling 2015 SEO</td><td class="pr-6 text-[13px]"><span class="tick">✓</span>llms.txt, AI crawlers, citation measurement — 2026 signals</td></tr>
           <tr><td class="py-4 px-6 font-semibold text-[13px]">Billing</td><td class="text-ink-500 text-[13px]">subscriptions + paid-placement upsells</td><td class="pr-6 text-[13px]"><span class="tick">✓</span>one-time price, free listings only</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
   </div>
 </section>

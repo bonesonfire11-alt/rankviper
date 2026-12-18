@@ -2,47 +2,54 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Content Autopilot — Your Dashboard | RankViper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff;--ok:#3fb96c;--warn:#e0a03c;--err:#e05c5c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
+:root{--bg:#faf8f3;--card:#fffefb;--line:#e8e2d5;--txt:#161d19;--mut:#67726a;--acc:#0e4f38;--ok:#136545;--warn:#b57614;--err:#a63a2b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--acc);text-decoration:none}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
-nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
-h1{font-size:28px;margin:30px 0 6px}
-.sub{color:var(--mut);margin-bottom:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+nav .logo{font-weight:600;font-size:20px;color:var(--txt);font-family:Fraunces,Georgia,serif;letter-spacing:-.02em}
+nav .logo em{color:#136545;font-style:italic}
+h1{font-size:30px;margin:30px 0 6px;font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.02em}
+h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500}
+.sub{color:var(--mut);margin-bottom:24px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
 input,select{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit;width:100%}
 input:focus{outline:none;border-color:var(--acc)}
-.btn{background:var(--acc);color:#06121f;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
-.ghost{background:var(--line);color:var(--txt);border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
+.btn{background:var(--acc);color:#faf8f3;border:0;border-radius:9999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.btn:hover{background:#0a3d2b}
+.ghost{background:transparent;color:var(--txt);border:1.5px solid #d9d2c2;border-radius:9999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.ghost:hover{border-color:var(--acc);color:var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px}
-.pill.published{background:#123a24;color:var(--ok)}
-.pill.draft{background:#233549;color:var(--acc)}
-.pill.planned{background:#262d36;color:var(--mut)}
-.pill.writing{background:#3a2c10;color:var(--warn)}
-.pill.failed{background:#3a1616;color:var(--err)}
+.pill.published{background:#d8ebe0;color:var(--ok)}
+.pill.draft{background:#dce8f4;color:#1d4e7a}
+.pill.planned{background:#f1ede3;color:var(--mut)}
+.pill.writing{background:#f5ecd7;color:var(--warn)}
+.pill.failed{background:#f6e4e0;color:var(--err)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.stat{display:inline-block;background:#0d1520;border-radius:8px;padding:8px 14px;margin:4px 6px 4px 0;font-size:13px}
+.stat{display:inline-block;background:#edf5f0;border-radius:8px;padding:8px 14px;margin:4px 6px 4px 0;font-size:13px}
 .stat b{font-size:18px;display:block}
 .vis-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
 .vis-fill{height:100%;border-radius:4px}
 .hidden{display:none}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(22,29,25,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 .modal .inner{background:var(--bg);border:1px solid var(--line);border-radius:12px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:26px}
 .modal .close{float:right;cursor:pointer;color:var(--mut);font-size:20px}
-.article-body{background:#0d1520;border-radius:8px;padding:18px;margin-top:14px;font-size:14px;line-height:1.7}
+.article-body{background:#f7f4ec;border-radius:8px;padding:18px;margin-top:14px;font-size:14px;line-height:1.7}
 .article-body h2,.article-body h3{color:var(--txt)}
 .article-body a{color:var(--acc)}
-pre{background:#0a0e13;border-radius:6px;padding:12px;font-size:12px;overflow-x:auto}
+pre{background:#072c1f;color:#d8ebe0;border-radius:6px;padding:12px;font-size:12px;overflow-x:auto}
 </style>
 </head><body><div class="wrap">
-<nav><a class="logo" href="/">RankViper</a><a href="/account.html">My account</a><span style="flex:1"></span><a href="/tools/">Free tools</a></nav>
+<nav><a class="logo" href="/">Rank<em>Viper</em></a><a href="/account">My account</a><span style="flex:1"></span><a href="/tools/">Free tools</a></nav>
 <h1>Content autopilot</h1>
 <p class="sub">Researched, answer-first articles — planned, written, and published to your site on schedule. Built for Google AND AI answers.</p>
 <div id="app"></div>
@@ -132,14 +139,14 @@ async function openSite(id) {
   if (d.visibility?.length) {
     const v = d.visibility[0];
     const col = v.score >= 75 ? 'var(--ok)' : v.score >= 45 ? 'var(--warn)' : 'var(--err)';
-    h += `<div class="card" style="background:#0d1520"><b>AI visibility: ${v.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${esc(v.grade)} · checked ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div>
+    h += `<div class="card" style="background:#f7f4ec"><b>AI visibility: ${v.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${esc(v.grade)} · checked ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div>
     ${d.visibility.length > 1 ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">history: ${d.visibility.map(x => x.score).reverse().join(' → ')}</div>` : ''}</div>`;
   }
   if (d.guard?.length) {
     const g = d.guard[0];
     const crit = (g.issues || []).filter(i => i.sev === 'critical');
     const col = g.score >= 80 ? 'var(--ok)' : g.score >= 55 ? 'var(--warn)' : 'var(--err)';
-    h += `<div class="card" style="background:#0d1520"><b>Site Guard: ${g.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${g.pages_checked} pages · ${new Date(g.run_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${g.score}%;background:${col}"></div></div>
+    h += `<div class="card" style="background:#f7f4ec"><b>Site Guard: ${g.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${g.pages_checked} pages · ${new Date(g.run_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${g.score}%;background:${col}"></div></div>
     ${crit.length ? `<div style="font-size:12px;color:var(--err);margin-top:6px">⚠ ${crit.length} critical: ${esc(crit[0].what)}${crit.length > 1 ? ` +${crit.length - 1} more` : ''}</div>` : '<div style="font-size:12px;color:var(--ok);margin-top:6px">no critical issues</div>'}
     <div class="row" style="margin-top:8px"><button class="ghost" onclick="runGuard('${id}')">re-check now</button>
     <button class="ghost" onclick="getFiles('${id}')">llms.txt + schema files</button></div></div>`;
@@ -214,7 +221,7 @@ async function viewArticle(aid) {
   const meta = typeof a.meta === 'string' ? JSON.parse(a.meta) : (a.meta || {});
   mc.innerHTML = `<h2 style="margin-top:0">${esc(a.title)}</h2>
     <p style="color:var(--mut);font-size:13px">${esc(meta.metaDescription || '')}</p>
-    ${meta.answerFirst ? `<div style="background:#123a24;border-radius:8px;padding:12px;font-size:13px;margin:10px 0"><b style="color:var(--ok)">Answer-first passage (what AI lifts):</b><br>${esc(meta.answerFirst)}</div>` : ''}
+    ${meta.answerFirst ? `<div style="background:#d8ebe0;border-radius:8px;padding:12px;font-size:13px;margin:10px 0"><b style="color:var(--ok)">Answer-first passage (what AI lifts):</b><br>${esc(meta.answerFirst)}</div>` : ''}
     <div class="article-body">${a.body_html}</div>
     ${(a.schema_json ? '<details style="margin-top:12px"><summary style="color:var(--mut);cursor:pointer">injected schema (JSON-LD)</summary><pre>' + esc(typeof a.schema_json === 'string' ? a.schema_json : JSON.stringify(a.schema_json, null, 2)) + '</pre></details>' : '')}`;
 }

@@ -141,7 +141,7 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024){e.preventDefault();window.location=n.href;}})</script>`;
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>`;
 }
 
 export function footer() {

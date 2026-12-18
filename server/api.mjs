@@ -864,6 +864,13 @@ app.get('/o/:publicId', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'orde
 app.get('/account', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'account.html')));
 app.get('/reset', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'reset.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'admin.html')));
+app.get('/content', (_req, res) => res.sendFile(path.join(ROOT, 'web', 'content.html')));
+
+// branded 404 for page requests — API routes return JSON above
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
+  res.status(404).sendFile(path.join(ROOT, 'web', '404.html'));
+});
 
 export async function startServer() {
   await initSchema();

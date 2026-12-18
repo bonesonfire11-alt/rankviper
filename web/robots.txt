@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /order
+Disallow: /account
+Disallow: /reset
+Disallow: /report
+Disallow: /api/
+
+# AI crawlers — explicitly welcome (we sell AI visibility)
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://rankviper.com/sitemap.xml
