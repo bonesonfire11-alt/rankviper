@@ -122,22 +122,121 @@ document.getElementById('gateBtn').onclick = async () => {
 };
 keyEl.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
 
+// ── order workspace: kit facts + per-submission manual/agent control ──
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
 window.expand = async pid => {
   const tr = document.getElementById('exp-' + pid);
   if (!tr.classList.contains('hidden')) { tr.classList.add('hidden'); return; }
   tr.classList.remove('hidden');
   tr.firstElementChild.innerHTML = '<span class="text-ink-400">loading…</span>';
-  const d = await fetch(`/api/orders/${pid}`).then(r=>r.json());
+  const d = await fetch(`/api/admin/order/${pid}`, { headers: H() }).then(r=>r.json());
   if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-500">${d.error}</span>`; return; }
+  const k = d.kit || {}, c = k.contact || {};
+  const facts = [
+    ['name', k.name], ['email', c.email], ['phone', c.phone], ['address', [c.address1, c.city, c.state, c.zip].filter(Boolean).join(', ')],
+    ['founded', k.founded], ['team', k.employees], ['contact person', [c.firstName, c.lastName].filter(Boolean).join(' ')],
+    ['tagline', k.tagline], ['categories', (k.categories||[]).join(', ')],
+  ].filter(([,v]) => v);
   tr.firstElementChild.innerHTML = `
-    <div class="text-[10px] text-ink-400 mb-1">${Object.entries(d.counts).map(([k,v])=>`${lbl(k)} <b>${v}</b>`).join(' · ')||'no submissions yet'}</div>
-    <div class="max-h-56 overflow-auto">${d.submissions.map(s => `
-      <div class="flex gap-2 py-0.5 border-b border-stone-100">
-        <span class="w-40 truncate">${s.dir_name}</span>
-        <span class="w-32 ${s.status==='live'?'text-brand-600':['failed','blocked','dropped'].includes(s.status)?'text-red-500':'text-ink-500'}">${lbl(s.status)}</span>
-        <span class="flex-1 text-ink-400 truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}</span>
-        ${s.shot_path?`<a href="/${s.shot_path}" target="_blank" class="text-blue-500">shot</a>`:''}
-      </div>`).join('')}</div>`;
+    <div class="grid md:grid-cols-3 gap-3">
+      <div class="bg-white rounded-lg border border-stone-200 p-3">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Listing facts — copy from here for manual work</div>
+        ${facts.map(([l,v]) => `<div class="flex gap-2 text-[11px] py-0.5"><span class="w-24 flex-shrink-0 text-ink-400">${l}</span><span class="flex-1 font-medium select-all">${esc(v)}</span></div>`).join('')}
+        ${k.descriptions?.short ? `<div class="text-[11px] mt-1 pt-1 border-t border-stone-100"><span class="text-ink-400">short desc:</span> <span class="select-all">${esc(k.descriptions.short)}</span></div>` : ''}
+        ${k.descriptions?.long ? `<div class="text-[11px] mt-1"><span class="text-ink-400">long desc:</span> <span class="select-all">${esc(k.descriptions.long.slice(0,300))}</span></div>` : ''}
+      </div>
+      <div class="md:col-span-2">
+        ${d.concierge?.length ? `<div class="bg-white rounded-lg border border-stone-200 p-3 mb-2">
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Tier-1 concierge tasks</div>
+          ${d.concierge.map(t => `<div class="flex items-center gap-2 text-[11px] py-0.5">
+            <button onclick="conciergeset('${pid}','${t.task}','${t.status==='done'?'todo':t.status==='todo'?'doing':t.status==='doing'?'done':'todo'}')" class="w-4 text-center font-bold ${t.status==='done'?'text-brand-600':t.status==='doing'?'text-blue-500':'text-stone-300'}" title="click to advance status">${t.status==='done'?'✓':t.status==='doing'?'◐':'○'}</button>
+            <span class="flex-1 ${t.status==='done'?'line-through text-ink-400':''}">${esc(t.platform)}</span>
+            ${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" class="text-blue-500">proof</a>` : ''}
+          </div>`).join('')}
+        </div>` : ''}
+        <div class="max-h-72 overflow-auto bg-white rounded-lg border border-stone-200 p-2">
+          ${d.submissions.map(s => `
+            <div class="flex items-center gap-2 py-1 border-b border-stone-100 text-[11px]">
+              <span class="w-36 truncate font-medium" title="${esc(s.dir_name)}">${esc(s.dir_name)}</span>
+              <span class="w-28 ${s.status==='live'?'text-brand-600 font-bold':['failed','blocked','dropped'].includes(s.status)?'text-red-500':'text-ink-500'}">${lbl(s.status)}</span>
+              <span class="flex-1 text-ink-400 truncate" title="${esc(s.note||'')}">${esc(s.note||'')}</span>
+              ${s.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold" title="live listing">link</a>` : ''}
+              ${s.shot_path ? `<a href="/${esc(s.shot_path)}" target="_blank" class="text-blue-500">shot</a>` : ''}
+              <button onclick="subRetry(${s.id}, '${pid}')" title="requeue for the automated agent" class="text-orange-500 hover:underline px-1">↻</button>
+              <button onclick="subEdit(${s.id}, '${pid}', '${esc(s.dir_name)}', '${s.status}')" title="record manual work" class="text-brand-700 hover:underline px-1 font-bold">✎</button>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+};
+
+// manual completion modal
+window.subEdit = (id, pid, dir, status) => {
+  let m = document.getElementById('subModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'subModal';
+    m.className = 'fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4';
+    m.innerHTML = `<div class="card p-5 w-full max-w-sm">
+      <div class="font-bold text-sm" id="smTitle"></div>
+      <label class="block text-[11px] text-ink-500 mt-3 font-semibold">Outcome</label>
+      <select id="smStatus" class="inp w-full mt-1">
+        <option value="live">live — listing is published</option>
+        <option value="link_posted">link posted — profile/listing created</option>
+        <option value="pending_review">pending review — submitted, awaiting moderation</option>
+        <option value="submitted">submitted — form sent</option>
+        <option value="needs-manual">needs manual — can't complete</option>
+        <option value="blocked">blocked — directory refused</option>
+        <option value="failed">failed</option>
+      </select>
+      <label class="block text-[11px] text-ink-500 mt-3 font-semibold">Live listing URL <span class="font-normal text-ink-400">(customer sees this as proof)</span></label>
+      <input id="smLive" class="inp w-full mt-1" placeholder="https://directory.com/listing/their-business">
+      <label class="block text-[11px] text-ink-500 mt-3 font-semibold">Screenshot/proof URL</label>
+      <input id="smProof" class="inp w-full mt-1" placeholder="hosted screenshot link — or leave blank">
+      <label class="block text-[11px] text-ink-500 mt-3 font-semibold">Note</label>
+      <input id="smNote" class="inp w-full mt-1" placeholder="e.g. manually verified by phone">
+      <div class="flex gap-2 mt-4">
+        <button id="smSave" class="flex-1 rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-2 text-xs transition">Save — customer sees this</button>
+        <button onclick="document.getElementById('subModal').classList.add('hidden');document.getElementById('subModal').classList.remove('flex')" class="rounded-full border border-stone-300 px-4 text-xs">cancel</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  document.getElementById('smTitle').textContent = dir;
+  document.getElementById('smStatus').value = ['live','link_posted','pending_review','submitted','needs-manual','blocked','failed'].includes(status) ? status : 'live';
+  m.classList.remove('hidden'); m.classList.add('flex');
+  document.getElementById('smSave').onclick = async () => {
+    const body = {
+      status: document.getElementById('smStatus').value,
+      liveUrl: document.getElementById('smLive').value.trim() || undefined,
+      proofUrl: document.getElementById('smProof').value.trim() || undefined,
+      note: document.getElementById('smNote').value.trim() || undefined,
+    };
+    const r = await fetch(`/api/admin/submission/${id}/update`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify(body) }).then(r=>r.json());
+    if (r.error) return alert(r.error);
+    m.classList.add('hidden'); m.classList.remove('flex');
+    // refresh the expanded view
+    const tr = document.getElementById('exp-' + pid);
+    tr.classList.add('hidden');
+    expand(pid);
+  };
+};
+
+window.subRetry = async (id, pid) => {
+  const r = await fetch(`/api/admin/submission/${id}/retry`, { method:'POST', headers: H() }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  const tr = document.getElementById('exp-' + pid);
+  tr.classList.add('hidden');
+  expand(pid);
+};
+
+window.conciergeset = async (pid, task, status) => {
+  const proofUrl = status === 'done' ? (prompt('proof URL (profile link) — optional:') || undefined) : undefined;
+  await fetch(`/api/ops/concierge/${pid}/${task}`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ status, proofUrl }) });
+  const tr = document.getElementById('exp-' + pid);
+  tr.classList.add('hidden');
+  expand(pid);
 };
 
 window.expandCust = email => {

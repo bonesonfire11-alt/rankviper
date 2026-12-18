@@ -62,6 +62,9 @@ const LABEL = {
   pending_payment:'awaiting payment', paused:'paused by team',
 };
 const lbl = s => LABEL[s] || s;
+// shot_path is normally a locally-hosted run screenshot served under /proof/,
+// but admin-recorded manual proof can be any external URL — use those as-is
+const proofUrl = p => !p ? '' : (p.startsWith('http') ? p : '/proof/' + p.replace(/^runs\//, ''));
 
 async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
@@ -126,7 +129,7 @@ async function tick() {
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
         ${proven.map(s => `
           <a href="${s.check_url || s.final_url}" target="_blank" class="group rounded-xl border border-stone-200 overflow-hidden hover:border-brand-400 hover:shadow-md transition block bg-white">
-            ${s.shot_path ? `<div class="h-32 overflow-hidden bg-stone-50"><img src="/proof/${s.shot_path.replace(/^runs\//,'')}" alt="${s.dir_name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition" loading="lazy"/></div>` : `<div class="h-32 bg-cream-50 flex items-center justify-center text-ink-300 text-xs">no screenshot</div>`}
+            ${s.shot_path ? `<div class="h-32 overflow-hidden bg-stone-50"><img src="${proofUrl(s.shot_path)}" alt="${s.dir_name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition" loading="lazy"/></div>` : `<div class="h-32 bg-cream-50 flex items-center justify-center text-ink-300 text-xs">no screenshot</div>`}
             <div class="p-3">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-sm text-ink-800">${s.dir_name}</span>
@@ -223,7 +226,7 @@ async function tick() {
       <td class="pr-3 text-xs text-ink-500 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}
         ${s.check_url?`<div><a href="${s.check_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">visit live listing →</a></div>`:''}
         ${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
-      <td class="pr-5">${s.shot_path ? `<a href="/proof/${s.shot_path.replace(/^runs\//,'')}" target="_blank"><img src="/proof/${s.shot_path.replace(/^runs\//,'')}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
+      <td class="pr-5">${s.shot_path ? `<a href="${proofUrl(s.shot_path)}" target="_blank"><img src="${proofUrl(s.shot_path)}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
     </tr>`).join('');
   if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);
 }

@@ -561,8 +561,11 @@ app.get('/api/orders/:publicId/concierge', async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
-// ops endpoints — OPS_KEY protected, for the human doing tier-1 work
-const opsOk = req => process.env.OPS_KEY && req.headers['x-ops-key'] === process.env.OPS_KEY;
+// ops endpoints — OPS_KEY protected, for the human doing tier-1 work.
+// the admin key also passes: one operator, one panel, no key juggling.
+const opsOk = req =>
+  (process.env.OPS_KEY && req.headers['x-ops-key'] === process.env.OPS_KEY) ||
+  (process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY);
 app.get('/api/ops/concierge', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
   const rows = await q(
@@ -694,6 +697,57 @@ app.get('/api/admin/orders', async (req, res) => {
 app.post('/api/admin/mark-paid/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   res.json({ ok: await markPaid(req.params.publicId) });
+});
+
+// ── per-submission manual control: the operator completes listings by hand
+// on gated platforms and records the outcome here — proof URL (screenshot or
+// live listing link) shows up on the customer's dashboard like any other proof.
+app.post('/api/admin/submission/:id/update', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const { status, note, proofUrl, liveUrl } = req.body || {};
+  const ALLOWED = ['live', 'submitted', 'pending_review', 'link_posted', 'needs-manual', 'failed', 'blocked', 'queued'];
+  if (!ALLOWED.includes(status)) return bad(res, 400, `status must be one of ${ALLOWED.join(', ')}`);
+  const row = await one(
+    `UPDATE submissions SET status=$2,
+       note = COALESCE($3, note),
+       final_url = COALESCE($4, final_url),
+       check_url = COALESCE($4, check_url),
+       updated_at = now()
+     WHERE id=$1 RETURNING id, order_id, dir_name`, [req.params.id, status, note || null, liveUrl || null]);
+  if (!row) return bad(res, 404, 'submission not found');
+  // screenshot proof URL: stash in shot_path if it points at an image/file we host, else keep as link in note
+  if (proofUrl) await q(`UPDATE submissions SET shot_path=$2 WHERE id=$1`, [req.params.id, proofUrl]).catch(() => {});
+  res.json({ ok: true, dir: row.dir_name });
+});
+
+// requeue one submission for the automated agent
+app.post('/api/admin/submission/:id/retry', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const row = await one(
+    `UPDATE submissions SET status='queued', run_after=NULL, note=NULL WHERE id=$1 RETURNING order_id`, [req.params.id]);
+  if (!row) return bad(res, 404, 'submission not found');
+  await q(`UPDATE orders SET status='queued' WHERE id=$1 AND status IN ('done','paused','running')`, [row.order_id]).catch(() => {});
+  res.json({ ok: true });
+});
+
+// order detail for admin: submissions + concierge tasks + customer info in one
+app.get('/api/admin/order/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const order = await one(
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, c.email, s.url, s.kit, s.country
+       FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'not found');
+  const submissions = await q(
+    `SELECT id, dir_name, domain, status, note, shot_path, final_url, check_url, updated_at
+       FROM submissions WHERE order_id=$1 ORDER BY id`, [order.id]);
+  const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
+  const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
+  delete order.kit;
+  res.json({ order, submissions, concierge, kit: {
+    name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
+    contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials, categories: kit.categories || kit.segments,
+  }});
 });
 
 // mark fix-plan items resolved — dashboard progress → 100% as we complete fixes
