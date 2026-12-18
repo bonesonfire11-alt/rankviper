@@ -274,7 +274,7 @@
   <div class="max-w-6xl mx-auto px-5">
     <div class="label">The two fixes</div>
     <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-2xl leading-[1.08]">On-site and off-site SEO — <em class="text-pine-600">we cover both.</em></h2>
-    <p class="mt-5 text-ink-500 max-w-2xl text-[15px] leading-relaxed">Most providers sell half the job — a report nobody acts on, or links pointing at a broken site. Authority only sticks when the site underneath is clean, so we fix the two layers together.</p>
+    <p class="mt-5 text-ink-500 max-w-2xl text-[15px] leading-relaxed">Most providers sell half the job — a report nobody acts on, or links pointing at a broken site. Authority only sticks when the site underneath is clean — so we handle the two layers together: a verified fix kit for your site, and the citation run.</p>
 
     <div class="mt-12 grid lg:grid-cols-2 gap-5">
       <!-- ON-SITE -->
@@ -733,7 +733,7 @@ const PLANS = [
   { sku:'offpage', name:'Off-page — High DA/PA', price:'$137.99', per:'one-time · manual work', dirs:'top platforms, claimed by hand', feats:['Humans claim Google Business, Yelp, Bing Places, Apple, Wikidata + more','Plus the ~10–15 highest-authority directories','45-day monitoring + drop alerts','Screenshot proof + live dashboard','The listings AI engines weight most'] },
 ];
 const COMBO_PLANS = [
-  { sku:'full', name:'Go For Both', price:'$187.99', per:'one-time', dirs:'on-page fixes + citation run', feats:['Everything in the Fix Kit — full audit + verified fixes','Every verified directory that fits (~80–130)','60-day monitoring + drop alerts','AI citation report — day 0 vs day 30','Both layers done in one run, one price'] },
+  { sku:'full', name:'Go For Both', price:'$187.99', per:'one-time', dirs:'on-page fix kit + citation run', feats:['Everything in the Fix Kit — full audit, plain-English fix plan, verified to 100%','Every verified directory that fits (~80–130)','60-day monitoring + drop alerts','AI citation report — day 0 vs day 30','Both layers done in one run, one price'] },
   { sku:'bundle', name:'All-in-One — Complete', price:'$397', per:'one-time — everything above + a year of monitoring', dirs:'the complete package', feats:['Everything in Go For Both','Humans claim the big platforms — Google Business, Yelp, Bing, Apple, Facebook, LinkedIn, Wikidata, Crunchbase, Trustpilot, Instagram','12 months of monitoring + drop alerts','Monthly re-audit + monthly AI citation check for a year','Priority queue'], hot:true },
 ];
 const AUTO_PLANS = [
@@ -1050,7 +1050,7 @@ window.runFreeAudit = async () => {
         <div class="text-xs text-ink-400">${r.lockedFixes} fixes locked — unlock them all, or have us do everything</div>
         <div class="flex gap-2">
           <button onclick="choose('auditfix')" class="btn-ghost text-xs px-5 py-2.5">Unlock fixes + verified to 100% — $87.99</button>
-          <button onclick="choose('full')" class="btn text-xs px-5 py-2.5">Fix everything + listings — $187.99</button>
+          <button onclick="choose('full')" class="btn text-xs px-5 py-2.5">Fix kit + listings — $187.99</button>
         </div>
       </div>`;
   } catch (e) { out.innerHTML = `<div class="text-sm text-red-600">${e.message}</div>`; }
