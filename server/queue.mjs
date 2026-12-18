@@ -12,10 +12,14 @@ const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 // days > 0 drips submissions evenly across that many days (customer asked for
 // the run spread over a week etc.). days = 0 → all runnable immediately.
 export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
-                                    days = 0, source = 'web', autoQueue = false }) {
+                                    days = 0, source = 'web', autoQueue = false, info: buyerInfo = null,
+                                    prefetched = null }) {
   const plan = SKUS[sku];
   if (!plan) throw new Error(`unknown sku ${sku}`);
-  const { info, kit } = await kitFromUrl(url, { country, segments });
+  const { info, kit: rawKit } = prefetched || await kitFromUrl(url, { country, segments });
+  // buyer-supplied details (pre-payment intake form) merge in BEFORE gap
+  // analysis — so a complete form means the order never parks in needs_info
+  const kit = buyerInfo ? mergeKitInfo(rawKit, buyerInfo) : rawKit;
   const gaps = kitGaps(kit);
   const dirs = plan.auditOnly ? [] : matchDirs({ country, segments, sku });
   // easiest-first: no-CAPTCHA + fewest-field dirs run first → quick live wins;

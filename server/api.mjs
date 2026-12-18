@@ -187,10 +187,53 @@ app.post('/api/audit', async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+// --- pre-payment intake: scrape the site once, report which listing fields
+// are missing — the checkout form collects them BEFORE payment instead of
+// parking the order in needs_info afterwards. Cached 15min per URL so the
+// order creation that follows doesn't scrape twice.
+const precheckCache = new Map(); // url → { at, info, kit, gaps }
+const PRECHECK_TTL = 15 * 60_000;
+async function precheckUrl(url, country = 'us', segments = []) {
+  const key = `${url}|${country}`;
+  const hit = precheckCache.get(key);
+  if (hit && Date.now() - hit.at < PRECHECK_TTL) return hit;
+  const { kitFromUrl, kitGaps } = await import('./kitgen.mjs');
+  const { info, kit } = await kitFromUrl(url, { country, segments });
+  const gaps = kitGaps(kit);
+  const entry = { at: Date.now(), info, kit, gaps };
+  precheckCache.set(key, entry);
+  if (precheckCache.size > 200) precheckCache.delete(precheckCache.keys().next().value);
+  return entry;
+}
+// friendly labels + placeholders per intake field
+const FIELD_META = {
+  business_name: { label: 'Business name', ph: 'Acme Inc' },
+  description: { label: 'Business description', ph: 'what you do, who for, what makes you different — 2-3 sentences' },
+  contact_email: { label: 'Contact email', ph: 'you@yourbusiness.com — used for listing verification emails' },
+  phone: { label: 'Phone number', ph: '+1 555 123 4567 — required by Google Business, Yelp, Clutch…' },
+  address_or_city: { label: 'Address or city', ph: 'street + city, or just city' },
+  logo_url: { label: 'Logo URL', ph: 'https://…png — square, at least 250px' },
+  contact_name: { label: 'Contact person', ph: 'first + last name' },
+  social_profiles: { label: 'Social profiles', ph: 'facebook.com/you twitter.com/you — space separated' },
+  founded_year: { label: 'Founded year', ph: 'e.g. 2019' },
+  team_size: { label: 'Team size', ph: 'e.g. 1-10, 11-50' },
+};
+app.post('/api/precheck', async (req, res) => {
+  try {
+    const { url, country = 'us', segments = [] } = req.body || {};
+    if (!url || !OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right');
+    if (freeLimited(req.ip, 30)) return bad(res, 429, 'daily limit reached');
+    const { gaps } = await precheckUrl(url, country, segments);
+    const fields = [...new Set([...(gaps.hard || []), ...(gaps.soft || [])])]
+      .map(f => ({ key: f, required: (gaps.hard || []).includes(f), ...(FIELD_META[f] || { label: f.replace(/_/g, ' '), ph: '' }) }));
+    res.json({ fields, complete: fields.length === 0 });
+  } catch (e) { bad(res, 502, `couldn't scan that site — ${e.message}`); }
+});
+
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0 } = req.body || {};
+    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -203,8 +246,13 @@ app.post('/api/orders', async (req, res) => {
         `SELECT 1 FROM orders o JOIN customers c ON c.id=o.customer_id WHERE c.email=$1 AND o.sku='free'`, [email]);
       if (prior) return bad(res, 409, 'free listings already claimed for this email');
     }
+    // reuse the precheck scrape when the checkout form just ran it — saves a
+    // full re-crawl and keeps the intake answers consistent
+    let prefetched = null;
+    try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments,
-      days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free' });
+      days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
+      info: buyerInfo, prefetched });
     if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && SKUS[sku].priceCents > 0) {
