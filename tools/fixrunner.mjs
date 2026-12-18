@@ -31,18 +31,38 @@ async function claimJob() {
   return r?.job || null;
 }
 
-async function report(id, ok, result) {
+async function report(id, ok, result, payload) {
   await fetch(`${SERVER}/api/ops/fix/job/${id}/done`, {
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ok, result }),
+    body: JSON.stringify({ ok, result, payload }),
   }).catch(() => {});
 }
 
-// devin -p "<prompt>" in a scratch dir — the agent does the fix, we keep the tail
+// content jobs instruct devin to write article.json in the scratch dir —
+// pull it back as the structured payload; stdout is just the chat log
+function readPayload(dir) {
+  for (const f of ['article.json', 'OUTPUT.json', 'output.json']) {
+    const p = path.join(dir, f);
+    if (fs.existsSync(p)) {
+      const t = fs.readFileSync(p, 'utf8').trim();
+      if (t.length > 50) return t;
+    }
+  }
+  return null;
+}
+
+// devin -p "<prompt>" in a scratch dir — the agent does the fix, we keep the tail.
+// FIX_MODEL pins the model (default swe — free-tier on Devin plans); override
+// per environment, e.g. FIX_MODEL=swe-2.1 or opus for harder jobs.
+const FIX_MODEL = process.env.FIX_MODEL || 'swe';
+// devin CLI: on PATH if installed globally, else the copy bundled with the
+// Devin desktop app (Windows path shown — macOS/Linux installs put it on PATH)
+const DEVIN_FALLBACK = `${process.env.LOCALAPPDATA || ''}\\Programs\\Devin\\resources\\app\\extensions\\windsurf\\devin\\bin\\devin.exe`;
+const DEVIN_BIN = process.env.DEVIN_BIN || (fs.existsSync(DEVIN_FALLBACK) ? DEVIN_FALLBACK : 'devin');
 function runDevin(prompt, dir) {
   return new Promise(resolve => {
-    const args = ['-p', '--respect-workspace-trust', 'false', '--', prompt];
-    const child = execFile('devin', args, { cwd: dir, timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
+    const args = ['-p', '--model', FIX_MODEL, '--respect-workspace-trust', 'false', '--', prompt];
+    const child = execFile(DEVIN_BIN, args, { cwd: dir, timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
       (err, stdout, stderr) => {
         const out = ((stdout || '') + '\n' + (stderr || '')).trim();
         if (err && !out) return resolve({ ok: false, result: `devin exited: ${err.message}` });
@@ -57,11 +77,12 @@ async function tick() {
   if (!job) return;
   const dir = path.join(JOB_ROOT, String(job.id));
   fs.mkdirSync(dir, { recursive: true });
-  console.log(`[fixrunner] job ${job.id}: ${job.label}`);
+  console.log(`[fixrunner] job ${job.id} (${job.kind || 'fix'}): ${job.label}`);
   fs.writeFileSync(path.join(dir, 'PROMPT.txt'), job.prompt);
   const { ok, result } = await runDevin(job.prompt, dir);
-  console.log(`[fixrunner] job ${job.id} → ${ok ? 'done' : 'failed'}: ${result.slice(0, 160)}`);
-  await report(job.id, ok, result);
+  const payload = readPayload(dir);
+  console.log(`[fixrunner] job ${job.id} → ${ok ? 'done' : 'failed'}: ${result.slice(0, 160)}${payload ? ' [+payload]' : ''}`);
+  await report(job.id, ok && (job.kind !== 'article' || !!payload), result, payload);
 }
 
 console.log(`[fixrunner] polling ${SERVER} every ${POLL_MS / 1000}s — Ctrl+C to stop`);

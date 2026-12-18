@@ -102,8 +102,12 @@ Return JSON only:
   let out;
   try { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); }
   catch { throw new Error('article JSON parse failed'); }
+  out.researchCitations = research?.citations || [];
+  return withSchema(out, biz, site.domain);
+}
 
-  // FAQPage + Article schema
+// attach Article + FAQPage schema — shared by inline-LLM and agent-written paths
+function withSchema(out, biz, domain) {
   const faqSchema = out.faq?.length ? {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: out.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
@@ -111,14 +115,78 @@ Return JSON only:
   const articleSchema = {
     '@context': 'https://schema.org', '@type': 'Article',
     headline: out.title, description: out.metaDescription,
-    author: { '@type': 'Organization', name: biz, url: `https://${site.domain}` },
-    publisher: { '@type': 'Organization', name: biz, url: `https://${site.domain}` },
+    author: { '@type': 'Organization', name: biz, url: `https://${domain}` },
+    publisher: { '@type': 'Organization', name: biz, url: `https://${domain}` },
     datePublished: new Date().toISOString().slice(0, 10),
-    mainEntityOfPage: `https://${site.domain}/${out.slug}/`,
+    mainEntityOfPage: `https://${domain}/${out.slug}/`,
   };
   out.schemaJson = faqSchema ? [articleSchema, faqSchema] : [articleSchema];
-  out.researchCitations = research?.citations || [];
   return out;
+}
+
+// ---------- agent-written articles (ARTICLES_VIA_DEVIN=1) ----------
+// The runner (tools/fixrunner.mjs) claims these jobs and `devin -p` writes the
+// article — uses the operator's Devin subscription instead of per-call LLM
+// credits. Devin saves article.json in its work dir; the runner posts it back.
+function articleJobPrompt(site, article, biz, meta) {
+  return `Write a complete SEO article for the keyword "${article.keyword}" and save it as article.json in this directory.
+
+BUSINESS: ${biz} (${site.domain}) — ${site.niche || ''}
+INTENT: ${meta.intent || 'informational'}
+
+STRICT FORMAT — for AI answer engines AND Google:
+1. Open with a direct 2-3 sentence answer to the question the keyword implies — self-contained, declarative (AI engines lift this verbatim).
+2. <h2>-structured body, 1400-2200 words: practical, specific, real examples/numbers/steps. Current year is ${new Date().getFullYear()} — no outdated references.
+3. One section references ${biz} naturally where relevant — no hard selling.
+4. End with FAQ: 4-6 questions as <h3>, 2-4 declarative sentences each.
+5. html field = HTML body only (<p>, <h2>, <h3>, <ul>, <strong>, <a href>).
+
+article.json must contain exactly:
+{"title":"60-char max","metaDescription":"155-char max","slug":"url-slug","answerFirst":"opening answer text","faq":[{"q":"...","a":"..."}],"html":"<p>full article html…</p>"}
+
+Reply with just a one-line confirmation when the file is written.`;
+}
+
+export async function queueAgentArticle(site, article) {
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
+  const meta = typeof article.meta === 'string' ? JSON.parse(article.meta) : (article.meta || {});
+  const prompt = articleJobPrompt(site, article, kit.name || site.domain, meta);
+  await q(`INSERT INTO fix_jobs (order_id, kind, ref_id, label, prompt) VALUES (NULL,'article',$1::text,$2,$3)`,
+    [String(article.id), `${site.domain}: ${article.keyword}`, prompt]);
+  await q(`UPDATE content_articles SET status='agent' WHERE id=$1`, [article.id]);
+}
+
+// job finished → parse the agent's article.json, publish, record
+export async function applyAgentArticle(articleId, payloadText) {
+  const site = await one(
+    `SELECT s.*, a.id AS aid FROM content_articles a JOIN content_sites s ON s.id=a.site_id WHERE a.id=$1`, [articleId]);
+  if (!site) throw new Error('article not found');
+  const article = await one('SELECT * FROM content_articles WHERE id=$1', [articleId]);
+  const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
+  let out;
+  try { out = JSON.parse(payloadText.slice(payloadText.indexOf('{'), payloadText.lastIndexOf('}') + 1)); }
+  catch { throw new Error('agent article JSON parse failed'); }
+  if (!out.title || !out.html) throw new Error('agent article missing title/html');
+  out.slug = out.slug || out.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
+  out = withSchema(out, kit.name || site.domain, site.domain);
+  const pub = await publishTo(site, article, out);
+  const isLive = pub.status === 'publish';
+  await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now(), error=NULL WHERE id=$8`,
+    [isLive ? 'published' : 'draft', out.title, out.slug, out.html,
+     JSON.stringify({ metaDescription: out.metaDescription, answerFirst: out.answerFirst, via: 'agent' }),
+     JSON.stringify(out.schemaJson), pub.postId, articleId]);
+  if (isLive && pub.link) {
+    const inowKey = process.env.INDEXNOW_KEY;
+    if (inowKey) await pingIndexNow(site.domain, [pub.link], inowKey).catch(() => {});
+  }
+  return { status: isLive ? 'published' : 'draft', link: pub.link };
+}
+
+export async function failAgentArticle(articleId, error) {
+  await q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`,
+    [articleId, String(error || 'agent job failed').slice(0, 300)]);
 }
 
 // ---------- WordPress publishing ----------
@@ -238,6 +306,15 @@ export async function runDueArticles() {
   for (const row of due) {
     const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform };
     try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
+    // Devin lane: queue the article for the fix runner instead of spending
+    // per-call LLM credits — the operator's Devin subscription writes it
+    if (process.env.ARTICLES_VIA_DEVIN === '1') {
+      await queueAgentArticle(site, row).catch(e => {
+        q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`, [row.id, e.message.slice(0, 300)]);
+      });
+      results.push({ keyword: row.keyword, ok: true, status: 'agent-queued' });
+      continue;
+    }
     try {
       await q(`UPDATE content_articles SET status='writing' WHERE id=$1`, [row.id]);
       const written = await writeArticle(site, row);

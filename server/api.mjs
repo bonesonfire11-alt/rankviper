@@ -658,16 +658,31 @@ app.get('/api/ops/fix/job', async (req, res) => {
   const job = await one(
     `UPDATE fix_jobs SET status='claimed', claimed_at=now()
       WHERE id=(SELECT id FROM fix_jobs WHERE status='queued' ORDER BY id LIMIT 1)
-      RETURNING id, prompt, label`);
+      RETURNING id, prompt, label, kind, ref_id`);
   res.json(job ? { job } : { job: null });
 });
 app.post('/api/ops/fix/job/:id/done', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
-  const { ok, result } = req.body || {};
+  const { ok, result, payload } = req.body || {};
+  const job = await one('SELECT * FROM fix_jobs WHERE id=$1', [req.params.id]);
+  if (!job) return bad(res, 404, 'job not found');
   await q(`UPDATE fix_jobs SET status=$2, result=$3, done_at=now() WHERE id=$1`,
-    [req.params.id, ok ? 'done' : 'failed', String(result || '').slice(0, 2000)]);
-  if (ok) {
-    const job = await one('SELECT order_id, step, label FROM fix_jobs WHERE id=$1', [req.params.id]);
+    [job.id, ok ? 'done' : 'failed', String(result || '').slice(0, 2000)]);
+  // article jobs: the payload is the article.json the agent wrote
+  if (job.kind === 'article' && job.ref_id) {
+    try {
+      if (!ok || !payload) throw new Error(String(result || 'no article payload').slice(0, 200));
+      const { applyAgentArticle } = await import('./contentengine.mjs');
+      const out = await applyAgentArticle(job.ref_id, payload);
+      await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`, [job.id, `article ${out.status}${out.link ? ' → ' + out.link : ''}`]);
+    } catch (e) {
+      const { failAgentArticle } = await import('./contentengine.mjs');
+      await failAgentArticle(job.ref_id, e.message).catch(() => {});
+      await q(`UPDATE fix_jobs SET status='failed', result=$2 WHERE id=$1`, [job.id, 'article apply failed: ' + e.message.slice(0, 300)]);
+    }
+    return res.json({ ok: true });
+  }
+  if (ok && job.order_id) {
     await q(`UPDATE fix_runs SET status='applied', detail=$3, applied_at=now() WHERE order_id=$1 AND step=$2`,
       [job.order_id, job.step, 'agent: ' + String(result || '').slice(0, 300)]);
   }

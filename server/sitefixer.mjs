@@ -29,6 +29,12 @@ export async function ensureFixSchema() {
     result text,
     claimed_at timestamptz, done_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'fix'`);
+  await q(`ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS ref_id text`);
+  await q(`ALTER TABLE fix_jobs ALTER COLUMN ref_id TYPE text`).catch(() => {});
+  // content jobs don't belong to an order — drop the FK requirement path by
+  // allowing order_id NULL on those rows (column stays for fix jobs)
+  await q(`ALTER TABLE fix_jobs ALTER COLUMN order_id DROP NOT NULL`).catch(() => {});
   await q(`CREATE UNIQUE INDEX IF NOT EXISTS fix_runs_order_step ON fix_runs(order_id, step)`);
 }
 
