@@ -609,10 +609,15 @@ app.get('/api/orders/:publicId/access', async (req, res) => {
 });
 app.post('/api/orders/:publicId/access', async (req, res) => {
   try {
-    const order = await one('SELECT id FROM orders WHERE public_id=$1', [req.params.publicId]);
+    const order = await one('SELECT id, sku, paid FROM orders WHERE public_id=$1', [req.params.publicId]);
     if (!order) return bad(res, 404, 'not found');
     const { platform, fields } = req.body || {};
     await saveAccess(order.id, platform, fields || {});
+    // paid fix-plan orders: fire the auto-fixer in the background — the
+    // dashboard's fix plan fills in as items apply and verify
+    if (order.paid && ['auditfix', 'full', 'bundle'].includes(order.sku))
+      import('./sitefixer.mjs').then(m => m.applyAutoFixes(req.params.publicId))
+        .catch(e => console.error('[fix] auto-apply:', e.message));
     res.json({ ok: true });
   } catch (e) { bad(res, 400, e.message); }
 });
@@ -628,6 +633,51 @@ app.get('/api/ops/access/:publicId', async (req, res) => {
   if (!order) return bad(res, 404, 'not found');
   const access = await opsAccess(order.id);
   res.json({ order: { ...order, audit: order.audit?.fixPlan || null }, access });
+});
+
+// ── site fixer: apply fix-plan items via stored access, then re-verify ──
+app.post('/api/ops/fix/apply/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const { applyAutoFixes } = await import('./sitefixer.mjs');
+    res.json(await applyAutoFixes(req.params.publicId));
+  } catch (e) { bad(res, 400, e.message); }
+});
+app.post('/api/ops/fix/verify/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const { verifyFixes } = await import('./sitefixer.mjs');
+    res.json(await verifyFixes(req.params.publicId));
+  } catch (e) { bad(res, 400, e.message); }
+});
+// fix runner (tools/fixrunner.mjs) polls for agent jobs, reports back
+app.get('/api/ops/fix/job', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const job = await one(
+    `UPDATE fix_jobs SET status='claimed', claimed_at=now()
+      WHERE id=(SELECT id FROM fix_jobs WHERE status='queued' ORDER BY id LIMIT 1)
+      RETURNING id, prompt, label`);
+  res.json(job ? { job } : { job: null });
+});
+app.post('/api/ops/fix/job/:id/done', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const { ok, result } = req.body || {};
+  await q(`UPDATE fix_jobs SET status=$2, result=$3, done_at=now() WHERE id=$1`,
+    [req.params.id, ok ? 'done' : 'failed', String(result || '').slice(0, 2000)]);
+  if (ok) {
+    const job = await one('SELECT order_id, step, label FROM fix_jobs WHERE id=$1', [req.params.id]);
+    await q(`UPDATE fix_runs SET status='applied', detail=$3, applied_at=now() WHERE order_id=$1 AND step=$2`,
+      [job.order_id, job.step, 'agent: ' + String(result || '').slice(0, 300)]);
+  }
+  res.json({ ok: true });
+});
+app.get('/api/ops/fix/jobs', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const jobs = await q(`SELECT j.id, j.step, j.label, j.status, j.result, j.created_at, o.public_id
+     FROM fix_jobs j JOIN orders o ON o.id=j.order_id ORDER BY j.id DESC LIMIT 50`);
+  res.json({ jobs });
 });
 
 // ── concierge: tier-1 manual fulfillment ──

@@ -200,7 +200,8 @@ async function tick() {
   const resolved = a?.fixPlan?.filter(f => f.resolved).length || 0;
   const fixTotal = a?.fixPlan?.length || 0;
   const fixPct = fixTotal ? Math.round(resolved / fixTotal * 100) : 0;
-  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full'].includes(order.sku)) ? `
+  const LANE = { applied:'applied by us', agent:'fixing (agent)', manual:'guided fix', failed:'retrying' };
+  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full','bundle'].includes(order.sku)) ? `
         <div class="card p-5 mt-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
@@ -211,7 +212,7 @@ async function tick() {
           ${a.fixPlan.map(f => `<div class="flex gap-3 py-1.5 border-b border-stone-100 text-xs ${f.resolved?'opacity-60':''}">
             <span class="text-ink-400 font-mono w-5">${f.step}.</span>
             <span class="flex-1"><b class="${f.resolved?'line-through':''}">${f.label}</b> <span class="text-ink-400">(${f.group.replace('-',' ')}, ${f.impact})</span><div class="text-ink-500 mt-0.5">${f.fix}</div></span>
-            <span class="pill ${f.resolved?'bg-brand-500 text-white':f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.resolved?'fixed ✓':f.status}</span>
+            <span class="pill ${f.resolved?'bg-brand-500 text-white':f.auto==='applied'?'bg-brand-100 text-brand-800':f.auto==='agent'?'bg-blue-100 text-blue-800':f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.resolved?'fixed ✓':f.auto?LANE[f.auto]:f.status}</span>
           </div>`).join('')}
         </div>` : '';
   if (auditOnly) {

@@ -128,6 +128,10 @@ async function maintenance() {
   const { conciergeSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
+  // re-verify applied site fixes against the live page (score updates honestly)
+  const { verifyDue } = await import('./sitefixer.mjs');
+  const vf = await verifyDue().catch(e => (console.error('[maint] fix-verify:', e.message), 0));
+  if (vf) console.log(`[maint] verified fixes on ${vf} orders`);
   // orphaned orders also recover here, so a worker crash mid-order self-heals
   // within one maintenance cycle instead of waiting for a manual restart
   const orphan = await q(
