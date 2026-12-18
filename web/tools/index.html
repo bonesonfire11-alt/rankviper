@@ -4,28 +4,293 @@
 <title>24 Free SEO Tools — No Sign-Up, No Limits | RankViper</title>
 <meta name="description" content="Free SEO tools that work on any URL: robots.txt tester, redirect checker, meta tag checker, keyword clustering, schema validator, and more. No account needed.">
 <link rel="canonical" href="https://rankviper.com/tools/">
+<meta property="og:title" content="24 Free SEO Tools — No Sign-Up, No Limits | RankViper">
+<meta property="og:description" content="Free SEO tools that work on any URL: robots.txt tester, redirect checker, meta tag checker, keyword clustering, schema validator, and more. No account needed.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{
+  fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},
+  colors:{
+    paper:'#faf8f3', card:'#fffefb', line:'#e8e2d5',
+    pine:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',300:'#6fb894',400:'#3d9870',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b',900:'#072c1f'},
+    ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}
+  }
+}}}</script>
 <style>
-:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
-a{color:var(--acc);text-decoration:none}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
-nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
-h1{font-size:34px;margin:40px 0 8px}
-.sub{color:var(--mut);font-size:17px;max-width:640px;margin-bottom:36px}
-h2{font-size:20px;margin:34px 0 14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--txt)}
-.grid a:hover{border-color:var(--acc)}
-.grid a b{display:block;margin-bottom:5px}
-.grid a small{color:var(--mut);line-height:1.45;display:block}
-.tag{font-size:10px;background:#1a2f4a;color:var(--acc);padding:2px 7px;border-radius:10px;font-weight:700;vertical-align:middle;margin-left:6px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;margin-top:50px}
+  :root{--mut:#67726a;--err:#a63a2b;--ok:#136545;--warn:#b57614}
+  body{background:#faf8f3;color:#161d19;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:Fraunces,Georgia,serif}
+  em{font-style:italic;font-weight:500}
+  .hairline{border-color:#e8e2d5}
+  .card{background:#fffefb;border:1px solid #e8e2d5;border-radius:1rem}
+  .lift{transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s,border-color .3s}
+  .lift:hover{transform:translateY(-2px);box-shadow:0 16px 40px -16px rgba(14,79,56,.16);border-color:#a8d4bd}
+  .label{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0e4f38;display:flex;align-items:center;gap:10px}
+  .label:before{content:'';width:24px;height:1.5px;background:#0e4f38}
+  .btn{background:#0e4f38;color:#faf8f3;font-weight:600;border-radius:9999px;transition:.25s;display:inline-block}
+  .btn:hover{background:#0a3d2b;transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(14,79,56,.5)}
+  .btn-ghost{border:1.5px solid #d9d2c2;color:#161d19;font-weight:600;border-radius:9999px;transition:.25s;display:inline-block}
+  .btn-ghost:hover{border-color:#0e4f38;color:#0e4f38}
+  .pill{font-size:11px;padding:3px 10px;border-radius:9999px;font-weight:600;display:inline-block}
+  .num{font-family:Fraunces;color:#0e4f38;font-size:14px;font-weight:600;width:30px;height:30px;border:1.5px solid #a8d4bd;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tick{width:18px;height:18px;border-radius:50%;background:#d8ebe0;color:#0e4f38;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px}
+  .xtick{width:18px;height:18px;border-radius:50%;background:#f6e4e0;color:#a63a2b;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:8px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+  .browser{border:1px solid #e8e2d5;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(14,79,56,.18)}
+  .browser-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#fffefb;border-bottom:1px solid #e8e2d5}
+  .bdot{width:9px;height:9px;border-radius:50%}
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .spin{width:40px;height:40px;border:4px solid #d8ebe0;border-top-color:#0e4f38;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+  details[open] .fp{transform:rotate(45deg)}.fp{transition:.2s;color:#0e4f38}
+  /* forms */
+  .tin{background:#fffefb;border:1px solid #e8e2d5;color:#161d19;border-radius:10px;padding:12px 14px;font:inherit;width:100%;font-size:14px}
+  .tin:focus{outline:none;border-color:#136545;box-shadow:0 0 0 3px #d8ebe0}
+  .chk{color:#67726a;display:flex;gap:8px;align-items:center;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e8e2d5;vertical-align:top;word-break:break-word}
+  th{color:#67726a;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  pre{background:#072c1f;color:#d8ebe0;border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;position:relative}
+  .copy{position:absolute;top:8px;right:8px;background:#0e4f38;color:#faf8f3;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .csv{display:inline-block;margin:8px 0;background:#edf5f0;color:#0e4f38;border:1px solid #a8d4bd;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  /* nav dropdown */
+  .navdrop{position:relative}
+  .navdrop .panel{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;transition:.2s;background:#fffefb;border:1px solid #e8e2d5;border-radius:14px;box-shadow:0 24px 50px -20px rgba(14,79,56,.22);padding:10px;min-width:280px;z-index:60}
+  .navdrop:hover .panel,.navdrop:focus-within .panel{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(4px)}
+  .navdrop .panel a{display:block;padding:8px 12px;border-radius:8px;font-size:13px;color:#3a463f;font-weight:500}
+  .navdrop .panel a:hover{background:#edf5f0;color:#0e4f38}
+  .navdrop .panel .cat{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:10px 12px 4px}
+  .err{color:#a63a2b}
+  .pill.ok{background:#d8ebe0;color:#0e4f38}.pill.bad{background:#f6e4e0;color:#a63a2b}.pill.warn{background:#f5ecd7;color:#8a5c10}
+  .spin-sm{display:inline-block;width:16px;height:16px;border:2px solid #d8ebe0;border-top-color:#0e4f38;border-radius:50%;animation:sp 1s linear infinite}
+  
 </style>
-</head><body><div class="wrap">
-<nav><a class="logo" href="https://rankviper.com">RankViper</a><span style="flex:1"></span><a href="https://rankviper.com/#pricing">Get ranked everywhere</a></nav>
-<h1>24 free SEO tools</h1>
-<p class="sub">Enter a URL and get the answer. Every tool works on a live page, most work on a whole list of them, and none of them ask for an account.</p>
-<h2>Technical SEO</h2><div class="grid"><a href="/tools/robots-test/"><b>Robots.txt Tester</b><small>Fetch any site's robots.txt, validate it, and test whether a URL is blocked for Googlebot, Bingbot, or an AI crawler.</small></a><a href="/tools/robots-gen/"><b>Robots.txt Generator</b><small>Build a valid robots.txt from presets, including rules for the AI crawlers.</small></a><a href="/tools/sitemap-validate/"><b>XML Sitemap Validator</b><small>Fetch a sitemap, follow its index files, and check every URL, tag, and limit against the protocol.</small></a><a href="/tools/redirect-check/"><b>Bulk Redirect Checker</b><small>Trace the full redirect chain for one URL or a whole list, and find the chains and loops that leak link equity.</small></a><a href="/tools/broken-links/"><b>Broken Link Checker</b><small>Crawl every link on a page and report which ones are dead, redirected, or blocked.</small></a><a href="/tools/headers/"><b>Bulk HTTP Header Checker</b><small>Inspect response headers of any URL, including caching, security, and the x-robots-tag that quietly deindexes pages.</small></a><a href="/tools/hreflang/"><b>Hreflang Checker</b><small>Validate the hreflang annotations on a page, including return links, language codes, and the x-default.</small></a><a href="/tools/canonical/"><b>Bulk Canonical Tag Checker</b><small>Check the canonical URL on one page or a list of them — self-references, mismatches, and chains.</small></a><a href="/tools/llms-gen/"><b>llms.txt Generator</b><small>Generate an llms.txt from your sitemap so AI assistants can read your site the way you intend.</small></a></div><h2>On-page SEO</h2><div class="grid"><a href="/tools/serp-preview/"><b>SERP Preview</b><small>See exactly how a page appears in Google, measured in pixels the way Google truncates it.</small></a><a href="/tools/meta-check/"><b>Bulk Meta Tag Checker</b><small>Pull the meta tags from any page or list, and score every title and description against what Google shows.</small></a><a href="/tools/og-preview/"><b>Open Graph Preview</b><small>Fetch a page's social tags and preview the card it produces on Facebook, X, LinkedIn, and WhatsApp.</small></a><a href="/tools/headings/"><b>Heading Analyzer</b><small>Pull the heading outline from any URL and find missing H1s, skipped levels, and empty headings.</small></a><a href="/tools/alt-check/"><b>Image Alt Text Checker</b><small>List every image on a page with its alt text — find missing, empty, or filename-only alts.</small></a><a href="/tools/slug-gen/"><b>Bulk URL Slug Generator</b><small>Turn any title into a clean URL slug, one at a time or a whole list at once.</small></a></div><h2>Content analysis</h2><div class="grid"><a href="/tools/word-count/"><b>Word Counter</b><small>Count words, characters, sentences, and reading time — in your text or on any published page.</small></a><a href="/tools/readability/"><b>Readability Analyzer</b><small>Score any text or URL on Flesch-Kincaid and other formulas.</small></a><a href="/tools/density/"><b>Keyword Density Checker</b><small>Analyze one-, two-, and three-word phrase frequency on any URL — spot over-optimization.</small></a></div><h2>Structured data</h2><div class="grid"><a href="/tools/schema-gen/"><b>Schema Markup Generator</b><small>Generate valid JSON-LD for articles, products, FAQs, how-tos, local businesses, and organizations.</small></a><a href="/tools/schema-validate/"><b>Structured Data Validator</b><small>Pull the JSON-LD from any URL and check it for the required properties each rich result needs.</small></a></div><h2>Keyword research (AI)</h2><div class="grid"><a href="/tools/kw-cluster/"><b>AI Keyword Clustering Tool<span class="tag">AI</span></b><small>Paste a keyword list and group it into the clusters a single article can rank for.</small></a><a href="/tools/topical-map/"><b>AI Topical Map Generator<span class="tag">AI</span></b><small>Turn one seed topic into a full topical map of pillars and supporting articles.</small></a><a href="/tools/content-brief/"><b>AI Content Brief Generator<span class="tag">AI</span></b><small>Turn a target keyword into a writer-ready brief: intent, outline, entities, questions.</small></a><a href="/tools/meta-desc/"><b>AI Meta Description Generator<span class="tag">AI</span></b><small>Write five meta descriptions for any URL, each inside Google's pixel limit.</small></a></div>
-<footer>© 2026 RankViper — <a href="https://rankviper.com">rankviper.com</a></footer>
-</div></body></html>
+
+</head>
+<body>
+<header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b hairline">
+  <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-[68px]">
+    <a href="/" class="flex items-center gap-2.5">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-ink-500">
+      <a href="/on-page-seo/" class="hover:text-ink-900 transition">On-page SEO</a>
+      <a href="/off-page-seo/" class="hover:text-ink-900 transition">Off-page SEO</a>
+      <a href="/content-autopilot/" class="hover:text-ink-900 transition">Content autopilot</a>
+      <div class="navdrop">
+        <a href="/tools/" class="hover:text-ink-900 transition cursor-pointer">Free tools <span class="text-[9px]">▾</span></a>
+        <div class="panel">
+          <div class="cat">Technical</div>
+          <a href="/tools/robots-test/">Robots.txt tester</a>
+          <a href="/tools/redirect-check/">Redirect checker</a>
+          <a href="/tools/llms-gen/">llms.txt generator</a>
+          <div class="cat">On-page</div>
+          <a href="/tools/serp-preview/">SERP preview</a>
+          <a href="/tools/meta-check/">Meta tag checker</a>
+          <div class="cat">AI research</div>
+          <a href="/tools/kw-cluster/">Keyword clustering</a>
+          <a href="/tools/content-brief/">Content briefs</a>
+          <a href="/tools/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">All 24 free tools →</a>
+        </div>
+      </div>
+      <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
+      <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+    </div>
+    <button id="menuBtn" class="lg:hidden btn-ghost px-3.5 py-2 text-sm" aria-label="menu">☰</button>
+    <div class="flex items-center gap-3">
+      <a href="/account" id="accountLink" class="btn-ghost px-5 py-2 text-sm">Sign in</a>
+      <a href="/#pricing" class="btn px-5 py-2.5 text-sm">Start a run</a>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="hidden lg:hidden border-t hairline bg-paper px-5 py-4 space-y-1 text-[14px] font-medium text-ink-700"><a href="/on-page-seo/" class="block py-2">On-page SEO</a><a href="/off-page-seo/" class="block py-2">Off-page SEO</a><a href="/content-autopilot/" class="block py-2">Content autopilot</a><a href="/tools/" class="block py-2">Free tools</a><a href="/visibility/" class="block py-2">AI visibility</a><a href="/pricing/" class="block py-2">Pricing</a></div>
+</header>
+<script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
+<script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024){e.preventDefault();window.location=n.href;}})</script>
+
+<main class="max-w-6xl mx-auto px-5 py-14">
+  <div class="label">Free tools</div>
+  <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">24 free SEO tools.<br><em class="text-pine-600">No sign-up, no limits.</em></h1>
+  <p class="mt-4 text-ink-500 max-w-xl text-[16px] leading-relaxed">Enter a URL and get the answer. Every tool works on a live page, most work on a whole list of them, and none of them ask for an account.</p>
+  
+  <div class="mt-12">
+    <div class="label">Technical SEO</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="card lift p-5 block" href="/tools/robots-test/">
+        <b class="text-[15px]">Robots.txt Tester</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Fetch any site's robots.txt, validate it, and test whether a URL is blocked for Googlebot, Bingbot, or an AI crawler.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/robots-gen/">
+        <b class="text-[15px]">Robots.txt Generator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Build a valid robots.txt from presets, including rules for the AI crawlers.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/sitemap-validate/">
+        <b class="text-[15px]">XML Sitemap Validator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Fetch a sitemap, follow its index files, and check every URL, tag, and limit against the protocol.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/redirect-check/">
+        <b class="text-[15px]">Bulk Redirect Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Trace the full redirect chain for one URL or a whole list, and find the chains and loops that leak link equity.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/broken-links/">
+        <b class="text-[15px]">Broken Link Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Crawl every link on a page and report which ones are dead, redirected, or blocked.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/headers/">
+        <b class="text-[15px]">Bulk HTTP Header Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Inspect response headers of any URL, including caching, security, and the x-robots-tag that quietly deindexes pages.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/hreflang/">
+        <b class="text-[15px]">Hreflang Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Validate the hreflang annotations on a page, including return links, language codes, and the x-default.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/canonical/">
+        <b class="text-[15px]">Bulk Canonical Tag Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Check the canonical URL on one page or a list of them — self-references, mismatches, and chains.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/llms-gen/">
+        <b class="text-[15px]">llms.txt Generator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Generate an llms.txt from your sitemap so AI assistants can read your site the way you intend.</div>
+      </a>
+    </div>
+  </div>
+  <div class="mt-12">
+    <div class="label">On-page SEO</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="card lift p-5 block" href="/tools/serp-preview/">
+        <b class="text-[15px]">SERP Preview</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">See exactly how a page appears in Google, measured in pixels the way Google truncates it.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/meta-check/">
+        <b class="text-[15px]">Bulk Meta Tag Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Pull the meta tags from any page or list, and score every title and description against what Google shows.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/og-preview/">
+        <b class="text-[15px]">Open Graph Preview</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Fetch a page's social tags and preview the card it produces on Facebook, X, LinkedIn, and WhatsApp.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/headings/">
+        <b class="text-[15px]">Heading Analyzer</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Pull the heading outline from any URL and find missing H1s, skipped levels, and empty headings.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/alt-check/">
+        <b class="text-[15px]">Image Alt Text Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">List every image on a page with its alt text — find missing, empty, or filename-only alts.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/slug-gen/">
+        <b class="text-[15px]">Bulk URL Slug Generator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Turn any title into a clean URL slug, one at a time or a whole list at once.</div>
+      </a>
+    </div>
+  </div>
+  <div class="mt-12">
+    <div class="label">Content analysis</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="card lift p-5 block" href="/tools/word-count/">
+        <b class="text-[15px]">Word Counter</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Count words, characters, sentences, and reading time — in your text or on any published page.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/readability/">
+        <b class="text-[15px]">Readability Analyzer</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Score any text or URL on Flesch-Kincaid and other formulas.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/density/">
+        <b class="text-[15px]">Keyword Density Checker</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Analyze one-, two-, and three-word phrase frequency on any URL — spot over-optimization.</div>
+      </a>
+    </div>
+  </div>
+  <div class="mt-12">
+    <div class="label">Structured data</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="card lift p-5 block" href="/tools/schema-gen/">
+        <b class="text-[15px]">Schema Markup Generator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Generate valid JSON-LD for articles, products, FAQs, how-tos, local businesses, and organizations.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/schema-validate/">
+        <b class="text-[15px]">Structured Data Validator</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Pull the JSON-LD from any URL and check it for the required properties each rich result needs.</div>
+      </a>
+    </div>
+  </div>
+  <div class="mt-12">
+    <div class="label">Keyword research (AI)</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="card lift p-5 block" href="/tools/kw-cluster/">
+        <b class="text-[15px]">AI Keyword Clustering Tool<span class="pill bg-pine-100 text-pine-700 ml-2">AI</span></b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Paste a keyword list and group it into the clusters a single article can rank for.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/topical-map/">
+        <b class="text-[15px]">AI Topical Map Generator<span class="pill bg-pine-100 text-pine-700 ml-2">AI</span></b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Turn one seed topic into a full topical map of pillars and supporting articles.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/content-brief/">
+        <b class="text-[15px]">AI Content Brief Generator<span class="pill bg-pine-100 text-pine-700 ml-2">AI</span></b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Turn a target keyword into a writer-ready brief: intent, outline, entities, questions.</div>
+      </a>
+      <a class="card lift p-5 block" href="/tools/meta-desc/">
+        <b class="text-[15px]">AI Meta Description Generator<span class="pill bg-pine-100 text-pine-700 ml-2">AI</span></b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">Write five meta descriptions for any URL, each inside Google's pixel limit.</div>
+      </a>
+    </div>
+  </div>
+  <div class="card mt-14 mb-10 p-8 text-center !border-pine-200 bg-pine-50">
+    <h2 class="text-2xl tracking-tight">These tools are the free taste.</h2>
+    <p class="mt-2.5 text-ink-500 text-sm max-w-md mx-auto">The product does the whole job: verified directory citations, answer-first content on autopilot, and weekly tracking of what AI engines say about you.</p>
+    <a class="btn px-7 py-3 text-sm mt-5" href="/pricing/">See plans</a>
+  </div>
+</main>
+<footer class="bg-pine-900 text-pine-100/70 mt-0">
+  <div class="max-w-6xl mx-auto px-5 py-14 grid grid-cols-2 md:grid-cols-5 gap-8 text-sm">
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-2 font-display text-lg text-paper"><svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Rank<em class="text-pine-300">Viper</em></div>
+      <p class="mt-3 leading-relaxed text-[13px]">Verified directory submissions, answer-first content, and AI visibility tracking — with proof for everything.</p>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Services</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/on-page-seo/" class="block hover:text-paper">On-page SEO audit</a>
+        <a href="/off-page-seo/" class="block hover:text-paper">Directory citations</a>
+        <a href="/content-autopilot/" class="block hover:text-paper">Content autopilot</a>
+        <a href="/pricing/" class="block hover:text-paper">Pricing</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Free tools</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/tools/" class="block hover:text-paper">All 24 SEO tools</a>
+        <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
+        <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
+        <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Company</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/contact/" class="block hover:text-paper">Contact us</a>
+        <a href="/process/" class="block hover:text-paper">How we work</a>
+        <a href="/account" class="block hover:text-paper">My account</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Legal</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/privacy/" class="block hover:text-paper">Privacy policy</a>
+        <a href="/terms/" class="block hover:text-paper">Terms of service</a>
+        <a href="/refund/" class="block hover:text-paper">Refund policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-pine-100/10 py-5">
+    <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-3 text-xs text-pine-100/40">
+      <span>© 2026 RankViper · rankviper.com</span>
+      <span>The honest numbers: we report what really happened — including the misses.</span>
+    </div>
+  </div>
+</footer>
+</body></html>

@@ -54,28 +54,46 @@
 <body>
 
 <!-- NAV -->
-<header class="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b hairline">
+<header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b hairline">
   <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-[68px]">
     <a href="/" class="flex items-center gap-2.5">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-8 text-[13.5px] font-medium text-ink-500">
-      <a href="#onsite" class="hover:text-ink-900 transition">On-site SEO</a>
-      <a href="#offsite" class="hover:text-ink-900 transition">Off-site SEO</a>
-      <a href="#content" class="hover:text-ink-900 transition">Content autopilot</a>
-      <a href="/tools/" class="hover:text-ink-900 transition">Free tools</a>
+    <div class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-ink-500">
+      <a href="/on-page-seo/" class="hover:text-ink-900 transition">On-page SEO</a>
+      <a href="/off-page-seo/" class="hover:text-ink-900 transition">Off-page SEO</a>
+      <a href="/content-autopilot/" class="hover:text-ink-900 transition">Content autopilot</a>
+      <div class="navdrop">
+        <a href="/tools/" class="hover:text-ink-900 transition cursor-pointer">Free tools <span class="text-[9px]">▾</span></a>
+        <div class="panel">
+          <div class="cat">Technical</div>
+          <a href="/tools/robots-test/">Robots.txt tester</a>
+          <a href="/tools/redirect-check/">Redirect checker</a>
+          <a href="/tools/llms-gen/">llms.txt generator</a>
+          <div class="cat">On-page</div>
+          <a href="/tools/serp-preview/">SERP preview</a>
+          <a href="/tools/meta-check/">Meta tag checker</a>
+          <div class="cat">AI research</div>
+          <a href="/tools/kw-cluster/">Keyword clustering</a>
+          <a href="/tools/content-brief/">Content briefs</a>
+          <a href="/tools/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">All 24 free tools →</a>
+        </div>
+      </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
-      <a href="#proof" class="hover:text-ink-900 transition">Live demo</a>
       <a href="#pricing" class="hover:text-ink-900 transition">Pricing</a>
     </div>
+    <button id="menuBtn" class="lg:hidden btn-ghost px-3.5 py-2 text-sm" aria-label="menu">☰</button>
     <div class="flex items-center gap-3">
       <a href="/account" id="accountLink" class="btn-ghost px-5 py-2 text-sm">Sign in</a>
       <a href="#pricing" class="btn px-5 py-2.5 text-sm">Start a run</a>
     </div>
   </nav>
+  <div id="mobileMenu" class="hidden lg:hidden border-t hairline bg-paper px-5 py-4 space-y-1 text-[14px] font-medium text-ink-700"><a href="/on-page-seo/" class="block py-2">On-page SEO</a><a href="/off-page-seo/" class="block py-2">Off-page SEO</a><a href="/content-autopilot/" class="block py-2">Content autopilot</a><a href="/tools/" class="block py-2">Free tools</a><a href="/visibility/" class="block py-2">AI visibility</a><a href="#pricing" class="block py-2">Pricing</a></div>
 </header>
-<script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');a.textContent='My account';}})</script>
+<script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
+<script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024){e.preventDefault();window.location=n.href;}})</script>
 <script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}}).catch(()=>{})</script>
 
 <!-- HERO -->
@@ -152,6 +170,42 @@
     <div class="mt-8 card p-6 flex flex-wrap items-center justify-between gap-4">
       <div class="text-[15px]"><b>Two systems keep you invisible</b> — so there are two fixes: repair the site itself <span class="text-ink-400">(on-site SEO)</span>, then give the web something to cite <span class="text-ink-400">(off-site SEO)</span>.</div>
       <div class="flex gap-2"><a href="#onsite" class="btn-ghost px-4 py-2 text-xs">On-site fix ↓</a><a href="#offsite" class="btn-ghost px-4 py-2 text-xs">Off-site fix ↓</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="label">The process</div>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <h2 class="text-3xl md:text-[44px] leading-tight font-medium tracking-tight">You paste a URL.<br>We do <em class="text-pine-600">twelve hours</em> of tedium.</h2>
+      <p class="text-ink-500 max-w-sm text-[15px]">Four stages, all automated, all visible on your dashboard while they run.</p>
+    </div>
+    <div class="mt-12 grid md:grid-cols-4 gap-px bg-line rounded-2xl overflow-hidden border hairline">
+      <div class="bg-white p-7"><div class="num">1</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Read</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">We scan your homepage and draft the full listing kit — tagline, three description lengths, categories, contact details.</p></div>
+      <div class="bg-white p-7"><div class="num">2</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Write</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Fresh copy for every directory — a different title and description each time, so nothing looks machine-pasted.</p></div>
+      <div class="bg-white p-7"><div class="num">3</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Submit</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">A real browser walks each flow — signup, forms, CAPTCHAs, wizards, uploads. Errors get read by a vision model and retried.</p></div>
+      <div class="bg-white p-7"><div class="num">4</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Prove</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Screenshot every submission, recheck every listing for weeks, flip status to "live" only when the link is really published.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTCOME TIMELINE -->
+<section class="py-20 bg-white border-y hairline">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="label">The outcome</div>
+    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-2xl">What actually happens to your site.</h2>
+    <p class="mt-4 text-ink-500 max-w-xl text-[15px]">Listings aren't decoration — they change what the internet knows about you. Here's the real sequence.</p>
+    <div class="mt-12 relative">
+      <div class="absolute left-[15px] top-2 bottom-2 w-px bg-line hidden md:block"></div>
+      <div class="space-y-6">
+        <div class="flex gap-5 items-start"><div class="num">0</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Baseline — day 0</b><span class="pill bg-stone-100 text-ink-500">audit + citation snapshot</span></div><p class="mt-1.5 text-sm text-ink-500">The audit scores your site's on-page health and we record how often AI assistants name you today — so improvement is measured, not guessed.</p></div></div>
+        <div class="flex gap-5 items-start"><div class="num">1</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The run — days 1–7</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">screenshots live</span></div><p class="mt-1.5 text-sm text-ink-500">Submissions go out in paced batches over 7 days — signups, forms, CAPTCHAs, email confirmations, human verification on the big platforms. Proof lands on your dashboard as each directory completes.</p></div></div>
+        <div class="flex gap-5 items-start"><div class="num">2</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Approvals — weeks 1–2</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">links go live</span></div><p class="mt-1.5 text-sm text-ink-500">Directories publish on their own schedule — some same-day, most within days. Each verified live link pings search indexes instantly, and brand-name searches start filling with your listings.</p></div></div>
+        <div class="flex gap-5 items-start"><div class="num">3</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Signals compound — weeks 2–4</b><span class="pill bg-stone-100 text-ink-500">authority layer</span></div><p class="mt-1.5 text-sm text-ink-500">Your dofollow/nofollow link graph grows, review profiles exist with real data, NAP details stay consistent — exactly the trust signals Google's ranking and AI answer engines both read.</p></div></div>
+        <div class="flex gap-5 items-start"><div class="num">4</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The measurement — day 30</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">AI citation report</span></div><p class="mt-1.5 text-sm text-ink-500">We re-ask the same 10 buyer questions to AI assistants and compare — named vs not named, day 0 vs day 30. Monitoring keeps flagging dropped listings for your full window (14–90 days).</p></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -240,42 +294,6 @@
   </div>
 </section>
 
-<!-- OUTCOME TIMELINE -->
-<section class="py-20">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="label">The outcome</div>
-    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-2xl">What actually happens to your site.</h2>
-    <p class="mt-4 text-ink-500 max-w-xl text-[15px]">Listings aren't decoration — they change what the internet knows about you. Here's the real sequence.</p>
-    <div class="mt-12 relative">
-      <div class="absolute left-[15px] top-2 bottom-2 w-px bg-line hidden md:block"></div>
-      <div class="space-y-6">
-        <div class="flex gap-5 items-start"><div class="num">0</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Baseline — day 0</b><span class="pill bg-stone-100 text-ink-500">audit + citation snapshot</span></div><p class="mt-1.5 text-sm text-ink-500">The audit scores your site's on-page health and we record how often AI assistants name you today — so improvement is measured, not guessed.</p></div></div>
-        <div class="flex gap-5 items-start"><div class="num">1</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The run — days 1–7</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">screenshots live</span></div><p class="mt-1.5 text-sm text-ink-500">Submissions go out in paced batches over 7 days — signups, forms, CAPTCHAs, email confirmations, human verification on the big platforms. Proof lands on your dashboard as each directory completes.</p></div></div>
-        <div class="flex gap-5 items-start"><div class="num">2</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Approvals — weeks 1–2</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">links go live</span></div><p class="mt-1.5 text-sm text-ink-500">Directories publish on their own schedule — some same-day, most within days. Each verified live link pings search indexes instantly, and brand-name searches start filling with your listings.</p></div></div>
-        <div class="flex gap-5 items-start"><div class="num">3</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Signals compound — weeks 2–4</b><span class="pill bg-stone-100 text-ink-500">authority layer</span></div><p class="mt-1.5 text-sm text-ink-500">Your dofollow/nofollow link graph grows, review profiles exist with real data, NAP details stay consistent — exactly the trust signals Google's ranking and AI answer engines both read.</p></div></div>
-        <div class="flex gap-5 items-start"><div class="num">4</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The measurement — day 30</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">AI citation report</span></div><p class="mt-1.5 text-sm text-ink-500">We re-ask the same 10 buyer questions to AI assistants and compare — named vs not named, day 0 vs day 30. Monitoring keeps flagging dropped listings for your full window (14–90 days).</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- HOW -->
-<section id="how" class="py-20 bg-white border-y hairline">
-  <div class="max-w-6xl mx-auto px-5">
-    <div class="label">The process</div>
-    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
-      <h2 class="text-3xl md:text-[44px] leading-tight font-medium tracking-tight">You paste a URL.<br>We do <em class="text-pine-600">twelve hours</em> of tedium.</h2>
-      <p class="text-ink-500 max-w-sm text-[15px]">Four stages, all automated, all visible on your dashboard while they run.</p>
-    </div>
-    <div class="mt-12 grid md:grid-cols-4 gap-px bg-line rounded-2xl overflow-hidden border hairline">
-      <div class="bg-white p-7"><div class="num">1</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Read</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">We scan your homepage and draft the full listing kit — tagline, three description lengths, categories, contact details.</p></div>
-      <div class="bg-white p-7"><div class="num">2</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Write</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Fresh copy for every directory — a different title and description each time, so nothing looks machine-pasted.</p></div>
-      <div class="bg-white p-7"><div class="num">3</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Submit</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">A real browser walks each flow — signup, forms, CAPTCHAs, wizards, uploads. Errors get read by a vision model and retried.</p></div>
-      <div class="bg-white p-7"><div class="num">4</div><h3 class="mt-5 font-semibold text-lg tracking-tight">Prove</h3><p class="mt-2 text-sm text-ink-500 leading-relaxed">Screenshot every submission, recheck every listing for weeks, flip status to "live" only when the link is really published.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- BENTO FEATURES -->
 <section id="features" class="py-20">
   <div class="max-w-6xl mx-auto px-5">
@@ -328,7 +346,7 @@
 </section>
 
 <!-- CONTENT AUTOPILOT — the third engine -->
-<section id="content" class="py-20">
+<section id="content" class="py-20 bg-white border-y hairline">
   <div class="max-w-6xl mx-auto px-5">
     <div class="label">The third engine · monthly</div>
     <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-3xl">Content that ranks in Google<br>and gets <em class="text-pine-600">cited by AI</em> — published while you sleep.</h2>
@@ -393,7 +411,7 @@
 </section>
 
 <!-- DELIVERABLES -->
-<section class="py-20 bg-white border-y hairline">
+<section class="py-20">
   <div class="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center">
     <div>
       <div class="label">Deliverables</div>
@@ -554,29 +572,55 @@
   </div>
 </section>
 
-<footer class="bg-paper border-t hairline">
-  <div class="max-w-6xl mx-auto px-5 py-12 grid md:grid-cols-3 gap-8 text-sm">
-    <div>
-      <div class="flex items-center gap-2 font-display text-lg">Rank<em class="text-pine-600">Viper</em></div>
-      <p class="mt-3 text-ink-500 leading-relaxed max-w-xs text-[13px]">Verified directory submissions with screenshot proof. Free listings only — no paid placements, no spam, no inflated numbers.</p>
+<footer class="bg-pine-900 text-pine-100/70 mt-0">
+  <div class="max-w-6xl mx-auto px-5 py-14 grid grid-cols-2 md:grid-cols-5 gap-8 text-sm">
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-2 font-display text-lg text-paper"><svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Rank<em class="text-pine-300">Viper</em></div>
+      <p class="mt-3 leading-relaxed text-[13px]">Verified directory submissions, answer-first content, and AI visibility tracking — with proof for everything.</p>
     </div>
     <div>
-      <div class="font-bold text-[10px] text-ink-400 uppercase tracking-[.18em]">Product</div>
-      <div class="mt-3 space-y-2 text-[13px] text-ink-500">
-        <a href="#how" class="block hover:text-ink-900">Process</a>
-        <a href="#features" class="block hover:text-ink-900">What's included</a>
-        <a href="#pricing" class="block hover:text-ink-900">Pricing</a>
-        <a href="#faq" class="block hover:text-ink-900">FAQ</a>
-        <button onclick="recover()" class="block hover:text-ink-900 text-left">Lost your dashboard link?</button>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Services</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/on-page-seo/" class="block hover:text-paper">On-page SEO audit</a>
+        <a href="/off-page-seo/" class="block hover:text-paper">Directory citations</a>
+        <a href="/content-autopilot/" class="block hover:text-paper">Content autopilot</a>
+        <a href="/pricing/" class="block hover:text-paper">Pricing</a>
       </div>
     </div>
     <div>
-      <div class="font-bold text-[10px] text-ink-400 uppercase tracking-[.18em]">The honest numbers</div>
-      <p class="mt-3 text-ink-500 leading-relaxed text-[13px]">We report what really happened — submitted, live, blocked, failed. Your dashboard shows the truth, including the misses.</p>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Free tools</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/tools/" class="block hover:text-paper">All 24 SEO tools</a>
+        <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
+        <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
+        <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Company</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/contact/" class="block hover:text-paper">Contact us</a>
+        <a href="/process/" class="block hover:text-paper">How we work</a>
+        <a href="/account" class="block hover:text-paper">My account</a>
+      </div>
+    </div>
+    <div>
+      <div class="font-bold text-[10px] text-pine-100/40 uppercase tracking-[.18em]">Legal</div>
+      <div class="mt-3 space-y-2 text-[13px]">
+        <a href="/privacy/" class="block hover:text-paper">Privacy policy</a>
+        <a href="/terms/" class="block hover:text-paper">Terms of service</a>
+        <a href="/refund/" class="block hover:text-paper">Refund policy</a>
+      </div>
     </div>
   </div>
-  <div class="border-t hairline py-5 text-center text-xs text-ink-400">© 2026 RankViper · rankviper.com</div>
+  <div class="border-t border-pine-100/10 py-5">
+    <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-3 text-xs text-pine-100/40">
+      <span>© 2026 RankViper · rankviper.com</span>
+      <span>The honest numbers: we report what really happened — including the misses.</span>
+    </div>
+  </div>
 </footer>
+
 
 <script>
 const $ = id => document.getElementById(id);

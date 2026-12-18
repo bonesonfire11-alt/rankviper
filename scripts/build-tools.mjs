@@ -1,8 +1,10 @@
 // scripts/build-tools.mjs — generate static SEO pages for every free tool into web/tools/.
+// All pages use the shared site shell — same branding, buttons, nav, footer as the homepage.
 // Run: node scripts/build-tools.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { TOOLS } from '../server/tools.mjs';
+import { page as shellPage, head, nav, footer } from './lib/shell.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
 const OUT = path.join(ROOT, 'web', 'tools');
@@ -39,122 +41,92 @@ const formHtml = (key, t) => {
     </select>
     <textarea class="tin" id="f-data" rows="7" placeholder='fields as JSON, e.g. {"name":"Acme Plumbing","url":"https://acme.com","phone":"+1…","street":"…","city":"…"}'></textarea>`;
   const uaField = t.extra === 'ua' ? `<input class="tin" id="f-ua" type="text" placeholder="user-agent to test (default: googlebot)">` : '';
-  return `<form id="tform" data-tool="${key}">${fields}${uaField}<button class="tgo" type="submit">Run free check</button></form>`;
+  return `<form id="tform" data-tool="${key}" class="flex flex-col gap-3 mt-7">${fields}${uaField}<button class="btn px-7 py-3.5 text-sm self-start" type="submit">Run free check</button></form>`;
 };
 
-const page = (key, t) => `<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(t.label)} — Free, No Sign-Up | RankViper</title>
-<meta name="description" content="${esc(t.desc)} Free online tool — no account, no limits, instant results.">
-<link rel="canonical" href="https://rankviper.com/tools/${key}/">
-<style>
-:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff;--ok:#3fb96c;--warn:#e0a03c;--err:#e05c5c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
-a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:860px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
-nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
-nav .sp{flex:1}
-.hero{padding:44px 0 8px}
-.hero h1{font-size:32px;margin:0 0 10px}
-.hero p{color:var(--mut);font-size:17px;max-width:640px}
-.free{display:inline-block;background:#123a24;color:var(--ok);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:14px}
-form{margin:26px 0;display:flex;flex-direction:column;gap:12px}
-.tin{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:12px 14px;font:inherit;width:100%}
-.tin:focus{outline:none;border-color:var(--acc)}
-.chk{color:var(--mut);display:flex;gap:8px;align-items:center}
-.tgo{background:var(--acc);color:#06121f;border:0;border-radius:8px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
-.tgo:hover{filter:brightness(1.1)}
-#out{margin:22px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
-th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-pre{background:#0a0e13;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13px;position:relative}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px}
-.pill.ok{background:#123a24;color:var(--ok)}.pill.bad{background:#3a1616;color:var(--err)}.pill.warn{background:#3a2c10;color:var(--warn)}
-.copy{position:absolute;top:8px;right:8px;background:var(--line);color:var(--txt);border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
-.csv{display:inline-block;margin:8px 0;background:var(--line);color:var(--txt);border:0;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer}
-.faq{margin:44px 0}.faq details{border-bottom:1px solid var(--line);padding:12px 0}
-.faq summary{cursor:pointer;font-weight:600}
-.faq p{color:var(--mut)}
-.cta{background:linear-gradient(135deg,#12233a,#0f1a29);border:1px solid var(--line);border-radius:14px;padding:30px;margin:44px 0;text-align:center}
-.cta h2{margin:0 0 8px}.cta p{color:var(--mut)}
-.cta a.btn{display:inline-block;background:var(--acc);color:#06121f;font-weight:700;padding:12px 26px;border-radius:8px;margin-top:12px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;margin-top:40px}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.err{color:var(--err)}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:30px 0}
-.more a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--txt)}
-.more a small{display:block;color:var(--mut);margin-top:4px}
-.more a:hover{border-color:var(--acc);text-decoration:none}
-</style>
-</head><body><div class="wrap">
-<nav><a class="logo" href="https://rankviper.com">RankViper</a><a href="/tools/">All free tools</a><span class="sp"></span><a href="https://rankviper.com/#pricing">Get ranked everywhere</a></nav>
-<div class="hero">
-<span class="free">FREE — NO SIGN-UP</span>
-<h1>${esc(t.label)}</h1>
-<p>${esc(t.desc)}</p>
-</div>
-${formHtml(key, t)}
-<div id="out"></div>
-<div class="faq">
-<h2>FAQ</h2>
-<details><summary>Is this tool really free?</summary><p>Yes — no account, no trial, no usage cap beyond a light per-minute rate limit. Nothing you enter is stored.</p></details>
-<details><summary>Can I use it on client sites?</summary><p>Yes. It fetches public pages the same way any browser or crawler does — nothing to install, nothing to verify.</p></details>
-<details><summary>Who built this?</summary><p>RankViper — the platform that gets businesses listed, cited, and ranking in Google and AI search. These tools exist because people who need them eventually need the product.</p></details>
-</div>
-<div class="cta">
-<h2>Want the whole SEO job done for you?</h2>
-<p>RankViper submits your business to 150+ directories, writes content that ranks in Google and AI answers, and proves everything with screenshots.</p>
-<a class="btn" href="https://rankviper.com/#pricing">See plans</a>
-</div>
-<h3>More free tools</h3>
-<div class="more">${Object.entries(TOOLS).filter(([k]) => k !== key).slice(0, 6).map(([k, x]) => `<a href="/tools/${k}/"><b>${esc(x.label)}</b><small>${esc(x.desc.slice(0, 70))}…</small></a>`).join('')}</div>
-<footer>© 2026 RankViper — <a href="https://rankviper.com">rankviper.com</a> · <a href="/tools/">all free tools</a></footer>
-</div>
+const toolCss = `
+  .tin{margin-bottom:0}
+  #out{margin:26px 0}
+  #out .card{padding:16px 18px;margin:14px 0;font-size:14px}
+  #out a{color:#136545;font-weight:500}
+  #out .err{color:#a63a2b}
+  details{border-bottom:1px solid #e8e2d5;padding:14px 0}
+  details summary{font-weight:600;font-size:[15px];display:flex;justify-content:space-between;align-items:center}
+  details summary:after{content:'+';font-size:20px;color:#0e4f38;font-family:Inter}
+  details[open] summary:after{transform:rotate(45deg)}
+  details p{color:#67726a;font-size:14px;line-height:1.65;margin-top:8px}
+`;
+
+const page = (key, t) => {
+  const body = `
+<main class="max-w-3xl mx-auto px-5 py-14">
+  <span class="pill bg-pine-100 text-pine-700">FREE — NO SIGN-UP</span>
+  <h1 class="mt-4 text-3xl md:text-[40px] font-medium tracking-tight">${esc(t.label)}</h1>
+  <p class="mt-3 text-ink-500 text-[16px] leading-relaxed max-w-xl">${esc(t.desc)}</p>
+  ${formHtml(key, t)}
+  <div id="out"></div>
+
+  <div class="mt-14">
+    <div class="label">FAQ</div>
+    <div class="mt-4">
+      <details><summary>Is this tool really free?</summary><p>Yes — no account, no trial, no usage cap beyond a light per-minute rate limit. Nothing you enter is stored.</p></details>
+      <details><summary>Can I use it on client sites?</summary><p>Yes. It fetches public pages the same way any browser or crawler does — nothing to install, nothing to verify.</p></details>
+      <details><summary>Who built this?</summary><p>RankViper — the platform that gets businesses listed, cited, and ranking in Google and AI search. These tools exist because people who need them eventually need the product.</p></details>
+    </div>
+  </div>
+
+  <div class="card mt-12 p-8 text-center !border-pine-200 bg-pine-50">
+    <h2 class="text-2xl tracking-tight">Want the whole SEO job done for you?</h2>
+    <p class="mt-2.5 text-ink-500 text-sm max-w-md mx-auto">RankViper submits your business to ~150 verified directories, writes content that ranks in Google and AI answers, and proves everything with screenshots.</p>
+    <a class="btn px-7 py-3 text-sm mt-5" href="/pricing/">See plans</a>
+  </div>
+
+  <h3 class="mt-12 font-display text-lg">More free tools</h3>
+  <div class="grid sm:grid-cols-2 gap-3 mt-4 mb-14">${Object.entries(TOOLS).filter(([k]) => k !== key).slice(0, 6).map(([k, x]) => `<a class="card lift p-4 block" href="/tools/${k}/"><b class="text-sm">${esc(x.label)}</b><div class="text-xs text-ink-400 mt-1">${esc(x.desc.slice(0, 70))}…</div></a>`).join('')}</div>
+</main>
 <script type="application/ld+json">${JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'WebApplication', name: t.label,
-  description: t.desc, url: `https://rankviper.com/tools/${key}/`,
-  applicationCategory: 'SEO Tool', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-})}</script>
-<script src="/tools/tool.js"></script>
-</body></html>`;
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: t.label,
+    description: t.desc, url: `https://rankviper.com/tools/${key}/`,
+    applicationCategory: 'SEO Tool', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  })}</script>
+<script src="/tools/tool.js"></script>`;
+
+  return head({
+    title: `${esc(t.label)} — Free, No Sign-Up | RankViper`,
+    desc: `${esc(t.desc)} Free online tool — no account, no limits, instant results.`,
+    canonical: `https://rankviper.com/tools/${key}/`,
+    extraCss: toolCss,
+  }) + '\n' + nav() + '\n' + body + '\n' + footer();
+};
 
 // tool index page
-const index = `<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${Object.keys(TOOLS).length} Free SEO Tools — No Sign-Up, No Limits | RankViper</title>
-<meta name="description" content="Free SEO tools that work on any URL: robots.txt tester, redirect checker, meta tag checker, keyword clustering, schema validator, and more. No account needed.">
-<link rel="canonical" href="https://rankviper.com/tools/">
-<style>
-:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
-a{color:var(--acc);text-decoration:none}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
-nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
-h1{font-size:34px;margin:40px 0 8px}
-.sub{color:var(--mut);font-size:17px;max-width:640px;margin-bottom:36px}
-h2{font-size:20px;margin:34px 0 14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--txt)}
-.grid a:hover{border-color:var(--acc)}
-.grid a b{display:block;margin-bottom:5px}
-.grid a small{color:var(--mut);line-height:1.45;display:block}
-.tag{font-size:10px;background:#1a2f4a;color:var(--acc);padding:2px 7px;border-radius:10px;font-weight:700;vertical-align:middle;margin-left:6px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;margin-top:50px}
-</style>
-</head><body><div class="wrap">
-<nav><a class="logo" href="https://rankviper.com">RankViper</a><span style="flex:1"></span><a href="https://rankviper.com/#pricing">Get ranked everywhere</a></nav>
-<h1>${Object.keys(TOOLS).length} free SEO tools</h1>
-<p class="sub">Enter a URL and get the answer. Every tool works on a live page, most work on a whole list of them, and none of them ask for an account.</p>
-${Object.entries(CATS).map(([cat, label]) => `<h2>${label}</h2><div class="grid">${Object.entries(TOOLS).filter(([, t]) => t.cat === cat).map(([k, t]) => `<a href="/tools/${k}/"><b>${esc(t.label)}${t.ai ? '<span class="tag">AI</span>' : ''}</b><small>${esc(t.desc)}</small></a>`).join('')}</div>`).join('')}
-<footer>© 2026 RankViper — <a href="https://rankviper.com">rankviper.com</a></footer>
-</div></body></html>`;
+const indexBody = `
+<main class="max-w-6xl mx-auto px-5 py-14">
+  <div class="label">Free tools</div>
+  <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">${Object.keys(TOOLS).length} free SEO tools.<br><em class="text-pine-600">No sign-up, no limits.</em></h1>
+  <p class="mt-4 text-ink-500 max-w-xl text-[16px] leading-relaxed">Enter a URL and get the answer. Every tool works on a live page, most work on a whole list of them, and none of them ask for an account.</p>
+  ${Object.entries(CATS).map(([cat, label]) => `
+  <div class="mt-12">
+    <div class="label">${label}</div>
+    <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${Object.entries(TOOLS).filter(([, t]) => t.cat === cat).map(([k, t]) => `
+      <a class="card lift p-5 block" href="/tools/${k}/">
+        <b class="text-[15px]">${esc(t.label)}${t.ai ? '<span class="pill bg-pine-100 text-pine-700 ml-2">AI</span>' : ''}</b>
+        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">${esc(t.desc)}</div>
+      </a>`).join('')}
+    </div>
+  </div>`).join('')}
+  <div class="card mt-14 mb-10 p-8 text-center !border-pine-200 bg-pine-50">
+    <h2 class="text-2xl tracking-tight">These tools are the free taste.</h2>
+    <p class="mt-2.5 text-ink-500 text-sm max-w-md mx-auto">The product does the whole job: verified directory citations, answer-first content on autopilot, and weekly tracking of what AI engines say about you.</p>
+    <a class="btn px-7 py-3 text-sm mt-5" href="/pricing/">See plans</a>
+  </div>
+</main>`;
+
+const index = head({
+  title: `${Object.keys(TOOLS).length} Free SEO Tools — No Sign-Up, No Limits | RankViper`,
+  desc: 'Free SEO tools that work on any URL: robots.txt tester, redirect checker, meta tag checker, keyword clustering, schema validator, and more. No account needed.',
+  canonical: 'https://rankviper.com/tools/',
+}) + '\n' + nav() + '\n' + indexBody + '\n' + footer();
 
 fs.writeFileSync(path.join(OUT, 'index.html'), index);
 for (const [key, t] of Object.entries(TOOLS)) {
