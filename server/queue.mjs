@@ -210,11 +210,11 @@ export async function runNow(publicId) {
 export async function updateSubmission(orderId, dirName, entry) {
   await q(
     `UPDATE submissions SET status=$3, note=$4, account_email=$5, filled=$6, shot_path=$7, final_url=$8,
-       attempts=attempts+1, updated_at=now()
+       check_url=COALESCE($9, check_url), attempts=attempts+1, updated_at=now()
      WHERE order_id=$1 AND dir_name=$2`,
     [orderId, dirName, entry.status || 'unclear', (entry.note || '').slice(0, 500),
      entry.account?.email || null, JSON.stringify(entry.filled || []),
-     entry.shot?.replace(/\\/g, '/') || null, entry.finalUrl || null]);
+     entry.shot?.replace(/\\/g, '/') || null, entry.finalUrl || null, entry.listingUrl || null]);
 }
 
 export async function finishOrder(orderId) {

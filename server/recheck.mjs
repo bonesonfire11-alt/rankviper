@@ -6,6 +6,7 @@ import { pool, q, one } from './db.mjs';
 import { pingOne } from '../src/indexer.mjs';
 import { launchBrowser, newContext } from '../src/run.mjs';
 import { ROOT } from '../src/state.mjs';
+import { listingFromHtml, NONLISTING_PATH } from '../src/listing.mjs';
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' };
 
@@ -25,7 +26,7 @@ export async function closeBrowser() { await _browser?.close().catch(() => {}); 
 // Real browser fallback for domains that 403/429 plain fetch (Cloudflare etc.)
 // When the listing verifies live we also capture a screenshot of the actual
 // listing page — real visual proof for the customer dashboard.
-async function checkUrlBrowser(url, domain, proofDir, dirName) {
+async function checkUrlBrowser(url, domain, proofDir, dirName, siteName) {
   try {
     _browser = _browser || await launchBrowser({});
     const context = await newContext(_browser, {});
@@ -36,6 +37,7 @@ async function checkUrlBrowser(url, domain, proofDir, dirName) {
     const botwall = /just a moment|checking your browser|verify you are/i.test(await page.title().catch(() => ''));
     if (botwall) { await context.close().catch(() => {}); return { live: 'unknown', note: 'bot wall — cannot verify' }; }
     const r = matchLinks(html, domain);
+    r.listingUrl = listingFromHtml(html, new URL(url).hostname, domain, siteName);
     if ((r.live === 'yes' || r.live === 'mention') && proofDir) {
       fs.mkdirSync(proofDir, { recursive: true });
       const p = path.join(proofDir, `${dirName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-live.png`);
@@ -49,7 +51,7 @@ async function checkUrlBrowser(url, domain, proofDir, dirName) {
   }
 }
 
-async function checkUrl(url, domain, proofDir, dirName) {
+async function checkUrl(url, domain, proofDir, dirName, siteName) {
   let html;
   try {
     const res = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) });
@@ -57,28 +59,48 @@ async function checkUrl(url, domain, proofDir, dirName) {
       // bot-protected site → verify through a real browser instead of
       // reporting "no link" blindly
       if (res.status === 403 || res.status === 429 || res.status === 503)
-        return checkUrlBrowser(url, domain, proofDir, dirName);
+        return checkUrlBrowser(url, domain, proofDir, dirName, siteName);
       return { live: 'no', note: `HTTP ${res.status}` };
     }
     html = await res.text();
   } catch (e) {
     return { live: 'unknown', note: `fetch failed: ${String(e).slice(0, 80)}` };
   }
-  return matchLinks(html, domain);
+  const r = matchLinks(html, domain);
+  r.listingUrl = listingFromHtml(html, new URL(url).hostname, domain, siteName);
+  return r;
 }
 
 const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_posted', 'pending_review', 'unclear', 'live', 'dropped', 'already-listed'];
 
 export async function recheckOrder(orderId) {
   const rows = await q(
-    `SELECT s.id, s.dir_name, s.final_url, s.status, s.dofollow, t.url AS site_url, o.public_id
+    `SELECT s.id, s.dir_name, s.final_url, s.status, s.dofollow, t.url AS site_url, t.name AS site_name, o.public_id
      FROM submissions s JOIN orders o ON o.id=s.order_id JOIN sites t ON t.id=o.site_id
      WHERE s.order_id=$1 AND s.status = ANY($2) AND s.final_url IS NOT NULL`, [orderId, CHECKABLE]);
   const domain = new URL(rows[0]?.site_url || 'https://x.invalid').hostname.replace(/^www\./, '');
+  const siteName = rows[0]?.site_name;
   const proofDir = path.join(ROOT, 'runs', rows[0]?.public_id || 'misc');
   let live = 0, dofollow = 0, dropped = 0;
   for (const s of rows) {
-    const r = await checkUrl(s.final_url, domain, proofDir, s.dir_name);
+    const r = await checkUrl(s.final_url, domain, proofDir, s.dir_name, siteName);
+    // The recorded final_url is often the submit/register page — which can
+    // never be "the listing". If the page itself links to a listing-like URL
+    // (our slug/domain in the path), verify THAT and report it as the link.
+    let verifiedUrl = s.final_url;
+    if ((r.live === 'yes' || r.live === 'mention') && r.listingUrl) {
+      const rr = await checkUrl(r.listingUrl, domain, proofDir, s.dir_name, siteName);
+      if (rr.live === 'yes' || rr.live === 'mention') {
+        verifiedUrl = r.listingUrl;
+        if (rr.shotPath) r.shotPath = rr.shotPath;
+        if (rr.dofollow !== undefined) r.dofollow = rr.dofollow;
+      }
+    }
+    if ((r.live === 'yes' || r.live === 'mention') && verifiedUrl === s.final_url
+        && NONLISTING_PATH.test(new URL(s.final_url).pathname)) {
+      r.live = 'unknown';
+      r.note = 'submission/auth page — public listing URL not published yet';
+    }
     if (r.live === 'yes' || r.live === 'mention') {
       live++;
       if (r.dofollow) dofollow++;
@@ -87,8 +109,8 @@ export async function recheckOrder(orderId) {
       await q(`UPDATE submissions SET status=$4, live_at=COALESCE(live_at,now()), dofollow=$2,
                check_url=$3, last_checked=now(), note=COALESCE(note,'') || ' · verified ${next === 'live' ? 'live' : 'posted'}',
                shot_path=COALESCE($5, shot_path) WHERE id=$1`,
-        [s.id, !!r.dofollow, s.final_url, next, r.shotPath || null]);
-      await pingOne(s.final_url);
+        [s.id, !!r.dofollow, verifiedUrl, next, r.shotPath || null]);
+      await pingOne(verifiedUrl);
     } else {
       if (s.status === 'live') dropped++;
       await q(`UPDATE submissions SET status=CASE WHEN status='live' THEN 'dropped' ELSE status END,

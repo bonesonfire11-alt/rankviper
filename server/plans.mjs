@@ -24,9 +24,13 @@ export function verifiedDirs() {
 export function matchDirs({ country = 'us', segments = [], sku = 'growth' }) {
   const plan = SKUS[sku] || SKUS.growth;
   const verified = verifiedDirs();
+  // dead-dirs.json: domains proven defunct (parked, DNS dead, parked-for-sale)
+  // — prune them from every future order forever
+  const dead = new Set(loadJSON('dead-dirs.json', []).map(d => d.domain || d));
   let pool = verified.filter(d =>
     plan.tiers.includes(d.tier || 3) &&
     !d.requires?.googleSignin &&
+    !dead.has(d.domain) &&
     (d.countries?.includes('global') || d.countries?.includes(country)));
   if (segments.length) {
     const fits = pool.filter(d => !d.segments?.length || d.segments.some(s => segments.includes(s)));
@@ -37,7 +41,7 @@ export function matchDirs({ country = 'us', segments = [], sku = 'growth' }) {
   if (plan.includeUnverified) {
     const known = new Set(pool.map(d => d.name));
     const extra = loadJSON('directories.json', [])
-      .filter(d => d.domain && !known.has(d.name) && (d.tier || 3) >= 3);
+      .filter(d => d.domain && !known.has(d.name) && !dead.has(d.domain) && (d.tier || 3) >= 3);
     pool = pool.concat(extra.map(d => ({ ...d, requires: {} })));
   }
   return pool.slice(0, plan.cap);

@@ -49,7 +49,7 @@ const PILL = {
   'awaiting-email':'bg-amber-100 text-amber-800', 'needs-manual':'bg-purple-100 text-purple-800', blocked:'bg-red-100 text-red-700',
   'paid-wall':'bg-orange-100 text-orange-800', failed:'bg-red-100 text-red-800', 'no-form':'bg-stone-100 text-ink-500',
   unclear:'bg-stone-100 text-ink-500', 'error-shown':'bg-rose-100 text-rose-800', 'no-submit-found':'bg-stone-100 text-ink-500',
-  live:'bg-brand-500 text-white', dropped:'bg-red-100 text-red-700', 'email-confirmed':'bg-teal-100 text-teal-800',
+  live:'bg-brand-500 text-white', dropped:'bg-red-100 text-red-700', 'email-confirmed':'bg-teal-100 text-teal-800', dead:'bg-stone-200 text-stone-500',
   link_posted:'bg-teal-100 text-teal-800', pending_review:'bg-indigo-100 text-indigo-800', needs_info:'bg-orange-100 text-orange-800',
   done:'bg-brand-100 text-brand-800', scheduled:'bg-indigo-100 text-indigo-800', pending_payment:'bg-amber-100 text-amber-800', paused:'bg-stone-200 text-stone-600'
 };
@@ -58,7 +58,7 @@ const LABEL = {
   'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits approval',
   live:'live', dropped:'dropped', needs_info:'info needed from you', failed:'failed', blocked:'blocked by directory',
   'paid-wall':'paid-only dir', 'no-form':'no form', unclear:'verifying', 'error-shown':'needs retry',
-  'no-submit-found':'no submit page', 'needs-manual':'manual step', 'already-listed':'already listed', done:'done', scheduled:'scheduled',
+  'no-submit-found':'no submit page', 'needs-manual':'manual step', 'already-listed':'already listed', done:'done', scheduled:'scheduled', dead:'directory defunct',
   pending_payment:'awaiting payment', paused:'paused by team',
 };
 const lbl = s => LABEL[s] || s;
@@ -115,7 +115,7 @@ async function tick() {
       <div class="text-[11px] text-ink-400 mt-1">AI assistant answers naming your brand, before vs after listings</div>
     </div>`;
   // ── live links with screenshot proof ──
-  const proven = submissions.filter(s => ['live','link_posted'].includes(s.status) || (s.status==='submitted' && s.final_url));
+  const proven = submissions.filter(s => s.check_url || ['live','link_posted'].includes(s.status));
   document.getElementById('livelinks').innerHTML = proven.length ? `
     <div class="card mt-5 p-5">
       <div class="flex items-center justify-between">
@@ -219,8 +219,10 @@ async function tick() {
     <tr class="border-b border-stone-100 hover:bg-cream-50 transition-colors">
       <td class="py-2.5 px-5 font-medium">${s.dir_name}<div class="text-[11px] text-ink-400 font-normal">${s.domain||''}</div></td>
       <td class="pr-3"><span class="pill ${PILL[s.status]||'bg-stone-100'}">${lbl(s.status)}</span>${s.dofollow?'<span class="pill bg-teal-100 text-teal-800 ml-1">dofollow</span>':''}</td>
-      <td class="pr-3 text-xs text-ink-500 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
-      <td class="pr-5">${s.shot_path ? `<a href="/${s.shot_path}" target="_blank"><img src="/${s.shot_path}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
+      <td class="pr-3 text-xs text-ink-500 max-w-xs truncate" title="${(s.note||'').replace(/"/g,'')}">${s.note||''}
+        ${s.check_url?`<div><a href="${s.check_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">visit live listing →</a></div>`:''}
+        ${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
+      <td class="pr-5">${s.shot_path ? `<a href="/proof/${s.shot_path.replace(/^runs\//,'')}" target="_blank"><img src="/proof/${s.shot_path.replace(/^runs\//,'')}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
     </tr>`).join('');
   if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);
 }

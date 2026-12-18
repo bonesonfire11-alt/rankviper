@@ -11,6 +11,7 @@ import { solveCaptcha, solverConfigured } from './captcha.mjs';
 import { agentRepair, lastExecuted } from './agent.mjs';
 import { playbookFor, savePlaybook, replayPlaybook } from './memory.mjs';
 import { findOtpCode, inboxConfigured, findConfirmationLinks, linksForDomain } from './inbox.mjs';
+import { listingCandidate } from './listing.mjs';
 
 const SUCCESS_RE = /thank you|success|submitted|received|pending|in review|under review|check your (e-?mail|inbox)|approval|has been (added|submitted|received)|complete/i;
 const REVIEW_RE = /under review|pending (review|approval|moderation)|awaiting (approval|moderation|review)|in (the )?queue|moderation|will be (reviewed|published|approved)/i;
@@ -172,6 +173,14 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     const verifiedSubmit = probe?.submitUrl;
     const start = verifiedSubmit || (dir.submitUrl ? `https://${dir.domain}${dir.submitUrl}` : `https://${dir.domain}`);
     await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    // parked/expired domain → the directory is dead, this is terminal
+    const pageBits = ((await page.title().catch(() => '')) + ' ' + (await pageText(page).catch(() => '')).slice(0, 1500)).toLowerCase();
+    if (/domain (is )?for sale|buy this domain|sedo|afternic|hugedomains|dan\.com|domain parking|this domain has expired|undeveloped\.com|bodis\.com|parkingcrew/.test(pageBits)) {
+      entry.status = 'dead';
+      entry.note = 'domain is parked/for sale — directory defunct';
+      entry.shot = await shot(page, runDir, 'dead', dir.name);
+      return entry;
+    }
     if (await detectBotWall(page)) {
       entry.status = 'blocked'; entry.note = 'bot protection wall';
       entry.shot = await shot(page, runDir, 'blocked', dir.name);
@@ -368,6 +377,17 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
         }
       }
     }
+    // Capture the REAL public listing URL — the deliverable is a visitable
+    // profile page on the directory, not the submit/thank-you page we land on.
+    if (['submitted','link_posted','live','pending_review','already-listed','email-confirmed'].includes(entry.status)) {
+      const hrefs = await page.$$eval('a[href]', els => els.map(e => e.href)).catch(() => []);
+      const found = listingCandidate(hrefs, dir.domain, kit.domain, kit.name);
+      if (found) {
+        entry.listingUrl = found;
+        if (!/listing URL/.test(entry.note || '')) entry.note += ' · listing URL found';
+      }
+    }
+
     // Verification emails usually land within seconds — poll the inbox in
     // this live session and click the confirm link the moment it arrives,
     // instead of leaving it all to the background confirm pass.
@@ -399,8 +419,15 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     }
     entry.shot = await shot(page, runDir, 'after-submit', dir.name);
   } catch (e) {
-    entry.status = 'failed';
-    entry.note = String(e.stack || e.message || e).slice(0, 400);
+    const msg = String(e.message || e);
+    // unreachable domain — DNS dead, refused, timed out: terminal, not retryable
+    if (/ERR_NAME_NOT_RESOLVED|ERR_CONNECTION_REFUSED|ERR_CONNECTION_TIMED_OUT|ERR_ADDRESS_UNREACHABLE|ERR_SSL_|ERR_ABORTED|ERR_TUNNEL/.test(msg)) {
+      entry.status = 'dead';
+      entry.note = `site unreachable (${msg.match(/ERR_\w+/)?.[0] || 'network error'}) — directory likely defunct`;
+    } else {
+      entry.status = 'failed';
+      entry.note = String(e.stack || msg).slice(0, 400);
+    }
     entry.shot = await shot(page, runDir, 'error', dir.name).catch(() => undefined);
   } finally {
     entry.elapsedSec = Math.round((Date.now() - started) / 1000);
