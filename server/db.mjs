@@ -111,5 +111,40 @@ export async function initSchema() {
     ALTER TABLE leads ADD COLUMN IF NOT EXISTS public_id text;
     ALTER TABLE leads ADD COLUMN IF NOT EXISTS audit jsonb;
     CREATE UNIQUE INDEX IF NOT EXISTS leads_public_id_idx ON leads(public_id);
+
+    -- content engine: customer sites on autopilot
+    CREATE TABLE IF NOT EXISTS content_sites (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      customer_id uuid REFERENCES customers(id) ON DELETE CASCADE,
+      domain text NOT NULL, niche text, kit jsonb,
+      wp_url text, wp_user text, wp_app_password text,
+      webhook_url text,
+      cadence jsonb NOT NULL DEFAULT '[1,2,3,4,5]',
+      autopilot boolean NOT NULL DEFAULT false,
+      review_mode text NOT NULL DEFAULT 'draft',
+      status text NOT NULL DEFAULT 'active',
+      created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS content_sites_customer_idx ON content_sites(customer_id);
+
+    CREATE TABLE IF NOT EXISTS content_articles (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id uuid REFERENCES content_sites(id) ON DELETE CASCADE,
+      keyword text NOT NULL, title text, slug text,
+      body_html text, meta jsonb, schema_json jsonb,
+      status text NOT NULL DEFAULT 'planned',
+      wp_post_id bigint, scheduled_for date,
+      published_at timestamptz, error text,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      UNIQUE(site_id, keyword));
+    CREATE INDEX IF NOT EXISTS content_articles_site_idx ON content_articles(site_id);
+    CREATE INDEX IF NOT EXISTS content_articles_due_idx ON content_articles(status, scheduled_for);
+
+    CREATE TABLE IF NOT EXISTS visibility_checks (
+      id bigserial PRIMARY KEY,
+      site_id uuid REFERENCES content_sites(id) ON DELETE CASCADE,
+      score int, grade text, checks jsonb,
+      probe_answer text, citations jsonb,
+      created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS visibility_site_idx ON visibility_checks(site_id);
   `);
 }

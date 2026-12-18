@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Autopilot — Your Dashboard | RankViper</title>
+<style>
+:root{--bg:#0b0f14;--card:#121922;--line:#1e2a38;--txt:#e6edf3;--mut:#8b98a9;--acc:#4da3ff;--ok:#3fb96c;--warn:#e0a03c;--err:#e05c5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,sans-serif}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+nav .logo{font-weight:800;font-size:18px;color:var(--txt)}
+h1{font-size:28px;margin:30px 0 6px}
+.sub{color:var(--mut);margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+input,select{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit;width:100%}
+input:focus{outline:none;border-color:var(--acc)}
+.btn{background:var(--acc);color:#06121f;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.ghost{background:var(--line);color:var(--txt);border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px}
+.pill.published{background:#123a24;color:var(--ok)}
+.pill.draft{background:#233549;color:var(--acc)}
+.pill.planned{background:#262d36;color:var(--mut)}
+.pill.writing{background:#3a2c10;color:var(--warn)}
+.pill.failed{background:#3a1616;color:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stat{display:inline-block;background:#0d1520;border-radius:8px;padding:8px 14px;margin:4px 6px 4px 0;font-size:13px}
+.stat b{font-size:18px;display:block}
+.vis-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.vis-fill{height:100%;border-radius:4px}
+.hidden{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .inner{background:var(--bg);border:1px solid var(--line);border-radius:12px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:26px}
+.modal .close{float:right;cursor:pointer;color:var(--mut);font-size:20px}
+.article-body{background:#0d1520;border-radius:8px;padding:18px;margin-top:14px;font-size:14px;line-height:1.7}
+.article-body h2,.article-body h3{color:var(--txt)}
+.article-body a{color:var(--acc)}
+pre{background:#0a0e13;border-radius:6px;padding:12px;font-size:12px;overflow-x:auto}
+</style>
+</head><body><div class="wrap">
+<nav><a class="logo" href="/">RankViper</a><a href="/account.html">My account</a><span style="flex:1"></span><a href="/tools/">Free tools</a></nav>
+<h1>Content autopilot</h1>
+<p class="sub">Researched, answer-first articles — planned, written, and published to your site on schedule. Built for Google AND AI answers.</p>
+<div id="app"></div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="inner"><span class="close" onclick="document.getElementById('modal').classList.add('hidden')">✕</span><div id="modal-content"></div></div></div>
+
+<script>
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let ME = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+async function boot() {
+  const me = await fetch('/api/auth/me').then(r => r.json()).catch(() => ({}));
+  if (!me.customer) { app.innerHTML = '<div class="card">Sign in first — <a href="/account.html">go to your account</a>.</div>'; return; }
+  ME = me.customer;
+  load();
+}
+
+async function load() {
+  const { sites } = await api('/api/content/sites');
+  let h = '';
+  if (!sites.length) {
+    h += `<div class="card"><b>No sites yet.</b><p style="color:var(--mut)">Connect your first site — articles start flowing once keyword research runs.</p></div>`;
+  }
+  for (const s of sites) {
+    const st = s.stats || {};
+    h += `<div class="card">
+      <div class="row"><b style="font-size:17px">${esc(s.domain)}</b>
+      <span class="pill ${s.autopilot ? 'published' : 'planned'}">${s.autopilot ? 'autopilot ON' : 'autopilot off'}</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot ? 'pause' : 'start'} autopilot</button>
+      <button class="ghost" onclick="openSite('${s.id}')">open</button></div>
+      <div style="margin-top:10px">
+        <span class="stat"><b>${st.published || 0}</b>published</span>
+        <span class="stat"><b>${st.drafts || 0}</b>drafts</span>
+        <span class="stat"><b>${st.planned || 0}</b>planned</span>
+        ${st.failed ? `<span class="stat"><b>${st.failed}</b>failed</span>` : ''}
+      </div>
+    </div>`;
+  }
+  h += `<div class="card"><b>Add a site</b>
+    <div class="grid2" style="margin-top:12px">
+      <input id="ns-domain" placeholder="domain — yoursite.com">
+      <input id="ns-niche" placeholder="niche — e.g. antivirus software">
+      <input id="ns-wpurl" placeholder="WordPress URL — https://yoursite.com (optional)">
+      <input id="ns-wpuser" placeholder="WP username (optional)">
+      <input id="ns-wppass" placeholder="WP application password (optional)">
+      <input id="ns-webhook" placeholder="or webhook URL for other platforms (optional)">
+    </div>
+    <p style="color:var(--mut);font-size:13px">WordPress: create an application password in WP admin → Users → your profile → Application Passwords. Articles publish as drafts unless you switch autopilot to live mode.</p>
+    <button class="btn" onclick="addSite()">Connect site</button>
+  </div>`;
+  app.innerHTML = h;
+}
+
+async function addSite() {
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('ns-domain')) return alert('domain required');
+  await api('/api/content/sites', { domain: v('ns-domain'), niche: v('ns-niche'), wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass'), webhookUrl: v('ns-webhook') });
+  load();
+}
+
+async function toggleAuto(id, on) {
+  const reviewMode = on && confirm('Publish articles LIVE automatically?\n\nOK = live publishing\nCancel = save as drafts for your review') ? 'publish' : 'draft';
+  await api(`/api/content/sites/${id}/autopilot`, { on, reviewMode });
+  load();
+}
+
+async function openSite(id) {
+  const d = await api(`/api/content/sites/${id}`);
+  const m = document.getElementById('modal'), mc = document.getElementById('modal-content');
+  let h = `<h2 style="margin-top:0">${esc(d.site.domain)}</h2>
+  <div class="row">
+    <button class="btn" onclick="research('${id}')">Run keyword research</button>
+    <input id="wk" placeholder="or write one article now — keyword" style="flex:1;min-width:200px">
+    <button class="ghost" onclick="writeNow('${id}')">write</button>
+  </div>`;
+  if (d.visibility?.length) {
+    const v = d.visibility[0];
+    const col = v.score >= 75 ? 'var(--ok)' : v.score >= 45 ? 'var(--warn)' : 'var(--err)';
+    h += `<div class="card" style="background:#0d1520"><b>AI visibility: ${v.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${esc(v.grade)} · checked ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div>
+    ${d.visibility.length > 1 ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">history: ${d.visibility.map(x => x.score).reverse().join(' → ')}</div>` : ''}</div>`;
+  }
+  h += `<table style="margin-top:14px"><tr><th>keyword</th><th>status</th><th>date</th><th></th></tr>`;
+  for (const a of d.articles) {
+    h += `<tr><td>${esc(a.title || a.keyword)}</td>
+      <td><span class="pill ${a.status}">${a.status}</span>${a.error ? `<div style="font-size:11px;color:var(--err)">${esc(a.error.slice(0, 80))}</div>` : ''}</td>
+      <td style="font-size:13px;color:var(--mut)">${a.published_at ? new Date(a.published_at).toLocaleDateString() : a.scheduled_for || '—'}</td>
+      <td>${a.body_html ? `<button class="ghost" onclick="viewArticle('${a.id}')">view</button>` : ''}</td></tr>`;
+  }
+  h += '</table>';
+  if (!d.articles.length) h += '<p style="color:var(--mut)">No keywords yet — run research first.</p>';
+  mc.innerHTML = h;
+  m.classList.remove('hidden');
+}
+
+async function research(id) {
+  if (!confirm('Research 30 keywords and plan the calendar? Takes ~30 seconds.')) return;
+  const r = await api(`/api/content/sites/${id}/research`, {});
+  alert(`researched ${r.researched}, added ${r.added} new keywords`);
+  openSite(id);
+}
+
+async function writeNow(id) {
+  const kw = document.getElementById('wk').value.trim();
+  if (!kw) return alert('enter a keyword');
+  document.getElementById('modal-content').insertAdjacentHTML('beforeend', '<p id="writing" style="color:var(--warn)">researching + writing + publishing — takes 1-2 minutes…</p>');
+  try {
+    const r = await api(`/api/content/sites/${id}/write`, { keyword: kw });
+    alert(`${r.status}: ${r.title}${r.link ? '\n' + r.link : ''}`);
+    openSite(id);
+  } catch (e) { alert('failed: ' + e.message); openSite(id); }
+}
+
+async function viewArticle(aid) {
+  const { article: a } = await api(`/api/content/articles/${aid}`);
+  const mc = document.getElementById('modal-content');
+  const meta = typeof a.meta === 'string' ? JSON.parse(a.meta) : (a.meta || {});
+  mc.innerHTML = `<h2 style="margin-top:0">${esc(a.title)}</h2>
+    <p style="color:var(--mut);font-size:13px">${esc(meta.metaDescription || '')}</p>
+    ${meta.answerFirst ? `<div style="background:#123a24;border-radius:8px;padding:12px;font-size:13px;margin:10px 0"><b style="color:var(--ok)">Answer-first passage (what AI lifts):</b><br>${esc(meta.answerFirst)}</div>` : ''}
+    <div class="article-body">${a.body_html}</div>
+    ${(a.schema_json ? '<details style="margin-top:12px"><summary style="color:var(--mut);cursor:pointer">injected schema (JSON-LD)</summary><pre>' + esc(typeof a.schema_json === 'string' ? a.schema_json : JSON.stringify(a.schema_json, null, 2)) + '</pre></details>' : '')}`;
+}
+
+boot();
+</script>
+</body></html>

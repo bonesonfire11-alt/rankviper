@@ -428,6 +428,91 @@ app.get('/api/report/:lid', async (req, res) => {
 });
 app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.html')));
 
+// --- content engine: customer autopilot sites
+import { planKeywords, runDueArticles, writeArticle, publishWordPress, publishWebhook } from './contentengine.mjs';
+
+app.post('/api/content/sites', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot } = req.body || {};
+    if (!domain) return bad(res, 400, 'domain required');
+    const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
+    const rows = await q(
+      `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      [c.id, domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), niche || null, kit, wpUrl || null, wpUser || null, wpAppPassword || null, webhookUrl || null, !!autopilot]);
+    res.json({ ok: true, id: rows[0].id });
+  } catch (e) { bad(res, 400, e.message); }
+});
+
+app.get('/api/content/sites', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const sites = await q('SELECT id, domain, niche, wp_url, webhook_url, autopilot, status, created_at FROM content_sites WHERE customer_id=$1 ORDER BY created_at DESC', [c.id]);
+  for (const s of sites) {
+    s.stats = await one(`SELECT count(*) FILTER (WHERE status='planned') planned, count(*) FILTER (WHERE status='published') published, count(*) FILTER (WHERE status='draft') drafts, count(*) FILTER (WHERE status='failed') failed FROM content_articles WHERE site_id=$1`, [s.id]);
+  }
+  res.json({ sites });
+});
+
+app.get('/api/content/sites/:id', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const site = await one('SELECT id, customer_id, domain, niche, wp_url, webhook_url, autopilot, review_mode, status FROM content_sites WHERE id=$1', [req.params.id]);
+  if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
+  const articles = await q('SELECT id, keyword, title, status, wp_post_id, scheduled_for, published_at, error, meta FROM content_articles WHERE site_id=$1 ORDER BY scheduled_for NULLS LAST, created_at', [site.id]);
+  const vis = await q('SELECT score, grade, created_at FROM visibility_checks WHERE site_id=$1 ORDER BY created_at DESC LIMIT 12', [site.id]);
+  res.json({ site, articles, visibility: vis });
+});
+
+app.post('/api/content/sites/:id/research', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const site = await one('SELECT id, customer_id FROM content_sites WHERE id=$1', [req.params.id]);
+    if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
+    res.json(await planKeywords(site.id));
+  } catch (e) { bad(res, 400, e.message); }
+});
+
+// write one article right now (test/manual) — publishes or drafts per review_mode
+app.post('/api/content/sites/:id/write', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const site = await one('SELECT * FROM content_sites WHERE id=$1', [req.params.id]);
+    if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
+    const { keyword } = req.body || {};
+    if (!keyword) return bad(res, 400, 'keyword required');
+    const rows = await q(`INSERT INTO content_articles(site_id, keyword, status) VALUES ($1,$2,'writing') ON CONFLICT (site_id, keyword) DO UPDATE SET status='writing' RETURNING *`, [site.id, keyword]);
+    const article = rows[0];
+    const written = await writeArticle(site, article);
+    const pub = site.wp_url ? await publishWordPress(site, article, written) : await publishWebhook(site, article, written);
+    const isLive = pub.status === 'publish';
+    await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now() WHERE id=$8`,
+      [isLive ? 'published' : 'draft', written.title, written.slug, written.html, JSON.stringify({ metaDescription: written.metaDescription, answerFirst: written.answerFirst, citations: written.researchCitations }), JSON.stringify(written.schemaJson), pub.postId, article.id]);
+    res.json({ ok: true, status: isLive ? 'published' : 'draft', link: pub.link, title: written.title });
+  } catch (e) { bad(res, 400, e.message); }
+});
+
+app.post('/api/content/sites/:id/autopilot', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const { on, reviewMode } = req.body || {};
+  await q('UPDATE content_sites SET autopilot=$1, review_mode=COALESCE($2, review_mode) WHERE id=$3 AND customer_id=$4', [!!on, reviewMode || null, req.params.id, c.id]);
+  res.json({ ok: true });
+});
+
+// article body for review
+app.get('/api/content/articles/:id', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const a = await one(`SELECT a.* FROM content_articles a JOIN content_sites s ON s.id=a.site_id WHERE a.id=$1 AND s.customer_id=$2`, [req.params.id, c.id]);
+  if (!a) return bad(res, 404, 'not found');
+  res.json({ article: a });
+});
+
 // --- embeddable score badge: <img src="/badge/:lid.svg">
 app.get('/badge/:lid.svg', async (req, res) => {
   const row = await one(`SELECT score, audit FROM leads WHERE public_id=$1`, [req.params.lid]);

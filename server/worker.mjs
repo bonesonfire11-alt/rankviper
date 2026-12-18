@@ -111,6 +111,30 @@ async function maintenance() {
   await closeBrowser().catch(() => {});
   const jour = await journoPass().catch(e => (console.error('[maint] journo:', e.message), 0));
   if (rec || fresh || mon || geo || reaud || jour) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}`);
+
+  // content autopilot: due articles + weekly visibility tracking
+  const { runDueArticles } = await import('./contentengine.mjs');
+  const arts = await runDueArticles().catch(e => (console.error('[maint] content:', e.message), []));
+  if (arts.length) console.log(`[maint] content: ${arts.map(a => `${a.keyword}:${a.ok ? a.status : 'failed'}`).join(', ')}`);
+  await visibilityWeekly().catch(e => console.error('[maint] visibility:', e.message));
+}
+
+// weekly AI visibility score for every active content site
+async function visibilityWeekly() {
+  const rows = await q(
+    `SELECT s.id, s.domain FROM content_sites s WHERE s.status='active'
+       AND NOT EXISTS (SELECT 1 FROM visibility_checks v WHERE v.site_id=s.id AND v.created_at > now() - interval '7 days')`);
+  if (!rows.length) return;
+  const { visibilityScore } = await import('./visibility.mjs');
+  for (const s of rows.slice(0, 5)) {
+    try {
+      const r = await visibilityScore({ url: s.domain });
+      const probe = r.checks.find(c => c.answerExcerpt);
+      await q('INSERT INTO visibility_checks(site_id, score, grade, checks, probe_answer, citations) VALUES ($1,$2,$3,$4,$5,$6)',
+        [s.id, r.score, r.grade, JSON.stringify(r.checks), probe?.answerExcerpt || null, JSON.stringify(probe?.citations || [])]);
+      console.log(`[maint] visibility ${s.domain}: ${r.score}/100`);
+    } catch (e) { console.error(`[maint] visibility ${s.domain}:`, e.message); }
+  }
 }
 
 export async function workerLoop() {
