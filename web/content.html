@@ -91,6 +91,7 @@ async function load() {
       </div>
     </div>`;
   }
+  h += `<div class="card" style="color:var(--mut);font-size:13px">Each site gets: keyword research → scheduled answer-first articles → WordPress auto-publish → IndexNow instant indexing → weekly AI visibility + Site Guard health checks. Old articles auto-refresh when they decay.</div>`;
   h += `<div class="card"><b>Add a site</b>
     <div class="grid2" style="margin-top:12px">
       <input id="ns-domain" placeholder="domain — yoursite.com">
@@ -134,12 +135,24 @@ async function openSite(id) {
     h += `<div class="card" style="background:#0d1520"><b>AI visibility: ${v.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${esc(v.grade)} · checked ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div>
     ${d.visibility.length > 1 ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">history: ${d.visibility.map(x => x.score).reverse().join(' → ')}</div>` : ''}</div>`;
   }
+  if (d.guard?.length) {
+    const g = d.guard[0];
+    const crit = (g.issues || []).filter(i => i.sev === 'critical');
+    const col = g.score >= 80 ? 'var(--ok)' : g.score >= 55 ? 'var(--warn)' : 'var(--err)';
+    h += `<div class="card" style="background:#0d1520"><b>Site Guard: ${g.score}/100</b> <span style="color:var(--mut);font-size:13px">— ${g.pages_checked} pages · ${new Date(g.run_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${g.score}%;background:${col}"></div></div>
+    ${crit.length ? `<div style="font-size:12px;color:var(--err);margin-top:6px">⚠ ${crit.length} critical: ${esc(crit[0].what)}${crit.length > 1 ? ` +${crit.length - 1} more` : ''}</div>` : '<div style="font-size:12px;color:var(--ok);margin-top:6px">no critical issues</div>'}
+    <div class="row" style="margin-top:8px"><button class="ghost" onclick="runGuard('${id}')">re-check now</button>
+    <button class="ghost" onclick="getFiles('${id}')">llms.txt + schema files</button></div></div>`;
+  } else {
+    h += `<div class="row" style="margin-top:10px"><button class="ghost" onclick="runGuard('${id}')">run Site Guard check</button>
+    <button class="ghost" onclick="getFiles('${id}')">llms.txt + schema files</button></div>`;
+  }
   h += `<table style="margin-top:14px"><tr><th>keyword</th><th>status</th><th>date</th><th></th></tr>`;
   for (const a of d.articles) {
     h += `<tr><td>${esc(a.title || a.keyword)}</td>
       <td><span class="pill ${a.status}">${a.status}</span>${a.error ? `<div style="font-size:11px;color:var(--err)">${esc(a.error.slice(0, 80))}</div>` : ''}</td>
       <td style="font-size:13px;color:var(--mut)">${a.published_at ? new Date(a.published_at).toLocaleDateString() : a.scheduled_for || '—'}</td>
-      <td>${a.body_html ? `<button class="ghost" onclick="viewArticle('${a.id}')">view</button>` : ''}</td></tr>`;
+      <td>${a.body_html ? `<button class="ghost" onclick="viewArticle('${a.id}')">view</button>` : ''}${a.status === 'published' ? ` <button class="ghost" title="rewrite with fresh research" onclick="refreshArticle('${a.id}')">${a.refreshed_at ? 're-refresh' : 'refresh'}</button>` : ''}</td></tr>`;
   }
   h += '</table>';
   if (!d.articles.length) h += '<p style="color:var(--mut)">No keywords yet — run research first.</p>';
@@ -163,6 +176,36 @@ async function writeNow(id) {
     alert(`${r.status}: ${r.title}${r.link ? '\n' + r.link : ''}`);
     openSite(id);
   } catch (e) { alert('failed: ' + e.message); openSite(id); }
+}
+
+async function refreshArticle(aid) {
+  if (!confirm('Rewrite this article with fresh research and update it on your site? Takes 1-2 minutes.')) return;
+  try {
+    const r = await api(`/api/content/articles/${aid}/refresh`, {});
+    alert('refreshed: ' + r.title);
+  } catch (e) { alert('refresh failed: ' + e.message); }
+}
+
+async function runGuard(id) {
+  const mc = document.getElementById('modal-content');
+  mc.insertAdjacentHTML('beforeend', '<p id="guarding" style="color:var(--warn)">crawling pages…</p>');
+  try {
+    const r = await api(`/api/content/sites/${id}/guard`, {});
+    document.getElementById('guarding')?.remove();
+    alert(`Site Guard: ${r.score}/100 — ${r.issues.length} issues across ${r.pagesChecked} pages`);
+    openSite(id);
+  } catch (e) { document.getElementById('guarding')?.remove(); alert('guard failed: ' + e.message); }
+}
+
+async function getFiles(id) {
+  const f = await api(`/api/content/sites/${id}/files`);
+  const mc = document.getElementById('modal-content');
+  mc.innerHTML = `<h2 style="margin-top:0">AI-readiness files</h2>
+    <p style="color:var(--mut);font-size:13px">${esc(f.instructions)}</p>
+    <h3 style="font-size:14px">llms.txt <button class="ghost" style="float:right" onclick="navigator.clipboard.writeText(document.getElementById('llms').textContent).then(()=>this.textContent='copied ✓')">copy</button></h3>
+    <pre id="llms" style="max-height:220px">${esc(f.llmsTxt)}</pre>
+    <h3 style="font-size:14px;margin-top:14px">Organization schema (homepage) <button class="ghost" style="float:right" onclick="navigator.clipboard.writeText(document.getElementById('orgschema').textContent).then(()=>this.textContent='copied ✓')">copy</button></h3>
+    <pre id="orgschema" style="max-height:220px">${esc(f.orgSchemaTag)}</pre>`;
 }
 
 async function viewArticle(aid) {
