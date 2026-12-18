@@ -76,8 +76,11 @@ export async function probePerplexity(query) {
     const msg = j.choices?.[0]?.message;
     if (!msg) return null;
     const answer = msg.content || '';
-    // perplexity returns citations as a top-level array on the response or message
-    const citations = [...new Set(j.citations || msg.citations || [])];
+    // citations arrive as url_citation annotations on the message (OpenRouter
+    // normalizes perplexity's citation array into the OpenAI annotation shape)
+    const annotated = (msg.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url_citation?.url).filter(Boolean);
+    const plain = j.citations || msg.citations || [];
+    const citations = [...new Set([...annotated, ...plain])];
     return { engine: 'perplexity', answer, citations };
   } catch { return null; }
 }
