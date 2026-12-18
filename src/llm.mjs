@@ -3,7 +3,7 @@
 // Set LLM_MODEL to override; defaults chosen cheap. Returns null when unconfigured —
 // every caller must degrade gracefully.
 
-const OR_MODEL = process.env.LLM_MODEL || 'google/gemini-2.5-flash';
+const OR_MODEL = process.env.LLM_MODEL || 'google/gemini-3.8-flash';
 const ANT_MODEL = process.env.LLM_MODEL || 'claude-haiku-4-5-20251001';
 // LLM_MODEL may carry an OpenRouter-style slug (openai/gpt-4o-mini) —
 // the direct OpenAI API wants the bare name.

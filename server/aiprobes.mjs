@@ -3,27 +3,56 @@
 // Perplexity (sonar via OpenRouter — perplexity's own search-enabled engine).
 // Every probe returns { answer, citations } — real URLs the engine retrieved.
 
-export async function probeChatGPT(query) {
-  const key = process.env.OPENAI_API_KEY;
+// backup path: gpt models through openrouter + web plugin — same chatgpt-family
+// engine with live retrieval, paid by openrouter credits when the direct
+// openai balance is empty. keeps the chatgpt probe alive through billing gaps.
+async function chatGptViaOpenRouter(query) {
+  const key = process.env.OPENROUTER_API_KEY;
   if (!key) return null;
   try {
-    const r = await fetch('https://api.openai.com/v1/responses', {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: process.env.OPENAI_SEARCH_MODEL || 'gpt-4.1',
-        tools: [{ type: 'web_search' }],
-        input: query,
+        model: process.env.CHATGPT_OR_MODEL || 'openai/gpt-4o',
+        max_tokens: 800,
+        plugins: [{ id: 'web' }],
+        messages: [{ role: 'user', content: query }],
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(50000),
     });
     const j = await r.json();
-    if (j.error || j.status !== 'completed') return null;
-    const contents = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
-    const answer = contents.filter(c => c.type === 'output_text').map(c => c.text).join('\n');
-    const citations = contents.flatMap(c => c.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url).filter(Boolean);
-    return { engine: 'chatgpt', answer, citations: [...new Set(citations)] };
+    const msg = j.choices?.[0]?.message;
+    if (!msg?.content) return null;
+    const annotated = (msg.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url_citation?.url).filter(Boolean);
+    return { engine: 'chatgpt', answer: msg.content, citations: [...new Set(annotated)] };
   } catch { return null; }
+}
+
+export async function probeChatGPT(query) {
+  const key = process.env.OPENAI_API_KEY;
+  if (key) {
+    try {
+      const r = await fetch('https://api.openai.com/v1/responses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: process.env.OPENAI_SEARCH_MODEL || 'gpt-4.1',
+          tools: [{ type: 'web_search' }],
+          input: query,
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const j = await r.json();
+      if (!j.error && j.status === 'completed') {
+        const contents = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
+        const answer = contents.filter(c => c.type === 'output_text').map(c => c.text).join('\n');
+        const citations = contents.flatMap(c => c.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url).filter(Boolean);
+        return { engine: 'chatgpt', answer, citations: [...new Set(citations)] };
+      }
+    } catch { /* fall through to openrouter */ }
+  }
+  return chatGptViaOpenRouter(query);
 }
 
 async function geminiOnce(query, key) {
@@ -45,8 +74,35 @@ async function geminiOnce(query, key) {
   return { engine: 'gemini', answer, citations };
 }
 
+// openrouter fallback: gemini models + their web-search plugin — same engine
+// with live retrieval, paid for by openrouter credits when the direct free
+// keys are quota-dead (billing on ai studio is not required)
+async function geminiViaOpenRouter(query) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return null;
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.GEMINI_OR_MODEL || 'google/gemini-3.8-flash',
+        max_tokens: 800,
+        plugins: [{ id: 'web' }],
+        messages: [{ role: 'user', content: query }],
+      }),
+      signal: AbortSignal.timeout(50000),
+    });
+    const j = await r.json();
+    const msg = j.choices?.[0]?.message;
+    if (!msg?.content) return null;
+    const annotated = (msg.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url_citation?.url).filter(Boolean);
+    return { engine: 'gemini', answer: msg.content, citations: [...new Set(annotated)] };
+  } catch { return null; }
+}
+
 // rotate through all configured gemini keys — free-tier keys each carry their
-// own daily grounding quota, so a second key doubles the probing budget
+// own daily grounding quota, so a second key doubles the probing budget.
+// when every direct key is exhausted, fall back to gemini-via-openrouter.
 export async function probeGemini(query) {
   const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
   for (const key of keys) {
@@ -55,7 +111,7 @@ export async function probeGemini(query) {
       if (r) return r;
     } catch { /* try next key */ }
   }
-  return null;
+  return geminiViaOpenRouter(query);
 }
 
 export async function probePerplexity(query) {
