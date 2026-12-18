@@ -126,6 +126,12 @@ async function maintenance() {
   const { conciergeSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
+  // orphaned orders also recover here, so a worker crash mid-order self-heals
+  // within one maintenance cycle instead of waiting for a manual restart
+  const orphan = await q(
+    `UPDATE orders SET status='queued' WHERE status='running' AND finished_at IS NULL
+       AND COALESCE(started_at, now()) < now() - interval '30 minutes' RETURNING public_id`).catch(() => []);
+  if (orphan.length) console.log(`[maint] recovered orphaned orders: ${orphan.map(o => o.public_id).join(', ')}`);
 }
 
 // weekly AI visibility score for every active content site
@@ -149,6 +155,13 @@ async function visibilityWeekly() {
 export async function workerLoop() {
   await initSchema();
   await ensureCustomerIndex();
+  // recover orders orphaned in 'running' by a worker restart/crash — they'd
+  // otherwise never be claimed again since only queued/scheduled get picked up
+  const orphan = await q(
+    `UPDATE orders SET status='queued' WHERE status='running'
+       AND (finished_at IS NULL) AND COALESCE(started_at, now()) < now() - interval '20 minutes' RETURNING public_id`)
+    .catch(() => []);
+  if (orphan.length) console.log(`[worker] recovered ${orphan.length} orphaned orders: ${orphan.map(o => o.public_id).join(', ')}`);
   console.log('[worker] polling for queued orders…');
   for (;;) {
     await confirmTick();
