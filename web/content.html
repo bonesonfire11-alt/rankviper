@@ -103,23 +103,52 @@ async function load() {
     <div class="grid2" style="margin-top:12px">
       <input id="ns-domain" placeholder="domain — yoursite.com">
       <input id="ns-niche" placeholder="niche — e.g. antivirus software">
-      <input id="ns-wpurl" placeholder="WordPress URL — https://yoursite.com (optional)">
-      <input id="ns-wpuser" placeholder="WP username (optional)">
-      <input id="ns-wppass" placeholder="WP application password (optional)">
-      <input id="ns-webhook" placeholder="or webhook URL for other platforms (optional)">
+      <select id="ns-platform" onchange="platFields()" style="grid-column:1/-1">
+        <option value="wordpress">WordPress</option>
+        <option value="shopify">Shopify</option>
+        <option value="joomla">Joomla 4+</option>
+        <option value="webhook">Other — webhook / Zapier</option>
+        <option value="manual">Manual — articles to dashboard, I post them</option>
+      </select>
+      <div id="platf" style="grid-column:1/-1;display:contents"></div>
     </div>
-    <p style="color:var(--mut);font-size:13px">WordPress: create an application password in WP admin → Users → your profile → Application Passwords. Articles publish as drafts unless you switch autopilot to live mode.</p>
+    <p id="platHint" style="color:var(--mut);font-size:13px"></p>
     <button class="btn" onclick="addSite()">Connect site</button>
   </div>`;
   app.innerHTML = h;
 }
 
+const PLAT_FIELDS = {
+  wordpress: { fields: [['ns-wpurl','WordPress URL — https://yoursite.com'],['ns-wpuser','WP username'],['ns-wppass','WP application password']],
+    hint: 'WordPress: create an application password in WP admin → Users → your profile → Application Passwords. Articles publish as drafts unless you switch autopilot to live mode.' },
+  shopify: { fields: [['ns-shop','Store domain — yourstore.myshopify.com'],['ns-shoptoken','Admin API access token — shpat_…']],
+    hint: 'Shopify admin → Settings → Apps → Develop apps → create app → scopes: write_content + read_content → install → copy the Admin API access token. Articles publish to your store blog.' },
+  joomla: { fields: [['ns-jurl','Joomla site URL — https://yoursite.com'],['ns-jtoken','Joomla API token'],['ns-jcat','Category ID (optional, default 2)']],
+    hint: 'Joomla 4+: Users → your super user → Joomla API Token tab → copy. Articles publish to that category.' },
+  webhook: { fields: [['ns-webhook','Webhook URL — your endpoint or Zapier/Make hook']],
+    hint: 'Any platform that can receive a POST: Zapier, Make, or a small endpoint on your site. We send title, html, slug, metaDescription and schema.' },
+  manual: { fields: [],
+    hint: 'No connection — finished articles wait in your dashboard, copy-paste them into your CMS. Switch to a connection any time.' },
+};
+function platFields() {
+  const p = document.getElementById('ns-platform').value;
+  const spec = PLAT_FIELDS[p];
+  document.getElementById('platf').innerHTML = spec.fields.map(([id, ph]) => `<input id="${id}" placeholder="${ph}">`).join('');
+  document.getElementById('platHint').textContent = spec.hint;
+}
 async function addSite() {
-  const v = id => document.getElementById(id).value.trim();
+  const v = id => document.getElementById(id)?.value.trim();
   if (!v('ns-domain')) return alert('domain required');
-  await api('/api/content/sites', { domain: v('ns-domain'), niche: v('ns-niche'), wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass'), webhookUrl: v('ns-webhook') });
+  const p = v('ns-platform');
+  const body = { domain: v('ns-domain'), niche: v('ns-niche'), platform: p };
+  if (p === 'wordpress') Object.assign(body, { wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass') });
+  if (p === 'shopify') Object.assign(body, { shop: v('ns-shop'), accessToken: v('ns-shoptoken') });
+  if (p === 'joomla') Object.assign(body, { siteUrl: v('ns-jurl'), apiToken: v('ns-jtoken'), catid: v('ns-jcat') });
+  if (p === 'webhook') body.webhookUrl = v('ns-webhook');
+  await api('/api/content/sites', body);
   load();
 }
+platFields();
 
 async function toggleAuto(id, on) {
   const reviewMode = on && confirm('Publish articles LIVE automatically?\n\nOK = live publishing\nCancel = save as drafts for your review') ? 'publish' : 'draft';

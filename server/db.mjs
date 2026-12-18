@@ -140,6 +140,8 @@ export async function initSchema() {
     CREATE INDEX IF NOT EXISTS content_articles_site_idx ON content_articles(site_id);
     CREATE INDEX IF NOT EXISTS content_articles_due_idx ON content_articles(status, scheduled_for);
     ALTER TABLE content_articles ADD COLUMN IF NOT EXISTS refreshed_at timestamptz;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'wordpress';
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS access_enc text;
 
     CREATE TABLE IF NOT EXISTS visibility_checks (
       id bigserial PRIMARY KEY,

@@ -146,6 +146,48 @@ export async function publishWordPress(site, article, written) {
   return { postId: j.id, link: j.link, status: j.status };
 }
 
+// ---------- Shopify publishing (custom-app Admin API token) ----------
+export async function publishShopify(site, article, written) {
+  const { shop, accessToken } = site.creds || {};
+  if (!shop || !accessToken) throw new Error('shopify not connected');
+  const H = { 'X-Shopify-Access-Token': accessToken, 'Content-Type': 'application/json' };
+  const API = `https://${shop}/admin/api/2024-10`;
+  // first blog on the store is the default "News" blog — articles land there
+  const blogs = await fetch(`${API}/blogs.json`, { headers: H, signal: AbortSignal.timeout(15000) }).then(r => r.json());
+  const blog = blogs.blogs?.[0];
+  if (!blog) throw new Error('no blog found on this Shopify store');
+  const live = site.review_mode !== 'draft';
+  const r = await fetch(`${API}/blogs/${blog.id}/articles.json`, {
+    method: 'POST', headers: H, signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ article: {
+      title: written.title, body_html: written.html, handle: written.slug,
+      summary_html: written.metaDescription, published: live, author: site.domain,
+    } }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Shopify ${r.status}: ${JSON.stringify(j.errors || j).slice(0, 200)}`);
+  return { postId: j.article?.id || null, link: `https://${shop}/blogs/${blog.handle}/${j.article?.handle || written.slug}`, status: live ? 'publish' : 'draft' };
+}
+
+// ---------- Joomla 4+ publishing (API token) ----------
+export async function publishJoomla(site, article, written) {
+  const { siteUrl, apiToken, catid } = site.creds || {};
+  if (!siteUrl || !apiToken) throw new Error('joomla not connected');
+  const live = site.review_mode !== 'draft';
+  const base = siteUrl.replace(/\/+$/, '');
+  const r = await fetch(`${base}/api/index.php/v1/content/articles`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json', Accept: 'application/vnd.api+json' },
+    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ title: written.title, alias: written.slug,
+      articletext: written.html, introtext: written.metaDescription || '',
+      catid: +(catid || 2), state: live ? 1 : 0, language: '*' }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Joomla ${r.status}: ${JSON.stringify(j.errors || j).slice(0, 200)}`);
+  return { postId: j.data?.id || null, link: `${base}/${written.slug}`, status: live ? 'publish' : 'draft' };
+}
+
 // webhook fallback for non-WordPress sites
 export async function publishWebhook(site, article, written) {
   if (!site.webhook_url) throw new Error('no publish target connected');
@@ -173,20 +215,33 @@ export async function pingIndexNow(host, urls, key) {
 
 export const newIndexNowKey = () => crypto.randomBytes(16).toString('hex');
 
+// pick the right publisher for a site's platform
+async function publishTo(site, article, written) {
+  const plat = site.platform || (site.wp_url ? 'wordpress' : site.webhook_url ? 'webhook' : 'manual');
+  if (plat === 'wordpress' && site.wp_url) return publishWordPress(site, article, written);
+  if (plat === 'shopify') return publishShopify(site, article, written);
+  if (plat === 'joomla') return publishJoomla(site, article, written);
+  if (plat === 'webhook' && site.webhook_url) return publishWebhook(site, article, written);
+  // manual / nothing connected → park as draft for the customer to post
+  return { postId: null, link: null, status: 'draft' };
+}
+
 // ---------- the daily worker pass ----------
 export async function runDueArticles() {
   const due = await q(
-    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.id AS sid
+    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.platform, s.access_enc, s.id AS sid
      FROM content_articles a JOIN content_sites s ON s.id = a.site_id
      WHERE a.status='planned' AND a.scheduled_for <= CURRENT_DATE AND s.status='active' AND s.autopilot
      ORDER BY a.scheduled_for LIMIT 3`);
+  const { decData } = await import('./siteaccess.mjs');
   const results = [];
   for (const row of due) {
-    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode };
+    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform };
+    try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
     try {
       await q(`UPDATE content_articles SET status='writing' WHERE id=$1`, [row.id]);
       const written = await writeArticle(site, row);
-      const pub = site.wp_url ? await publishWordPress(site, row, written) : await publishWebhook(site, row, written);
+      const pub = await publishTo(site, row, written);
       const isLive = pub.status === 'publish';
       await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now(), error=NULL WHERE id=$8`,
         [isLive ? 'published' : 'draft', written.title, written.slug, written.html, JSON.stringify({ metaDescription: written.metaDescription, answerFirst: written.answerFirst, citations: written.researchCitations }), JSON.stringify(written.schemaJson), pub.postId, row.id]);

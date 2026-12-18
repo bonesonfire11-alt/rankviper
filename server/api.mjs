@@ -517,13 +517,25 @@ app.post('/api/content/sites', async (req, res) => {
     if (!entitled && !isAdmin) {
       return bad(res, 402, 'Content Autopilot is a paid plan — grab it at rankviper.com/#pricing, then connect your site here');
     }
-    const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot } = req.body || {};
+    const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot,
+            platform = null, shop, accessToken, siteUrl, apiToken, catid } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
+    // platform creds are AES-256-GCM encrypted at rest (siteaccess.mjs)
+    const { encData } = await import('./siteaccess.mjs');
+    let plat = platform || (wpUrl ? 'wordpress' : webhookUrl ? 'webhook' : 'manual');
+    let accessEnc = null;
+    if (plat === 'shopify') {
+      if (!shop || !accessToken) return bad(res, 400, 'Shopify needs the .myshopify.com domain + Admin API access token');
+      accessEnc = encData({ shop, accessToken });
+    } else if (plat === 'joomla') {
+      if (!siteUrl || !apiToken) return bad(res, 400, 'Joomla needs the site URL + API token');
+      accessEnc = encData({ siteUrl, apiToken, catid: catid || '2' });
+    }
     const rows = await q(
-      `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-      [c.id, domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), niche || null, kit, wpUrl || null, wpUser || null, wpAppPassword || null, webhookUrl || null, !!autopilot]);
+      `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [c.id, domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), niche || null, kit, wpUrl || null, wpUser || null, wpAppPassword || null, webhookUrl || null, !!autopilot, plat, accessEnc]);
     res.json({ ok: true, id: rows[0].id });
   } catch (e) { bad(res, 400, e.message); }
 });
@@ -585,6 +597,37 @@ app.get('/api/content/sites/:id/files', async (req, res) => {
     const { siteFiles } = await import('./contentengine.mjs');
     res.json(await siteFiles(site.id));
   } catch (e) { bad(res, 500, e.message); }
+});
+
+// ── site access: customer pastes credentials after payment so fixes/publishing
+// happen done-for-you. AES-256-GCM encrypted at rest; ops decrypts only.
+import { saveAccess, accessStatus, opsAccess, ACCESS_FIELDS } from './siteaccess.mjs';
+app.get('/api/orders/:publicId/access', async (req, res) => {
+  const order = await one('SELECT id FROM orders WHERE public_id=$1', [req.params.publicId]);
+  if (!order) return bad(res, 404, 'not found');
+  res.json({ ...(await accessStatus(order.id)), fields: Object.keys(ACCESS_FIELDS) });
+});
+app.post('/api/orders/:publicId/access', async (req, res) => {
+  try {
+    const order = await one('SELECT id FROM orders WHERE public_id=$1', [req.params.publicId]);
+    if (!order) return bad(res, 404, 'not found');
+    const { platform, fields } = req.body || {};
+    await saveAccess(order.id, platform, fields || {});
+    res.json({ ok: true });
+  } catch (e) { bad(res, 400, e.message); }
+});
+// ops: everything needed to fulfill the order — creds + fix plan + kit
+app.get('/api/ops/access/:publicId', async (req, res) => {
+  if (!((process.env.OPS_KEY && req.headers['x-ops-key'] === process.env.OPS_KEY)
+     || (process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY)))
+    return bad(res, 403, 'ops key required');
+  const order = await one(
+    `SELECT o.id, o.public_id, o.sku, o.status, s.url, s.kit, s.audit, c.email
+       FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'not found');
+  const access = await opsAccess(order.id);
+  res.json({ order: { ...order, audit: order.audit?.fixPlan || null }, access });
 });
 
 // ── concierge: tier-1 manual fulfillment ──

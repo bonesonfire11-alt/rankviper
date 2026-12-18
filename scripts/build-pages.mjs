@@ -60,9 +60,9 @@ write('on-page-seo', assemble({
   <p><b class="text-ink-900">Structured data</b> — JSON-LD presence and validity, Organization/LocalBusiness entity markup, rich-result eligibility for your page types.</p>
   <p><b class="text-ink-900">AI readiness (2026 signals)</b> — can OAI-SearchBot, PerplexityBot and other AI crawlers read your pages, is llms.txt present, does your content carry the answer-first structure AI engines quote, entity sameAs consistency.</p>
   <p><b class="text-ink-900">Authority & presence</b> — domain age signals, mention footprint, social profile corroboration.</p>`, true)
-+ section('The fix kit', 'Not a PDF of warnings — a plan you execute', `
-  <p>Every finding comes with the exact fix in plain English: what to change, where, and why it matters. Issues are ordered by impact so the first hour of work produces the biggest movement. For WordPress sites, most fixes are copy-paste. For anything else, your developer gets unambiguous instructions.</p>
-  <p>After you apply fixes, we re-verify each one on the live page — the dashboard tracks your progress to 100%, so nothing is "fixed" until the crawler agrees.</p>`)
++ section('The fix kit', 'We apply the fixes — or hand you exact instructions', `
+  <p>Every finding comes with the exact fix in plain English: what to change, where, and why it matters — ordered by impact so the biggest movement lands first. On WordPress, Shopify, Joomla, and PHP/HTML sites you connect your access from the dashboard and <b class="text-ink-900">we apply the fixes for you</b>. On locked builders (Wix, Squarespace) your developer gets unambiguous step-by-step instructions instead.</p>
+  <p>Either way, we re-verify each fix on the live page after it's applied — the dashboard tracks progress to 100%, so nothing counts as "fixed" until the crawler agrees.</p>`)
 + section('Pricing', 'Start free, fix when ready', `
   <p>The scan itself is free — you see the score and the top issues immediately. The full report, prioritized fix plan, and fix-verification tracking are a one-time <b class="text-ink-900">$87.99</b>. If you want the citations layer too, Go For Both covers everything for <b class="text-ink-900">$187.99</b>.</p>`, true)
 + cta('Get your free score in 30 seconds', 'Enter your URL on the homepage — the scan runs live, no signup.')));
@@ -100,7 +100,7 @@ write('content-autopilot', assemble({
   <p><b class="text-ink-900">1. Research</b> — we analyze your niche and find 30 long-tail keywords you can realistically rank for: question-style, low-to-medium competition, mixed informational and commercial intent.</p>
   <p><b class="text-ink-900">2. Briefing against what ranks</b> — before writing, each article reads the current top-ranking pages for its keyword. What do they cover, what do searchers ask, which facts carry citations. The article must match or beat what already wins.</p>
   <p><b class="text-ink-900">3. Answer-first writing</b> — the opening 1-2 sentences answer the question directly and self-contained. This exact passage is what AI assistants lift when they cite you. Depth, examples, numbers, and a real FAQ follow — 1,400–2,200 words, non-commodity content.</p>
-  <p><b class="text-ink-900">4. Automatic publishing</b> — WordPress sites publish on schedule via application password; anything else works by webhook. Or review every article as a draft before it goes live — your call. Article + FAQPage schema is injected automatically, and IndexNow pings Bing the moment a post goes live.</p>`, true)
+  <p><b class="text-ink-900">4. Automatic publishing</b> — WordPress publishes via application password, Shopify via a custom app token, Joomla 4+ via API token, and anything else by webhook or Zapier. Or review every article as a draft before it goes live — your call. Article + FAQPage schema is injected automatically, and IndexNow pings Bing the moment a post goes live.</p>`, true)
 + section('Why answer-first wins in 2026', 'AI engines lift passages, not pages', `
   <p>Measured across hundreds of queries, pages cited by AI assistants are roughly twice as likely to contain a clear, direct answer passage near the top. Google's AI Overviews, ChatGPT's search answers, and Perplexity all work the same way: retrieve candidate pages, extract the passage that answers the question, cite the source.</p>
   <p>Generic AI content fails this test — it's commodity text any model could write without reading your page. Our pipeline is built around the opposite: real research, real citations, specific numbers and steps, and one section that naturally references your business where genuinely relevant.</p>`)
@@ -147,7 +147,7 @@ write('pricing', assemble({
     </div>
   </div></section>`
 + section('Step 1 — on-page', 'Fix the foundation first', `
-  <p><b class="text-ink-900">On-page Fix Kit — $87.99 once:</b> the full 47-check audit report, prioritized fix plan, step-by-step instructions, and verification after you apply each fix — tracked to 100% on your dashboard.</p>`)
+  <p><b class="text-ink-900">On-page Fix Kit — $87.99 once:</b> the full 47-check audit report and prioritized fix plan — then <b class="text-ink-900">we apply the fixes for you</b> on WordPress, Shopify, Joomla or PHP/HTML sites (exact instructions on locked builders), re-verifying every item to 100% on your dashboard.</p>`)
 + section('Step 2 — off-page', 'Citation packages, pay once', `
   <p><b class="text-ink-900">Free taste — $0:</b> 5 real verified submissions with real proof. See the product before paying.</p>
   <p><b class="text-ink-900">Starter — $47.99 once:</b> up to 50 verified directories, highest-value first, unique copy per listing, 14-day live-link rechecks.</p>

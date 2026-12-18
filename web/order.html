@@ -257,6 +257,68 @@ window.sendInfo = async () => {
   else { msg.innerHTML = `<span class="text-amber-600">Saved — still needed: ${(r.gaps.hard||[]).join(', ')||'none'}</span>`; }
 };
 tick();
+// ── site access: fix-plan orders let the customer hand over site credentials
+// so we apply fixes done-for-you (encrypted at rest, ops-only decryption)
+(async () => {
+  const FIXABLE = ['auditfix', 'full', 'bundle'];
+  const [ord, acc] = await Promise.all([
+    fetch(`/api/orders/${pid}`).then(r=>r.json()),
+    fetch(`/api/orders/${pid}/access`).then(r=>r.json()).catch(() => null),
+  ]);
+  if (!ord?.order || !FIXABLE.includes(ord.order.sku) || !acc) return;
+  const FIELDSETS = {
+    wordpress: [['siteUrl','WordPress site URL','https://yoursite.com',1],['username','WP username','admin',1],['appPassword','Application password','xxxx xxxx xxxx xxxx xxxx xxxx',1,'WP admin → Users → Profile → Application Passwords — create one named "RankViper"']],
+    shopify: [['shop','Store domain (.myshopify.com)','yourstore.myshopify.com',1],['accessToken','Admin API access token','shpat_…',1,'Shopify admin → Settings → Apps → Develop apps → create app with content/pages/products/themes scopes → install → copy Admin API access token']],
+    joomla: [['siteUrl','Joomla site URL','https://yoursite.com',1],['apiToken','API token','your Joomla API token',1,'Joomla admin → your super user → Joomla API Token tab']],
+    ftp: [['host','FTP/SFTP host','ftp.yoursite.com',1],['port','Port','21 or 22',0],['user','Username','ftp user',1],['password','Password','ftp password',1],['webroot','Site root path (if known)','/public_html',0]],
+    other: [['adminUrl','Admin/login URL','https://yoursite.com/admin',1],['username','Login username/email','you@site.com',1],['password','Password','admin password',1],['notes','Platform + notes','e.g. Wix site, custom Laravel app…',0]],
+  };
+  const NAMES = { wordpress:'WordPress', shopify:'Shopify', joomla:'Joomla', ftp:'HTML / PHP / FTP', other:'Other CMS / manual' };
+  const card = document.createElement('div');
+  card.className = 'card p-5 mt-4 !border-brand-200 !bg-brand-50/40';
+  card.id = 'accessCard';
+  const render = () => {
+    if (acc.connected) {
+      card.innerHTML = `<div class="flex items-center gap-2 font-bold text-sm text-brand-800">✓ Site connected — ${NAMES[acc.platform]||acc.platform}</div>
+        <div class="text-xs text-ink-500 mt-1">We have your access. Fixes get applied to your site and re-verified on this page until every item passes.</div>
+        <button onclick="document.getElementById('accForm').classList.toggle('hidden')" class="mt-3 text-[11px] text-ink-400 hover:text-ink-600">update access</button>
+        <div id="accForm" class="hidden mt-4"></div>`;
+    } else {
+      card.innerHTML = `<div class="font-bold text-sm">Connect your site — we apply the fixes for you</div>
+        <div class="text-xs text-ink-500 mt-1 mb-3">Pick your platform and paste the access. Credentials are encrypted and used only to apply your fix plan — every fix is then re-verified on this page.</div>
+        <div id="accForm"></div>`;
+    }
+    const f = card.querySelector('#accForm');
+    f.innerHTML = `
+      <select id="accPlatform" class="w-full rounded-lg bg-white border border-stone-200 px-3 py-2 text-sm">${Object.entries(NAMES).map(([k,n])=>`<option value="${k}" ${acc.platform===k?'selected':''}>${n}</option>`).join('')}</select>
+      <div id="accFields" class="mt-3 space-y-3"></div>
+      <div id="accMsg" class="text-xs mt-2"></div>
+      <button onclick="saveAccess()" class="mt-3 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-5 py-2 transition">Connect →</button>`;
+    const draw = () => {
+      const p = card.querySelector('#accPlatform').value;
+      card.querySelector('#accFields').innerHTML = FIELDSETS[p].map(([k,l,ph,req,hint]) => `
+        <label class="block text-xs font-semibold text-ink-600">${l}${req?' <span class="text-red-500">*</span>':''}
+          <input id="acc-${k}" placeholder="${ph.replace(/"/g,'&quot;')}" class="mt-1 w-full rounded-lg bg-white border border-stone-200 px-3 py-1.5 text-sm outline-none focus:border-brand-400 font-normal">
+          ${hint?`<div class="text-[10px] text-ink-400 font-normal mt-0.5">${hint}</div>`:''}
+        </label>`).join('');
+    };
+    card.querySelector('#accPlatform').onchange = draw;
+    draw();
+  };
+  window.saveAccess = async () => {
+    const p = card.querySelector('#accPlatform').value;
+    const fields = {};
+    for (const [k] of FIELDSETS[p]) fields[k] = card.querySelector(`#acc-${k}`)?.value.trim();
+    const r = await fetch(`/api/orders/${pid}/access`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ platform: p, fields }) }).then(r=>r.json());
+    const m = card.querySelector('#accMsg');
+    if (r.error) { m.innerHTML = `<span class="text-red-500">${r.error}</span>`; return; }
+    acc.connected = true; acc.platform = p;
+    render();
+  };
+  document.getElementById('alerts').appendChild(card);
+  render();
+})();
+
 // concierge tier-1 progress (pro/full/bundle orders)
 fetch(`/api/orders/${pid}/concierge`).then(r=>r.json()).then(({ tasks }) => {
   if (!tasks?.length) return;
