@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RankViper — Directory submissions, done for you</title>
-<meta name="description" content="RankViper gets your business listed on 150+ verified directories — manual + verified submissions, delivered within 7 days, with screenshot proof and live listing links on your private dashboard.">
+<meta name="description" content="RankViper gets your business listed on ~150 verified directories — manual + verified submissions, delivered within 7 days, with screenshot proof and live listing links on your private dashboard.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -76,6 +76,7 @@
   </nav>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');a.textContent='My account';}})</script>
+<script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}}).catch(()=>{})</script>
 
 <!-- HERO -->
 <section class="relative overflow-hidden">
@@ -87,7 +88,7 @@
     <h1 class="mt-7 text-[42px] md:text-[68px] leading-[1.02] tracking-tight font-medium">
       Found by Google.<br class="hidden md:block"> Cited by <em class="text-pine-600">AI.</em>
     </h1>
-    <p class="mt-6 text-lg text-ink-500 max-w-xl mx-auto leading-relaxed">One platform for being discoverable in 2026: listings on <b class="text-ink-900">150+ verified directories</b>, answer-first content published to your site on autopilot, and weekly tracking of what ChatGPT, Perplexity and Gemini actually say about you — all with screenshot proof.</p>
+    <p class="mt-6 text-lg text-ink-500 max-w-xl mx-auto leading-relaxed">One platform for being discoverable in 2026: listings on <b class="text-ink-900">~150 verified directories</b>, answer-first content published to your site on autopilot, and weekly tracking of what ChatGPT, Perplexity and Gemini actually say about you — all with screenshot proof.</p>
 
     <div class="mt-9 max-w-xl mx-auto">
       <div class="flex gap-2 p-1.5 card rounded-full shadow-sm">
@@ -101,7 +102,7 @@
         </div>
         <select id="country" title="Which market's directories to submit to" class="card rounded-full !border-2 !border-pine-300 bg-white shadow-sm px-4 py-3 text-sm font-semibold text-ink-700 outline-none cursor-pointer">
           <option value="us">🇺🇸 US</option><option value="uk">🇬🇧 UK</option><option value="ca">🇨🇦 CA</option>
-          <option value="au">🇦🇺 AU</option><option value="in">🇮🇳 IN</option><option value="de">🇩🇪 DE</option><option value="fr">🇫🇷 FR</option>
+          <option value="au">🇦🇺 AU</option><option value="in">🇮🇳 IN</option><option value="de">🇩🇪 DE</option>
         </select>
       </div>
       <div id="emailHint" class="mt-2 text-[11px] text-ink-400">report + dashboard link go here — country picks which directory pack you get</div>
@@ -118,7 +119,7 @@
     </div>
     <div class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[13px] text-ink-500">
       <span><b class="text-ink-900 font-display" id="statDirs">149</b> verified directories</span>
-      <span><b class="text-ink-900 font-display">7</b> country packs</span>
+      <span><b class="text-ink-900 font-display" id="statPacks">6</b> country packs</span>
       <span><b class="text-ink-900 font-display">100%</b> screenshot proof</span>
       <span><b class="text-ink-900 font-display">$0</b> spent on placements</span>
     </div>
@@ -188,7 +189,7 @@
         <h3 class="mt-5 font-semibold text-2xl tracking-tight">Then, give the web a reason to cite you.</h3>
         <p class="mt-3 text-sm text-ink-500 leading-relaxed">Directory and citation listings are the fastest legitimate way to build the reference layer both Google and AI answers read. Our team handles the entire workflow — not just "submit a URL".</p>
         <div class="mt-6 space-y-3">
-          <div class="flex gap-3"><div class="num">1</div><div class="text-sm"><b>150+ verified directories</b><div class="text-ink-500 text-[13px]">each hand-probed — dead, parked and paywalled sites excluded</div></div></div>
+          <div class="flex gap-3"><div class="num">1</div><div class="text-sm"><b>~150 verified directories</b><div class="text-ink-500 text-[13px]">each hand-probed — dead, parked and paywalled sites excluded</div></div></div>
           <div class="flex gap-3"><div class="num">2</div><div class="text-sm"><b>Unique copy per listing</b><div class="text-ink-500 text-[13px]">fresh title + description every time — never pasted twice</div></div></div>
           <div class="flex gap-3"><div class="num">3</div><div class="text-sm"><b>Full account workflow</b><div class="text-ink-500 text-[13px]">signups on our inboxes, CAPTCHAs solved, emails confirmed</div></div></div>
           <div class="flex gap-3"><div class="num">4</div><div class="text-sm"><b>Verified live + monitored</b><div class="text-ink-500 text-[13px]">screenshots, 4-hourly rechecks, drop alerts for weeks</div></div></div>
@@ -249,7 +250,7 @@
       <div class="absolute left-[15px] top-2 bottom-2 w-px bg-line hidden md:block"></div>
       <div class="space-y-6">
         <div class="flex gap-5 items-start"><div class="num">0</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Baseline — day 0</b><span class="pill bg-stone-100 text-ink-500">audit + citation snapshot</span></div><p class="mt-1.5 text-sm text-ink-500">The audit scores your site's on-page health and we record how often AI assistants name you today — so improvement is measured, not guessed.</p></div></div>
-        <div class="flex gap-5 items-start"><div class="num">1</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The run — days 1–3</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">screenshots live</span></div><p class="mt-1.5 text-sm text-ink-500">Submissions go out in paced batches over 7 days — signups, forms, CAPTCHAs, email confirmations, human verification on the big platforms. Proof lands on your dashboard as each directory completes.</p></div></div>
+        <div class="flex gap-5 items-start"><div class="num">1</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The run — days 1–7</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">screenshots live</span></div><p class="mt-1.5 text-sm text-ink-500">Submissions go out in paced batches over 7 days — signups, forms, CAPTCHAs, email confirmations, human verification on the big platforms. Proof lands on your dashboard as each directory completes.</p></div></div>
         <div class="flex gap-5 items-start"><div class="num">2</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Approvals — weeks 1–2</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">links go live</span></div><p class="mt-1.5 text-sm text-ink-500">Directories publish on their own schedule — some same-day, most within days. Each verified live link pings search indexes instantly, and brand-name searches start filling with your listings.</p></div></div>
         <div class="flex gap-5 items-start"><div class="num">3</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">Signals compound — weeks 2–4</b><span class="pill bg-stone-100 text-ink-500">authority layer</span></div><p class="mt-1.5 text-sm text-ink-500">Your dofollow/nofollow link graph grows, review profiles exist with real data, NAP details stay consistent — exactly the trust signals Google's ranking and AI answer engines both read.</p></div></div>
         <div class="flex gap-5 items-start"><div class="num">4</div><div class="card p-5 flex-1"><div class="flex flex-wrap justify-between gap-2"><b class="text-[15px]">The measurement — day 30</b><span class="pill bg-pine-50 text-pine-700 border border-pine-100">AI citation report</span></div><p class="mt-1.5 text-sm text-ink-500">We re-ask the same 10 buyer questions to AI assistants and compare — named vs not named, day 0 vs day 30. Monitoring keeps flagging dropped listings for your full window (14–90 days).</p></div></div>
@@ -365,9 +366,9 @@
             <p class="mt-1.5 text-[13px] text-ink-700 leading-relaxed">Choose antivirus with centralized management, real-time malware protection, and behavior-based detection. For most small businesses, a cloud-managed business tier at $30-60/device/year outperforms consumer tools — because one infected endpoint costs more than the entire subscription.</p>
           </div>
           <div class="mt-4 space-y-2 text-[13px] text-ink-500">
-            <div class="flex items-center gap-2"><span class="tick">✓</span>2,000+ words structured against live top-ranking pages</div>
+            <div class="flex items-center gap-2"><span class="tick">✓</span>1,400–2,200 words structured against live top-ranking pages</div>
             <div class="flex items-center gap-2"><span class="tick">✓</span>citations to real sources — not invented statistics</div>
-            <div class="flex items-center gap-2"><span class="tick">✓</span>5-question FAQ with schema Google reads directly</div>
+            <div class="flex items-center gap-2"><span class="tick">✓</span>4–6 question FAQ with schema Google reads directly</div>
             <div class="flex items-center gap-2"><span class="tick">✓</span>Article + FAQPage JSON-LD injected automatically</div>
           </div>
           <div class="mt-5 pt-4 border-t hairline flex items-center justify-between">
@@ -411,7 +412,7 @@
 <section id="directories" class="py-20 overflow-hidden">
   <div class="max-w-6xl mx-auto px-5 text-center">
     <div class="label justify-center" style="justify-content:center">The network</div>
-    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">150+ directories.<br>Every one <em class="text-pine-600">hand-verified.</em></h2>
+    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight">~150 directories.<br>Every one <em class="text-pine-600">hand-verified.</em></h2>
     <p class="mt-4 text-ink-500 max-w-xl mx-auto text-[15px]">We probe each directory before it enters the list — submit page found, fields mapped, requirements logged. Dead, parked and paywalled sites never make it.</p>
   </div>
   <div class="marquee mt-10"><div class="mq" id="marquee"></div></div>
@@ -495,7 +496,7 @@
         <tbody id="vsRows" class="text-[13px]"></tbody>
       </table>
     </div>
-    <p class="mt-4 text-xs text-ink-400 max-w-2xl">Competitor details from their public pages and independent reviews, Nov 2025. RankYak is a solid content tool — it simply doesn't do citations, and its backlink exchange is a reciprocal network Google's spam policy explicitly warns about. We don't do link exchanges at all.</p>
+    <p class="mt-4 text-xs text-ink-400 max-w-2xl">Competitor details from their public pages and independent reviews, Dec 2026. RankYak is a solid content tool — it simply doesn't do citations, and its backlink exchange is a reciprocal network Google's spam policy explicitly warns about. We don't do link exchanges at all.</p>
   </div>
 </section>
 
@@ -544,7 +545,7 @@
 <section class="py-24 relative overflow-hidden bg-pine-800">
   <div class="glow w-[500px] h-[500px] -bottom-64 left-1/2 -translate-x-1/2 bg-pine-500/30"></div>
   <div class="relative max-w-2xl mx-auto px-5 text-center">
-    <h2 class="text-3xl md:text-[48px] font-medium tracking-tight text-paper">Be on 150+ directories<br>by <em class="text-venom">next week.</em></h2>
+    <h2 class="text-3xl md:text-[48px] font-medium tracking-tight text-paper">Be on ~150 directories<br>by <em class="text-venom">next week.</em></h2>
     <p class="mt-5 text-pine-100/80">Free preview first. One-time payment. Full proof for every listing.</p>
     <div class="mt-9 flex gap-3 justify-center flex-wrap">
       <button onclick="document.getElementById('url').focus();window.scrollTo({top:0,behavior:'smooth'})" class="rounded-full bg-paper text-pine-800 font-bold px-7 py-3.5 text-sm hover:bg-white transition">Check my site free</button>
@@ -606,33 +607,33 @@ $('shots').innerHTML = [
 ].map(([e,t,d]) => `<div class="card p-4"><div class="text-xl">${e}</div><div class="font-semibold text-[13px] mt-2">${t}</div><div class="text-[11px] text-ink-400 mt-0.5">${d}</div></div>`).join('');
 
 // ── marquee ──
-const DIRS = ['SaaSHub','AlternativeTo','TrustRadius','BBB','Yelp for Business','Clutch','Futurepedia','Toolify','Wellfound','Wikidata',"There's An AI For That",'Hotfrog','Brownbook','Alignable','Chamber of Commerce','GoodFirms','DesignRush','Sortlist','KillerStartups','FreeIndex','192.com','Justdial','IndiaMART','YellowPages.ca','AussieWeb','LinkCentre','Viesearch','n49','About.me','ThomasNet','F6S','Product Hunt','SourceForge','411.ca','ProvenExpert','Bark','Thumbtack','Foursquare','Cybo','Startup Stash','SideProjectors','Bunity'];
+const DIRS = ['SaaSHub','AlternativeTo','TrustRadius','BBB','Yelp for Business','Clutch','Futurepedia','Toolify','Wellfound','Wikidata',"There's An AI For That",'Hotfrog','Brownbook','Alignable','Nextdoor Business','GoodFirms','DesignRush','Sortlist','KillerStartups','FreeIndex','192.com','Justdial','IndiaMART','YellowPages.ca','AussieWeb','Sulekha','Viesearch','n49','About.me','ThomasNet','StartupBase','Launching Next','SoftwareSuggest','411.ca','ProvenExpert','Bark','eLocal','CitySquares','Cybo','Startup Stash','SideProjectors','Bunity'];
 $('marquee').innerHTML = [...DIRS,...DIRS].map(d => `<span class="pill bg-white border hairline text-ink-700 text-[13px] px-4 py-2 whitespace-nowrap shadow-sm">${d}</span>`).join('');
 
 // ── markets ──
 $('markets').innerHTML = [
   ['Global','91 dirs — any site','◍'],['USA','27 — local + national','◉'],['India','11 — Justdial, IndiaMART','◎'],['UK','9 — FreeIndex, 192','◈'],
-  ['Canada','6 — 411.ca, YellowPages','◇'],['Australia','4 — AussieWeb, WoM','◆'],['Germany','4 — KennstDuEinen','▣'],['France + EU','4+ — expanding','▤'],
+  ['Canada','6 — 411.ca, YellowPages','◇'],['Australia','4 — AussieWeb, WoM','◆'],['Germany','4 — KennstDuEinen','▣'],
 ].map(([t,d,e]) => `<div class="card p-4 text-left"><div class="text-pine-600 text-lg">${e}</div><div class="font-semibold text-sm mt-1">${t}</div><div class="text-xs text-ink-400 mt-0.5">${d}</div></div>`).join('');
 
 // ── pricing ──
 const AUDIT_CARDS = [
   { sku:'auditfix', name:'On-page Fix Kit', price:'$99.99', per:'one-time', dirs:'all fixes + verification', feats:['Every fix unlocked, plain-English','Prioritized fix plan by impact','Step-by-step fix kit for your site','We verify each fix after you apply it','Progress tracked to 100% on dashboard'] },
   { sku:'offpage', name:'Off-page — High DA/PA', price:'$149.99', per:'one-time', dirs:'top-authority directories only', feats:['Highest-authority verified directories','Unique copy written per listing','Screenshot proof + live dashboard','45-day monitoring + drop alerts','Email confirmations auto-handled'] },
-  { sku:'full', name:'Go For Both', price:'$199.99', per:'one-time', dirs:'on-page fixes + off-page listings', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','30-day monitoring + AI citation report','The entire service, one price'], hot:true },
+  { sku:'full', name:'Go For Both', price:'$199.99', per:'one-time', dirs:'on-page fixes + off-page listings', feats:['Full audit + we fix every issue','~150 verified directory listings','Screenshot proof + live dashboard','60-day monitoring + AI citation report','The entire service, one price'], hot:true },
 ];
 const PLANS = [
   { sku:'free', name:'Try free', price:'$0', per:'no card needed', dirs:'5 verified listings', feats:['Real submissions, real proof','Live dashboard access','See the product before paying'] },
   { sku:'starter', name:'Starter', price:'$39', per:'~78¢/listing', dirs:'50 verified directories', feats:['Highest-value directories first','Live dashboard + screenshot proof','14-day live-link rechecks','Email confirmations auto-clicked'] },
-  { sku:'growth', name:'Growth', price:'$79', per:'~53¢/listing', dirs:'~150 verified + country pack', feats:['Every verified directory','US/UK/CA/AU/IN/DE/FR packs','30-day monitoring + drop alerts','AI citation report (day 0 vs 30)','Review-link pack + indexing pings'], hot:true },
+  { sku:'growth', name:'Growth', price:'$79', per:'~53¢/listing', dirs:'~150 verified + country pack', feats:['Every verified directory','US/UK/CA/AU/IN/DE packs','30-day monitoring + drop alerts','AI citation report (day 0 vs 30)','Review-link pack + indexing pings'], hot:true },
   { sku:'pro', name:'Pro', price:'$129', per:'+ concierge claims', dirs:'Growth + manual claims', feats:['Everything in Growth','Humans claim the big review sites','90-day monitoring','Priority queue'] },
-  { sku:'volume', name:'Volume', price:'$149', per:'~53¢/listing', dirs:'Verified + ~100 bonus dirs', feats:['Everything in Growth','Bonus pack, honestly labeled','Agency/reseller friendly','Bulk Excel import'] },
+  { sku:'volume', name:'Volume', price:'$149', per:'~60¢/listing', dirs:'Verified + ~100 bonus dirs', feats:['Everything in Growth','Bonus pack, honestly labeled','Agency/reseller friendly','Bulk Excel import'] },
   { sku:'monitor', name:'Monitor', price:'$14.99', per:'per month', dirs:'keep what you earned', feats:['Monthly re-audit of your site','Dropped-listing alerts','Monthly AI citation check','Cancel anytime'] },
 ];
 const AUTO_PLANS = [
   { sku:'autopilot', name:'Content Autopilot', price:'$69', per:'per month · cancel anytime', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress auto-publish, or drafts for your review','IndexNow — Bing/Copilot index new posts in minutes'], hot:false },
   { sku:'autopilotpro', name:'Autopilot + Concierge', price:'$149', per:'per month · cancel anytime', dirs:'autopilot + humans on tier-1', feats:['Everything in Content Autopilot','Humans maintain Google Business, Yelp, Bing Places','Monthly optimization of your top pages','Priority support + monthly strategy notes'] },
-  { sku:'bundle', name:'Everything, one payment', price:'$799', per:'per year — $1,036 value, save $237', dirs:'Growth + Pro concierge + 12 months Autopilot', feats:['~150 verified directory listings (one-time)','Tier-1 platforms claimed by hand — Google Business, Yelp, Bing, Wikidata','12 months of Content Autopilot (20-30 articles/mo)','AI visibility tracking all year','llms.txt + schema setup included','The complete 2026 visibility stack, one invoice'], hot:true },
+  { sku:'bundle', name:'Everything, one payment', price:'$799', per:'per year — $957 value, save $158', dirs:'Growth + Pro concierge + 12 months Autopilot', feats:['~150 verified directory listings (one-time)','Tier-1 platforms claimed by hand — Google Business, Yelp, Bing, Wikidata','12 months of Content Autopilot (20-30 articles/mo)','AI visibility tracking all year','llms.txt + schema setup included','The complete 2026 visibility stack, one invoice'], hot:true },
 ];
 const renderPlan = p => `
   <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
@@ -653,16 +654,17 @@ $('auto-plans').innerHTML = AUTO_PLANS.map(renderPlan).join('');
   const Y = '<span class="text-pine-600 font-bold">✓</span>', N = '<span class="text-stone-300">—</span>',
         P = '<span class="text-amber-500 font-bold">~</span>';
   const rows = [
-    ['Directory + citation submissions', Y+' 150+ verified', N, Y+' manual', P+' quality lottery'],
+    ['Directory + citation submissions', Y+' ~150 verified', N, Y+' manual', P+' quality lottery'],
     ['Tier-1 platforms done by hand — Google Business, Yelp, Bing', Y+' concierge', N, P+' some', N],
     ['AI content engine — researched articles auto-published', Y+' $69/mo', Y+' $99/mo', N, N],
     ['Answer-first AEO formatting + FAQ schema', Y+' every article', P+' partially', N, N],
     ['AI visibility tracking — are ChatGPT/Perplexity citing you?', Y+' weekly, graphed', P+' partial', N, N],
     ['Screenshot proof for every single listing', Y, 'n/a', N+' spreadsheet rows', N],
     ['Live dashboard — watch work happen', Y, Y, N, N],
-    ['Content refresh — aging articles rewritten in place', Y, N, N, N],
+    ['Content refresh — aging articles rewritten in place', Y+' included', Y+' included', N, N],
+    ['Site health monitoring — page-level checks + fixes', Y+' included', '+$99/mo extra (their Site Guard)', N, N],
     ['Risk profile', Y+' zero schemes', '<span class="text-red-500 font-bold">✕</span> reciprocal link network', Y, '<span class="text-red-500 font-bold">✕</span> often spam networks'],
-    ['Price for the equivalent of everything', '<b class="text-pine-700">$79 once + $69/mo</b>', '$99/mo — citations missing', '$299+ once — nothing ongoing', 'unpredictable'],
+    ['Price for the equivalent of everything', '<b class="text-pine-700">$79 once + $69/mo</b>', '$198/mo with Site Guard — citations still missing', '$299+ once — nothing ongoing', 'unpredictable'],
   ];
   $('vsRows').innerHTML = rows.map((r, i) => `
     <tr class="${i % 2 ? 'bg-paper/50' : ''} border-b border-paper">
@@ -766,7 +768,7 @@ $('previewBtn').onclick = async () => {
       <div class="mt-4 font-semibold">Generating your free report…</div>
       <div id="loadStep" class="text-xs text-ink-400 mt-1.5">reading your pages…</div>
     </div>`;
-  const steps = ['crawling on-page elements…','checking schema + AI-readiness…','looking up domain age + web mentions…','matching 150+ directories…','building your report…'];
+  const steps = ['crawling on-page elements…','checking schema + AI-readiness…','looking up domain age + web mentions…','matching ~150 directories…','building your report…'];
   let si = 0; const stepT = setInterval(() => { const el = $('loadStep'); if (el) el.textContent = steps[si++ % steps.length]; }, 2600);
   $('auditOut').classList.add('hidden');
   const [pr, ar] = await Promise.allSettled([

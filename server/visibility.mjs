@@ -2,6 +2,7 @@
 // Probes: AI-crawler access, llms.txt, schema/entity markup, Wikidata presence,
 // and a live AI answer probe (does a search-enabled LLM know/cite this domain?).
 import { fetchPage, normUrl, robotsTest } from './tools.mjs';
+import { probeAll, engineVerdict } from './aiprobes.mjs';
 
 const strip = html => html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -100,20 +101,26 @@ export async function visibilityScore({ url }) {
     fix: 'a Wikidata entry anchors your brand in the knowledge graph every AI reads',
   });
 
-  // 7. live AI probe — does a search-enabled AI know this brand?
-  const probe = await openAiSearchProbe(`What is ${host}? What does this company or website do?`);
-  if (probe) {
-    const knows = new RegExp(host.replace(/\./g, '\\.') + '|' + brand, 'i').test(probe.answer) && !/don't have|no information|cannot find|not familiar|unable to find/i.test(probe.answer.slice(0, 400));
-    const citesYou = probe.citations.some(c => { try { return new URL(c).hostname.replace(/^www\./, '') === host; } catch { return false; } });
+  // 7. live multi-engine probe — what do ChatGPT, Gemini and Perplexity ACTUALLY
+  // answer about this brand today, with live web retrieval on each engine?
+  const engines = await probeAll(`What is ${host}? What does this company or website do?`);
+  const verdicts = {};
+  for (const [eng, res] of Object.entries(engines)) verdicts[eng] = engineVerdict(res, host, brand);
+  const probed = Object.values(verdicts).filter(v => v.probed);
+  if (probed.length) {
+    const citedCount = probed.filter(v => v.cited).length;
+    const namedCount = probed.filter(v => v.named).length;
+    const perEngine = Object.entries(verdicts).map(([eng, v]) =>
+      `${eng}: ${!v.probed ? 'unavailable' : v.cited ? 'cites you directly' : v.named ? 'knows you, cites others' : 'no information'}`).join(' · ');
     checks.push({
-      name: 'AI knows & cites the brand (live probe)', pass: citesYou ? true : knows ? 'partial' : false, weight: 25,
-      detail: citesYou ? `AI cited ${host} directly as a source` : knows ? 'AI knows the brand but cites OTHER sites about you' : 'AI search has little or no information about this brand',
-      answerExcerpt: probe.answer.slice(0, 500),
-      citations: probe.citations.slice(0, 8),
-      fix: citesYou ? null : 'publish answer-first content, get listed where AI looks for references, and build citation coverage',
+      name: 'AI engines know & cite the brand (live probe)', pass: citedCount >= 2 ? true : namedCount >= 1 ? 'partial' : false, weight: 25,
+      detail: perEngine,
+      engines: verdicts,
+      citations: [...new Set(probed.flatMap(v => v.citations || []))].slice(0, 8),
+      fix: citedCount ? null : 'publish answer-first content, get listed where AI looks for references, and build citation coverage',
     });
   } else {
-    checks.push({ name: 'AI knows & cites the brand (live probe)', pass: null, weight: 0, detail: 'live probe unavailable right now' });
+    checks.push({ name: 'AI engines know & cite the brand (live probe)', pass: null, weight: 0, detail: 'live probe unavailable right now' });
   }
 
   // 8. content substance — thin sites have nothing to cite

@@ -1,8 +1,9 @@
-// server/geo.mjs — AI citation tracking: do ChatGPT/Perplexity-style answers
-// name the brand? Run day-0 (baseline) and day-30 (post-listings) → before/after.
-// Needs an LLM key: OPENROUTER_API_KEY (any model) or ANTHROPIC_API_KEY.
+// server/geo.mjs — AI citation tracking: do the big AI answer engines name the
+// brand when buyers ask? Probes ChatGPT + Gemini + Perplexity LIVE (web retrieval
+// on each), day-0 baseline and day-30 post-listings → before/after proof.
 import { q, one } from './db.mjs';
 import { askText } from '../src/llm.mjs';
+import { probeAll } from './aiprobes.mjs';
 
 const QUESTIONS = (name, niche, domain) => [
   `What is ${name} (${domain})?`,
@@ -17,31 +18,11 @@ const QUESTIONS = (name, niche, domain) => [
   `Best value ${niche} service for a small business?`,
 ];
 
-// prefer live-search probing (what ChatGPT actually answers TODAY, with web
-// retrieval) over training-data knowledge — that's what customers see.
-async function askLiveSearch(prompt) {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new Error('no OPENAI_API_KEY');
-  const r = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-      tools: [{ type: 'web_search_preview' }],
-      input: prompt,
-    }),
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || `openai ${r.status}`);
-  const text = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || [])
-    .filter(c => c.type === 'output_text').map(c => c.text).join('\n');
-  const citations = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || [])
-    .flatMap(c => c.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url);
-  return { text, citations, provider: 'openai-websearch' };
-}
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const askLLM = prompt => askLiveSearch(prompt).catch(() =>
-  askText(prompt, { maxTokens: 600 }).then(r => ({ text: r?.text || '', citations: [], provider: r?.provider || 'llm' })));
+// plain-llm fallback so a check still completes if every live probe fails
+const askLLM = prompt =>
+  askText(prompt, { maxTokens: 600 }).then(r => ({ text: r?.text || '', citations: [], provider: r?.provider || 'llm' }));
 
 export async function runGeoCheck(publicId, day = 0) {
   const order = await one(
@@ -51,24 +32,44 @@ export async function runGeoCheck(publicId, day = 0) {
   const name = kit.name || new URL(order.url).hostname;
   const niche = (kit.categories || kit.segments || ['software'])[0] || 'software';
   const domain = kit.domain || new URL(order.url).hostname;
-  const llm = await askLLM('ping').catch(() => null);
-  if (!llm) return { skipped: true, reason: 'no OPENROUTER_API_KEY / ANTHROPIC_API_KEY set' };
+  const domainRe = new RegExp(escRe(domain), 'i');
+  const nameRe = new RegExp(escRe(name), 'i');
 
   const answers = [];
   let named = 0;
+  const engineTotals = { chatgpt: 0, gemini: 0, perplexity: 0 };
+  const engineProbed = { chatgpt: 0, gemini: 0, perplexity: 0 };
+
   for (const question of QUESTIONS(name, niche, domain)) {
-    const r = await askLLM(question);
-    const text = r?.text || '';
-    const domainRe = new RegExp(domain.replace(/\./g, '\\.'), 'i');
-    const hit = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text)
-      || domainRe.test(text)
-      || (r.citations || []).some(u => domainRe.test(u)); // cited as a source counts too
-    if (hit) named++;
-    answers.push({ question, named: hit, cited: (r.citations || []).filter(u => domainRe.test(u)), snippet: text.slice(0, 300) });
+    const engines = await probeAll(question);
+    const perEngine = {};
+    let anyHit = false;
+    for (const [eng, res] of Object.entries(engines)) {
+      if (!res) { perEngine[eng] = { probed: false }; continue; }
+      engineProbed[eng]++;
+      const neg = /don't have|no information|cannot find|not familiar|unable to find/i.test((res.answer || '').slice(0, 400));
+      const cited = (res.citations || []).filter(u => domainRe.test(u));
+      const hit = !neg && (nameRe.test(res.answer || '') || domainRe.test(res.answer || '') || cited.length > 0);
+      if (hit) { anyHit = true; engineTotals[eng]++; }
+      perEngine[eng] = { probed: true, named: hit, cited: cited.slice(0, 4) };
+    }
+    if (!Object.values(perEngine).some(v => v.probed)) {
+      // every live probe failed — plain llm fallback keeps the check meaningful
+      const r = await askLLM(question).catch(() => null);
+      const text = r?.text || '';
+      const hit = nameRe.test(text) || domainRe.test(text) || (r?.citations || []).some(u => domainRe.test(u));
+      if (hit) anyHit = true;
+      answers.push({ question, named: hit, engines: perEngine, snippet: text.slice(0, 300) });
+    } else {
+      const best = engines.chatgpt || engines.gemini || engines.perplexity;
+      answers.push({ question, named: anyHit, engines: perEngine, snippet: (best?.answer || '').slice(0, 300) });
+    }
+    if (anyHit) named++;
   }
+
   await q(`INSERT INTO geo_checks (order_id, day, provider, named, total, answers) VALUES ($1,$2,$3,$4,$5,$6)`,
-    [order.id, day, llm.provider, named, answers.length, JSON.stringify(answers)]);
-  return { day, named, total: answers.length, provider: llm.provider };
+    [order.id, day, 'multi-engine', named, answers.length, JSON.stringify({ engineTotals, engineProbed, questions: answers })]);
+  return { day, named, total: answers.length, engineTotals };
 }
 
 export async function geoHistory(publicId) {

@@ -136,6 +136,18 @@ app.post('/api/visibility', async (req, res) => {
   } catch (e) { bad(res, 400, e.message); }
 });
 
+// --- public stats: live directory counts so homepage numbers never go stale
+app.get('/api/public/stats', async (_req, res) => {
+  try {
+    const { verifiedDirs } = await import('./plans.mjs');
+    const dirs = verifiedDirs();
+    const countries = new Set();
+    for (const d of dirs) for (const c of (d.countries || [])) if (c !== 'global') countries.add(c);
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json({ directories: dirs.length, countryPacks: countries.size, global: dirs.filter(d => d.countries?.includes('global')).length });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- free preview: paste URL → generated kit summary + matched directory counts
 app.post('/api/preview', async (req, res) => {
   try {

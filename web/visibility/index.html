@@ -53,13 +53,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-siz
 <nav><a class="logo" href="https://rankviper.com">RankViper</a><a href="/tools/">Free tools</a><span style="flex:1"></span><a href="https://rankviper.com/#pricing">Get ranked</a></nav>
 <div class="hero">
 <h1>Does AI search even know<br><em>your business exists?</em></h1>
-<p>ChatGPT, Perplexity, Gemini and Copilot answer your buyers' questions. This free check probes what they actually say about you — live.</p>
+<p>ChatGPT, Perplexity and Gemini answer your buyers' questions. This free check probes what each of them actually says about you — live, with real citations.</p>
 <form class="scan" id="vf">
 <input id="vurl" type="text" placeholder="yourdomain.com" autocomplete="off">
 <button type="submit">Check free</button>
 </form>
 <div class="free">free · no signup · takes ~20 seconds</div>
-<div class="engines"><span>ChatGPT</span><span>Perplexity</span><span>Gemini</span><span>AI Overviews</span><span>Copilot</span></div>
+<div class="engines"><span>ChatGPT</span><span>Perplexity</span><span>Gemini</span></div>
 </div>
 <div id="out"></div>
 <div class="cta">
@@ -97,7 +97,20 @@ function render(d) {
     const ic = c.pass === true ? '✓' : c.pass === false ? '✗' : '~';
     h += `<div class="chk ${cls}"><div class="ic">${ic}</div><div class="bd"><b>${esc(c.name)}</b><div class="dt">${esc(c.detail)}</div>`;
     if (c.pass !== true && c.fix) h += `<div class="fx">→ ${esc(c.fix)}</div>`;
-    if (c.answerExcerpt) h += `<div class="ai-answer"><b>What AI actually answers about you</b>${esc(c.answerExcerpt)}${c.citations?.length ? '<div style="margin-top:8px;font-size:12px;color:var(--mut)">sources cited: ' + c.citations.slice(0,4).map(u => esc(u)).join('<br>') + '</div>' : '<div style="margin-top:8px;font-size:12px;color:var(--err)">your site is NOT among the cited sources</div>'}</div>`;
+    if (c.engines) {
+      const rows = Object.entries(c.engines).map(([eng, v]) => {
+        const label = { chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity' }[eng] || eng;
+        const state = !v.probed ? '<span style="color:var(--mut)">probe unavailable</span>'
+          : v.cited ? '<span style="color:var(--ok);font-weight:700">✓ cites your site directly</span>'
+          : v.named ? '<span style="color:var(--warn)">~ knows you, but cites other sites about you</span>'
+          : '<span style="color:var(--err)">✗ no information about your brand</span>';
+        const excerpt = v.probed && v.excerpt ? `<div style="margin-top:6px;font-size:12.5px;color:var(--mut);line-height:1.55">${esc(v.excerpt.slice(0, 260))}…</div>` : '';
+        return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b style="font-size:13.5px">${label}</b> — ${state}${excerpt}</div>`;
+      }).join('');
+      h += `<div class="ai-answer"><b>What each AI engine actually answers — live probe</b>${rows}${c.citations?.length ? '<div style="margin-top:8px;font-size:12px;color:var(--mut)">sources cited: ' + c.citations.slice(0,4).map(u => esc(u)).join('<br>') + '</div>' : ''}</div>`;
+    } else if (c.answerExcerpt) {
+      h += `<div class="ai-answer"><b>What AI actually answers about you</b>${esc(c.answerExcerpt)}${c.citations?.length ? '<div style="margin-top:8px;font-size:12px;color:var(--mut)">sources cited: ' + c.citations.slice(0,4).map(u => esc(u)).join('<br>') + '</div>' : '<div style="margin-top:8px;font-size:12px;color:var(--err)">your site is NOT among the cited sources</div>'}</div>`;
+    }
     h += `</div></div>`;
   }
   h += `<div class="cta"><h2>Close these gaps automatically</h2><p>Directories, schema, llms.txt, Wikidata, answer-first content, weekly AI tracking — one dashboard, one plan.</p><a class="btn" href="https://rankviper.com/#pricing">Get visible everywhere</a></div>`;
