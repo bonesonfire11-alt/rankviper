@@ -26,27 +26,36 @@ export async function probeChatGPT(query) {
   } catch { return null; }
 }
 
+async function geminiOnce(query, key) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_SEARCH_MODEL || 'gemini-3.5-flash'}:generateContent?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: query }] }],
+      tools: [{ google_search: {} }],
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  const j = await r.json();
+  const cand = j.candidates?.[0];
+  if (!cand) return null;
+  const answer = (cand.content?.parts || []).map(p => p.text || '').join('\n');
+  const chunks = cand.groundingMetadata?.groundingChunks || [];
+  const citations = [...new Set(chunks.map(c => c.web?.uri).filter(Boolean))];
+  return { engine: 'gemini', answer, citations };
+}
+
+// rotate through all configured gemini keys — free-tier keys each carry their
+// own daily grounding quota, so a second key doubles the probing budget
 export async function probeGemini(query) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_SEARCH_MODEL || 'gemini-3.5-flash'}:generateContent?key=${key}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: query }] }],
-        tools: [{ google_search: {} }],
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-    const j = await r.json();
-    const cand = j.candidates?.[0];
-    if (!cand) return null;
-    const answer = (cand.content?.parts || []).map(p => p.text || '').join('\n');
-    const chunks = cand.groundingMetadata?.groundingChunks || [];
-    const citations = [...new Set(chunks.map(c => c.web?.uri).filter(Boolean))];
-    return { engine: 'gemini', answer, citations };
-  } catch { return null; }
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
+  for (const key of keys) {
+    try {
+      const r = await geminiOnce(query, key);
+      if (r) return r;
+    } catch { /* try next key */ }
+  }
+  return null;
 }
 
 export async function probePerplexity(query) {
@@ -58,7 +67,7 @@ export async function probePerplexity(query) {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: 'perplexity/sonar',
-        max_tokens: 1024,
+        max_tokens: 400,
         messages: [{ role: 'user', content: query }],
       }),
       signal: AbortSignal.timeout(45000),
