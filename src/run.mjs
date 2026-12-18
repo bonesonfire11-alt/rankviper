@@ -8,7 +8,7 @@ import { ROOT, loadKit, saveEntry, credsFor, loadJSON } from './state.mjs';
 import { findSubmitLink } from './discover.mjs';
 import { fillForm, submitForm, detectCaptcha, detectBotWall, dismissOverlays, detectPaywall, preferFreeOptions, maybeSwitchToRegister } from './fill.mjs';
 import { solveCaptcha, solverConfigured } from './captcha.mjs';
-import { agentRepair, lastExecuted } from './agent.mjs';
+import { agentJourney, agentEnabled, lastExecuted } from './agent.mjs';
 import { playbookFor, savePlaybook, replayPlaybook } from './memory.mjs';
 import { findOtpCode, inboxConfigured, findConfirmationLinks, linksForDomain } from './inbox.mjs';
 import { listingCandidate } from './listing.mjs';
@@ -163,10 +163,48 @@ async function handleGate(page) {
   return true;
 }
 
+const ACCOUNT_PAGE_RE = /register|sign-?up|signup|log-?in|sign-?in|join|account|auth/i;
+const JOURNEY_STATUS = {
+  submitted: 'submitted', pending_review: 'pending_review', already_listed: 'already-listed',
+  awaiting_email: 'awaiting-email', paywall: 'paid-wall', no_free_listing: 'no-submit-found',
+  bot_wall: 'blocked', needs_info: 'needs-manual', captcha: 'needs-manual', phone_verification: 'needs-manual', social_login_only: 'needs-manual',
+};
+// Apply the agent's outcome to the entry. Success statuses only come from
+// outcomes the agent proved with text quoted from the page.
+function applyJourney(entry, j, prior) {
+  if (!j) return;
+  entry.agentOutcome = j.outcome;
+  entry.agentTrace = j.trace;
+  const note = (j.note || '').replace(/^agent:s*/i, '').slice(0, 200);
+  const mapped = JOURNEY_STATUS[j.outcome];
+  if (mapped) {
+    entry.status = mapped;
+    entry.note = j.evidence ? `${note} — page says: "${j.evidence.slice(0, 120)}"` : `${j.outcome.replace(/_/g, ' ')}: ${note}`;
+  } else if (j.emailVerified) {
+    entry.status = 'email-confirmed';
+    entry.note = `email verified, listing not finished — ${note}`;
+  } else {
+    // stuck / site_error: never keep an unproven success from the heuristics
+    if (['submitted', 'pending_review'].includes(entry.status)) entry.status = 'unclear';
+    if (prior === 'awaiting-email') entry.status = 'awaiting-email';
+    entry.note = `${entry.note || ''} | agent (${j.steps} steps): ${note}`.slice(0, 480);
+  }
+  if (j.emailVerified) entry.emailVerified = true;
+}
+
 export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
   const page = await context.newPage();
   const entry = { name: dir.name, domain: dir.domain, category: dir.category };
   const started = Date.now();
+  // Signed-in session per directory account: reuse it so we never have to
+  // pass the site's login page again (often bot-walled) — a person stays
+  // logged in too. Cookies only, kept out of git.
+  const bare = (dir.domain || '').replace(/^www./, '');
+  const sessFile = path.join(ROOT, 'sessions', String(siteId).replace(/[^w-]/g, '_'), `${bare}.json`);
+  try {
+    const ck = JSON.parse(fs.readFileSync(sessFile, 'utf8'));
+    if (ck.length) { await context.addCookies(ck); entry.reusedSession = true; }
+  } catch { /* no saved session */ }
   try {
     // 1. land on directory — prefer the probe-verified submit URL when we have one
     const probe = loadJSON('probe-results.json', {})[dir.name];
@@ -197,6 +235,19 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     if (!dir.submitUrl && !verifiedSubmit) {
       const link = await findSubmitLink(page);
       if (!link) {
+        if (agentEnabled()) {
+          const creds0 = credsFor(siteId, dir.name, kit);
+          entry.account = { email: creds0.signupEmail };
+          const j0 = await agentJourney(page, { kit, creds: creds0, dirName: dir.name, domain: dir.domain, submitUrl: start,
+            hint: 'No obvious submit link was detected on this page — look through the header, footer and menus for the way to add a business/site (or to sign up as a business).' }).catch(() => null);
+          if (j0 && j0.outcome !== 'stuck' && j0.outcome !== 'site_error') {
+            applyJourney(entry, j0);
+            entry.finalUrl = page.url();
+            entry.shot = await shot(page, runDir, 'after-submit', dir.name);
+            return entry;
+          }
+          if (j0) entry.agentTrace = j0.trace;
+        }
         entry.status = 'no-submit-found';
         entry.shot = await shot(page, runDir, 'no-submit', dir.name);
         entry.note = `no submit/add link found on ${page.url()}`;
@@ -233,7 +284,8 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     let retriedUsername = false;
     let triedLogin = false;
     let backToSubmit = false;
-    for (let step = 0; step < 6; step++) {
+    const captchaDoneAt = new Set();
+    for (let step = 0; step < (opts.agentFirst && agentEnabled() ? 0 : 6); step++) {
       // resolve login/register/choice gates before trying to fill —
       // directory funnels (register → verify → back to submit) eat steps
       const wasGated = await handleGate(page).catch(() => false);
@@ -248,7 +300,9 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
       const fill = await fillForm(page, kit, creds);
       entry.filled = [...(entry.filled || []), ...fill.filled];
       if (fill.captcha) {
-        const solved = solverConfigured() && await solveCaptcha(page).catch(() => false);
+        const capKey = page.url().split('#')[0];
+        const solved = captchaDoneAt.has(capKey) || (solverConfigured() && await solveCaptcha(page).catch(() => false));
+        if (solved) captchaDoneAt.add(capKey);
         if (!solved) {
           entry.status = 'needs-manual';
           entry.note = 'CAPTCHA present' + (solverConfigured() ? ' (solver failed)' : '');
@@ -353,30 +407,33 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
       entry.note = `filled ${entry.filled?.length || 0} fields${clickedAnything ? ', clicked "' + submittedText + '"' : ''} — verify manually`;
     }
 
-    // 5. agent fallback — a vision model reads the page like a human would:
-    // diagnoses the objection, fills what was missed, retries once.
-    if (['unclear', 'error-shown', 'no-form'].includes(entry.status)) {
-      const agentNote = await agentRepair(page, kit, creds, dir.name).catch(() => null);
-      if (agentNote) {
-        entry.agentNote = agentNote;
-        const text2 = await pageText(page);
-        if (newMatches(originalText, text2, EMAIL_RE)) {
-          entry.status = 'awaiting-email';
-          entry.note = 'verification email sent (agent-assisted)';
-        } else if (newMatches(originalText, text2, REVIEW_RE)) {
-          entry.status = 'pending_review';
-          entry.note = 'accepted — under review (agent-assisted)';
-        } else if (newMatches(originalText, text2, SUCCESS_RE)) {
-          entry.status = 'submitted';
-          entry.note = 'submitted (agent-assisted)';
-        } else if (newMatches(originalText, text2, DUP_RE) || /already_submitted/.test(agentNote)) {
-          entry.status = 'already-listed';
-          entry.note = 'agent reports the site is already listed — no duplicate submitted';
-        } else {
-          entry.note += ' | ' + agentNote;
-        }
+    // 5. agent journey — a vision model walks the rest like a person:
+    // account → email verification → sign-in → listing form → confirmation.
+    // It also re-checks heuristic "successes" that are really just an account
+    // page (a registration is not a listing).
+    let onAccountPage = false;
+    try { onAccountPage = ACCOUNT_PAGE_RE.test(new URL(entry.finalUrl).pathname); } catch { /* keep false */ }
+    const unproven = ['submitted', 'pending_review'].includes(entry.status) && ((entry.filled?.length || 0) < 2 || onAccountPage);
+    if (agentEnabled() && (['unclear', 'error-shown', 'no-form', 'awaiting-email'].includes(entry.status) || unproven)) {
+      const prior = entry.status;
+      // the heuristics leave the page half-driven — give the agent a clean start
+      if (prior !== 'awaiting-email' && !unproven) {
+        await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null);
+        await page.waitForTimeout(1200);
       }
+      const hint = prior === 'awaiting-email'
+        ? 'The site just asked to verify the email of the new account. Use check_email now, then sign in if asked and COMPLETE THE LISTING SUBMISSION — an account alone is not the goal.'
+        : opts.afterConfirm
+          ? 'An account for this business ALREADY EXISTS on this site and its email was just verified: SIGN IN (do not register again), then submit the listing.'
+          : unproven
+            ? 'An account may just have been created here, but no listing has been submitted yet. Continue: verify email / sign in if needed, then submit the listing.'
+            : (clickedAnything ? 'An earlier automated attempt may already have created an account here — if signup says the email is taken, sign in with the same credentials instead.' : undefined);
+      const j = await agentJourney(page, { kit, creds, dirName: dir.name, domain: dir.domain, submitUrl: start,
+        hint: [hint, entry.reusedSession && 'A saved signed-in session for this account was loaded — you may already be logged in (look for a logout/account/dashboard link) before trying to sign in.'].filter(Boolean).join(' ') || undefined }).catch(() => null);
+      applyJourney(entry, j, prior);
+      entry.finalUrl = page.url();
     }
+
     // Capture the REAL public listing URL — the deliverable is a visitable
     // profile page on the directory, not the submit/thank-you page we land on.
     if (['submitted','link_posted','live','pending_review','already-listed','email-confirmed'].includes(entry.status)) {
@@ -391,7 +448,7 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     // Verification emails usually land within seconds — poll the inbox in
     // this live session and click the confirm link the moment it arrives,
     // instead of leaving it all to the background confirm pass.
-    if (entry.status === 'awaiting-email' && inboxConfigured()) {
+    if (entry.status === 'awaiting-email' && inboxConfigured() && !agentEnabled()) {
       for (let a = 0; a < 3; a++) {
         await page.waitForTimeout(25_000);
         const mails = await findConfirmationLinks(creds.signupEmail, { days: 1 }).catch(() => []);
@@ -431,6 +488,10 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     entry.shot = await shot(page, runDir, 'error', dir.name).catch(() => undefined);
   } finally {
     entry.elapsedSec = Math.round((Date.now() - started) / 1000);
+    try {
+      const mine = (await context.cookies()).filter(c => { const d = c.domain.replace(/^./, ''); return d === bare || d.endsWith('.' + bare); });
+      if (mine.length) { fs.mkdirSync(path.dirname(sessFile), { recursive: true }); fs.writeFileSync(sessFile, JSON.stringify(mine)); }
+    } catch { /* best effort */ }
     await page.close().catch(() => {});
     saveEntry(siteId, dir.name, entry);
   }

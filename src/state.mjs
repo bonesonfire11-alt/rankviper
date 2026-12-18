@@ -41,7 +41,10 @@ export function saveEntry(siteId, dirName, entry) {
 export function credsFor(siteId, dirName, kit) {
   const secret = process.env.DL_SECRET || 'directory-launcher-default-secret';
   const hash = crypto.createHmac('sha256', secret).update(`${siteId}:${dirName}`).digest('base64url');
-  const password = 'Dl!' + hash.slice(0, 14) + '9';
+  // 14 chars with upper/lower/digit/symbol — fits sites that cap at 15/16.
+  // passwordLegacy: the 18-char form used for accounts created before.
+  const password = 'Dl!' + hash.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) + '9';
+  const passwordLegacy = 'Dl!' + hash.slice(0, 14) + '9';
   const mode = kit.contact.signupEmailMode || 'plain';
   // Our mailbox (catch-all) receives every confirmation — never the customer's.
   const base = process.env.DL_SIGNUP_EMAIL || kit.contact.email;
@@ -63,5 +66,6 @@ export function credsFor(siteId, dirName, kit) {
   // "username already taken" retries — same dir always regenerates it.
   const uname = (kit.name || 'brand').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) || 'brand';
   const usuffix = hash.replace(/[^a-z0-9]/g, '').slice(-4);
-  return { email: kit.contact.email, signupEmail, password, username: uname, usernameAlt: uname + usuffix };
+  const passwordTries = [...new Set([password, passwordLegacy, passwordLegacy.slice(0, 15)])];
+  return { email: kit.contact.email, signupEmail, password, passwordLegacy, passwordTries, username: uname, usernameAlt: uname + usuffix };
 }

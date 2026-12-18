@@ -8,6 +8,21 @@ const fetchPage = u => fetch(u, {
   signal: AbortSignal.timeout(15000), redirect: 'follow',
 }).then(r => r.text()).catch(() => '');
 
+// Walk JSON-LD trees/graphs to find a PostalAddress, flattened to flat fields
+function flatJsonld(node, out = {}) {
+  if (Array.isArray(node)) { node.forEach(n => flatJsonld(n, out)); return out; }
+  if (!node || typeof node !== 'object') return out;
+  const types = [].concat(node['@type'] || []);
+  if (types.includes('PostalAddress')) {
+    out.address1 = out.address1 || node.streetAddress || '';
+    out.city = out.city || node.addressLocality || '';
+    out.state = out.state || node.addressRegion || '';
+    out.zip = out.zip || node.postalCode || '';
+  }
+  for (const key of ['address', '@graph', 'founder', 'branch']) flatJsonld(node[key], out);
+  return out;
+}
+
 export async function fetchSiteInfo(url) {
   const u = url.startsWith('http') ? url : `https://${url}`;
   const res = await fetch(u, {
@@ -24,6 +39,12 @@ export async function fetchSiteInfo(url) {
     try { contactHtml = await fetchPage(new URL(contactHref, finalUrl).href); } catch { /* single page is fine */ }
   }
   const blob = html + '\n' + contactHtml;
+  // JSON-LD PostalAddress is authoritative — one coherent address instead of
+  // mixing regex hits from different addresses on the same page
+  const jsonld = {};
+  for (const m of blob.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { const d = JSON.parse(m[1]); Object.assign(jsonld, flatJsonld(d)); } catch { /* malformed block */ }
+  }
   const name = TAG(html, /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']+)/i)
     || TAG(html, /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:site_name/i)
     || TAG(html, /<title[^>]*>([^<]+)/i).split(/[\|\-–—]/)[0].trim()
@@ -37,8 +58,10 @@ export async function fetchSiteInfo(url) {
   const phone = (blob.match(/\+\d[\d\s().\/-]{6,17}\d/) || blob.match(/\(\d{2,5}\)[\s.-]?\d{3,4}[\s.-]?\d{4}/)
     || blob.match(/\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/) || [])[0] || '';
   // street-ish address (US/UK/EU common formats)
-  const address = (blob.match(/\d{1,6}\s+[\w\s.,'-]{2,40}\b(street|st|road|rd|avenue|ave|boulevard|blvd|lane|ln|drive|dr|way|court|ct|suite|ste|plaza|square|sq)\b[^\n<"\\]{0,30}/i) || [])[0]?.trim() || '';
-  const city = (blob.match(/\b([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)\s*,?\s+([A-Z]{2}|[A-Z][a-z]+)\s+(\d{4,6}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/) || [])[0] || '';
+  const address = jsonld.address1
+    || (blob.match(/\d{1,6}\s+[\w\s.,'-]{2,40}\b(street|st|road|rd|avenue|ave|boulevard|blvd|lane|ln|drive|dr|way|court|ct|suite|ste|plaza|square|sq)\b[^\n<"\\]{0,30}/i) || [])[0]?.trim() || '';
+  const city = (jsonld.city ? [jsonld.city, jsonld.state, jsonld.zip].filter(Boolean).join(', ') : '')
+    || (blob.match(/\b([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)\s*,?\s+([A-Z]{2}|[A-Z][a-z]+)\s+(\d{4,6}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/) || [])[0] || '';
   const logo = TAG(html, /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i)
     || TAG(html, /<link[^>]+rel=["'](?:apple-touch-icon|icon)["'][^>]+href=["']([^"']+)/i);
   const socials = [...html.matchAll(/https?:\/\/(www\.)?(twitter\.com|x\.com|facebook\.com|linkedin\.com|instagram\.com|youtube\.com)\/[^\s"'<>]+/gi)]

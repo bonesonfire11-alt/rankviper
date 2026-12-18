@@ -8,3 +8,5 @@ worker.log
 start-services.bat
 .tmp/
 worker2.log
+sessions/
+playbooks.json

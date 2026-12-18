@@ -111,14 +111,15 @@ export async function askText(prompt, { maxTokens = 700, system } = {}) {
 
 // vision: pngBase64 + prompt → text. OpenRouter + OpenAI take data-URL images;
 // Anthropic takes {type:'image',source:{media_type,data}}.
-export async function askVision(prompt, pngBase64, { maxTokens = 900, system } = {}) {
+export async function askVision(prompt, pngBase64, { maxTokens = 900, system, model, json } = {}) {
   const dataUrl = `data:image/png;base64,${pngBase64}`;
   if (process.env.OPENAI_API_KEY) {
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
       body: JSON.stringify({
-        model: OAI_MODEL, max_tokens: maxTokens,
+        model: (model || OAI_MODEL).replace('openai/', ''), max_tokens: maxTokens,
+        ...(json ? { response_format: { type: 'json_object' } } : {}),
         messages: [
           ...(system ? [{ role: 'system', content: system }] : []),
           { role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] },
