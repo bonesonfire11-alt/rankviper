@@ -476,6 +476,29 @@
   </div>
 </section>
 
+<!-- VS COMPETITORS -->
+<section class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="label">Compare honestly</div>
+    <h2 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight max-w-3xl">Everyone sells you a piece.<br><em class="text-pine-600">We ship the whole machine — for less.</em></h2>
+    <div class="mt-10 card overflow-x-auto">
+      <table class="w-full text-sm min-w-[720px]">
+        <thead>
+          <tr class="text-left text-[11px] uppercase tracking-wider text-ink-400 border-b hairline">
+            <th class="py-4 px-5 font-semibold">What you need in 2026</th>
+            <th class="py-4 px-4 font-semibold text-pine-700 bg-pine-50/60">RankViper</th>
+            <th class="py-4 px-4 font-semibold">RankYak<br><span class="font-normal normal-case text-ink-400">$99/mo content only</span></th>
+            <th class="py-4 px-4 font-semibold">Manual services<br><span class="font-normal normal-case text-ink-400">$199-499 one-time</span></th>
+            <th class="py-4 px-4 font-semibold">Fiverr gigs<br><span class="font-normal normal-case text-ink-400">$20-200</span></th>
+          </tr>
+        </thead>
+        <tbody id="vsRows" class="text-[13px]"></tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-xs text-ink-400 max-w-2xl">Competitor details from their public pages and independent reviews, Nov 2025. RankYak is a solid content tool — it simply doesn't do citations, and its backlink exchange is a reciprocal network Google's spam policy explicitly warns about. We don't do link exchanges at all.</p>
+  </div>
+</section>
+
 <!-- FREE TOOLS + AI VISIBILITY -->
 <section class="py-20 bg-white border-y hairline">
   <div class="max-w-6xl mx-auto px-5">
@@ -607,9 +630,9 @@ const PLANS = [
   { sku:'monitor', name:'Monitor', price:'$14.99', per:'per month', dirs:'keep what you earned', feats:['Monthly re-audit of your site','Dropped-listing alerts','Monthly AI citation check','Cancel anytime'] },
 ];
 const AUTO_PLANS = [
-  { sku:'autopilot', name:'Content Autopilot', price:'$69', per:'per month · cancel anytime', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress auto-publish, or drafts for your review','IndexNow — Bing/Copilot index new posts in minutes'], hot:true },
+  { sku:'autopilot', name:'Content Autopilot', price:'$69', per:'per month · cancel anytime', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress auto-publish, or drafts for your review','IndexNow — Bing/Copilot index new posts in minutes'], hot:false },
   { sku:'autopilotpro', name:'Autopilot + Concierge', price:'$149', per:'per month · cancel anytime', dirs:'autopilot + humans on tier-1', feats:['Everything in Content Autopilot','Humans maintain Google Business, Yelp, Bing Places','Monthly optimization of your top pages','Priority support + monthly strategy notes'] },
-  { sku:'bundle', name:'Everything, one payment', price:'$799', per:'per year — save 30%+', dirs:'Growth + 12 months Autopilot', feats:['~150 verified directory listings (one-time)','12 months of Content Autopilot','AI visibility tracking all year','Wikidata entity + llms.txt + schema setup','The complete 2026 visibility stack, one invoice'], hot:false },
+  { sku:'bundle', name:'Everything, one payment', price:'$799', per:'per year — $1,036 value, save $237', dirs:'Growth + Pro concierge + 12 months Autopilot', feats:['~150 verified directory listings (one-time)','Tier-1 platforms claimed by hand — Google Business, Yelp, Bing, Wikidata','12 months of Content Autopilot (20-30 articles/mo)','AI visibility tracking all year','llms.txt + schema setup included','The complete 2026 visibility stack, one invoice'], hot:true },
 ];
 const renderPlan = p => `
   <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
@@ -624,6 +647,32 @@ const renderPlan = p => `
 $('audit-plans').innerHTML = AUDIT_CARDS.map(renderPlan).join('');
 $('plans').innerHTML = PLANS.map(renderPlan).join('');
 $('auto-plans').innerHTML = AUTO_PLANS.map(renderPlan).join('');
+
+// ── competitor matrix ──
+{
+  const Y = '<span class="text-pine-600 font-bold">✓</span>', N = '<span class="text-stone-300">—</span>',
+        P = '<span class="text-amber-500 font-bold">~</span>';
+  const rows = [
+    ['Directory + citation submissions', Y+' 150+ verified', N, Y+' manual', P+' quality lottery'],
+    ['Tier-1 platforms done by hand — Google Business, Yelp, Bing', Y+' concierge', N, P+' some', N],
+    ['AI content engine — researched articles auto-published', Y+' $69/mo', Y+' $99/mo', N, N],
+    ['Answer-first AEO formatting + FAQ schema', Y+' every article', P+' partially', N, N],
+    ['AI visibility tracking — are ChatGPT/Perplexity citing you?', Y+' weekly, graphed', P+' partial', N, N],
+    ['Screenshot proof for every single listing', Y, 'n/a', N+' spreadsheet rows', N],
+    ['Live dashboard — watch work happen', Y, Y, N, N],
+    ['Content refresh — aging articles rewritten in place', Y, N, N, N],
+    ['Risk profile', Y+' zero schemes', '<span class="text-red-500 font-bold">✕</span> reciprocal link network', Y, '<span class="text-red-500 font-bold">✕</span> often spam networks'],
+    ['Price for the equivalent of everything', '<b class="text-pine-700">$79 once + $69/mo</b>', '$99/mo — citations missing', '$299+ once — nothing ongoing', 'unpredictable'],
+  ];
+  $('vsRows').innerHTML = rows.map((r, i) => `
+    <tr class="${i % 2 ? 'bg-paper/50' : ''} border-b border-paper">
+      <td class="py-3 px-5 font-medium text-ink-700">${r[0]}</td>
+      <td class="py-3 px-4 bg-pine-50/60 font-semibold text-ink-800">${r[1]}</td>
+      <td class="py-3 px-4 text-ink-500">${r[2]}</td>
+      <td class="py-3 px-4 text-ink-500">${r[3]}</td>
+      <td class="py-3 px-4 text-ink-500">${r[4]}</td>
+    </tr>`).join('');
+}
 
 // ── FAQ ──
 $('faqList').innerHTML = [

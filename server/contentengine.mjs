@@ -96,7 +96,7 @@ STRICT FORMAT — this is for AI answer engines AND Google:
 6. Also return metadata.
 
 Return JSON only:
-{"title":"60-char max title tag","metaDescription":"155-char max","slug":"url-slug","answerFirst":"the exact opening answer text","headings":["h2 list"],"faq":[{"q":"...","a":"..."}],"html":"<p>the full article html…</p>"}`, { maxTokens: 4200, system: 'You are an expert SEO writer producing non-commodity, answer-first content. Return only valid JSON.' });
+{"title":"60-char max title tag","metaDescription":"155-char max","slug":"url-slug","answerFirst":"the exact opening answer text","headings":["h2 list"],"faq":[{"q":"...","a":"..."}],"html":"<p>the full article html…</p>"}`, { maxTokens: 4200, system: 'You are an expert SEO writer producing non-commodity, answer-first content. The current year is ' + new Date().getFullYear() + ' — use current-year references where helpful, never outdated years. Return only valid JSON.' });
 
   const text = typeof res === 'string' ? res : res?.text || '';
   let out;
@@ -151,11 +151,13 @@ export async function publishWebhook(site, article, written) {
   if (!site.webhook_url) throw new Error('no publish target connected');
   const r = await fetch(site.webhook_url, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: written.title, html: written.html, slug: written.slug, metaDescription: written.metaDescription, schema: written.schemaJson }),
+    body: JSON.stringify({ title: written.title, html: written.html, slug: written.slug, metaDescription: written.metaDescription, schema: written.schemaJson, reviewMode: site.review_mode || 'publish' }),
     signal: AbortSignal.timeout(20000),
   });
   if (!r.ok) throw new Error(`webhook ${r.status}`);
-  return { postId: null, link: null, status: 'webhooked' };
+  // webhooks have no draft concept on our side — the receiving system decides;
+  // track as published so the customer sees it flowing, not parked as a draft
+  return { postId: null, link: null, status: 'publish' };
 }
 
 // ---------- IndexNow: instant Bing/Copilot indexing ----------

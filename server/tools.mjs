@@ -424,19 +424,19 @@ const parseJson = res => {
 export async function kwCluster({ keywords }) {
   const list = String(keywords || '').split('\n').map(k => k.trim()).filter(Boolean).slice(0, 200);
   if (list.length < 2) throw new Error('paste at least 2 keywords, one per line');
-  const out = await askText(`Group these keywords into clusters where each cluster can be targeted by ONE article. Return JSON only: {"clusters":[{"name":"cluster name","primary":"best primary keyword","keywords":["..."]}]}\n\nKeywords:\n${list.join('\n')}`, { system: 'You are an SEO expert. Return only valid JSON.' });
+  const out = await askText(`Group these keywords into clusters where each cluster can be targeted by ONE article. Return JSON only: {"clusters":[{"name":"cluster name","primary":"best primary keyword","keywords":["..."]}]}\n\nKeywords:\n${list.join('\n')}`, { system: 'You are an SEO expert. The current year is ' + new Date().getFullYear() + ' — use it in titles where a year helps. Return only valid JSON.' });
   return parseJson(out);
 }
 
 export async function topicalMap({ topic }) {
   if (!topic) throw new Error('topic required');
-  const out = await askText(`Create an SEO topical map for "${topic}". Return JSON only: {"pillars":[{"title":"pillar page title","keyword":"primary keyword","supporting":[{"title":"supporting article title","keyword":"primary keyword"}]}]} — 3-5 pillars, 4-8 supporting articles each.`, { system: 'You are an SEO expert. Return only valid JSON.' });
+  const out = await askText(`Create an SEO topical map for "${topic}". Return JSON only: {"pillars":[{"title":"pillar page title","keyword":"primary keyword","supporting":[{"title":"supporting article title","keyword":"primary keyword"}]}]} — 3-5 pillars, 4-8 supporting articles each.`, { system: 'You are an SEO expert. The current year is ' + new Date().getFullYear() + ' — use it in titles where a year helps. Return only valid JSON.' });
   return parseJson(out);
 }
 
 export async function contentBrief({ keyword, url }) {
   if (!keyword) throw new Error('keyword required');
-  const out = await askText(`Create a writer-ready SEO content brief for the keyword "${keyword}"${url ? ` for the site ${url}` : ''}. Return JSON only: {"intent":"informational|commercial|transactional","title":"suggested title tag","metaDescription":"155 char meta","outline":[{"h2":"section heading","points":["what to cover"]}],"questions":["people-also-ask questions"],"entities":["concepts/entities to mention"],"targetWords":2000}`, { system: 'You are an SEO expert. Return only valid JSON.' });
+  const out = await askText(`Create a writer-ready SEO content brief for the keyword "${keyword}"${url ? ` for the site ${url}` : ''}. Return JSON only: {"intent":"informational|commercial|transactional","title":"suggested title tag","metaDescription":"155 char meta","outline":[{"h2":"section heading","points":["what to cover"]}],"questions":["people-also-ask questions"],"entities":["concepts/entities to mention"],"targetWords":2000}`, { system: 'You are an SEO expert. The current year is ' + new Date().getFullYear() + ' — use it in titles where a year helps. Return only valid JSON.' });
   return parseJson(out);
 }
 

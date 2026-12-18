@@ -483,6 +483,15 @@ app.post('/api/content/sites', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   try {
+    // gate: content autopilot is a paid product — customer needs a paid
+    // content SKU (or an admin override) before connecting sites
+    const entitled = await one(
+      `SELECT 1 FROM orders WHERE customer_id=$1 AND paid IS TRUE
+         AND sku IN ('autopilot','autopilotpro','bundle','full') LIMIT 1`, [c.id]);
+    const isAdmin = process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY;
+    if (!entitled && !isAdmin) {
+      return bad(res, 402, 'Content Autopilot is a paid plan — grab it at rankviper.com/#pricing, then connect your site here');
+    }
     const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
