@@ -2,18 +2,11 @@
 // This is the honest metric the incumbent hides behind "accepted".
 import { pool, q, one } from './db.mjs';
 import { pingOne } from '../src/indexer.mjs';
+import { launchBrowser, newContext } from '../src/run.mjs';
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' };
 
-async function checkUrl(url, domain) {
-  let html;
-  try {
-    const res = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) });
-    if (!res.ok) return { live: 'no', note: `HTTP ${res.status}` };
-    html = await res.text();
-  } catch (e) {
-    return { live: 'unknown', note: `fetch failed: ${String(e).slice(0, 80)}` };
-  }
+function matchLinks(html, domain) {
   const re = new RegExp(`<a[^>]+href=["'][^"']*${domain.replace(/\./g, '\\.')}[^"']*["'][^>]*>`, 'gi');
   const links = html.match(re) || [];
   if (!links.length) {
@@ -22,6 +15,44 @@ async function checkUrl(url, domain) {
   }
   const dofollow = links.some(l => !/rel=["'][^"']*(nofollow|sponsored|ugc)[^"']*["']/i.test(l));
   return { live: 'yes', dofollow, linksFound: links.length };
+}
+
+let _browser = null;
+export async function closeBrowser() { await _browser?.close().catch(() => {}); _browser = null; }
+// Real browser fallback for domains that 403/429 plain fetch (Cloudflare etc.)
+async function checkUrlBrowser(url, domain) {
+  try {
+    _browser = _browser || await launchBrowser({});
+    const context = await newContext(_browser, {});
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 }).catch(() => null);
+    await page.waitForTimeout(2500);
+    const html = await page.content();
+    const botwall = /just a moment|checking your browser|verify you are/i.test(await page.title().catch(() => ''));
+    await context.close().catch(() => {});
+    if (botwall) return { live: 'unknown', note: 'bot wall — cannot verify' };
+    return matchLinks(html, domain);
+  } catch (e) {
+    return { live: 'unknown', note: `browser check failed: ${String(e).slice(0, 60)}` };
+  }
+}
+
+async function checkUrl(url, domain) {
+  let html;
+  try {
+    const res = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+    if (!res.ok) {
+      // bot-protected site → verify through a real browser instead of
+      // reporting "no link" blindly
+      if (res.status === 403 || res.status === 429 || res.status === 503)
+        return checkUrlBrowser(url, domain);
+      return { live: 'no', note: `HTTP ${res.status}` };
+    }
+    html = await res.text();
+  } catch (e) {
+    return { live: 'unknown', note: `fetch failed: ${String(e).slice(0, 80)}` };
+  }
+  return matchLinks(html, domain);
 }
 
 const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_posted', 'pending_review', 'unclear', 'live', 'dropped', 'already-listed'];

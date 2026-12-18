@@ -209,7 +209,7 @@ export async function agentRepair(page, kit, creds, dirName, maxSteps = 8) {
     if (key === lastKey) { notes.push('agent: repeating same actions — stopping'); break; }
     lastKey = key;
     const did = await runActions(page, plan.actions, st, kit, creds);
-    notes.push(`agent: ${plan.thought?.slice(0, 80) || plan.diagnosis || 'step'}${did ? ` — ${did} act` : ''}`);
+    notes.push(`agent: ${(plan.note || plan.thought || 'step').slice(0, 160)}${did ? ` — ${did} act` : ''}`);
     history.push(`${plan.note || plan.thought || ''} (${did} actions)`);
     if (plan.verdict === 'done' || plan.verdict === 'blocked') break;
     if (!did) break;

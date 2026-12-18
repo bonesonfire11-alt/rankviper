@@ -98,6 +98,8 @@ async function maintenance() {
   const mon = await monitorPass().catch(e => (console.error('[maint] monitor:', e.message), 0));
   const geo = await geoDue().catch(e => (console.error('[maint] geo:', e.message), 0));
   const reaud = await reauditDue().catch(e => (console.error('[maint] reaudit:', e.message), 0));
+  const { closeBrowser } = await import('./recheck.mjs');
+  await closeBrowser().catch(() => {});
   const jour = await journoPass().catch(e => (console.error('[maint] journo:', e.message), 0));
   const conf = await confirmPass().catch(e => (console.error('[maint] confirm:', e.message), 0));
   if (rec || fresh || mon || geo || reaud || jour || conf) console.log(`[maint] rechecked ${rec} old + ${fresh} recent, monitored ${mon}, geo ${geo}, re-audited ${reaud}, journo ${jour}, confirmed ${conf}`);

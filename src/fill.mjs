@@ -224,6 +224,7 @@ export async function fillForm(page, kit, ctx) {
 
 // Dismiss cookie/consent overlays that cover forms.
 export async function dismissOverlays(page) {
+  try {
   const ACCEPT = /accept (all|cookies)|accept|agree|got it|ok|consent|allow all|continue without/i;
   const btns = await page.$$('[id*=cookie] button, [class*=cookie] button, [id*=consent] button, [class*=consent] button, [class*=gdpr] button, button, a.button');
   for (const el of btns) {
@@ -236,6 +237,7 @@ export async function dismissOverlays(page) {
       if (inOverlay) await el.click().catch(() => {});
     } catch { /* keep going */ }
   }
+  } catch { /* page navigated mid-scan — nothing to dismiss */ }
 }
 
 const PAY_RE = /pay|checkout|check ?out|purchase|buy|cart|order now|upgrade|premium|billing|paypal|stripe|proceed|donate|subscribe/i;
