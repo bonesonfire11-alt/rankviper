@@ -10,15 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={theme:{extend:{
-  fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},
-  colors:{
-    paper:'#faf8f3', card:'#fffefb', line:'#e8e2d5',
-    pine:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',300:'#6fb894',400:'#3d9870',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b',900:'#072c1f'},
-    ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}
-  }
-}}}</script>
+<link rel="stylesheet" href="/assets/app.css">
 <style>
   :root{--mut:#67726a;--err:#a63a2b;--ok:#136545;--warn:#b57614}
   body{background:#faf8f3;color:#161d19;-webkit-font-smoothing:antialiased}
@@ -97,7 +89,7 @@
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-ink-500">
+    <div class="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">

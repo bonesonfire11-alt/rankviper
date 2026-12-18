@@ -19,15 +19,7 @@ ${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 <link rel="icon" href="${FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={theme:{extend:{
-  fontFamily:{sans:['Inter','system-ui'],display:['Fraunces','Georgia','serif']},
-  colors:{
-    paper:'#faf8f3', card:'#fffefb', line:'#e8e2d5',
-    pine:{50:'#edf5f0',100:'#d8ebe0',200:'#a8d4bd',300:'#6fb894',400:'#3d9870',500:'#1d7a55',600:'#136545',700:'#0e4f38',800:'#0a3d2b',900:'#072c1f'},
-    ink:{900:'#161d19',700:'#3a463f',500:'#67726a',400:'#98a29a'}
-  }
-}}}</script>
+<link rel="stylesheet" href="/assets/app.css">
 <style>
   :root{--mut:#67726a;--err:#a63a2b;--ok:#136545;--warn:#b57614}
   body{background:#faf8f3;color:#161d19;-webkit-font-smoothing:antialiased}
@@ -90,7 +82,7 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
       ${LOGO}
       <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-ink-500">
+    <div class="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">

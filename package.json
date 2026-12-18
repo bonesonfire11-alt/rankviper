@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:css": "tailwindcss -i ./src/tw-input.css -o ./web/assets/app.css --minify",
+    "build:pages": "node scripts/build-pages.mjs && node scripts/build-legal.mjs && node scripts/build-visibility.mjs && node scripts/build-tools.mjs && node scripts/build-404.mjs"
   },
   "keywords": [],
   "author": "",
@@ -21,5 +23,8 @@
     "playwright-extra": "^4.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2",
     "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }
