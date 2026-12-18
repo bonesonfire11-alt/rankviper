@@ -126,6 +126,8 @@ export function kitGaps(kit) {
   if (!hasEmail) hard.push('contact_email');
   if (!c.phone) soft.push('phone');
   if (!c.address1 && !c.city) soft.push('address_or_city');
+  if (!kit.founded || kit.founded === '2020') soft.push('founded_year');
+  if (!kit.employees || kit.employees === '1-10') soft.push('team_size');
   if (!(kit.assets?.logo)) soft.push('logo_url');
   if (!c.firstName) soft.push('contact_name');
   if (!(kit.socials?.length || Object.keys(kit.socials || {}).length)) soft.push('social_profiles');
@@ -151,6 +153,8 @@ export function mergeKitInfo(kit, info = {}) {
     next.contact.firstName = f; next.contact.lastName = rest.join(' ') || f;
   }
   if (info.logo_url) { next.assets = { ...(next.assets || {}), logo: info.logo_url }; }
+  if (info.founded_year) next.founded = String(info.founded_year).trim();
+  if (info.team_size) next.employees = String(info.team_size).trim();
   if (info.social_profiles) {
     const arr = Array.isArray(info.social_profiles) ? info.social_profiles : String(info.social_profiles).split(/[\s,]+/).filter(Boolean);
     next.socials = Array.isArray(next.socials) ? [...new Set([...next.socials, ...arr])] : { ...(next.socials || {}), list: arr };

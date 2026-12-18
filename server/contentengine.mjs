@@ -200,3 +200,44 @@ export async function runDueArticles() {
   }
   return results;
 }
+
+// ---------- customer site AI files: llms.txt + entity schema ----------
+// generated from the live article inventory — customers paste these on their
+// root domain so AI assistants read the site the way the owner intends.
+export async function siteFiles(siteId) {
+  const site = await one('SELECT * FROM content_sites WHERE id=$1', [siteId]);
+  if (!site) throw new Error('site not found');
+  const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
+  const articles = await q(
+    `SELECT title, post_url, keyword FROM content_articles
+      WHERE site_id=$1 AND status='published' AND post_url IS NOT NULL
+      ORDER BY published_at DESC LIMIT 100`, [siteId]);
+  const name = kit.name || site.domain;
+  const desc = kit.descriptions?.medium || kit.tagline || site.niche || '';
+
+  const lines = [
+    `# ${name}`, '',
+    `> ${desc.replace(/\n+/g, ' ').slice(0, 300)}`, '',
+    `## About`, '',
+    `- [${name}](https://${site.domain}/): ${desc.slice(0, 120)}`,
+  ];
+  if (articles.length) {
+    lines.push('', '## Articles', '');
+    for (const a of articles) lines.push(`- [${a.title || a.keyword}](${a.post_url})`);
+  }
+  const llmsTxt = lines.join('\n') + '\n';
+
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'Organization',
+    name, url: `https://${site.domain}/`, description: desc.slice(0, 300),
+    ...(kit.assets?.logo ? { logo: kit.assets.logo } : {}),
+    ...(kit.founded ? { foundingDate: String(kit.founded) } : {}),
+    ...(kit.contact?.email ? { email: kit.contact.email } : {}),
+    ...(kit.contact?.phone ? { telephone: kit.contact.phone } : {}),
+    sameAs: Object.values(kit.socials || {}).filter(v => typeof v === 'string' && v.startsWith('http')),
+  };
+  const orgSchemaTag = `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n</script>`;
+
+  return { llmsTxt, orgSchemaTag, articleCount: articles.length,
+    instructions: 'Place llms.txt at your domain root (https://' + site.domain + '/llms.txt) and paste the schema tag into your homepage <head>. Our published articles already carry Article+FAQ schema inline.' };
+}

@@ -17,7 +17,31 @@ const QUESTIONS = (name, niche, domain) => [
   `Best value ${niche} service for a small business?`,
 ];
 
-const askLLM = prompt => askText(prompt, { maxTokens: 600 });
+// prefer live-search probing (what ChatGPT actually answers TODAY, with web
+// retrieval) over training-data knowledge — that's what customers see.
+async function askLiveSearch(prompt) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error('no OPENAI_API_KEY');
+  const r = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+      tools: [{ type: 'web_search_preview' }],
+      input: prompt,
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || `openai ${r.status}`);
+  const text = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || [])
+    .filter(c => c.type === 'output_text').map(c => c.text).join('\n');
+  const citations = (j.output || []).filter(o => o.type === 'message').flatMap(o => o.content || [])
+    .flatMap(c => c.annotations || []).filter(a => a.type === 'url_citation').map(a => a.url);
+  return { text, citations, provider: 'openai-websearch' };
+}
+
+const askLLM = prompt => askLiveSearch(prompt).catch(() =>
+  askText(prompt, { maxTokens: 600 }).then(r => ({ text: r?.text || '', citations: [], provider: r?.provider || 'llm' })));
 
 export async function runGeoCheck(publicId, day = 0) {
   const order = await one(
@@ -35,10 +59,12 @@ export async function runGeoCheck(publicId, day = 0) {
   for (const question of QUESTIONS(name, niche, domain)) {
     const r = await askLLM(question);
     const text = r?.text || '';
+    const domainRe = new RegExp(domain.replace(/\./g, '\\.'), 'i');
     const hit = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text)
-      || new RegExp(domain.replace(/\./g, '\\.'), 'i').test(text);
+      || domainRe.test(text)
+      || (r.citations || []).some(u => domainRe.test(u)); // cited as a source counts too
     if (hit) named++;
-    answers.push({ question, named: hit, snippet: text.slice(0, 300) });
+    answers.push({ question, named: hit, cited: (r.citations || []).filter(u => domainRe.test(u)), snippet: text.slice(0, 300) });
   }
   await q(`INSERT INTO geo_checks (order_id, day, provider, named, total, answers) VALUES ($1,$2,$3,$4,$5,$6)`,
     [order.id, day, llm.provider, named, answers.length, JSON.stringify(answers)]);

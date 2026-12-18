@@ -138,6 +138,7 @@ export async function initSchema() {
       UNIQUE(site_id, keyword));
     CREATE INDEX IF NOT EXISTS content_articles_site_idx ON content_articles(site_id);
     CREATE INDEX IF NOT EXISTS content_articles_due_idx ON content_articles(status, scheduled_for);
+    ALTER TABLE content_articles ADD COLUMN IF NOT EXISTS refreshed_at timestamptz;
 
     CREATE TABLE IF NOT EXISTS visibility_checks (
       id bigserial PRIMARY KEY,

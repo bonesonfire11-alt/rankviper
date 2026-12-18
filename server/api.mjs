@@ -461,9 +461,84 @@ app.get('/api/content/sites/:id', async (req, res) => {
   if (!c) return bad(res, 401, 'sign in first');
   const site = await one('SELECT id, customer_id, domain, niche, wp_url, webhook_url, autopilot, review_mode, status FROM content_sites WHERE id=$1', [req.params.id]);
   if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
-  const articles = await q('SELECT id, keyword, title, status, wp_post_id, scheduled_for, published_at, error, meta FROM content_articles WHERE site_id=$1 ORDER BY scheduled_for NULLS LAST, created_at', [site.id]);
+  const articles = await q('SELECT id, keyword, title, status, wp_post_id, scheduled_for, published_at, refreshed_at, error, meta FROM content_articles WHERE site_id=$1 ORDER BY scheduled_for NULLS LAST, created_at', [site.id]);
   const vis = await q('SELECT score, grade, created_at FROM visibility_checks WHERE site_id=$1 ORDER BY created_at DESC LIMIT 12', [site.id]);
-  res.json({ site, articles, visibility: vis });
+  const { guardHistory } = await import('./siteguard.mjs');
+  const guard = await guardHistory(site.id).catch(() => []);
+  res.json({ site, articles, visibility: vis, guard });
+});
+
+// guard + refresh manual triggers
+app.post('/api/content/sites/:id/guard', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const site = await one('SELECT id, customer_id FROM content_sites WHERE id=$1', [req.params.id]);
+    if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
+    const { guardSite } = await import('./siteguard.mjs');
+    res.json(await guardSite(site.id));
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+app.post('/api/content/articles/:id/refresh', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const a = await one(
+      `SELECT a.*, s.customer_id, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url
+         FROM content_articles a JOIN content_sites s ON s.id=a.site_id WHERE a.id=$1`, [req.params.id]);
+    if (!a || a.customer_id !== c.id) return bad(res, 404, 'not found');
+    const { refreshArticle } = await import('./refresh.mjs');
+    res.json(await refreshArticle(a));
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// llms.txt + entity schema package for a customer site
+app.get('/api/content/sites/:id/files', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const site = await one('SELECT id, customer_id FROM content_sites WHERE id=$1', [req.params.id]);
+    if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
+    const { siteFiles } = await import('./contentengine.mjs');
+    res.json(await siteFiles(site.id));
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// ── concierge: tier-1 manual fulfillment ──
+app.get('/api/orders/:publicId/concierge', async (req, res) => {
+  try {
+    const { conciergeProgress } = await import('./concierge.mjs');
+    res.json({ tasks: await conciergeProgress(req.params.publicId) });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// ops endpoints — OPS_KEY protected, for the human doing tier-1 work
+const opsOk = req => process.env.OPS_KEY && req.headers['x-ops-key'] === process.env.OPS_KEY;
+app.get('/api/ops/concierge', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const rows = await q(
+    `SELECT o.public_id, o.sku, c.email, count(*) FILTER (WHERE t.status='todo')::int AS todo,
+            count(*) FILTER (WHERE t.status='done')::int AS done, count(*)::int AS total
+       FROM concierge_tasks t JOIN orders o ON o.id=t.order_id JOIN customers c ON c.id=o.customer_id
+      GROUP BY o.public_id, o.sku, c.email HAVING count(*) FILTER (WHERE t.status='done') < count(*)
+      ORDER BY o.public_id`);
+  res.json({ open: rows });
+});
+app.get('/api/ops/concierge/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const { conciergeBrief } = await import('./concierge.mjs');
+    res.json(await conciergeBrief(req.params.publicId));
+  } catch (e) { bad(res, 404, e.message); }
+});
+app.post('/api/ops/concierge/:publicId/:task', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const { updateTask } = await import('./concierge.mjs');
+    res.json(await updateTask(req.params.publicId, req.params.task, {
+      status: req.body?.status, notes: req.body?.notes, proofUrl: req.body?.proofUrl }));
+  } catch (e) { bad(res, 404, e.message); }
 });
 
 app.post('/api/content/sites/:id/research', async (req, res) => {
