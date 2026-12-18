@@ -10,3 +10,4 @@ start-services.bat
 worker2.log
 sessions/
 playbooks.json
+fixrunner.log
