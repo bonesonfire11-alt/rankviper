@@ -448,7 +448,7 @@ const FIELD_META = {
 };
 app.post('/api/precheck', async (req, res) => {
   try {
-    const { url, country = 'us', segments = [] } = req.body || {};
+    const { url, country = 'us', segments = [], sku = 'bundle' } = req.body || {};
     if (!url || !OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right');
     if (freeLimited(req.ip, 30)) return bad(res, 429, 'daily limit reached');
     const { kit, gaps } = await precheckUrl(url, country, segments);
@@ -459,9 +459,12 @@ app.post('/api/precheck', async (req, res) => {
     const detected = segments.length ? segments : (kit.categories || kit.segments || []);
     const { matchDirs } = await import('./plans.mjs');
     const matches = {};
-    for (const sku of ['starter', 'growth', 'offpage', 'full', 'bundle', 'ecombundle'])
-      matches[sku] = matchDirs({ country, segments: detected, sku }).length;
-    res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null });
+    for (const s of ['starter', 'growth', 'offpage', 'full', 'bundle', 'ecombundle'])
+      matches[s] = matchDirs({ country, segments: detected, sku: s }).length;
+    // a few named platforms for the checkout line — specificity converts
+    const sample = matchDirs({ country, segments: detected, sku })
+      .slice(0, 5).map(d => ({ name: d.name, da: d.da || null }));
+    res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null, sample });
   } catch (e) { bad(res, 502, `couldn't scan that site — ${e.message}`); }
 });
 
@@ -1514,13 +1517,18 @@ app.get('/api/proof-wall', async (_req, res) => {
          ORDER BY COALESCE(s.live_at, s.updated_at) DESC LIMIT 60`),
       one(`SELECT (SELECT count(*)::int FROM submissions WHERE status IN ('live','link_posted','email-confirmed')) AS verified,
                   (SELECT count(*)::int FROM submissions WHERE shot_path IS NOT NULL) AS screenshots,
-                  (SELECT count(*)::int FROM submissions WHERE dofollow) AS dofollow`),
+                  (SELECT count(*)::int FROM submissions WHERE dofollow) AS dofollow,
+                  (SELECT count(DISTINCT order_id)::int FROM submissions WHERE status IN ('live','link_posted','email-confirmed')) AS sites,
+                  (SELECT count(*)::int FROM submissions WHERE status IN ('live','link_posted','email-confirmed')
+                     AND updated_at > now() - interval '7 days') AS this_week`),
     ]);
-    const tiers = new Map(loadJSON('directories.json', []).map(d => [d.domain, d.tier]));
+    const dirs = loadJSON('directories.json', []);
+    const tiers = new Map(dirs.map(d => [d.domain, d.tier]));
+    const das = new Map(loadJSON('verified-directories.json', []).map(d => [d.domain, d.da]));
     res.json({ stats, items: rows.map(r => ({
       directory: r.dir_name, domain: r.domain, status: r.status,
       shot: r.shot_path, at: r.live_at || r.updated_at,
-      dofollow: !!r.dofollow, tier: tiers.get(r.domain) || null,
+      dofollow: !!r.dofollow, tier: tiers.get(r.domain) || null, da: das.get(r.domain) || null,
     })) });
   } catch (e) { bad(res, 500, e.message); }
 });
