@@ -41,7 +41,7 @@ async function report(id, ok, result, payload) {
 // content jobs instruct devin to write article.json in the scratch dir —
 // pull it back as the structured payload; stdout is just the chat log
 function readPayload(dir) {
-  for (const f of ['article.json', 'keywords.json', 'OUTPUT.json', 'output.json']) {
+  for (const f of ['article.json', 'keywords.json', 'variants.json', 'OUTPUT.json', 'output.json']) {
     const p = path.join(dir, f);
     if (fs.existsSync(p)) {
       const t = fs.readFileSync(p, 'utf8').trim();
@@ -104,7 +104,7 @@ async function tick() {
   const { ok, result } = await runDevin(job.prompt, dir);
   const payload = readPayload(dir);
   console.log(`[fixrunner] job ${job.id} → ${ok ? 'done' : 'failed'}: ${result.slice(0, 160)}${payload ? ' [+payload]' : ''}`);
-  const needsPayload = ['article', 'keywords', 'gp-article', 'manual-sub'].includes(job.kind);
+  const needsPayload = ['article', 'keywords', 'gp-article', 'manual-sub', 'variants'].includes(job.kind);
   await report(job.id, ok && (!needsPayload || !!payload), result, payload);
 }
 

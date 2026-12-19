@@ -88,6 +88,9 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
     }
     await client.query('COMMIT');
     await q(`UPDATE leads SET converted=true WHERE email=$1`, [email.trim().toLowerCase()]).catch(() => {});
+    // devin lane: pre-generate unique per-directory copy so the worker never
+    // burns LLM credits on llmVariant — job lands while payment clears
+    if (dirs.length) queueVariantsJob(order, kit, dirs).catch(() => {});
     return { order, kit, info, dirs };
   } catch (e) {
     await client.query('ROLLBACK');
@@ -203,7 +206,7 @@ export async function claimOrder() {
     if (!order) { await client.query('COMMIT'); return null; }
     const site = (await client.query(`SELECT * FROM sites WHERE id=$1`, [order.site_id])).rows[0];
     const subs = (await client.query(
-      `SELECT dir_name, domain FROM submissions WHERE order_id=$1 AND status='queued'
+      `SELECT dir_name, domain, variant FROM submissions WHERE order_id=$1 AND status='queued'
          AND (run_after IS NULL OR run_after <= now()) ORDER BY id`, [order.id])).rows;
     await client.query('COMMIT');
     return { order, site, subs };
@@ -254,6 +257,37 @@ export async function runNow(publicId) {
 
 // statuses a customer may see — shared by the push gate + auto-push
 export const SHOWABLE = ['live', 'link_posted', 'pending_review', 'submitted', 'email-confirmed', 'already-listed'];
+
+// queue a devin job that writes unique per-directory listing copy for the
+// whole order — variants.json {"<dir name>":{title,tagline,short,medium,long}}
+export async function queueVariantsJob(order, kit, dirs) {
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const ref = `var-${order.public_id}`;
+  if (await one(`SELECT id FROM fix_jobs WHERE kind='variants' AND ref_id=$1 AND status IN ('queued','claimed')`, [ref])) return;
+  const d = kit.descriptions || {};
+  const prompt = `You write business directory listings. For the business below, write UNIQUE listing copy for EACH directory listed — different phrasing, structure and tone on every one so no two listings read alike.
+
+BUSINESS:
+name: ${kit.name || ''}
+category: ${(kit.categories || []).join(', ')}
+tagline: ${kit.tagline || ''}
+short description: ${(d.short || '').slice(0, 200)}
+medium description: ${(d.medium || d.long || '').slice(0, 400)}
+
+DIRECTORIES (${dirs.length}): ${dirs.map(x => x.name).join(', ')}
+
+Rules:
+- No URLs, email addresses, or phone numbers in any description.
+- Factual plain English — no hype ("best", "#1") unless quoted.
+- Respect lengths: title ≤60 chars, tagline ≤80, short ≤120, medium ≤250, long ≤500.
+- Vary the angle per directory type (review sites → trust/quality angle, catalogs → features, startup dirs → what it does + who for).
+
+When finished, write variants.json in this directory — an object keyed by the EXACT directory names above:
+{"<dir name>": {"title":"…","tagline":"…","short":"…","medium":"…","long":"…"}, …}`;
+  await q(`INSERT INTO fix_jobs (order_id, step, label, prompt, kind, ref_id) VALUES ($1,NULL,$2,$3,'variants',$4)`,
+    [order.id, `unique copy × ${dirs.length} dirs`, prompt, ref]);
+}
 
 export async function updateSubmission(orderId, dirName, entry) {
   await q(

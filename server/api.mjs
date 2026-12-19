@@ -1496,6 +1496,30 @@ app.post('/api/ops/fix/job/:id/done', async (req, res) => {
     }
     return res.json({ ok: true });
   }
+  // unique copy (kind='variants'): variants.json {"<dir>":{…}} → fill
+  // submissions.variant so the worker never calls the LLM for copy
+  if (job.kind === 'variants' && job.ref_id) {
+    const publicId = job.ref_id.replace(/^var-/, '');
+    if (ok && payload) {
+      try {
+        const map = JSON.parse(payload);
+        let n = 0;
+        for (const [dirName, v] of Object.entries(map || {})) {
+          if (!v?.short && !v?.medium) continue;
+          const r = await q(
+            `UPDATE submissions SET variant=$3 WHERE dir_name=$2
+               AND order_id=(SELECT id FROM orders WHERE public_id=$1) AND variant IS NULL
+             RETURNING dir_name`,
+            [publicId, dirName, JSON.stringify(v)]);
+          n += r.length || 0;
+        }
+        await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`, [job.id, `${n} variants stored`]);
+      } catch (e) {
+        await q(`UPDATE fix_jobs SET status='failed', result=$2 WHERE id=$1`, [job.id, 'variants apply: ' + e.message.slice(0, 200)]);
+      }
+    }
+    return res.json({ ok: true });
+  }
   // keyword research (kind='keywords'): keywords.json → plan the calendar
   if (job.kind === 'keywords' && job.ref_id) {
     const siteId = job.ref_id.replace(/^kw-/, '');

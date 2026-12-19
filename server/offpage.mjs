@@ -89,15 +89,19 @@ function matchDirectoryMentions(mentions, domain) {
   return { alreadyOn, missingTop };
 }
 
-// Estimated authority 0-100 — our own honest formula, clearly labeled.
-function authority({ age, mentionCount, citedDirs, crawled }) {
-  let s = 8;
-  s += Math.min(28, mentionCount * 2.5);
-  s += Math.min(18, (age?.years || 0) * 4);
-  s += Math.min(28, citedDirs * 6);
-  s += Math.min(12, Math.log10((crawled || 0) + 1) * 6);
-  s = Math.min(100, Math.round(s));
-  const label = s >= 70 ? 'strong' : s >= 45 ? 'established' : s >= 25 ? 'emerging' : 'new site';
+// Estimated authority, strictly out of 100 — our own honest formula, clearly
+// labeled. Weights: the citation footprint (directories + mentions — the part
+// a submission run actually builds) dominates, so an uncorrected site stays
+// well under 100 while a completed footprint lands 95-100.
+function authority({ age, mentionCount, citedDirs, crawled, tier1Cited }) {
+  let s = 8;                                          // live domain
+  s += Math.min(24, mentionCount * 3);                // unique domains mentioning you (8+ maxes)
+  s += Math.min(12, (age?.years || 0) * 2);           // domain age (6y+ maxes)
+  s += Math.min(40, citedDirs * 4);                   // listed in verified directories (10+ maxes)
+  s += Math.min(12, Math.log10((crawled || 0) + 1) * 5); // index presence
+  if (tier1Cited) s += 4;                             // already on a tier-1 platform
+  s = Math.max(0, Math.min(100, Math.round(s)));
+  const label = s >= 95 ? 'fully established' : s >= 70 ? 'strong' : s >= 45 ? 'established' : s >= 25 ? 'emerging' : 'new site';
   return { score: s, label };
 }
 
@@ -110,10 +114,12 @@ export async function offpageAudit(url) {
   ]);
   const { alreadyOn, missingTop } = matchDirectoryMentions(mentions, domain);
   const mentionCount = mentions?.count || 0;
+  const tier1Cited = loadJSON('verified-directories.json', [])
+    .some(d => (d.tier || 3) === 1 && alreadyOn.includes(d.name));
   return {
     domain, age, crawledPages: crawled,
     mentions: mentions ? { count: mentionCount, samples: mentions.results.slice(0, 8) } : null,
     alreadyListed: alreadyOn, missingDirectories: missingTop,
-    authority: authority({ age, mentionCount, citedDirs: alreadyOn.length, crawled }),
+    authority: authority({ age, mentionCount, citedDirs: alreadyOn.length, crawled, tier1Cited }),
   };
 }

@@ -1788,12 +1788,12 @@
     "type": "guestpost",
     "da": 90,
     "how": "account",
-    "note": "Self-publish articles with dofollow links.",
-    "self": true,
-    "alive": true,
-    "checkedAt": "2026-12-19T17:00:45.760Z",
-    "free": true,
-    "lane": "free"
+    "note": "Self-publish articles with dofollow links. SHUT DOWN Nov 2025 — no new accounts/content; apex DNS sinkholed.",
+    "self": false,
+    "alive": false,
+    "checkedAt": "2026-12-19T19:05:46.697Z",
+    "free": false,
+    "lane": "dead"
   },
   {
     "name": "Dev.to",

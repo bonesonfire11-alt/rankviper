@@ -87,6 +87,37 @@ export async function auditSite(inputUrl) {
   const psiPromise = fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(finalUrl.href)}&strategy=mobile&category=performance&category=seo${process.env.PSI_API_KEY ? `&key=${process.env.PSI_API_KEY}` : ''}`, { signal: AbortSignal.timeout(30000) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
 
+  // deep probes run in parallel too — redirect chain, 404 behavior, www/apex
+  // canonicalization, sitemap + sampled page titles for duplication
+  const auxPromise = (async () => {
+    const out = { httpsRedirect: null, notFound: null, canonical: null, sitemapLoc: [], titles: [], lastmod: 0 };
+    try {
+      const r = await fetch(`${finalUrl.origin}/sitemap.xml`, { signal: AbortSignal.timeout(8000) });
+      if (r.ok) {
+        const body = await r.text();
+        out.sitemapLoc = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+        out.lastmod = (body.match(/<lastmod>/g) || []).length;
+      }
+    } catch {}
+    const alt = domain.startsWith('www.') ? domain.slice(4) : `www.${domain}`;
+    const probes = await Promise.allSettled([
+      fetch(`http://${domain}/`, { redirect: 'follow', signal: AbortSignal.timeout(8000) }),
+      fetch(`${finalUrl.origin}/rv-nonexistent-${Math.random().toString(36).slice(2, 8)}`, { signal: AbortSignal.timeout(8000) }),
+      fetch(`${finalUrl.protocol}//${alt}/`, { redirect: 'follow', signal: AbortSignal.timeout(8000) }),
+      ...out.sitemapLoc.slice(0, 3).map(u => fetch(u, { signal: AbortSignal.timeout(8000) })),
+    ]);
+    const [rdr, nf, altRes, ...pages] = probes;
+    if (rdr.status === 'fulfilled') out.httpsRedirect = /^https:/.test(rdr.value.url);
+    if (nf.status === 'fulfilled') out.notFound = nf.value.status;
+    if (altRes.status === 'fulfilled') out.canonical = new URL(altRes.value.url).hostname.replace(/^www\./, '') === domain.replace(/^www\./, '');
+    for (const p of pages) {
+      if (p.status !== 'fulfilled' || !p.value.ok) continue;
+      const t = (await p.value.text()).match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+      if (t) out.titles.push(t);
+    }
+    return out;
+  })();
+
   // ── technical ──
   const title = ($('title').first().text() || '').trim();
   add('technical', 'Title tag', 6, title ? (title.length >= 30 && title.length <= 65 ? 'pass' : 'warn') : 'fail',
@@ -127,6 +158,16 @@ export async function auditSite(inputUrl) {
     $('meta[name="twitter:card"]').attr('content') || 'missing', 'Add twitter:card meta for X/Twitter link previews.');
   add('technical', 'Favicon', 2, $('link[rel*="icon"]').length ? 'pass' : 'warn', $('link[rel*="icon"]').length ? 'present' : 'missing', 'Add a favicon — shows in tabs and SERP on some surfaces.');
   add('technical', 'HTML lang attribute', 2, $('html').attr('lang') ? 'pass' : 'warn', $('html').attr('lang') || 'missing', 'Set <html lang="en"> for accessibility + locale signals.');
+  const hreflangs = $('link[rel="alternate"][hreflang]').length;
+  add('technical', 'hreflang (multi-locale)', 1, hreflangs ? 'pass' : 'warn',
+    hreflangs ? `${hreflangs} alternates` : 'none — fine for single-language sites',
+    'Only needed for multi-language/region sites — add hreflang alternates if you serve more than one market.');
+  const headHtml = html.slice(0, html.search(/<\/head>/i) > 0 ? html.search(/<\/head>/i) : 40000);
+  const syncScripts = (headHtml.match(/<script\b(?![^>]*\b(?:async|defer|type=["']application\/ld))[^>]*src=/gi) || []).length;
+  const cssLinks = (headHtml.match(/<link[^>]+rel=["']stylesheet/gi) || []).length;
+  add('technical', 'Render-blocking resources', 3, syncScripts + cssLinks <= 4 ? 'pass' : syncScripts + cssLinks <= 8 ? 'warn' : 'fail',
+    `${syncScripts} sync scripts + ${cssLinks} stylesheets in <head>`,
+    'Defer/async non-critical scripts and inline critical CSS — head blocking directly delays LCP.');
 
   // ── content ──
   const h1s = $('h1').map((_, el) => $(el).text().trim()).get().filter(Boolean);
@@ -144,6 +185,27 @@ export async function auditSite(inputUrl) {
   const altPct = imgs.length ? Math.round((imgs.length - imgsNoAlt) / imgs.length * 100) : 100;
   add('content', 'Image alt coverage', 4, altPct >= 90 ? 'pass' : altPct >= 60 ? 'warn' : 'fail', `${altPct}% of ${imgs.length} images`,
     'Write descriptive alt text — image search + accessibility + entity context.');
+  const alts = imgs.map((_, el) => ($(el).attr('alt') || '').trim()).get().filter(Boolean);
+  const lazyAlts = alts.filter(a => /\.(jpe?g|png|webp|gif|svg|avif)(\?\S*)?$/i.test(a) || /^(image|img|photo|picture|logo|icon|banner|graphic)\d*$/i.test(a)).length;
+  add('content', 'Alt text quality', 3, !alts.length ? 'warn' : lazyAlts / alts.length <= 0.1 ? 'pass' : 'warn',
+    alts.length ? `${lazyAlts}/${alts.length} filename-style alts` : 'no alts to score',
+    '"img_4021.jpg" tells Google nothing — describe what the image shows, in words a buyer would search.');
+  const noDims = imgs.filter((_, el) => !($(el).attr('width') && $(el).attr('height')) && !$(el).attr('style')?.match(/aspect-ratio|width.*height/)).length;
+  add('content', 'Image dimensions set (CLS)', 3, !imgs.length ? 'pass' : noDims === 0 ? 'pass' : noDims / imgs.length <= 0.3 ? 'warn' : 'fail',
+    imgs.length ? `${noDims}/${imgs.length} missing width/height` : 'no images',
+    'Set width+height (or aspect-ratio) on images — layout shift is a Core Web Vital.');
+  const lazyImgs = imgs.filter((_, el) => $(el).attr('loading') === 'lazy').length;
+  if (imgs.length > 4) add('content', 'Lazy-loaded images', 1, lazyImgs / imgs.length >= 0.5 ? 'pass' : 'warn',
+    `${lazyImgs}/${imgs.length} lazy`, 'Add loading="lazy" to below-the-fold images — free speed win.');
+  const heads = $('h1,h2,h3,h4,h5,h6').map((_, el) => +el.tagName[1]).get();
+  let skips = 0;
+  for (let i = 1; i < heads.length; i++) if (heads[i] > heads[i - 1] + 1) skips++;
+  add('content', 'Heading hierarchy', 3, heads.length && skips === 0 ? 'pass' : skips ? 'warn' : 'fail',
+    heads.length ? `${skips} level skips (e.g. H${heads.find((h, i) => i && h > heads[i - 1] + 1) || '?'} jumps)` : 'no headings',
+    'Don\'t jump H1→H3 — heading levels are the outline AI + screen readers navigate by.');
+  const media = $('video, audio, iframe[src*="youtube"], iframe[src*="vimeo"]').length;
+  add('content', 'Media richness', 2, media ? 'pass' : 'warn', media ? `${media} embedded media` : 'text+images only',
+    'Video/audio embeds lift dwell time — even one product or explainer video helps.');
   const textLen = words;
   add('content', 'Intro paragraph above the fold', 3, textLen >= 60 ? 'pass' : 'warn', `~${textLen} words total`, 'Lead with 1–2 sentences saying what you do, for whom, where — humans and AI both extract this.');
 
@@ -173,6 +235,15 @@ export async function auditSite(inputUrl) {
   add('links', 'Contact / NAP info', 2, hasEmail && hasPhone ? 'pass' : hasEmail || hasPhone ? 'warn' : 'fail',
     `${hasEmail ? 'email ✓' : 'no email'} · ${hasPhone ? 'phone ✓' : 'no phone'}`,
     'Show a consistent name/address/phone — citations and local SEO depend on matching NAP everywhere.');
+  const blankNoop = $('a[target="_blank"]').filter((_, el) => !/noopener/i.test($(el).attr('rel') || '')).length;
+  add('links', 'Safe external links (noopener)', 2, blankNoop === 0 ? 'pass' : 'warn',
+    blankNoop ? `${blankNoop} _blank links w/o noopener` : 'all _blank links safe',
+    'Add rel="noopener" to target="_blank" links — tabnabbing + minor trust signal.');
+  const anchorEls = $('a[href]').map((_, el) => ($(el).text() || '').trim().toLowerCase()).get().filter(t => t && t.length < 60);
+  const generic = anchorEls.filter(t => /^(click here|here|read more|learn more|more|link|this|go|see more|view)$/.test(t)).length;
+  add('links', 'Descriptive anchor text', 2, !anchorEls.length ? 'warn' : generic / anchorEls.length <= 0.1 ? 'pass' : 'warn',
+    anchorEls.length ? `${generic}/${anchorEls.length} generic anchors ("click here")` : 'no anchors',
+    'Anchors should describe the destination — "see pricing" beats "click here" for users and crawlers.');
 
   // ── performance ──
   add('performance', 'HTTPS', 5, finalUrl.protocol === 'https:' ? 'pass' : 'fail', finalUrl.protocol, 'Serve everything over HTTPS — ranking + trust signal.');
@@ -189,6 +260,14 @@ export async function auditSite(inputUrl) {
   const analytics = /googletagmanager|gtag|analytics|plausible|umami|clarity/.test(html);
   add('performance', 'Analytics installed', 2, analytics ? 'pass' : 'warn', analytics ? 'detected' : 'none found',
     'Install analytics + Google Search Console — you can\'t improve what you don\'t measure.');
+  const scriptCount = $('script').length;
+  const inlineJs = $('script:not([src])').map((_, el) => ($(el).html() || '').length).get().reduce((a, b) => a + b, 0);
+  add('performance', 'Script weight', 3, scriptCount <= 15 && inlineJs < 80000 ? 'pass' : scriptCount <= 30 ? 'warn' : 'fail',
+    `${scriptCount} scripts · ${(inlineJs / 1024).toFixed(0)}KB inline`,
+    'Every script is main-thread time — audit trackers and bundles; cut what isn\'t earning its bytes.');
+  const cacheCtl = home.res.headers.get('cache-control') || '';
+  add('performance', 'Cache policy', 2, /max-age=[1-9]\d{3,}/.test(cacheCtl) ? 'pass' : /max-age|s-maxage|public/i.test(cacheCtl) ? 'warn' : 'fail',
+    cacheCtl || 'none', 'Serve Cache-Control with a real max-age — repeat visits and crawls should hit cache, not origin.');
   const psi = await psiPromise;
   const psiPerf = psi?.lighthouseResult?.categories?.performance?.score;
   if (psiPerf != null) {
@@ -238,6 +317,14 @@ export async function auditSite(inputUrl) {
     titleSlug && brandSlug && titleSlug.includes(brandSlug) ? 'pass' : 'warn',
     `title "${title.slice(0, 40)}" vs domain ${domain}`,
     'Put your brand name in the homepage title — entity matching for AI answers and brand SERP.');
+  const distinctTypes = new Set(ldTypes.filter(Boolean)).size;
+  add('ai-readiness', 'Schema depth', 3, distinctTypes >= 3 ? 'pass' : distinctTypes >= 2 ? 'warn' : 'fail',
+    `${distinctTypes} distinct types (${[...new Set(ldTypes.filter(Boolean))].slice(0, 4).join(', ') || 'none'})`,
+    'Layer schema types — Organization + WebSite + Product/FAQ/Breadcrumb — richer graphs get cited more.');
+  const hasDate = $('time[datetime]').length > 0 || /"datePublished"|"dateModified"/.test(html) || (await auxPromise).lastmod > 0;
+  add('ai-readiness', 'Content freshness signals', 2, hasDate ? 'pass' : 'warn',
+    hasDate ? 'dated content/sitemap found' : 'no dates anywhere',
+    'Add datePublished/dateModified — AI engines prefer citing content they can tell is current.');
 
   // ── programmatic SEO readiness ──
   let sitemapUrls = 0;
@@ -266,6 +353,29 @@ export async function auditSite(inputUrl) {
   add('programmatic', 'Indexable page base', 4, pageCount >= 15 ? 'pass' : pageCount >= 5 ? 'warn' : 'fail',
     `${pageCount} internal pages linked`,
     'More indexable pages = more surface for search + AI citations. Build out informational content.');
+
+  // ── deep technical probes (parallel fetches resolved here) ──
+  const aux = await auxPromise.catch(() => null);
+  if (aux) {
+    if (finalUrl.protocol === 'https:')
+      add('technical', 'HTTP → HTTPS redirect', 3, aux.httpsRedirect === true ? 'pass' : aux.httpsRedirect === false ? 'fail' : 'warn',
+        aux.httpsRedirect == null ? 'http probe failed' : aux.httpsRedirect ? 'redirects to https' : 'http stays http',
+        'Redirect all http:// traffic to https:// — duplicate unsecured copies split signals.');
+    if (aux.canonical != null)
+      add('technical', 'www/apex canonicalization', 2, aux.canonical ? 'pass' : 'fail',
+        aux.canonical ? 'both hosts resolve to one' : 'www + apex serve separate copies',
+        'Pick one host (www or apex) and redirect the other — two live copies split PageRank.');
+    if (aux.notFound != null)
+      add('technical', 'Proper 404 status', 2, aux.notFound === 404 || aux.notFound === 410 ? 'pass' : 'fail',
+        `nonexistent URL → HTTP ${aux.notFound}`,
+        'Missing pages must return 404/410 — a 200 "not found" page (soft-404) wastes crawl budget.');
+    if (aux.titles.length >= 2) {
+      const unique = new Set(aux.titles.map(t => t.toLowerCase().trim())).size;
+      add('technical', 'Unique page titles', 4, unique === aux.titles.length ? 'pass' : 'fail',
+        `${unique}/${aux.titles.length} sampled titles unique`,
+        'Duplicate titles collapse pages into one entity — give every indexable page its own title.');
+    }
+  }
 
   // ── score ──
   const total = checks.reduce((s, c) => s + c.points, 0);

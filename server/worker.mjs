@@ -67,7 +67,11 @@ async function processOrder(job) {
       const dir = { name: sub.dir_name, domain: sub.domain };
       try {
         // unique copy per directory — looks manual, avoids duplicate-content flags
-        const variant = await llmVariant(kit, sub.dir_name).catch(() => null);
+        // pre-generated variant (devin variants job) wins — zero LLM spend;
+        // fall back to per-directory llmVariant, then the template spinner
+        const pre = typeof sub.variant === 'string' ? JSON.parse(sub.variant || 'null') : sub.variant;
+        const variant = (pre?.short || pre?.medium ? pre : null)
+          || await llmVariant(kit, sub.dir_name).catch(() => null);
         const dirKit = variant ? kitWithVariant(kit, variant) : kit;
         if (variant) {
           await q(`UPDATE submissions SET variant=$3 WHERE order_id=$1 AND dir_name=$2`,
