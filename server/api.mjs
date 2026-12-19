@@ -317,8 +317,13 @@ app.get('/api/public/stats', async (_req, res) => {
         (SELECT count(*)::int FROM submissions WHERE status='live') AS verified,
         (SELECT count(*)::int FROM submissions WHERE shot_path IS NOT NULL) AS screenshots,
         (SELECT count(*)::int FROM submissions WHERE status='live' AND live_at > now() - interval '7 days') AS verified_week`).catch(() => ({}));
+    // total catalog = agent-verified pool + alive&free hand-worked targets
+    // (same definition the /directories/ page uses — never the inflated old number)
+    const vd = new Set(dirs.map(d => d.domain));
+    const manual = loadJSON('manual-targets.json', []);
+    const extras = manual.filter(t => !vd.has(t.domain) && t.alive !== false && t.free !== false).length;
     _pubStats = { at: Date.now(), data: {
-      directories: dirs.length, countryPacks: countries.size,
+      directories: dirs.length + extras, agentVerified: dirs.length, countryPacks: countries.size,
       global: dirs.filter(d => d.countries?.includes('global')).length, ...live } };
     res.set('Cache-Control', 'public, max-age=300');
     res.json(_pubStats.data);
