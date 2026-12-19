@@ -116,6 +116,54 @@ const VS = [
     verdict: 'Machined is a good tool for people who want to run a content machine. Ours is the service for people who want the output without operating anything.',
   },
   {
+    slug: 'brightlocal', name: 'BrightLocal', lane: 'Citation building',
+    theirPrice: '$3.20/citation pay-as-you-go (~$160 for 50)', ourPrice: '$47.99/50 listings (~96¢ each)',
+    theyDo: 'The category leader: manual submissions to 1,000+ directories, report with logins, you own every account. Genuinely good service — the benchmark.',
+    weDo: 'The same done-for-you model at a fraction of the per-citation price — plus the verification layer they don\'t run: every listing re-checked for live links every 4 hours, screenshot proof of each submission, and a guarantee on verified results.',
+    rows: [
+      ['Manual/human-quality submissions', true, true],
+      ['You get the account logins', true, 'account emails shown on dashboard'],
+      ['Per-citation price', '$3.20 (bulk $2)', 'from ~96¢'],
+      ['Screenshot of every submission', false, true],
+      ['Listings re-verified live', 'report only', 'every 4 hours'],
+      ['Verified-results guarantee', false, 'yes, or refund'],
+      ['AI citation tracking', false, 'day-0 vs day-30 report'],
+      ['On-page fixes', 'separate audit tools', 'Fix Kit $87.99'],
+    ],
+    verdict: 'BrightLocal built the honest version of this industry and we respect it. Same ownership model, similar directory quality — we\'re cheaper per verified listing and the only ones who photograph and re-verify the work.',
+  },
+  {
+    slug: 'whitespark', name: 'Whitespark', lane: 'Citation tools + building',
+    theirPrice: 'Citation Finder $33–149/mo · Listings $20–999', ourPrice: '$47.99–137.99 per plan',
+    theyDo: 'The citation specialists: Local Citation Finder hunts niche/city-specific opportunities other tools miss, and their Listings Service builds + cleans them.',
+    weDo: 'The same niche-matched submission work — segment and country filtering built into every order — plus NAP consistency shown on your dashboard, live-link verification, and screenshot proof.',
+    rows: [
+      ['Niche/local citation matching', 'Citation Finder tool', 'automatic per order'],
+      ['Citation cleanup/dedup', true, 'NAP consistency card + flagged mismatches'],
+      ['You buy a tool + service separately', true, 'one price, everything included'],
+      ['Screenshot proof', false, true],
+      ['Live-link verification', false, 'every 4 hours'],
+      ['AI visibility checks', false, 'included'],
+      ['Entry price', '$20/citation package', '$47.99 all-in'],
+    ],
+    verdict: 'Whitespark sells you a hunting tool and charges again for the building. We hunt, build, verify, and prove — one price, and the AI-visibility layer they don\'t offer.',
+  },
+  {
+    slug: 'yext', name: 'Yext', lane: 'Listings management',
+    theirPrice: '$199–999/yr per location', ourPrice: '$47.99–397 once per site',
+    theyDo: 'Enterprise listings sync: push NAP updates to 200+ publishers from a Knowledge Graph, suppress duplicates, reviews + pages. Powerful — and you rent it forever.',
+    weDo: 'Permanent listings, not a sync subscription: we create real directory accounts you own, verify them live with screenshots, and our Monitor watches them — a one-time cost, not an annual meter.',
+    rows: [
+      ['Listings you own forever', 'removed if you cancel', true],
+      ['Duplicate suppression', true, 'NAP consistency + manual flagging'],
+      ['Push-update sync', true, 'Monitor re-checks + alerts instead'],
+      ['Publisher network', '200+ via API sync', '438 real directories, hand-submitted'],
+      ['Proof of work', 'sync status', 'screenshot per submission'],
+      ['Price model', '$199–999/yr forever', '$47.99–397 once'],
+    ],
+    verdict: 'Yext is the enterprise answer — great for 500-location franchises paying annually forever. For a real business, owning your listings outright at one price beats renting a sync layer.',
+  },
+  {
     slug: 'seoptimer', name: 'SEOptimer', lane: 'Audit + reporting',
     theirPrice: '$29–59/mo', ourPrice: 'free audit · fixes from $87.99 once',
     theyDo: 'The standard SMB audit tool — solid check coverage, and the industry’s best white-label PDF reports for agencies.',
@@ -192,7 +240,7 @@ const indexBody = `
 </section>`;
 writeFileSync('web/compare/index.html', page({
   title: 'RankViper vs the alternatives — honest comparisons',
-  desc: 'Head-to-head comparisons of RankViper vs Otterly AI, Peec AI, Alli AI, ListingBott, RankYak and SEOptimer — real pricing, real feature differences.',
+  desc: 'Head-to-head comparisons of RankViper vs BrightLocal, Whitespark, Yext, SubmitSaaS, ListingBott, Otterly, Peec, Alli AI, RankYak, Machined and SEOptimer — real pricing, real differences.',
   canonical: 'https://rankviper.com/compare/', body: indexBody,
   ctaText: 'Check my site free', ctaHref: '/',
 }));

@@ -14,12 +14,12 @@ async function send({ to, subject, html }) {
   return r.ok;
 }
 
-const layout = (title, body) => `
+const layout = (title, body, wl) => `
   <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;background:#faf8f3;padding:24px">
-    <div style="font-family:Georgia,serif;font-size:20px">Rank<span style="color:#0e4f38;font-style:italic">Viper</span></div>
+    <div style="font-family:Georgia,serif;font-size:20px">${wl ? 'SEO Performance Report' : 'Rank<span style="color:#0e4f38;font-style:italic">Viper</span>'}</div>
     <h2 style="font-family:Georgia,serif;font-weight:500;font-size:24px;margin:18px 0 8px">${title}</h2>
     ${body}
-    <div style="margin-top:28px;font-size:11px;color:#98a29a">Monthly report for your RankViper subscription. Manage everything at <a href="https://rankviper.com/account">rankviper.com/account</a>.</div>
+    <div style="margin-top:28px;font-size:11px;color:#98a29a">${wl ? 'Monthly report prepared by your SEO provider.' : 'Monthly report for your RankViper subscription. Manage everything at <a href="https://rankviper.com/account">rankviper.com/account</a>.'}</div>
   </div>`;
 
 const stat = (n, label) => `<td style="text-align:center;padding:10px"><div style="font-size:26px;font-weight:700;color:#0e4f38">${n}</div><div style="font-size:11px;color:#67726a">${label}</div></td>`;
@@ -113,5 +113,40 @@ export async function monthlyReports() {
     }
   }
   if (sent) console.log(`[report] monthly reports sent: ${sent}`);
+  return sent;
+}
+
+// ── white-label order reports: agencies forward our work to THEIR client.
+// orders.report_to (set via /api/ops/report-to) gets a neutral-branded
+// order-scoped report monthly — no RankViper marks anywhere.
+export async function whitelabelReports() {
+  const orders = await q(
+    `SELECT o.id, o.public_id, o.report_to, s.url AS site_url, s.name AS site_name
+     FROM orders o JOIN sites s ON s.id=o.site_id
+     WHERE o.whitelabel AND o.report_to IS NOT NULL AND o.paid
+       AND NOT EXISTS (SELECT 1 FROM order_emails e WHERE e.order_id=o.id AND e.kind='wl-report'
+                       AND e.sent_at > now() - interval '25 days')`);
+  let sent = 0;
+  for (const o of orders) {
+    try {
+      const subs = await q(`SELECT status, count(*)::int AS n FROM submissions WHERE order_id=$1 GROUP BY status`, [o.id]);
+      const live = subs.find(s => s.status === 'live')?.n || 0;
+      const total = subs.reduce((a, s) => a + s.n, 0);
+      const geo = await one(
+        `SELECT named, total, day FROM geo_checks WHERE order_id=$1 ORDER BY created_at DESC LIMIT 1`, [o.id]);
+      const body = `
+        <p style="font-size:14px;color:#3a463f">Monthly progress for <b>${o.site_name || o.site_url}</b> (${o.site_url})</p>
+        <table style="width:100%;background:#fff;border-radius:8px"><tr>
+          ${stat(live, 'verified live listings')}${stat(total, 'total submissions')}${geo ? stat(`${geo.named}/${geo.total}`, 'AI answers naming the brand') : ''}
+        </tr></table>
+        <p style="font-size:13px;color:#3a463f;margin-top:14px">Full live dashboard with per-listing proof: <a href="https://rankviper.com/o/${o.public_id}" style="color:#0e4f38">view report →</a></p>`;
+      const ok = await send({ to: o.report_to,
+        subject: `SEO progress report — ${o.site_name || o.site_url} — ${new Date().toLocaleString('en', { month: 'long' })}`,
+        html: layout('Your monthly progress', body, true) });
+      if (ok) { await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'wl-report')
+                         ON CONFLICT (order_id, kind) DO UPDATE SET sent_at=now()`, [o.id]); sent++; }
+    } catch (e) { console.error('[report] wl', o.public_id, e.message); }
+  }
+  if (sent) console.log(`[report] white-label reports sent: ${sent}`);
   return sent;
 }

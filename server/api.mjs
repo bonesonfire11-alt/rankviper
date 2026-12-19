@@ -429,6 +429,28 @@ app.get('/api/orders/:publicId/report.pdf', async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+// --- submissions CSV export — the "report with logins" incumbents charge
+// for. Includes the account email used per directory (we own the catch-all
+// mailbox, so account recovery is always possible — customer keeps the keys).
+app.get('/api/orders/:publicId/submissions.csv', async (req, res) => {
+  try {
+    const o = await one(`SELECT id, paid FROM orders WHERE public_id=$1`, [req.params.publicId]);
+    if (!o) return bad(res, 404, 'order not found');
+    if (!o.paid) return bad(res, 402, 'payment required');
+    const rows = await q(
+      `SELECT dir_name, domain, status, account_email, final_url, check_url, dofollow, live_at, last_checked, note, updated_at
+       FROM submissions WHERE order_id=$1 ORDER BY dir_name`, [o.id]);
+    const escCsv = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const csv = ['directory,domain,status,account_email,listing_url,verified_url,dofollow,live_at,last_checked,note']
+      .concat(rows.map(r => [r.dir_name, r.domain, r.status, r.account_email, r.final_url, r.check_url,
+        r.dofollow ? 'yes' : 'no', r.live_at, r.last_checked, r.note].map(escCsv).join(',')))
+      .join('\r\n');
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="rankviper-submissions-${req.params.publicId}.csv"` });
+    res.send(csv);
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- competitor benchmarking: up to 3 rival domains tested against the same
 // AI-engine answers we already fetch — zero extra probe cost.
 app.post('/api/orders/:publicId/competitors', async (req, res) => {
@@ -883,6 +905,16 @@ const opsOk = req =>
   (process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY);
 // ── guarantee watch: paid orders approaching/past the 60-day verified
 // target — the make-good worklist, not a black box. ──
+// set/clear the agency's client email for white-label monthly reports
+app.post('/api/ops/report-to/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (email && !OK_EMAIL.test(email)) return bad(res, 400, 'valid email required');
+  const r = await q(`UPDATE orders SET report_to=$2 WHERE public_id=$1 RETURNING public_id`, [req.params.publicId, email || null]);
+  if (!r.length) return bad(res, 404, 'order not found');
+  res.json({ ok: true, report_to: email || null });
+});
+
 app.get('/api/ops/guarantee', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
   const { SKUS } = await import('./plans.mjs');

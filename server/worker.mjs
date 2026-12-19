@@ -124,8 +124,9 @@ async function maintenance() {
   await guardWeekly().catch(e => console.error('[maint] guard:', e.message));
   const { refreshSweep } = await import('./refresh.mjs');
   await refreshSweep().catch(e => console.error('[maint] refresh:', e.message));
-  const { monthlyReports } = await import('./report.mjs');
+  const { monthlyReports, whitelabelReports } = await import('./report.mjs');
   await monthlyReports().catch(e => console.error('[maint] report:', e.message));
+  await whitelabelReports().catch(e => console.error('[maint] wl-report:', e.message));
   const { conciergeSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
