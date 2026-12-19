@@ -70,6 +70,27 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
                    stripe_subscription=COALESCE($4, stripe_subscription)
                    WHERE public_id=$1`,
             [publicId, sess.id || null, sess.customer || null, sess.subscription || null]).catch(() => {});
+        // referral attribution: a redeemed promo code credits the referrer.
+        // session.discounts / subscription.discount vary by API version — scan
+        // both defensively and match the resolved code back to a customer.
+        try {
+          const key = process.env.STRIPE_SECRET_KEY;
+          const H = { Authorization: `Bearer ${key}` };
+          let promoIds = (sess.discounts || []).map(d => d.promotion_code || d).filter(Boolean);
+          if (!promoIds.length && sess.subscription) {
+            const sj = await fetch(`https://api.stripe.com/v1/subscriptions/${sess.subscription}`, { headers: H, signal: AbortSignal.timeout(10000) }).then(r => r.json()).catch(() => null);
+            promoIds = [sj?.discount?.promotion_code, ...(sj?.discounts || []).map(d => d.promotion_code || d)].filter(Boolean);
+          }
+          for (const pid of promoIds.slice(0, 3)) {
+            const pc = await fetch(`https://api.stripe.com/v1/promotion_codes/${pid}`, { headers: H, signal: AbortSignal.timeout(10000) }).then(r => r.json()).catch(() => null);
+            const referrer = pc?.metadata?.referrer;
+            if (pc?.code && referrer) {
+              await q(`INSERT INTO alerts (order_id, level, message)
+                       SELECT id, 'info', $2 FROM orders WHERE public_id=$1`,
+                [publicId, `referral code ${pc.code} redeemed — credit $15 to referrer (customer ${String(referrer).slice(0, 8)}…)`]);
+            }
+          }
+        } catch { /* attribution is best-effort */ }
       }
     } else if (evt.type === 'checkout.session.expired') {
       // abandoned checkout — mark it so stale pending_payment orders don't
@@ -81,9 +102,10 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
       // Without this a paying Monitor customer silently loses coverage.
       const sub = evt.data?.object?.subscription;
       if (sub) {
-        const o = await one(`SELECT id, site_id FROM orders WHERE stripe_subscription=$1`, [sub]);
+        const o = await one(`SELECT id, site_id, billing_interval FROM orders WHERE stripe_subscription=$1`, [sub]);
         if (o) {
-          await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '1 month' WHERE id=$1`, [o.site_id]).catch(() => {});
+          const iv = o.billing_interval === 'year' ? '1 year' : '1 month';
+          await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '${iv}' WHERE id=$1`, [o.site_id]).catch(() => {});
           // Site Guard renewal — re-activate the crawl row if it had lapsed
           await q(`UPDATE content_sites SET status='active' WHERE order_id=$1 AND status='cancelled'`, [o.id]).catch(() => {});
         }
@@ -104,6 +126,8 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
           await q(`UPDATE content_sites SET autopilot=false WHERE customer_id=$1`, [o.cust_id]).catch(() => {});
           // standalone Site Guard — stop the weekly crawl immediately
           await q(`UPDATE content_sites SET status='cancelled' WHERE order_id=$1`, [o.id]).catch(() => {});
+          // Agency seat cancelled — drop the flag; per-order whitelabel flags stay
+          await q(`UPDATE customers SET is_agency=false WHERE id=$1`, [o.cust_id]).catch(() => {});
         }
       }
     }
@@ -148,13 +172,15 @@ async function stripeCheckout({ publicId, email, items }) {
     cancel_url: `${BASE()}/#pricing`,
     customer_email: email,
     'metadata[publicId]': publicId,
+    // buyers can paste a referral/promo code at checkout
+    allow_promotion_codes: 'true',
   });
   items.forEach((it, i) => {
     body.set(`line_items[${i}][quantity]`, '1');
     body.set(`line_items[${i}][price_data][currency]`, 'usd');
     body.set(`line_items[${i}][price_data][unit_amount]`, String(it.amountCents));
     body.set(`line_items[${i}][price_data][product_data][name]`, `RankViper — ${it.name}`);
-    if (it.recurring) body.set(`line_items[${i}][price_data][recurring][interval]`, 'month');
+    if (it.recurring) body.set(`line_items[${i}][price_data][recurring][interval]`, it.interval || 'month');
   });
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -172,19 +198,64 @@ app.post('/api/orders/:publicId/retry-checkout', async (req, res) => {
     if (freeLimited(req.headers['cf-connecting-ip'] || req.socket.remoteAddress, 20))
       return bad(res, 429, 'too many attempts — try later');
     const o = await one(
-      `SELECT o.public_id, o.sku, o.status, o.monitor_addon, c.email
+      `SELECT o.public_id, o.sku, o.status, o.monitor_addon, o.billing_interval, c.email
          FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`,
       [req.params.publicId]);
     if (!o || !SKUS[o.sku]) return bad(res, 404, 'order not found');
     if (o.status !== 'pending_payment' && o.status !== 'expired')
       return bad(res, 400, 'order already paid');
-    const items = [{ amountCents: SKUS[o.sku].priceCents, name: SKUS[o.sku].name, recurring: !!SKUS[o.sku].recurring }];
-    if (o.monitor_addon) items.push({ amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+    const annual = o.billing_interval === 'year' && SKUS[o.sku].annualCents;
+    const items = [annual
+      ? { amountCents: SKUS[o.sku].annualCents, name: `${SKUS[o.sku].name} (annual)`, recurring: true, interval: 'year' }
+      : { amountCents: SKUS[o.sku].priceCents, name: SKUS[o.sku].name, recurring: !!SKUS[o.sku].recurring }];
+    if (o.monitor_addon) {
+      items.push(annual
+        ? { amountCents: SKUS.monitor.annualCents, name: `${SKUS.monitor.name} (annual)`, recurring: true, interval: 'year' }
+        : { amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+    }
     const sess = await stripeCheckout({ publicId: o.public_id, email: o.email, items });
     if (!sess) return bad(res, 502, 'could not create checkout session');
     await q(`UPDATE orders SET checkout_url=$2, checkout_session_id=$3, status='pending_payment' WHERE public_id=$1`,
       [o.publicId, sess.url, sess.id]);
     res.json({ checkoutUrl: sess.url });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- public "state of AI citations" — anonymized aggregates across every
+// geo check we've ever run. Powers /ai-stats/ — original data as marketing.
+let aiStatsCache = { at: 0, data: null };
+app.get('/api/ai-stats', async (_req, res) => {
+  if (Date.now() - aiStatsCache.at < 300_000 && aiStatsCache.data) return res.json(aiStatsCache.data);
+  try {
+    const rows = await q(`SELECT named, total, answers, competitors FROM geo_checks WHERE total > 0`);
+    const agg = { checks: rows.length, probes: 0, named: 0, engines: {}, sites: 0, competitorBeat: 0, compChecks: 0 };
+    for (const g of rows) {
+      agg.probes += g.total; agg.named += g.named;
+      const a = g.answers || {};
+      for (const [eng, n] of Object.entries(a.engineTotals || {})) {
+        agg.engines[eng] = agg.engines[eng] || { named: 0, probed: 0 };
+        agg.engines[eng].named += n;
+        agg.engines[eng].probed += (a.engineProbed || {})[eng] || 0;
+      }
+      const comp = g.competitors || {};
+      if (Object.keys(comp).length) {
+        agg.compChecks++;
+        const bestRival = Math.max(0, ...Object.values(comp).map(c => c.named || 0));
+        if (bestRival > g.named) agg.competitorBeat++;
+      }
+    }
+    const sites = await q(`SELECT count(DISTINCT order_id)::int n FROM geo_checks`);
+    agg.sites = sites[0]?.n || 0;
+    const out = {
+      checksRun: agg.checks, sitesTracked: agg.sites, probes: agg.probes,
+      mentionRate: agg.probes ? Math.round(agg.named / agg.probes * 100) : 0,
+      engines: Object.fromEntries(Object.entries(agg.engines).map(([k, v]) =>
+        [k, v.probed ? Math.round(v.named / v.probed * 100) : 0])),
+      competitorOutranks: agg.compChecks ? Math.round(agg.competitorBeat / agg.compChecks * 100) : null,
+      benchmarkedChecks: agg.compChecks,
+    };
+    aiStatsCache = { at: Date.now(), data: out };
+    res.json(out);
   } catch (e) { bad(res, 500, e.message); }
 });
 
@@ -312,12 +383,20 @@ app.post('/api/pv', async (req, res) => {
 app.get('/api/ops/stats', async (req, res) => {
   if (!opsOk(req)) return bad(res, 401, 'unauthorized');
   const days = Math.min(90, Math.max(1, +req.query.days || 30));
-  const [paths, refs, daily] = await Promise.all([
+  const [paths, refs, daily, funnel, skuMix] = await Promise.all([
     q(`SELECT path, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int GROUP BY path ORDER BY 2 DESC LIMIT 40`, [days]),
     q(`SELECT ref, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int AND ref <> '' GROUP BY ref ORDER BY 2 DESC LIMIT 20`, [days]),
     q(`SELECT day::text, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int GROUP BY day ORDER BY day`, [days]),
+    // where money leaks: audits run → orders created → paid, in the window
+    q(`SELECT
+         (SELECT count(*) FROM leads WHERE created_at > now() - ($1 || ' days')::interval)::int AS audits,
+         (SELECT count(*) FROM orders WHERE created_at > now() - ($1 || ' days')::interval)::int AS orders,
+         (SELECT count(*) FROM orders WHERE paid AND sku<>'free' AND created_at > now() - ($1 || ' days')::interval)::int AS paid,
+         (SELECT count(*) FROM orders WHERE status='expired' AND created_at > now() - ($1 || ' days')::interval)::int AS expired`, [days]),
+    q(`SELECT sku, count(*)::int n, count(*) FILTER (WHERE paid)::int paid FROM orders
+       WHERE created_at > now() - ($1 || ' days')::interval GROUP BY sku ORDER BY 2 DESC`, [days]),
   ]);
-  res.json({ days, paths, refs, daily });
+  res.json({ days, paths, refs, daily, funnel: funnel[0], skuMix });
 });
 
 // --- pre-payment intake: scrape the site once, report which listing fields
@@ -366,7 +445,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false } = req.body || {};
+    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month' } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -393,14 +472,22 @@ app.post('/api/orders', async (req, res) => {
     if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && SKUS[sku].priceCents > 0) {
-      const items = [{ amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
+      const annual = billing === 'annual' && SKUS[sku].recurring && SKUS[sku].annualCents;
+      const items = [annual
+        ? { amountCents: SKUS[sku].annualCents, name: `${SKUS[sku].name} (annual)`, recurring: true, interval: 'year' }
+        : { amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
       // env-provided checkout URLs can't combine line items — when one is set,
       // the add-on is skipped rather than silently unbilled
-      if (addMonitor && !order.checkout_url) items.push({ amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+      if (addMonitor && !order.checkout_url) {
+        items.push(annual
+          ? { amountCents: SKUS.monitor.annualCents, name: `${SKUS.monitor.name} (annual)`, recurring: true, interval: 'year' }
+          : { amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+      }
       const sess = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
       if (sess) {
         checkoutUrl = sess.url;
-        await q(`UPDATE orders SET checkout_url=$2, checkout_session_id=$3 WHERE public_id=$1`, [order.public_id, sess.url, sess.id]).catch(() => {});
+        await q(`UPDATE orders SET checkout_url=$2, checkout_session_id=$3, billing_interval=$4 WHERE public_id=$1`,
+          [order.public_id, sess.url, sess.id, annual ? 'year' : 'month']).catch(() => {});
       }
     }
     sendOrderEmail({ email, publicId: order.public_id, sku }).catch(() => {});
@@ -471,6 +558,58 @@ app.get('/api/orders/:publicId/submissions.csv', async (req, res) => {
     res.set({ 'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="rankviper-submissions-${req.params.publicId}.csv"` });
     res.send(csv);
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- portfolio: every order under the same customer — the agency multi-client
+// view. Access = knowing any of the customer's publicIds (same trust as /o/).
+app.get('/api/orders/:publicId/portfolio', async (req, res) => {
+  try {
+    const o = await one(
+      `SELECT o.customer_id, c.is_agency FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`,
+      [req.params.publicId]);
+    if (!o) return bad(res, 404, 'order not found');
+    const orders = await q(
+      `SELECT o.public_id, o.sku, o.status, o.paid, s.url, o.created_at,
+              (SELECT count(*) FROM submissions sm WHERE sm.order_id=o.id AND sm.status='live')::int AS live
+       FROM orders o JOIN sites s ON s.id=o.site_id
+       WHERE o.customer_id=$1 AND o.sku <> 'free'
+       ORDER BY o.created_at DESC LIMIT 100`, [o.customer_id]);
+    res.json({ isAgency: o.is_agency, orders });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- referral: paid customers get a personal Stripe promo code — the buyer
+// enters it at checkout (allow_promotion_codes) for $15 off; the webhook
+// resolves redemption back to the referrer for a $15 service credit.
+app.get('/api/orders/:publicId/referral', async (req, res) => {
+  try {
+    const o = await one(
+      `SELECT o.id, o.paid, c.id AS cust_id, c.referral_code
+         FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`,
+      [req.params.publicId]);
+    if (!o) return bad(res, 404, 'order not found');
+    if (!o.paid) return bad(res, 402, 'referral codes unlock after payment');
+    if (o.referral_code) return res.json({ code: o.referral_code, off: '$15', credit: '$15' });
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) return bad(res, 503, 'referrals unavailable');
+    const code = `RV-${req.params.publicId.replace(/-/g, '').slice(-8).toUpperCase()}`;
+    // one $15-off coupon per customer code — promotion codes are shareable by design
+    const H = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' };
+    const coupon = await fetch('https://api.stripe.com/v1/coupons', {
+      method: 'POST', headers: H,
+      body: new URLSearchParams({ amount_off: '1500', currency: 'usd', duration: 'once', name: `Referral — ${code}` }),
+      signal: AbortSignal.timeout(15000),
+    }).then(r => r.json()).catch(() => null);
+    if (!coupon?.id) return bad(res, 502, 'could not create coupon');
+    const promo = await fetch('https://api.stripe.com/v1/promotion_codes', {
+      method: 'POST', headers: H,
+      body: new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': coupon.id, code, 'metadata[referrer]': String(o.cust_id) }),
+      signal: AbortSignal.timeout(15000),
+    }).then(r => r.json()).catch(() => null);
+    if (!promo?.id) return bad(res, 502, 'could not create referral code');
+    await q(`UPDATE customers SET referral_code=$2 WHERE id=$1`, [o.cust_id, code]);
+    res.json({ code, off: '$15', credit: '$15' });
   } catch (e) { bad(res, 500, e.message); }
 });
 
@@ -929,6 +1068,18 @@ const opsOk = req =>
 // ── guarantee watch: paid orders approaching/past the 60-day verified
 // target — the make-good worklist, not a black box. ──
 // set/clear the agency's client email for white-label monthly reports
+// ops: point a content_sites row at the static publisher — writes articles as
+// HTML files into a mounted dir (self-host dogfooding, ops-managed deploys)
+app.post('/api/ops/content-static/:siteId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 401, 'unauthorized');
+  const { dir, base } = req.body || {};
+  if (!dir) return bad(res, 400, 'dir required');
+  const r = await q(`UPDATE content_sites SET platform='static', static_dir=$2, static_base=$3 WHERE id=$1 RETURNING id`,
+    [req.params.siteId, String(dir).slice(0, 500), String(base || '/blog/').slice(0, 200)]);
+  if (!r.length) return bad(res, 404, 'site not found');
+  res.json({ ok: true });
+});
+
 app.post('/api/ops/report-to/:publicId', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
   const email = String(req.body?.email || '').trim().toLowerCase();

@@ -57,4 +57,11 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - Concierge checklists (offpage/bundle) = 10 tier-1 + 5 aggregator tasks; conciergeSweep tops up missing tasks every run (idempotent) and auto-adds `nap_check_*` tasks for submissions landed 'already-listed'. ratingSweep scrapes Trustpilot/Yelp ratings weekly from task proof_url → alerts on drops >0.3.
 - POST /api/orders/:publicId/retry-checkout re-mints a dead Stripe session for pending_payment/expired orders (incl monitor_addon line). seqmail 'recover' nudges expired orders at 1-7d.
 - Watchdog (scripts/watchdog.mjs) covers api/worker/fixrunner + cloudflared tunnel — external probe of rankviper.com restarts a wedged tunnel. start-services.bat (logon task) starts all four.
+- Recurring SKUs carry `annualCents` (10-for-12); POST /api/orders accepts billing:'annual' → Stripe interval 'year'; orders.billing_interval drives retry-checkout + invoice.paid renewal length.
+- Agency: sku 'agency' sets customers.is_agency at markPaid → orderStatus whitelabel is order.whitelabel OR is_agency; GET /api/orders/:pid/portfolio lists all the customer's orders.
+- Referrals: GET /api/orders/:pid/referral lazily mints a Stripe promotion code RV-XXXXXXXX ($15 off once); checkout has allow_promotion_codes; webhook resolves redeemed promo → ops alert for the $15 credit. NOTE: current Stripe API needs promotion[type]=coupon + promotion[coupon] (plain `coupon` param is rejected).
+- seqmail LEADS pass nurtures free-sku customers with no paid order (n1/n2/n3 at day 1/4/9); 'recover' nudges expired orders.
+- content_sites platform='static' publishes articles as HTML files into static_dir (ops sets via POST /api/ops/content-static/:siteId {dir, base}); writes index.json manifest; used for self-host dogfooding.
+- /ai-stats/ + GET /api/ai-stats: public aggregates over geo_checks (mention rate per engine, share-of-voice). Rebuild page via scripts/build-ai-stats.mjs.
+- Dogfooding: our own growth order 0gcz689t (ops@rankviper.com) submits rankviper.com to the real directory catalog.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.

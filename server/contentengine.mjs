@@ -1,6 +1,8 @@
 // server/contentengine.mjs — the content autopilot: keyword research → answer-first
 // articles (AEO formatted, FAQ schema) → WordPress publish → IndexNow ping.
 import crypto from 'node:crypto';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { q, one } from './db.mjs';
 import { askText } from '../src/llm.mjs';
 
@@ -293,6 +295,37 @@ export async function publishWebhook(site, article, written) {
   return { postId: null, link: null, status: 'publish' };
 }
 
+// ---------- static-site publishing: writes the article as a real HTML file
+// into a mounted directory (any static host, S3 sync, or a repo the customer
+// deploys). Serves static-site owners WordPress/Shopify can't — including us.
+export function publishStatic(site, article, written) {
+  const dir = site.static_dir;
+  if (!dir) throw new Error('static publish dir not connected');
+  const live = site.review_mode !== 'draft';
+  const base = (site.static_base || '/blog/').replace(/\/?$/, '/');
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>${esc(written.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="${esc(written.metaDescription)}">
+${written.schemaJson ? `<script type="application/ld+json">${JSON.stringify(written.schemaJson)}</script>` : ''}
+</head><body><main style="max-width:46rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.7">
+<h1>${esc(written.title)}</h1>
+${written.html}
+</main></body></html>`;
+  const outDir = join(dir, written.slug);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, 'index.html'), html);
+  // machine-readable index so the static site can render a post listing
+  const idxPath = join(dir, 'index.json');
+  let idx = [];
+  try { idx = JSON.parse(readFileSync(idxPath, 'utf8')); } catch {}
+  idx = idx.filter(p => p.slug !== written.slug);
+  idx.unshift({ slug: written.slug, title: written.title, meta: written.metaDescription,
+    url: `${base}${written.slug}/`, at: new Date().toISOString() });
+  writeFileSync(idxPath, JSON.stringify(idx.slice(0, 200), null, 1));
+  return { postId: null, link: `https://${site.domain}${base}${written.slug}/`, status: live ? 'publish' : 'draft' };
+}
+
 // ---------- IndexNow: instant Bing/Copilot indexing ----------
 export async function pingIndexNow(host, urls, key) {
   if (!key) return { skipped: 'no IndexNow key configured' };
@@ -313,6 +346,7 @@ async function publishTo(site, article, written) {
   if (plat === 'shopify') return publishShopify(site, article, written);
   if (plat === 'joomla') return publishJoomla(site, article, written);
   if (plat === 'webhook' && site.webhook_url) return publishWebhook(site, article, written);
+  if (plat === 'static') return publishStatic(site, article, written);
   // manual / nothing connected → park as draft for the customer to post
   return { postId: null, link: null, status: 'draft' };
 }
@@ -320,14 +354,14 @@ async function publishTo(site, article, written) {
 // ---------- the daily worker pass ----------
 export async function runDueArticles() {
   const due = await q(
-    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.platform, s.access_enc, s.id AS sid
+    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.platform, s.access_enc, s.static_dir, s.static_base, s.id AS sid
      FROM content_articles a JOIN content_sites s ON s.id = a.site_id
      WHERE a.status='planned' AND a.scheduled_for <= CURRENT_DATE AND s.status='active' AND s.autopilot
      ORDER BY a.scheduled_for LIMIT 3`);
   const { decData } = await import('./siteaccess.mjs');
   const results = [];
   for (const row of due) {
-    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform };
+    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform, static_dir: row.static_dir, static_base: row.static_base };
     try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
     // Devin lane: queue the article for the fix runner instead of spending
     // per-call LLM credits — the operator's Devin subscription writes it

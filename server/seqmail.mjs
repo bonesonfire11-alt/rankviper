@@ -1,7 +1,8 @@
 // server/seqmail.mjs — post-purchase email sequence. Runs inside the worker
 // maintenance loop; order_emails PK (order_id,kind) makes every send idempotent.
 import { q } from './db.mjs';
-import { sendNextStepsEmail, sendProgressEmail, sendReportReadyEmail, sendCheckoutRecoveryEmail } from './mail.mjs';
+import { sendNextStepsEmail, sendProgressEmail, sendReportReadyEmail, sendCheckoutRecoveryEmail,
+  sendNurture1Email, sendNurture2Email, sendNurture3Email } from './mail.mjs';
 
 // windows in days-since-order-created — order is created at checkout, so
 // created_at ≈ paid time for our purposes.
@@ -26,6 +27,32 @@ export async function emailSweep() {
          AND o.created_at > now() - ($2 || ' days')::interval
          AND o.created_at < now() - ($1 || ' days')::interval
          AND NOT EXISTS (SELECT 1 FROM order_emails e WHERE e.order_id=o.id AND e.kind=$3)`,
+      [st.min, st.max, st.kind]);
+    for (const r of rows) {
+      try {
+        await st.send(r);
+        await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [r.id, st.kind]);
+        sent++;
+      } catch (e) { console.error(`[seq] ${r.public_id} ${st.kind}:`, e.message); }
+    }
+  }
+  // lead nurture: free-audit customers who never bought get a 3-touch drip
+  // (day 1/4/9) on the free order — the paid STAGES never reach them since
+  // they have no paid order.
+  const LEADS = [
+    { kind: 'n1', min: 1, max: 4, send: r => sendNurture1Email({ email: r.email, url: r.url, publicId: r.public_id }) },
+    { kind: 'n2', min: 4, max: 8, send: r => sendNurture2Email({ email: r.email, url: r.url, publicId: r.public_id }) },
+    { kind: 'n3', min: 9, max: 14, send: r => sendNurture3Email({ email: r.email, url: r.url, publicId: r.public_id }) },
+  ];
+  for (const st of LEADS) {
+    const rows = await q(
+      `SELECT o.id, o.public_id, c.email, s.url FROM orders o
+         JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
+       WHERE o.sku='free'
+         AND o.created_at > now() - ($2 || ' days')::interval
+         AND o.created_at < now() - ($1 || ' days')::interval
+         AND NOT EXISTS (SELECT 1 FROM order_emails e WHERE e.order_id=o.id AND e.kind=$3)
+         AND NOT EXISTS (SELECT 1 FROM orders o2 WHERE o2.customer_id=o.customer_id AND o2.paid AND o2.sku<>'free')`,
       [st.min, st.max, st.kind]);
     for (const r of rows) {
       try {

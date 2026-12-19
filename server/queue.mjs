@@ -119,13 +119,19 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   const row = await one(
     `UPDATE orders SET paid = true,
         status = CASE
-        WHEN sku IN ('audit','auditfix','monitor','siteguard') THEN 'done'
+        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency') THEN 'done'
         WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
         ELSE 'pending_payment' END,
-        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard') THEN now() ELSE finished_at END
+        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard','agency') THEN now() ELSE finished_at END
      WHERE public_id = $1 AND NOT paid RETURNING id, sku`, [publicId, autoStart]);
+  // Agency seat: the subscription unlocks whitelabel + the portfolio view on
+  // every order this customer runs.
+  if (row?.sku === 'agency') {
+    await q(`UPDATE customers SET is_agency=true
+             WHERE id=(SELECT customer_id FROM orders WHERE id=$1)`, [row.id]).catch(() => {});
+  }
   // standalone Site Guard: no CMS needed — a domain-only content_sites row
   // puts the order's site into the weekly crawl + visibility sweeps.
   if (row?.sku === 'siteguard') {
@@ -283,11 +289,13 @@ export async function orderStatus(publicId) {
   const order = await one(
     `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps, o.whitelabel,
             o.stripe_subscription,
-            s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, s.competitors, s.kit, c.email
+            s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, s.competitors, s.kit, c.email, c.is_agency, c.referral_code, c.id AS cust_id
      FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
      WHERE o.public_id=$1`, [publicId]);
   if (!order) return null;
-  if (order.status === 'pending_payment') {
+  // an agency customer's orders are neutral-branded without the ops flag
+  order.whitelabel = order.whitelabel || order.is_agency;
+  if (order.status === 'pending_payment' || order.status === 'expired') {
     const co = await one(`SELECT checkout_url FROM orders WHERE public_id=$1`, [publicId]);
     order.checkout_url = co?.checkout_url || null;
   }

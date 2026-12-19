@@ -210,6 +210,12 @@ async function tick() {
       <div class="mt-2 text-[10px] text-ink-400 font-mono break-all">${accts.slice(0,4).join(' · ')}${accts.length>4?` · +${accts.length-4} more`:''}</div>
       <a href="/api/orders/${pid}/submissions.csv" class="mt-2 inline-block text-[11px] text-brand-700 font-semibold">download full CSV report (with account emails) ↓</a>
     </div>` : '';
+  const refHtml = order.paid ? `
+    <div class="card p-5">
+      <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Refer &amp; earn</div>
+      <div class="text-[11px] text-ink-500 mt-1.5">Share your code — a friend gets <b>$15 off</b> at checkout, you get <b>$15 service credit</b>.</div>
+      <div id="refCode" class="mt-2 font-mono text-sm font-bold text-brand-700">…</div>
+    </div>` : '';
   // activity timeline — merged feed: order lifecycle + alerts + geo checks +
   // listing events, newest first. Makes the dashboard feel alive.
   const events = [];
@@ -243,6 +249,7 @@ async function tick() {
     </div>
     ${napCardHtml}
     ${ownCardHtml}
+    ${refHtml}
     ${citationCardHtml}
     ${timelineHtml}`;
   // ── live links with screenshot proof ──
@@ -450,6 +457,32 @@ tick();
 })();
 
 // concierge tier-1 progress (pro/full/bundle orders)
+// referral code — lazily minted on first dashboard view of a paid order
+if (document.getElementById('refCode')) {
+  fetch(`/api/orders/${pid}/referral`).then(r=>r.json()).then(r => {
+    const el = document.getElementById('refCode');
+    if (el && r.code) el.textContent = r.code;
+    else if (el) el.closest('.card').remove();
+  }).catch(()=>{});
+}
+
+// portfolio strip — customers (esp. agencies) with several orders see them all
+fetch(`/api/orders/${pid}/portfolio`).then(r=>r.json()).then(({ isAgency, orders }) => {
+  const others = (orders || []).filter(o => o.public_id !== pid);
+  if (!others.length) return;
+  const el = document.createElement('div');
+  el.className = 'card p-5 mt-4';
+  el.innerHTML = `<div class="text-xs text-ink-400 uppercase tracking-wider font-bold">${isAgency ? 'Client portfolio' : 'Your other orders'}</div>
+    <div class="mt-2 space-y-1">${others.map(o => `
+      <a href="/o/${o.public_id}" class="flex items-center gap-3 text-[12px] py-1 hover:text-brand-700">
+        <span class="font-mono text-ink-400 w-24">${o.public_id}</span>
+        <span class="font-medium truncate">${o.url.replace(/^https?:\/\//,'')}</span>
+        <span class="text-ink-400">${o.sku}</span>
+        <span class="ml-auto pill bg-stone-100 text-[10px]">${o.status}${o.live ? ' · ' + o.live + ' live' : ''}</span>
+      </a>`).join('')}</div>`;
+  document.querySelector('main')?.appendChild(el);
+}).catch(()=>{});
+
 fetch(`/api/orders/${pid}/concierge`).then(r=>r.json()).then(({ tasks }) => {
   if (!tasks?.length) return;
   const ICON = { todo:'○', doing:'◐', done:'✓', blocked:'✕' };

@@ -80,6 +80,54 @@ export async function sendOrderEmail({ email, publicId, sku }) {
   });
 }
 
+// --- lead nurture: free-audit visitors who never bought (day 1/4/9) ---
+export async function sendNurture1Email({ email, url, publicId }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `What your free audit found on ${url.replace(/^https?:\/\//, '')}`,
+    html: layout(`About your audit of <b>${url.replace(/^https?:\/\//, '')}</b>`, `
+      <p style="font-size:14px;color:#3a463f">Your free run showed the first 5 directories — the remaining ~145 are where the compounding happens. A few things worth knowing before you decide:</p>
+      <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
+        <li><b>Real accounts, not fake profiles</b> — every submission gets its own mailbox account you can export (CSV with logins on your dashboard).</li>
+        <li><b>Screenshot proof</b> — every accepted listing is photographed; see real examples at <a href="${BASE()}/proof/" style="color:#0e4f38">rankviper.com/proof</a>.</li>
+        <li><b>Guaranteed counts</b> — we keep working the list until your plan's verified count lands, or we make it right.</li>
+      </ul>
+      ${dashBtn('See my dashboard', dash)}
+      <p style="font-size:12px;color:#98a29a">Starter is $47.99 once — no subscription, listings stay up permanently.</p>`),
+  });
+}
+
+export async function sendNurture2Email({ email, url, publicId }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `The question everyone asks about directory submissions`,
+    html: layout(`"Do directory links still matter?"`, `
+      <p style="font-size:14px;color:#3a463f">Fair question — here's the honest answer for <b>${url.replace(/^https?:\/\//, '')}</b>:</p>
+      <p style="font-size:14px;color:#3a463f">Google devalued low-quality directory links years ago. But two things changed the math: <b>AI engines cite directories constantly</b> when answering "best X" questions (ChatGPT, Perplexity, Copilot pull from Yelp/Bing Places/niche lists), and <b>NAP-consistent citations</b> are still a confirmed local-ranking input. We submit to the directories that feed those answers — not 500 junk pages.</p>
+      <p style="font-size:14px;color:#3a463f">Every submission is a real account with a real listing page and a screenshot — you'll see exactly which ones AI engines can cite.</p>
+      ${dashBtn('My audit + dashboard', dash)}`),
+  });
+}
+
+export async function sendNurture3Email({ email, url, publicId }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `Last note on your RankViper audit`,
+    html: layout(`Wrapping up — <b>${url.replace(/^https?:\/\//, '')}</b>`, `
+      <p style="font-size:14px;color:#3a463f">Final note on your audit. Three plans, one-time payment, guaranteed verified-listing counts:</p>
+      <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
+        <li><b>Starter — $47.99</b>: ~50 directories, 15 verified guaranteed</li>
+        <li><b>Growth — $97.99</b>: ~150 directories, 40 verified guaranteed</li>
+        <li><b>Off-page High DA/PA — $137.99</b>: humans claim the big platforms + aggregators by hand</li>
+      </ul>
+      ${dashBtn('Pick up where I left off', dash)}
+      <p style="font-size:12px;color:#98a29a">This is the last email about this audit — no further nudges. Your dashboard link stays live either way.</p>`),
+  });
+}
+
 export async function sendCheckoutRecoveryEmail({ email, publicId, sku }) {
   const dash = `${BASE()}/o/${publicId}`;
   return send({

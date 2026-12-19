@@ -748,9 +748,10 @@ const COMBO_PLANS = [
   { sku:'bundle', name:'All-in-One — Complete', price:'$397', per:'one-time — everything above + a year of monitoring', dirs:'the complete package', feats:['Everything in Go For Both','Humans claim the big platforms — Google Business, Yelp, Bing, Apple, Facebook, LinkedIn, Wikidata, Crunchbase, Trustpilot, Instagram','12 months of monitoring + drop alerts','Monthly re-audit + monthly AI citation check for a year','Priority queue'], hot:true },
 ];
 const AUTO_PLANS = [
-  { sku:'autopilot', name:'Content Autopilot', price:'$77.99', per:'per month · cancel anytime', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress, Shopify, Joomla or webhook publishing — or drafts for review','IndexNow — Bing/Copilot index new posts in minutes'] },
+  { sku:'autopilot', name:'Content Autopilot', price:'$77.99', per:'per month · or $779.90/yr', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress, Shopify, Joomla or webhook publishing — or drafts for review','IndexNow — Bing/Copilot index new posts in minutes'] },
   { sku:'monitor', name:'Monitor', price:'$17.99', per:'per month · add-on at checkout', dirs:'protects any paid plan', feats:['Monthly re-audit of your site','Dropped-listing alerts — weekly rechecks','Monthly AI citation check','Cancel anytime','Offered as an add-on when you pick a plan above'], addon:true },
-  { sku:'siteguard', name:'Site Guard', price:'$27.99', per:'per month · cancel anytime', dirs:'watchdog for your whole site', feats:['Weekly crawl — titles, meta, schema, indexability, broken links','Plain-English fix for every issue found','Weekly AI visibility score — watch AI engines learn you','No CMS access needed — runs on your public site','RankYak charges $99/mo for the same idea'] },
+  { sku:'siteguard', name:'Site Guard', price:'$27.99', per:'per month · or $279.90/yr', dirs:'watchdog for your whole site', feats:['Weekly crawl — titles, meta, schema, indexability, broken links','Plain-English fix for every issue found','Weekly AI visibility score — watch AI engines learn you','No CMS access needed — runs on your public site','RankYak charges $99/mo for the same idea'] },
+  { sku:'agency', name:'Agency', price:'$297', per:'per month · or $2,970/yr', dirs:'resell RankViper under your brand', feats:['Every order you run goes white-label — no RankViper branding on client dashboards','Client-scoped PDF + scheduled email reports','One portfolio view across all client orders','Agency pricing: buy plans for clients at your own rate','For SEO shops and consultants managing multiple sites'] },
 ];
 const renderPlan = p => `
   <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
@@ -1073,9 +1074,9 @@ window.runFreeAudit = async () => {
 // ── pre-payment intake: scan the site, collect whatever scraping couldn't
 // find (phone, founding year…) BEFORE checkout — so listings never stall
 // on missing data after payment.
-async function createOrderNow(sku, url, email, country, info, addMonitor) {
+async function createOrderNow(sku, url, email, country, info, addMonitor, billing) {
   const r = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ url, email, sku, country, info, addMonitor: !!addMonitor }) }).then(r=>r.json());
+    body: JSON.stringify({ url, email, sku, country, info, addMonitor: !!addMonitor, billing: billing || 'month' }) }).then(r=>r.json());
   if (r.error) { alert(r.error); return; }
   if (r.checkoutUrl) location.href = r.checkoutUrl;
   else location.href = r.dashboard;
@@ -1120,6 +1121,22 @@ window.monitorPicker = () => {
     </div>`);
 };
 
+// recurring plans offer annual (2 months free) — resolves 'month'|'annual'|null
+const ANNUAL = { autopilot: '$779.90/yr', siteguard: '$279.90/yr', agency: '$2,970/yr' };
+function billingPicker(sku) {
+  if (!ANNUAL[sku]) return Promise.resolve('month');
+  return new Promise(resolve => {
+    showIntake(`
+      <div class="font-display text-lg">Monthly or annual?</div>
+      <p class="text-xs text-ink-500 mt-1.5 leading-relaxed">Annual bills once and gives you <b>two months free</b>. Monthly stays flexible — cancel anytime.</p>
+      <button id="bM" class="btn w-full mt-5 py-3 text-sm">Monthly — pay as you go</button>
+      <button id="bA" class="w-full mt-2 card !p-3 text-left hover:!border-pine-400 transition"><b class="text-sm">Annual — ${ANNUAL[sku]}</b><div class="text-[11px] text-ink-400">2 months free</div></button>`);
+    $('bM').onclick = () => { hideIntake(); resolve('month'); };
+    $('bA').onclick = () => { hideIntake(); resolve('annual'); };
+    $('intakeModal').querySelector('button').onclick = () => { hideIntake(); resolve(null); };
+  });
+}
+
 // resolves true (add it), false (no thanks), or null (dismissed → abort)
 function monitorUpsell(sku) {
   const UPSELLABLE = ['auditfix','starter','growth','offpage','full','bundle','autopilot'];
@@ -1144,9 +1161,11 @@ window.choose = async (sku) => {
   const country = $('country')?.value || 'us';
   const addMonitor = await monitorUpsell(sku);
   if (addMonitor === null) return;
+  const billing = await billingPicker(sku);
+  if (billing === null) return;
   // subscription/content products don't need listing intake — straight to checkout
-  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard'];
-  if (CONTENT_SKUS.includes(sku)) return createOrderNow(sku, url, email, country, null, addMonitor);
+  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard', 'agency'];
+  if (CONTENT_SKUS.includes(sku)) return createOrderNow(sku, url, email, country, null, addMonitor, billing);
 
   showIntake('<div class="text-sm text-ink-500 py-8 text-center">Scanning your site for the details directories require…<div class="mt-2 text-xs text-ink-400">takes 5-15 seconds</div></div>');
   let pre;

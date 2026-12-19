@@ -141,6 +141,11 @@ export async function initSchema() {
       created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS content_sites_customer_idx ON content_sites(customer_id);
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS order_id uuid;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS static_dir text;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS static_base text;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS billing_interval text NOT NULL DEFAULT 'month';
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS is_agency boolean NOT NULL DEFAULT false;
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS referral_code text UNIQUE;
 
     CREATE TABLE IF NOT EXISTS content_articles (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
