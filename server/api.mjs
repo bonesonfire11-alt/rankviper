@@ -2330,14 +2330,14 @@ const manualTargets = () => loadJSON('manual-targets.json', []);
 app.get('/api/admin/manual/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.directories_count, o.customer_id AS cust_id, o.ops_notes, o.pace_per_day, c.email, s.url, s.kit, s.country, s.onpage
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.directories_count, o.customer_id AS cust_id, o.ops_notes, o.pace_per_day, c.email, s.url, s.kit, s.country, s.onpage, s.audit
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
   // subs + concierge + content-site/article inventory are independent —
   // parallelize (Neon RTT is ~280ms each, sequential reads made the
   // workbench take seconds to open)
-  const [subs, concierge, csites, articles] = await Promise.all([
+  const [subs, concierge, csites, articles, access, pulse] = await Promise.all([
     q(`SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible, run_after
        FROM submissions WHERE order_id=$1`, [order.id]),
     q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []),
@@ -2348,6 +2348,8 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
     q(`SELECT a.id, a.site_id, a.title, a.keyword, a.status, a.published_at
        FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
       WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 15`, [order.cust_id]).catch(() => []),
+    q(`SELECT platform, status, consent_at, updated_at FROM site_access WHERE order_id=$1`, [order.id]).catch(() => []),
+    one(`SELECT value FROM settings WHERE key='worker_pulse'`).catch(() => null),
   ]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   // plan-scoped workset: the sold count split ~30/30/40 across listings /
@@ -2364,11 +2366,22 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
   delete order.kit;
   const onpage = order.onpage; delete order.onpage;
+  // audit → the fix plan the on-page view renders ("what will change");
+  // trim to what ops needs — full check list stays on the order row
+  const audit = order.audit && typeof order.audit === 'object' ? {
+    score: order.audit.score, grade: order.audit.grade,
+    checks: (order.audit.checks || []).slice(0, 60),
+    fixPlan: order.audit.fixPlan || [],
+  } : null;
+  delete order.audit;
   res.json({
-    order, targets, concierge, onpage, csites, articles, kit: {
+    order, targets, concierge, onpage, csites, articles, audit, access,
+    worker: { pulse: pulse?.value || null },
+    kit: {
       name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
       contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials,
       categories: kit.categories || kit.segments, email: kit.email,
+      siteProfile: kit.siteProfile || null,
     },
   });
 });

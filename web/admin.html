@@ -129,6 +129,8 @@
       <div id="wbvOff" class="hidden">
       <!-- plan scope — what this order bought, split across the lanes -->
       <div id="wbPlanBar" class="mt-4"></div>
+      <!-- live agent feed — which directory it's on, last result, pulse -->
+      <div id="wbActivity" class="mt-2"></div>
       <!-- the two buttons that matter -->
       <div class="mt-4 flex flex-wrap items-center gap-2.5">
         <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-6 py-2.5 text-sm hover:bg-brand-800" title="agent starts working every queued site now">▶ Start automatic submissions</button>
@@ -858,12 +860,32 @@ function renderWbCards() {
 
 function renderWbOn() {
   const o = WB.order, onp = WB.onpage;
+  const fixes = WB.audit?.fixPlan || [];
+  const acc = WB.access || [];
+  const conn = acc.length
+    ? `<span class="text-brand-700 font-semibold">● site connected — ${esc(acc[0].platform)} (${esc(acc[0].status || 'granted')})</span>`
+    : `<span class="text-stone-500">○ site not connected — no access granted yet; fixes below are the agent's work list (or customer applies them)</span>`;
+  const ICO = { fail:'<span class="text-red-500 font-bold">✕</span>', warn:'<span class="text-amber-600 font-bold">!</span>', pass:'<span class="text-brand-600 font-bold">✓</span>' };
   document.getElementById('wbvOn').innerHTML = `
     <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <b class="text-sm">On-page SEO — work</b>
         <span class="pill ${onp?.status === 'done' ? 'bg-brand-100 text-brand-800' : onp?.status === 'running' ? 'bg-blue-100 text-blue-800' : 'bg-stone-100 text-ink-500'}">${onp?.status || 'not started'}</span>
       </div>
+      <div class="mt-2 flex items-center gap-3 text-[11px] flex-wrap">
+        ${conn}
+        ${WB.audit ? `<span class="text-ink-500">audit on file: <b>${WB.audit.score}/100</b> (${WB.audit.grade || ''}) · ${fixes.length} fixes planned</span>` : '<span class="text-amber-600">no audit yet — it runs when you start</span>'}
+      </div>
+      ${fixes.length ? `
+      <details class="mt-2">
+        <summary class="text-[11px] font-semibold text-brand-800 cursor-pointer">▸ the ${fixes.length} changes it will make — tap to see the fix plan</summary>
+        <div class="mt-2 max-h-64 overflow-y-auto space-y-1">
+          ${fixes.map(f => `<div class="flex items-start gap-2 text-[11px]">
+            <span class="w-3.5 mt-0.5 shrink-0">${ICO[f.status] || ICO.warn}</span>
+            <span><b>${esc(f.label)}</b>${f.resolved ? ' <span class="text-brand-600">— done</span>' : ''} <span class="text-ink-400">${esc(f.fix || '')}</span>${f.impact ? ` <span class="text-ink-300">· ${f.impact}</span>` : ''}</span>
+          </div>`).join('')}
+        </div>
+      </details>` : ''}
       ${onp?.status === 'running' ? `<div class="text-[11px] text-blue-700 mt-2">▶ running since ${new Date(onp.started_at).toLocaleDateString()} — baseline ${onp.before?.score}/100${onp.instructions ? ` · instructions: ${esc(onp.instructions)}` : ''}</div>` : ''}
       ${onp?.status === 'done' ? `<div class="text-[11px] text-brand-700 mt-2">✓ done ${onp.done_at ? new Date(onp.done_at).toLocaleDateString() : ''} — score ${onp.before?.score} → ${onp.after?.score}, ${(onp.improved || []).length} improved${onp.regressed?.length ? `, ${onp.regressed.length} regressed` : ''}. Customer dashboard + email sent.</div>` : ''}
       ${!onp || onp.status !== 'running' ? `
@@ -1019,6 +1041,34 @@ async function loadWorkbench(pid) {
   document.getElementById('wbAgent').classList.add('flex');
   if (r.order.sku === 'guestposts') document.getElementById('wbType').value = 'guestpost';
   renderTargets();
+
+  // ── agent heartbeat + live activity — the visible answer to "is it running" ──
+  const pulseS = r.worker?.pulse ? Math.round((Date.now() - Date.parse(r.worker.pulse)) / 1000) : null;
+  const agentBadge = pulseS == null ? ' · <span class="text-stone-400">agent: unknown</span>'
+    : pulseS < 180 ? ` · <span class="text-brand-700 font-semibold">● agent online ${pulseS}s ago</span>`
+    : ` · <span class="text-red-500 font-semibold">⚠ agent offline ${Math.round(pulseS/60)}m — run: node server\\worker.mjs</span>`;
+  document.getElementById('wbInfo').innerHTML += agentBadge;
+
+  const running = r.order.status === 'running';
+  const nextQueued = r.targets.find(t => t.sub?.status === 'queued');
+  const lastSub = r.targets.filter(t => t.sub && t.sub.status !== 'queued')
+    .sort((a, b) => new Date(b.sub.updated_at) - new Date(a.sub.updated_at))[0];
+  const act = document.getElementById('wbActivity');
+  act.innerHTML = running
+    ? `<div class="rounded-lg bg-brand-50 border border-brand-200 px-3 py-2 text-[11px] flex items-center gap-2 flex-wrap">
+        <span class="inline-block w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+        <b class="text-brand-800">agent working</b>
+        ${nextQueued ? `<span>on: <b>${esc(nextQueued.name)}</b></span>` : '<span>finishing up…</span>'}
+        ${lastSub ? `<span class="text-ink-500">last: ${esc(lastSub.name)} → <b>${lastSub.sub.status}</b></span>` : ''}
+        <span class="text-ink-400 ml-auto">auto-refreshing · manual work: use submitted/live on any row</span>
+      </div>`
+    : r.order.status === 'queued' && nextQueued
+    ? `<div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800">queued — ${nextQueued ? `next up: <b>${esc(nextQueued.name)}</b>` : ''} · hit <b>▶ Start automatic submissions</b> or it runs on its schedule</div>`
+    : '';
+  // auto-poll while the agent is on it — skip when you're typing in a field
+  clearTimeout(window._wbPoll);
+  if ((running || r.order.status === 'queued') && !['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))
+    window._wbPoll = setTimeout(() => { if (document.getElementById('wbMain') && !document.getElementById('wbMain').classList.contains('hidden')) loadWorkbench(pid); }, 20000);
 }
 
 // workflow log — per-order notes + pace, saved server-side so work

@@ -57,12 +57,21 @@ async function processOrder(job) {
   try {
     const context = await newContext(browser, kit);
     for (const sub of list) {
-      // admin may have paused this order mid-run — park it, leave rest queued
-      const flag = await one(`SELECT paused FROM orders WHERE id=$1`, [order.id]);
+      // one lookup answers two things: admin may have paused the order
+      // mid-run (park it), or marked this row by hand (skip — don't trample
+      // a manual live/submitted with an agent attempt)
+      const flag = await one(
+        `SELECT o.paused, s.status AS sub_status FROM orders o
+           JOIN submissions s ON s.order_id=o.id AND s.dir_name=$2
+          WHERE o.id=$1`, [order.id, sub.dir_name]);
       if (flag?.paused) {
         await q(`UPDATE orders SET status='paused' WHERE id=$1`, [order.id]);
         console.log(`[worker] order ${order.public_id} paused — parking`);
         return;
+      }
+      if (flag?.sub_status && flag.sub_status !== 'queued') {
+        console.log(`[worker] ${sub.dir_name} → skipping (${flag.sub_status} set manually)`);
+        continue;
       }
       const dir = { name: sub.dir_name, domain: sub.domain };
       try {
@@ -213,6 +222,12 @@ async function visibilityWeekly() {
 export async function workerLoop() {
   await initSchema();
   await ensureCustomerIndex();
+  // heartbeat — the ops workbench shows "agent online · Ns ago" off this.
+  // setInterval (not the poll loop) so it keeps ticking mid-order too.
+  const pulse = () => q(`INSERT INTO settings(key,value) VALUES('worker_pulse',$1)
+       ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [new Date().toISOString()]).catch(() => {});
+  pulse(); // immediate — "online" shows without waiting a cycle
+  setInterval(pulse, 60_000).unref();
   // recover orders orphaned in 'running' by a worker restart/crash — they'd
   // otherwise never be claimed again since only queued/scheduled get picked up
   const orphan = await q(
