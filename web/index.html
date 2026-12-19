@@ -800,8 +800,8 @@ $('markets').innerHTML = [
 
 // ── pricing — three plans, one decision ──
 const PLANS = [
-  { sku:'starter', name:'Starter', layer:'off-page SEO', price:'$47.99', per:'one-time · ~96¢/listing', dirs:'50 verified directory listings', feats:['50 hand-picked directories that fit your niche','Unique copy written per listing','Live dashboard + screenshot proof','30-day link monitoring — drops flagged weekly','AI citation report — are AI answers naming you?'],
-    detail:['50 real submission attempts to directories matched to your niche + country — our agent runs them, our team finishes the gated ones by hand','Every attempt gets a status you can click: live link, submitted for review, email-confirmed — failures are shown honestly too','Unique title + description written per directory — no pasted spam text','Guarantee: 15 verified live listings in 60 days, or we keep submitting / refund the gap','30-day monitoring: links re-verified automatically, drops flagged and re-queued'] },
+  { sku:'starter', name:'Starter', layer:'on + off-page SEO', price:'$47.99', per:'one-time · sites up to 15 pages', dirs:'on-page fixes + 50 verified directory listings', feats:['80+-point on-page audit + fixes applied — sites up to 15 pages','50 hand-picked directories that fit your niche','Unique copy written per listing','Live dashboard + screenshot proof','30-day link monitoring — drops flagged weekly','AI citation report — are AI answers naming you?'],
+    detail:['Full on-page pass first: audit + fix plan, and we apply the fixes ourselves — titles, meta, schema, headings. Covers business/service sites up to 15 pages (bigger sites → Complete; stores → Ecommerce plans)','50 real submission attempts to directories matched to your niche + country — our agent runs them, our team finishes the gated ones by hand','Every attempt gets a status you can click: live link, submitted for review, email-confirmed — failures are shown honestly too','Unique title + description written per directory — no pasted spam text','Guarantee: 15 verified live listings in 60 days, or we keep submitting / refund the gap','30-day monitoring: links re-verified automatically, drops flagged and re-queued'] },
   { sku:'bundle', name:'Complete', layer:'on-page + off-page SEO', price:'$197', per:'one-time — the whole job, done', dirs:'everything we do, in one payment', feats:['Every verified directory that fits (~80–130)','15 big platforms claimed by hand — Google Business, Yelp, Bing, Apple, Facebook + more','Full on-page audit — we connect and apply the fixes','12 months of link monitoring + drop alerts','Monthly AI visibility check for a year'], hot:true,
     detail:['Everything in Starter, with the biggest directory pool your niche supports (~80–130 submissions) — drawn from our published 310-platform catalog: directories, business citations, niche and AI-citation platforms','15 platforms our team claims by hand — Google Business, Yelp, Bing Places, Apple, Facebook, LinkedIn, the data aggregators + NAP consistency checks','80+-point on-page audit + fix plan; we connect to your site (WordPress, Shopify, GitHub, FTP…) and apply the fixes ourselves','12 months of link monitoring — drops flagged and re-queued','AI citation report on day 0, day 30, then monthly — watch whether ChatGPT/Perplexity/Gemini start naming you','Guarantee: 60 verified live listings'] },
   { sku:'autopilot', name:'Autopilot', layer:'off-page SEO, ongoing', price:'$49.99', per:'per month · or $499.90/yr', dirs:'new content published every month', feats:['20–30 researched articles written + published monthly','Built to rank on Google and get quoted by AI answers','Weekly site-health check — titles, schema, broken links','Weekly AI visibility score','WordPress, Shopify, repo or admin-login publishing'],
@@ -912,6 +912,45 @@ demo();
 
 // ── combined free check: on-page report + off-page match ──
 let V = [], vIdx = 0;
+// plan-pick cards in the free-scan report — driven by the site analysis:
+// stores get the ecom pair, normal sites get the three standard plans, and
+// the recommended one carries a "fits your site" badge
+const fmt$ = c => '$' + (c/100).toFixed(c % 100 ? 2 : 0);
+function planCardsFor(p) {
+  const s = p.siteProfile || {};
+  const r = p.reco;
+  if (s.isEcom) return [
+    { sku:'ecomonpage', name:'Ecommerce On-Page', price:'$47.99+', sub:'catalog audit + applied fixes — priced by size', action:`choose('ecomonpage',${r?.qty||0})` },
+    { sku:'autopilot', name:'Content Autopilot', price:'$49.99', sub:'off-page growth — articles + authority, monthly', action:`choose('autopilot')` },
+    { sku:'ecombundle', name:'Ecommerce Complete', price:r?.sku==='ecombundle'?fmt$(r.priceCents):'$97.99+', sub:'on + off-page — the whole store', hot:true, action:`choose('ecombundle',${r?.qty||0})` },
+  ];
+  return [
+    { sku:'starter', name:'Starter', price:'$47.99', sub:'on-page fixes + 50 listings — sites up to 15 pages', action:`choose('starter')` },
+    { sku:'autopilot', name:'Content Autopilot', price:'$49.99', sub:'off-page growth — articles + authority, monthly', action:`choose('autopilot')` },
+    { sku:'bundle', name:'Complete', price:'$197', sub:'on-page + off-page — any site, any size, we fix everything', hot:true, action:`choose('bundle')` },
+  ];
+}
+// at checkout: warn when the picked plan doesn't fit what we crawled
+function siteRecoPrompt(sku, pre) {
+  const NAMES = { starter:'Starter', bundle:'Complete', autopilot:'Content Autopilot', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', report:'PDF report', free:'Free taste' };
+  const s = pre.siteProfile || {};
+  const head = s.isEcom ? `your site looks like an online store${s.platform ? ` (${s.platform})` : ''}` : `~${s.pageCount || '?'} pages detected`;
+  const msgs = {
+    'store-on-basic': `${head} — the ${NAMES[sku]} plan doesn't include catalog/product-page work.`,
+    'ecomplan-on-basic': `your site isn't an ecommerce store — the ${NAMES[sku]} plan bills per product.`,
+    'too-big': `${head} — Starter's on-page fixes cover sites up to 15 pages.`,
+  };
+  return new Promise(resolve => {
+    showIntake(`
+      <div class="font-display text-lg">One thing we spotted</div>
+      <p class="text-xs text-ink-500 mt-1.5 leading-relaxed">We just crawled your site: <b>${msgs[pre.mismatch]||pre.reco.reason}</b><br>${pre.reco.reason}</p>
+      <button id="rpS" class="btn w-full mt-5 py-3 text-sm">Switch to ${NAMES[pre.reco.sku]} — ${fmt$(pre.reco.priceCents)}</button>
+      <button id="rpK" class="w-full mt-2 card !p-3 text-center text-sm font-semibold hover:!border-pine-400 transition">Keep ${NAMES[sku]} anyway</button>`);
+    $('rpS').onclick = () => { hideIntake(); resolve(pre.reco.sku); };
+    $('rpK').onclick = () => { hideIntake(); resolve(sku); };
+    $('intakeModal').querySelector('button').onclick = () => { hideIntake(); resolve(null); };
+  });
+}
 window.showVar = i => {
   vIdx = Math.max(0, Math.min(V.length - 1, i));
   const v = V[vIdx], el = $('varBox');
@@ -1042,24 +1081,20 @@ $('previewBtn').onclick = async () => {
         </div>
       </div>
       <div class="mt-4 card !bg-pine-50/60 !border-pine-200 p-5">
-        <div class="text-[10px] font-bold text-pine-800 uppercase tracking-[.15em]">Fix it — pick your plan</div>
-        <div class="mt-3 grid sm:grid-cols-3 gap-2.5 items-stretch">
-          <button onclick="choose('starter')" class="btn-ghost !border-pine-300 !bg-white p-4 text-center flex flex-col items-center justify-center min-h-[118px]">
-            <div class="text-[13px] font-semibold min-h-[32px] flex items-center">Starter</div>
-            <div class="font-display text-2xl mt-1">$47.99</div>
-            <div class="text-[10px] text-ink-400 mt-1.5">on-page audit + off-page listings (50)</div>
-          </button>
-          <button onclick="choose('autopilot')" class="btn-ghost !border-pine-300 !bg-white p-4 text-center flex flex-col items-center justify-center min-h-[118px]">
-            <div class="text-[13px] font-semibold min-h-[32px] flex items-center">Content Autopilot</div>
-            <div class="font-display text-2xl mt-1">$49.99<span class="text-xs">/mo</span></div>
-            <div class="text-[10px] text-ink-400 mt-1.5">off-page growth — articles + authority, monthly</div>
-          </button>
-          <button onclick="choose('bundle')" class="btn p-4 text-center flex flex-col items-center justify-center min-h-[118px]">
-            <div class="text-[13px] font-semibold min-h-[32px] flex items-center">Complete</div>
-            <div class="font-display text-2xl mt-1">$197</div>
-            <div class="text-[10px] text-pine-100/80 mt-1.5">on-page + off-page — we fix everything</div>
-          </button>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="text-[10px] font-bold text-pine-800 uppercase tracking-[.15em]">Fix it — pick your plan</div>
+          ${p.siteProfile?.analyzed?`<div class="text-[10px] text-pine-700 font-semibold">we checked your site: ${p.siteProfile.isEcom?`online store${p.siteProfile.platform?` (${p.siteProfile.platform})`:''}`:'service/business site'}${p.siteProfile.pageCount?` · ~${p.siteProfile.pageCount}${p.siteProfile.pageCountApprox?'+':''} pages`:''}</div>`:''}
         </div>
+        <div class="mt-3 grid sm:grid-cols-3 gap-2.5 items-stretch">
+          ${planCardsFor(p).map(c => `
+          <button onclick="${c.action}" class="${c.hot?'btn':'btn-ghost !border-pine-300 !bg-white'} p-4 text-center flex flex-col items-center justify-center min-h-[118px] relative">
+            ${p.reco?.sku===c.sku?`<span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-pine-700 text-white text-[9px] font-bold uppercase tracking-wider rounded-full px-2.5 py-0.5 whitespace-nowrap">fits your site</span>`:''}
+            <div class="text-[13px] font-semibold min-h-[32px] flex items-center">${c.name}</div>
+            <div class="font-display text-2xl mt-1">${c.price}</div>
+            <div class="text-[10px] ${c.hot?'text-pine-100/80':'text-ink-400'} mt-1.5">${c.sub}</div>
+          </button>`).join('')}
+        </div>
+        ${p.reco?`<div class="mt-2.5 text-[11px] text-pine-800">${p.reco.reason}</div>`:''}
       </div>
 
       ${p.kitPreview?`
@@ -1284,7 +1319,7 @@ function reportAddonPicker() {
   });
 }
 
-window.choose = async (sku) => {
+window.choose = async (sku, qtyOverride) => {
   const url = $('url').value.trim();
   if (!url) { alert('Enter your site URL in the box at the top first.'); window.scrollTo({top:0,behavior:'smooth'}); return; }
   const email = $('email').value.trim() || prompt('Your email (order receipt + dashboard link):');
@@ -1296,7 +1331,7 @@ window.choose = async (sku) => {
   const addReport = !['free','audit','report','agreport'].includes(sku) ? await reportAddonPicker() : false;
   if (addReport === null) return;
   // ecommerce plans bill per product — qty comes from the card's selector
-  const products = ['ecomonpage','ecombundle'].includes(sku) ? +($(`eq-${sku}`)?.value || 0) : null;
+  let products = ['ecomonpage','ecombundle'].includes(sku) ? +(qtyOverride || $(`eq-${sku}`)?.value || 0) : null;
   // report SKUs are instant digital downloads — email only, zero friction
   if (['report', 'agreport'].includes(sku)) {
     return createOrderNow(sku, url, email, country, null, false, billing, products,
@@ -1319,6 +1354,16 @@ window.choose = async (sku) => {
   const nicheLabel = (pre.niche || '').replace(/[<>&"'`]/g, '').replace(/_/g, ' ').slice(0, 40);
   const named = (pre.sample || []).map(d => d.name.replace(/[<>&"'`]/g, '')).filter(Boolean).slice(0, 5);
   const matchLine = pre.matches?.[sku] ? `<div class="mt-2 inline-flex items-center gap-1.5 bg-pine-50 text-pine-700 border border-pine-100 rounded-full px-3 py-1.5 text-[11px] font-semibold">✓ ${pre.matches[sku]} real directories match your site's niche${nicheLabel ? ` (${nicheLabel})` : ''}${named.length ? ` — including ${named.join(', ')}` : ''} — your run submits to ${Math.min(pre.matches[sku], {starter:50,growth:150,offpage:80,full:150,bundle:150,ecombundle:50}[sku]||150)} of them${pre.matches[sku]<15 ? ' — smaller niches get fewer, and every one is verified' : ''}</div>` : '';
+  // site scan says this plan doesn't fit (store on a basic plan / wrong plan
+  // for site size) — offer the switch before anything else happens
+  if (pre.mismatch && pre.reco?.sku) {
+    const picked = await siteRecoPrompt(sku, pre);
+    if (picked === null) return;
+    if (picked !== sku) {
+      sku = picked;
+      products = ['ecomonpage','ecombundle'].includes(sku) ? pre.reco.qty || 50 : null;
+    }
+  }
 
   if (pre.error || pre.complete) {
     const buyer = await contactModal();

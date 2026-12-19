@@ -772,16 +772,18 @@ const DONE_STATUSES = ['live','submitted','link_posted','pending_review','blocke
 // same 3-card nav the customer dashboard shows — plan cards on top,
 // section cards open the matching work view below
 const WB_PLANS = [
-  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page audit + 50 off-page listings' },
+  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page fixes + 50 listings · ≤15 pages' },
   { k:'complete', name:'Complete', price:'$197', scope:'on-page + ~100 off-page + concierge' },
   { k:'autopilot', name:'Content Autopilot', price:'$49.99/mo', scope:'articles + authority — monthly' },
+  { k:'ecom', name:'Ecommerce', price:'$47.99+', scope:'store — priced by catalog size' },
 ];
-const WB_SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot' };
+const WB_SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot', ecomonpage:'ecom', ecombundle:'ecom' };
 // card icons — same glyph language the customer dashboard uses
 const ICON = {
   starter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   complete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8.5 4.7v10.6L12 22l-8.5-4.7V6.7L12 2z"/><path d="M8.5 11.6l2.4 2.4 4.6-4.8"/></svg>',
   autopilot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  ecom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
   on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/></svg>',
   off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>',
   content:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>',
@@ -799,6 +801,8 @@ function applyWbView() {
 
 function wbSections(sku) {
   if (WB_SKU2PLAN[sku] === 'autopilot') return [['content','Content Autopilot','articles · site health']];
+  if (sku === 'ecomonpage') return [['on','Ecommerce On-Page','catalog audit · fixes applied']];
+  if (sku === 'ecombundle') return [['on','Ecommerce On-Page','catalog audit · fixes applied'],['off','Off-page SEO','directory listings + concierge']];
   if (WB_SKU2PLAN[sku]) return [['on','On-page SEO','audit · fixes applied'],['off','Off-page SEO','directory listings']];
   if (['audit','auditfix','siteguard','report','agreport'].includes(sku)) return [['on','Audit / report','']];
   return [['off','Your listings','']];
@@ -977,7 +981,9 @@ async function loadWorkbench(pid) {
   document.getElementById('wbEmpty').classList.add('hidden');
   document.getElementById('wbMain').classList.remove('hidden');
   document.getElementById('wbTitle').innerHTML = `${r.order.public_id} <span class="text-[11px] font-normal text-ink-400">${r.order.sku} · ${lbl(r.order.status)}${r.order.paid ? '' : ' · <b class="text-amber-600">unpaid</b>'}</span>`;
-  document.getElementById('wbInfo').innerHTML = `<b>${r.order.email}</b> · ${r.order.url} · <a class="text-brand-600" href="/o/${pid}" target="_blank">customer dashboard ↗</a> · <button onclick="expand('${r.order.public_id}')" class="text-ink-500 hover:underline">full details ▸</button>`;
+  const sp = r.kit?.siteProfile;
+  const spLine = sp?.analyzed ? ` · ${sp.isEcom ? `<b class="text-violet-700">store${sp.platform ? ` (${esc(sp.platform)})` : ''}</b>` : 'business site'}${sp.pageCount ? ` · ~${sp.pageCount}${sp.pageCountApprox ? '+' : ''} pages` : ''}${sp.productCount ? ` · ~${sp.productCount} products` : ''}` : '';
+  document.getElementById('wbInfo').innerHTML = `<b>${r.order.email}</b> · ${r.order.url}${spLine} · <a class="text-brand-600" href="/o/${pid}" target="_blank">customer dashboard ↗</a> · <button onclick="expand('${r.order.public_id}')" class="text-ink-500 hover:underline">full details ▸</button>`;
   // concierge platforms — the manual tier (Google Business, Yelp, Bing…)
   const cz = document.getElementById('wbConcierge');
   if (r.concierge?.length) {

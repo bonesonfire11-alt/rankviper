@@ -239,16 +239,18 @@ window.saveInfoModal = async () => {
 
 // ── plan + section card navigation ──
 const PLAN_CARDS = [
-  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page audit + 50 off-page listings' },
+  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page fixes + 50 listings · ≤15 pages' },
   { k:'complete', name:'Complete', price:'$197', scope:'on-page + ~100 off-page + concierge platforms' },
   { k:'autopilot', name:'Content Autopilot', price:'$49.99/mo', scope:'articles + authority — monthly' },
+  { k:'ecom', name:'Ecommerce', price:'$47.99+', scope:'store — priced by catalog size' },
 ];
-const SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot' };
+const SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot', ecomonpage:'ecom', ecombundle:'ecom' };
 // card icons — same glyph language the admin workbench uses
 const ICON = {
   starter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   complete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8.5 4.7v10.6L12 22l-8.5-4.7V6.7L12 2z"/><path d="M8.5 11.6l2.4 2.4 4.6-4.8"/></svg>',
   autopilot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  ecom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
   on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/></svg>',
   off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>',
   self:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>',
@@ -270,6 +272,8 @@ function renderNav() {
   const SECS = activeK === 'starter' ? [['on','On-page SEO','audit · issues · fixes applied'],['off','Off-page SEO','50 verified listings']]
     : activeK === 'complete' ? [['on','On-page SEO','audit · issues · fixes applied'],['off','Off-page SEO','~100 listings + concierge platforms']]
     : activeK === 'autopilot' ? [['on','Content & site health','connect · articles · AI visibility']]
+    : order.sku === 'ecomonpage' ? [['on','Ecommerce On-Page','catalog audit · fixes applied']]
+    : order.sku === 'ecombundle' ? [['on','Ecommerce On-Page','catalog audit · fixes applied'],['off','Off-page SEO','listings + concierge platforms']]
     : auditOnly ? [['on','Your report','audit · issues · fix plan · PDF']]
     : order.sku === 'guestposts' ? [['off','PR Placements','monthly guest posts on real blogs']]
     : [['off','Your listings','']];
@@ -328,7 +332,7 @@ async function tick() {
   }
   const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'bundle'];
   const isContent = CONTENT_SKUS.includes(order.sku);
-  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements — guest posts', report:'Deep Audit Report — PDF', agreport:'Deep Audit Report — whitelabel' };
+  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — on-page fixes + 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements — guest posts', report:'Deep Audit Report — PDF', agreport:'Deep Audit Report — whitelabel' };
   document.getElementById('head').innerHTML = `
     <div class="oh-hero">
       <div class="flex flex-wrap items-start justify-between gap-3">

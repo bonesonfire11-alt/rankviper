@@ -9,7 +9,7 @@ import { initSchema } from './db.mjs';
 import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo, pauseOrder, resumeOrder, retryFailed, SHOWABLE } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
 import { spunVariant } from '../src/variants.mjs';
-import { SKUS, matchDirs, ecomPrice } from './plans.mjs';
+import { SKUS, matchDirs, ecomPrice, recommendPlan, planMismatch } from './plans.mjs';
 import { runGeoCheck } from './geo.mjs';
 import { recheckOrder } from './recheck.mjs';
 import { reviewLinks, reviewEmailTemplate } from './reviewpack.mjs';
@@ -377,13 +377,17 @@ app.post('/api/preview', async (req, res) => {
     const { url, country = 'us', segments = [] } = req.body || {};
     if (!url) return bad(res, 400, 'url required');
     if (freeLimited(req.ip, 15)) return bad(res, 429, 'daily limit reached — come back tomorrow');
-    const { info, kit } = await kitFromUrl(url, { country, segments });
+    const [{ info, kit }, site] = await Promise.all([kitFromUrl(url, { country, segments }), analyzeCached(url)]);
     const counts = {};
     for (const sku of Object.keys(SKUS)) counts[sku] = matchDirs({ country, segments, sku }).length;
     const sample = matchDirs({ country, segments, sku: 'growth' }).slice(0, 12).map(d => ({ name: d.name, tier: d.tier, da: d.da || null }));
     const variants = sample.slice(0, 4).map(d => ({ dir: d.name, ...spunVariant(kit, d.name) }));
     res.json({
       site: { name: info.name, url: info.url, description: info.description },
+      // pre-checkout crawl — pages + ecommerce detection drive the plan card
+      // badges and the recommendation line
+      siteProfile: site || null,
+      reco: site?.analyzed ? recommendPlan(site) : null,
       tagline: kit.tagline, counts, sample, variants,
       kitPreview: {
         name: kit.name, tagline: kit.tagline,
@@ -461,6 +465,16 @@ app.get('/api/ops/stats', async (req, res) => {
 // parking the order in needs_info afterwards. Cached 15min per URL so the
 // order creation that follows doesn't scrape twice.
 const precheckCache = new Map(); // url → { at, info, kit, gaps }
+const siteanCache = new Map();   // url → { at, site } — page count + ecom detection, shared by preview/precheck
+async function analyzeCached(url) {
+  const hit = siteanCache.get(url);
+  if (hit && Date.now() - hit.at < PRECHECK_TTL) return hit.site;
+  const { analyzeSite } = await import('./sitean.mjs');
+  const site = await analyzeSite(url).catch(() => null);
+  siteanCache.set(url, { at: Date.now(), site });
+  if (siteanCache.size > 200) siteanCache.delete(siteanCache.keys().next().value);
+  return site;
+}
 const PRECHECK_TTL = 15 * 60_000;
 async function precheckUrl(url, country = 'us', segments = []) {
   const key = `${url}|${country}`;
@@ -492,7 +506,7 @@ app.post('/api/precheck', async (req, res) => {
     const { url, country = 'us', segments = [], sku = 'bundle' } = req.body || {};
     if (!url || !OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right');
     if (freeLimited(req.ip, 30)) return bad(res, 429, 'daily limit reached');
-    const { kit, gaps } = await precheckUrl(url, country, segments);
+    const [{ kit, gaps }, site] = await Promise.all([precheckUrl(url, country, segments), analyzeCached(url)]);
     const fields = [...new Set([...(gaps.hard || []), ...(gaps.soft || [])])]
       .map(f => ({ key: f, required: (gaps.hard || []).includes(f), ...(FIELD_META[f] || { label: f.replace(/_/g, ' '), ph: '' }) }));
     // how many real directories actually fit this site + each plan —
@@ -505,7 +519,10 @@ app.post('/api/precheck', async (req, res) => {
     // a few named platforms for the checkout line — specificity converts
     const sample = matchDirs({ country, segments: detected, sku })
       .slice(0, 5).map(d => ({ name: d.name, da: d.da || null }));
-    res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null, sample });
+    res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null, sample,
+      siteProfile: site || null,
+      reco: site?.analyzed ? recommendPlan(site) : null,
+      mismatch: site?.analyzed ? planMismatch(sku, site) : null });
   } catch (e) { bad(res, 502, `couldn't scan that site — ${e.message}`); }
 });
 
@@ -538,7 +555,8 @@ app.post('/api/orders', async (req, res) => {
     // full re-crawl and keeps the intake answers consistent
     let prefetched = null;
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
-    const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
+    const siteProfile = await analyzeCached(url).catch(() => null); // cached — precheck usually just ran this
+    const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60), siteProfile,
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
       info: buyerInfo, prefetched, monitorAddon: !!addMonitor, reportAddon: !!addReport, products: qty || null,
       buyer: { name: String(name || '').slice(0, 120), phone: String(phone || '').slice(0, 40) } });

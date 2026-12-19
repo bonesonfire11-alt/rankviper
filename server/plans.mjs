@@ -7,7 +7,9 @@ export const SKUS = {
   // folded into plans — never sold separately anymore.
   free:    { name: 'Free taste', priceCents: 0, cap: 5, tiers: [1, 2], concierge: false, monitorDays: 0 },
   audit:   { name: 'SEO + AI Audit Report', priceCents: 0, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
-  starter: { name: 'Starter', priceCents: 4799, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 30, guarantee: 15 },
+  // Starter now bundles the on-page fix pass — sold for small non-ecommerce
+  // sites only (≤15 pages); bigger sites → Complete, stores → ecom SKUs
+  starter: { name: 'Starter', priceCents: 4799, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 30, guarantee: 15, includesAudit: true, fixPlan: true, maxPages: 15, noEcom: true },
   bundle:  { name: 'Complete', priceCents: 19700, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, includesAudit: true, fixPlan: true, guarantee: 60 },
   autopilot: { name: 'Content Autopilot — monthly', priceCents: 4999, annualCents: 49990, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true, siteGuard: true },
 
@@ -79,6 +81,40 @@ export function matchDirs({ country = 'us', segments = [], sku = 'growth' }) {
 export function ecomPrice(plan, qty) {
   const t = (plan.priceTiers || []).find(([max]) => qty <= max);
   return t ? t[1] : plan.priceCents;
+}
+
+// What SHOULD this site buy? Runs off the pre-checkout crawl (sitean.mjs):
+//   store      → ecombundle, priced by catalog size
+//   ≤15 pages  → starter (on-page fixes now included at this size)
+//   bigger     → bundle — flat $197 regardless of page count
+// Returns the recommended sku + a plain-English reason for the checkout banner.
+export function recommendPlan(site = {}) {
+  const { isEcom, pageCount, productCount, platform } = site;
+  if (isEcom) {
+    const qty = productCount || Math.min(Math.max(pageCount || 50, 50), 500);
+    return {
+      sku: 'ecombundle', qty,
+      priceCents: ecomPrice(SKUS.ecombundle, qty),
+      reason: `looks like an online store${platform ? ` (${platform})` : ''} — ~${productCount || pageCount || '?'} product pages detected. Ecommerce plans price by catalog size and include product-page fixes.`,
+    };
+  }
+  if (pageCount && pageCount > (SKUS.starter.maxPages || 15)) {
+    return { sku: 'bundle', priceCents: SKUS.bundle.priceCents,
+      reason: `~${pageCount} pages detected — Starter covers sites up to ${SKUS.starter.maxPages} pages; Complete handles any size, on-page + off-page.` };
+  }
+  return { sku: 'starter', priceCents: SKUS.starter.priceCents,
+    reason: `${pageCount ? `~${pageCount} pages, ` : ''}service/business site — Starter's on-page fixes + 50 listings fits (sites up to ${SKUS.starter.maxPages} pages).` };
+}
+
+// Does the chosen SKU actually fit this site? Used to warn at checkout.
+export function planMismatch(sku, site = {}) {
+  const plan = SKUS[sku];
+  if (!plan || site.analyzed === false) return null;
+  if (site.isEcom && plan.noEcom) return 'store-on-basic';      // store buying Starter
+  if (site.isEcom && !plan.ecom) return 'store-on-basic';       // store buying Complete etc.
+  if (!site.isEcom && plan.ecom) return 'ecomplan-on-basic';    // normal site buying an ecom plan
+  if (plan.maxPages && site.pageCount && site.pageCount > plan.maxPages) return 'too-big';
+  return null;
 }
 
 export function checkoutUrlFor(sku) {
