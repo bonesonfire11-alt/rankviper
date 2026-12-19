@@ -1,0 +1,4 @@
+[2026-12-19T09:45:22.264Z] server/api.mjs not running — restarting
+[2026-12-19T09:45:22.846Z] server/worker.mjs not running — restarting
+[2026-12-19T09:45:23.109Z] restarted 2 service(s)
+[2026-12-19T09:45:42.697Z] all services up

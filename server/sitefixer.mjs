@@ -338,6 +338,13 @@ export async function applyAutoFixes(publicId) {
 // maintenance sweep: orders with applied fixes that haven't been re-verified
 export async function verifyDue() {
   await ensureFixSchema();
+  // reclaim jobs whose runner died mid-claim — 'claimed' with a stale
+  // claimed_at means no devin session is coming back for it
+  const reclaimed = await q(
+    `UPDATE fix_jobs SET status='queued', claimed_at=NULL
+      WHERE status='claimed' AND claimed_at < now() - interval '30 minutes'
+      RETURNING id`).catch(() => []);
+  if (reclaimed.length) console.log(`[fix] reclaimed stale jobs: ${reclaimed.map(r => r.id).join(', ')}`);
   const rows = await q(
     `SELECT DISTINCT o.public_id FROM fix_runs r
        JOIN orders o ON o.id = r.order_id
