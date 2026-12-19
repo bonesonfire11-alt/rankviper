@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pool, q, one } from './db.mjs';
+import { SKUS } from './plans.mjs';
 import { pingOne } from '../src/indexer.mjs';
 import { launchBrowser, newContext } from '../src/run.mjs';
 import { ROOT } from '../src/state.mjs';
@@ -174,4 +175,25 @@ export async function recheckRecent() {
 
 export async function alert(orderId, level, message) {
   await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,$2,$3)`, [orderId, level, message]);
+}
+
+// Verified-listings guarantee: orders 60+ days past finish under target get a
+// one-time ops alert — make-good is a re-run or a partial refund, not silence.
+export async function guaranteeDue() {
+  const rows = await q(
+    `SELECT o.id, o.sku, o.public_id,
+            (SELECT count(*)::int FROM submissions s WHERE s.order_id=o.id AND s.status='live') AS live
+     FROM orders o
+     WHERE o.status='done' AND o.finished_at < now() - interval '60 days'
+       AND NOT EXISTS (SELECT 1 FROM alerts a WHERE a.order_id=o.id AND a.message LIKE 'guarantee:%')`);
+  let n = 0;
+  for (const o of rows) {
+    const target = SKUS[o.sku]?.guarantee;
+    if (!target || o.live >= target) continue;
+    await alert(o.id, 'warn',
+      `guarantee: ${o.live}/${target} verified listings — under target. Re-run submissions or refund the difference.`);
+    n++;
+  }
+  if (n) console.log(`[recheck] ${n} order(s) below verified-listings guarantee`);
+  return n;
 }

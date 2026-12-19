@@ -269,7 +269,7 @@ export async function orderStatus(publicId) {
   const order = await one(
     `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps, o.whitelabel,
             o.stripe_subscription,
-            s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, c.email
+            s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, s.competitors, c.email
      FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
      WHERE o.public_id=$1`, [publicId]);
   if (!order) return null;
@@ -285,11 +285,18 @@ export async function orderStatus(publicId) {
   const alerts = await q(
     `SELECT level, message, created_at FROM alerts WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY created_at DESC LIMIT 20`, [publicId]);
   const geo = await q(
-    `SELECT g.day, g.named, g.total, g.provider, g.created_at FROM geo_checks g
+    `SELECT g.day, g.named, g.total, g.provider, g.competitors, g.created_at FROM geo_checks g
      JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]);
   // unpaid audit orders only see the teaser — full report unlocks on payment
   if (['audit','auditfix','full'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
     order.audit = { score: order.audit.score, grade: order.audit.grade, summary: order.audit.summary, locked: true };
   }
-  return { order, submissions, counts, alerts, geo };
+  // verified-listings guarantee: minimum live links within 60 days of finish
+  const g = SKUS[order.sku]?.guarantee;
+  const guarantee = g && order.finished_at ? {
+    target: g, live: counts.live || 0,
+    deadlineAt: new Date(new Date(order.finished_at).getTime() + 60 * 864e5).toISOString(),
+    met: (counts.live || 0) >= g,
+  } : null;
+  return { order, submissions, counts, alerts, geo, guarantee };
 }

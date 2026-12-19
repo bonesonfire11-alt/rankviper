@@ -26,7 +26,7 @@ const askLLM = prompt =>
 
 export async function runGeoCheck(publicId, day = 0) {
   const order = await one(
-    `SELECT o.id, s.kit, s.url FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`, [publicId]);
+    `SELECT o.id, s.kit, s.url, s.competitors FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`, [publicId]);
   if (!order) throw new Error('order not found');
   const kit = order.kit || {};
   const name = kit.name || new URL(order.url).hostname;
@@ -34,6 +34,12 @@ export async function runGeoCheck(publicId, day = 0) {
   const domain = kit.domain || new URL(order.url).hostname;
   const domainRe = new RegExp(escRe(domain), 'i');
   const nameRe = new RegExp(escRe(name), 'i');
+  // competitor benchmarking — same answers, zero extra probes. Each entry is
+  // a bare domain or brand name; matched case-insensitively in answer text.
+  const competitors = (Array.isArray(order.competitors) ? order.competitors : [])
+    .map(c => String(c).trim()).filter(Boolean).slice(0, 3)
+    .map(c => ({ label: c, re: new RegExp(escRe(c.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')), 'i') }));
+  const compTotals = Object.fromEntries(competitors.map(c => [c.label, { named: 0, total: 0 }]));
 
   const answers = [];
   let named = 0;
@@ -52,6 +58,15 @@ export async function runGeoCheck(publicId, day = 0) {
       const hit = !neg && (nameRe.test(res.answer || '') || domainRe.test(res.answer || '') || cited.length > 0);
       if (hit) { anyHit = true; engineTotals[eng]++; }
       perEngine[eng] = { probed: true, named: hit, cited: cited.slice(0, 4) };
+      if (!neg) for (const c of competitors) {
+        if (c.re.test(res.answer || '') || (res.citations || []).some(u => c.re.test(u))) c.hit = true;
+      }
+    }
+    if (Object.values(perEngine).some(v => v.probed)) {
+      for (const c of competitors) {
+        compTotals[c.label].total++;
+        if (c.hit) { compTotals[c.label].named++; c.hit = false; }
+      }
     }
     if (!Object.values(perEngine).some(v => v.probed)) {
       // every live probe failed — plain llm fallback keeps the check meaningful
@@ -67,9 +82,11 @@ export async function runGeoCheck(publicId, day = 0) {
     if (anyHit) named++;
   }
 
-  await q(`INSERT INTO geo_checks (order_id, day, provider, named, total, answers) VALUES ($1,$2,$3,$4,$5,$6)`,
-    [order.id, day, 'multi-engine', named, answers.length, JSON.stringify({ engineTotals, engineProbed, questions: answers })]);
-  return { day, named, total: answers.length, engineTotals };
+  await q(`INSERT INTO geo_checks (order_id, day, provider, named, total, answers, competitors) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+    [order.id, day, 'multi-engine', named, answers.length,
+     JSON.stringify({ engineTotals, engineProbed, questions: answers }),
+     competitors.length ? JSON.stringify(compTotals) : null]);
+  return { day, named, total: answers.length, engineTotals, competitors: compTotals };
 }
 
 export async function geoHistory(publicId) {

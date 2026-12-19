@@ -398,6 +398,35 @@ app.post('/api/orders/:publicId/billing-portal', async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+// --- downloadable PDF report — the paid deliverable agencies resell.
+// Whitelabel orders get neutral branding automatically.
+app.get('/api/orders/:publicId/report.pdf', async (req, res) => {
+  try {
+    const { orderPdf } = await import('./pdfreport.mjs');
+    const r = await orderPdf(req.params.publicId);
+    if (!r) return bad(res, 404, 'order not found');
+    if (r.error) return bad(res, 402, r.error);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${r.name}"` });
+    res.send(Buffer.from(r.pdf));
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- competitor benchmarking: up to 3 rival domains tested against the same
+// AI-engine answers we already fetch — zero extra probe cost.
+app.post('/api/orders/:publicId/competitors', async (req, res) => {
+  try {
+    const o = await one(`SELECT o.site_id, o.paid FROM orders o WHERE o.public_id=$1`, [req.params.publicId]);
+    if (!o) return bad(res, 404, 'order not found');
+    if (!o.paid) return bad(res, 402, 'payment required');
+    const list = (req.body?.competitors || [])
+      .map(c => String(c).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''))
+      .filter(c => /^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/.test(c))
+      .slice(0, 3);
+    await q(`UPDATE sites SET competitors=$2 WHERE id=$1`, [o.site_id, JSON.stringify(list)]);
+    res.json({ ok: true, competitors: list, note: list.length ? 'benchmarked on the next AI citation check' : 'competitors cleared' });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- recover dashboard links: email every order for this address
 app.post('/api/orders/recover', async (req, res) => {
   try {

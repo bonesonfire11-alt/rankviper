@@ -86,6 +86,8 @@ write('refund', assemble({
   ${h3('One-time packages')}
   <p><b class="text-ink-900">Before work starts:</b> full refund, no questions — ask any time before your run begins.</p>
   <p><b class="text-ink-900">After work starts:</b> because every submission, fix, and artifact is documented on your dashboard with proof, refunds are proportional to work not yet done. If we fail to deliver the core service — for example a citation run that cannot complete the substantial majority of its matched directories — you are entitled to a proportional or full refund depending on severity.</p>
+  ${h3('The verified-listings guarantee')}
+  <p>Citation plans carry a published minimum of <b class="text-ink-900">verified live listings within 60 days</b> of your run finishing — Starter 15, Growth 40, High DA/PA 25, Go For Both 40, All-in-One 60. "Verified" means our own recheck found your link live on the directory, not just a submitted form — the same live/dropped statuses you see on your dashboard. If we land under the target, choose either: we keep submitting replacements at no charge until it's met, or a pro-rata refund of the shortfall. The guarantee meter is on your order dashboard the whole time — no email required to check it.</p>
   ${h3('Monthly subscriptions')}
   <p>Cancel any time — service continues to the end of the paid period, then stops. We do not refund partial months retroactively, but if the autopilot fails to deliver its articles in a given month through our fault, that month is refunded or credited, your choice.</p>
   ${h3('What is not refundable')}

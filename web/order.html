@@ -72,10 +72,17 @@ window.billingPortal = async () => {
   else alert(r.error || 'Billing portal unavailable — email us and we will sort it.');
 };
 
+window.saveCompetitors = async () => {
+  const competitors = document.getElementById('compIn').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const r = await fetch(`/api/orders/${pid}/competitors`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ competitors }) }).then(r=>r.json());
+  const el = document.getElementById('compMsg');
+  if (el) el.textContent = r.ok ? r.note : (r.error || 'could not save');
+};
+
 async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
   if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
-  const { order, submissions, counts, alerts, geo } = r;
+  const { order, submissions, counts, alerts, geo, guarantee } = r;
   // agency whitelabel — reseller forwards this link; no RankViper branding
   if (order.whitelabel && !document.body.dataset.wl) {
     document.body.dataset.wl = '1';
@@ -128,13 +135,22 @@ async function tick() {
   const live = submissions.filter(s=>s.status==='live').length;
   const df = submissions.filter(s=>s.dofollow).length;
   const liveLinks = submissions.filter(s=>['live','link_posted'].includes(s.status) && (s.check_url || s.final_url));
-  const geoLine = geo.length ? geo.map(g=>`day ${g.day}: <b class="text-brand-600">${g.named}/${g.total}</b> AI answers name you`).join(' → ') : 'AI-citation report pending (runs day 0 + day 30)';
+  const geoLine = geo.length ? geo.map(g=>{
+    const comp = g.competitors ? Object.entries(g.competitors).map(([n,c])=>`<span class="text-ink-400">${n}: <b>${c.named}/${c.total}</b></span>`).join(' · ') : '';
+    return `day ${g.day}: <b class="text-brand-600">${g.named}/${g.total}</b> AI answers name you${comp?` <span class="text-[11px]">(${comp})</span>`:''}`;
+  }).join(' → ') : 'AI-citation report pending (runs day 0 + day 30)';
+  const compList = (order.competitors||[]).join(', ');
   document.getElementById('extra').innerHTML = `
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Verified live links</div>
       <div class="text-3xl font-black mt-1 font-display">${live} <span class="text-sm font-normal text-ink-400">live</span> · ${df} <span class="text-sm font-normal text-ink-400">dofollow</span></div>
       <div class="text-[11px] text-ink-400 mt-2">Live listings with screenshot proof appear below as they publish.</div>
       <div class="text-[11px] text-ink-400 mt-2">Rechecked automatically${order.monitor_until ? ' until ' + new Date(order.monitor_until).toLocaleDateString() : ''}</div>
+      ${guarantee ? `<div class="mt-3 pt-3 border-t border-stone-100">
+        <div class="flex justify-between text-[11px]"><span class="font-bold ${guarantee.met?'text-brand-700':'text-ink-500'}">Guarantee: ${guarantee.target} verified${guarantee.met?' ✓':''}</span><span class="text-ink-400">${guarantee.live}/${guarantee.target}</span></div>
+        <div class="mt-1 h-1.5 bg-stone-100 rounded-full overflow-hidden"><div class="h-full ${guarantee.met?'bg-brand-500':'bg-amber-400'}" style="width:${Math.min(100,Math.round(guarantee.live/guarantee.target*100))}%"></div></div>
+        <div class="text-[10px] text-ink-400 mt-1">${guarantee.met ? 'met — verified live links delivered' : 'by ' + new Date(guarantee.deadlineAt).toLocaleDateString() + ' — or we keep submitting / refund the difference'}</div>
+      </div>` : ''}
     </div>
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check</div>
@@ -143,9 +159,18 @@ async function tick() {
         <a href="/api/orders/${pid}/outreach" target="_blank" class="text-brand-700 font-semibold">outreach pack →</a>
         <a href="/api/orders/${pid}/launchkit" target="_blank" class="text-brand-700 font-semibold">launch kit →</a>
         <a href="/api/orders/${pid}/ecopack" target="_blank" class="text-brand-700 font-semibold">profile pack →</a>
+        ${order.paid ? `<a href="/api/orders/${pid}/report.pdf" target="_blank" class="text-brand-700 font-semibold">PDF report ↓</a>` : ''}
       </div>
       <div class="text-sm mt-2 text-ink-700">${geoLine}</div>
       <div class="text-[11px] text-ink-400 mt-1">AI assistant answers naming your brand, before vs after listings</div>
+      ${order.paid ? `<div class="mt-3 pt-3 border-t border-stone-100">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider">Benchmark vs competitors</div>
+        <div class="flex gap-2 mt-1.5">
+          <input id="compIn" class="flex-1 rounded-lg bg-cream-100 border border-stone-200 px-3 py-1.5 text-xs outline-none focus:border-brand-400" placeholder="up to 3 domains, comma-separated" value="${compList}"/>
+          <button onclick="saveCompetitors()" class="rounded-full bg-stone-700 hover:bg-stone-800 text-white text-xs font-bold px-4 py-1.5 transition">Save</button>
+        </div>
+        <div id="compMsg" class="text-[11px] mt-1 text-ink-400">${compList ? 'benchmarks appear on the next AI citation check' : 'e.g. rival.com, other-site.com'}</div>
+      </div>` : ''}
       <div id="concierge"></div>
     </div>`;
   // ── live links with screenshot proof ──

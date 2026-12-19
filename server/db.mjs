@@ -79,6 +79,7 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_subscription text;
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS run_after timestamptz;
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
+    ALTER TABLE sites ADD COLUMN IF NOT EXISTS competitors jsonb;
 
     CREATE TABLE IF NOT EXISTS sessions (
       id bigserial PRIMARY KEY,
@@ -101,6 +102,7 @@ export async function initSchema() {
       day int NOT NULL DEFAULT 0, provider text,
       named int NOT NULL DEFAULT 0, total int NOT NULL DEFAULT 0,
       answers jsonb, created_at timestamptz NOT NULL DEFAULT now());
+    ALTER TABLE geo_checks ADD COLUMN IF NOT EXISTS competitors jsonb;
     CREATE TABLE IF NOT EXISTS alerts (
       id bigserial PRIMARY KEY,
       order_id uuid REFERENCES orders(id) ON DELETE CASCADE,

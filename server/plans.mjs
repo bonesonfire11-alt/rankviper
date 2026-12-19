@@ -5,11 +5,13 @@ export const SKUS = {
   free:    { name: 'Free taste', priceCents: 0, cap: 5, tiers: [1, 2], concierge: false, monitorDays: 0 },
   audit:   { name: 'SEO + AI Audit Report', priceCents: 0, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
   auditfix:{ name: 'On-page Fix Kit', priceCents: 8799, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true },
-  starter: { name: 'Starter', priceCents: 4799, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 14 },
-  growth:  { name: 'Growth',  priceCents: 9799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30 },
-  offpage: { name: 'Off-page — High DA/PA', priceCents: 13799, cap: 80, tiers: [1], concierge: true, monitorDays: 45 },
-  full:    { name: 'Go For Both', priceCents: 18799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 60, includesAudit: true, fixPlan: true },
-  bundle:  { name: 'All-in-One — Complete', priceCents: 39700, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, includesAudit: true, fixPlan: true },
+  // guarantee = minimum verified-live listings within 60 days of finish,
+  // else we keep submitting or refund the difference (see /refund/)
+  starter: { name: 'Starter', priceCents: 4799, cap: 50, tiers: [1, 2], concierge: false, monitorDays: 14, guarantee: 15 },
+  growth:  { name: 'Growth',  priceCents: 9799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 30, guarantee: 40 },
+  offpage: { name: 'Off-page — High DA/PA', priceCents: 13799, cap: 80, tiers: [1], concierge: true, monitorDays: 45, guarantee: 25 },
+  full:    { name: 'Go For Both', priceCents: 18799, cap: 150, tiers: [1, 2, 3], concierge: false, monitorDays: 60, includesAudit: true, fixPlan: true, guarantee: 40 },
+  bundle:  { name: 'All-in-One — Complete', priceCents: 39700, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, includesAudit: true, fixPlan: true, guarantee: 60 },
   // Monitor is sold ONLY as a checkout add-on to a paid plan — never standalone.
   monitor: { name: 'Monitor — monthly add-on', priceCents: 1799, cap: 0, tiers: [], concierge: false, monitorDays: 365, auditOnly: true, fixPlan: true, recurring: true },
   autopilot: { name: 'Content Autopilot — monthly', priceCents: 7799, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true },
