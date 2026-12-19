@@ -183,7 +183,7 @@ async function stripeCheckout({ publicId, email, items }) {
     allow_promotion_codes: 'true',
   });
   items.forEach((it, i) => {
-    body.set(`line_items[${i}][quantity]`, '1');
+    body.set(`line_items[${i}][quantity]`, String(it.qty || 1));
     body.set(`line_items[${i}][price_data][currency]`, 'usd');
     body.set(`line_items[${i}][price_data][unit_amount]`, String(it.amountCents));
     body.set(`line_items[${i}][price_data][product_data][name]`, `RankViper — ${it.name}`);
@@ -367,7 +367,7 @@ app.post('/api/audit', async (req, res) => {
     res.json({
       url: a.url, score: a.score, grade: a.grade, summary: a.summary, groups: a.groups,
       checks, lockedFixes: checks.filter(c => c.fixLocked).length, offpage: off,
-      upsell: 'On-page fix — $99.99 · Off-page high-authority listings — $149.99 · Both — $199.99',
+      upsell: 'Starter — $47.99 · Complete (on+off-page) — $197 · Content Autopilot — $49.99/mo',
     });
   } catch (e) { bad(res, 500, e.message); }
 });
@@ -459,7 +459,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web' } = req.body || {};
+    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web', products = 0 } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -468,6 +468,10 @@ app.post('/api/orders', async (req, res) => {
     // Monitor is a checkout add-on to a paid plan — never a standalone purchase
     if (sku === 'monitor') return bad(res, 400, 'Monitor is a monthly add-on — choose a plan first, then add Monitor during checkout');
     if (addMonitor && (sku === 'free' || sku === 'audit' || SKUS[sku].priceCents === 0)) return bad(res, 400, 'Monitor can only be added to a paid plan');
+    // per-product plans (ecommerce): qty is required and bounded
+    const qty = Math.max(0, Math.min(2000, Math.round(+products || 0)));
+    if (SKUS[sku].perProduct && qty < (SKUS[sku].minQty || 1))
+      return bad(res, 400, `this plan prices per product — ${SKUS[sku].minQty || 1} products minimum`);
     if (freeLimited(req.ip, 20)) return bad(res, 429, 'daily order limit reached — contact us for bulk');
     // free lead-magnet: one per customer, capped per IP, auto-queued
     if (sku === 'free') {
@@ -482,14 +486,17 @@ app.post('/api/orders', async (req, res) => {
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
-      info: buyerInfo, prefetched, monitorAddon: !!addMonitor });
-    if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
+      info: buyerInfo, prefetched, monitorAddon: !!addMonitor, products: qty || null });
+    const totalCents = SKUS[sku].perProduct ? SKUS[sku].priceCents * qty : SKUS[sku].priceCents;
+    if (totalCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     let checkoutUrl = order.checkout_url;
-    if (!checkoutUrl && SKUS[sku].priceCents > 0) {
+    if (!checkoutUrl && totalCents > 0) {
       const annual = billing === 'annual' && SKUS[sku].recurring && SKUS[sku].annualCents;
       const items = [annual
         ? { amountCents: SKUS[sku].annualCents, name: `${SKUS[sku].name} (annual)`, recurring: true, interval: 'year' }
-        : { amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
+        : SKUS[sku].perProduct
+          ? { amountCents: SKUS[sku].priceCents, name: `${SKUS[sku].name} — ${qty} products`, qty, recurring: false }
+          : { amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
       // env-provided checkout URLs can't combine line items — when one is set,
       // the add-on is skipped rather than silently unbilled
       if (addMonitor && !order.checkout_url) {

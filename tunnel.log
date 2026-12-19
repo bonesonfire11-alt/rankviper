@@ -72,3 +72,23 @@
 2026-12-19T15:07:31Z ERR Request failed error="stream 393 canceled by remote with error code 0" connIndex=1 dest=https://rankviper.com/ event=0 ip=2606:4700:a8::9 type=http
 2026-12-19T15:07:33Z ERR  error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp [::1]:4321: connectex: No connection could be made because the target machine actively refused it." connIndex=1 event=1 ingressRule=0 originService=http://localhost:4321
 2026-12-19T15:07:33Z ERR Request failed error="Unable to reach the origin service. The service may be down or it may not be responding to traffic from cloudflared: dial tcp [::1]:4321: connectex: No connection could be made because the target machine actively refused it." connIndex=1 dest=https://rankviper.com/api/chat/messages?thread=o%3Agifkiv6s event=0 ip=2606:4700:a8::9 type=http
+2026-12-19T15:45:59Z WRN Serve tunnel error error="accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity" connIndex=2 event=0 ip=2606:4700:a8::8
+2026-12-19T15:45:59Z INF Retrying connection in up to 2s connIndex=2 event=0 ip=2606:4700:a8::8
+2026-12-19T15:45:59Z WRN Serve tunnel error error="datagram manager error: timeout: no recent network activity" connIndex=0 event=0 ip=2606:4700:a0::1
+2026-12-19T15:46:00Z INF Retrying connection in up to 2s connIndex=0 event=0 ip=2606:4700:a0::1
+2026-12-19T15:46:00Z WRN Connection terminated error="accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity" connIndex=2
+2026-12-19T15:46:02Z WRN Serve tunnel error error="datagram manager error: timeout: no recent network activity" connIndex=3 event=0 ip=2606:4700:a0::5
+2026-12-19T15:46:02Z INF Retrying connection in up to 2s connIndex=3 event=0 ip=2606:4700:a0::5
+2026-12-19T15:46:00Z ERR Failed to refresh DNS local resolver error="lookup region1.v2.argotunnel.com: i/o timeout"
+2026-12-19T15:46:02Z ERR Serve tunnel error error="datagram manager error: timeout: no recent network activity" connIndex=1 event=0 ip=2606:4700:a8::9
+2026-12-19T15:46:02Z INF Retrying connection in up to 2s connIndex=1 event=0 ip=2606:4700:a8::9
+2026-12-19T15:46:03Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.107
+2026-12-19T15:46:04Z ERR Connection terminated error="datagram manager error: timeout: no recent network activity" connIndex=1
+2026-12-19T15:46:04Z ERR Connection terminated error="datagram manager error: timeout: no recent network activity" connIndex=3
+2026-12-19T15:46:13Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=2 event=0 ip=198.41.200.43
+2026-12-19T15:46:13Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=3 event=0 ip=198.41.200.13
+2026-12-19T15:46:13Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=1 event=0 ip=198.41.192.67
+2026-12-19T15:46:14Z INF Registered tunnel connection connIndex=1 connection=9ed3d598-e226-4ece-a548-0fed11f9f8b5 event=0 ip=198.41.192.67 key_exchange=X25519MLKEM768 location=del01 protocol=quic signature_algorithm=ECDSA
+2026-12-19T15:46:14Z INF Registered tunnel connection connIndex=3 connection=06e52262-c6b3-4054-9d1d-f648fbc6d71a event=0 ip=198.41.200.13 key_exchange=X25519MLKEM768 location=bom12 protocol=quic signature_algorithm=ECDSA
+2026-12-19T15:46:14Z INF Registered tunnel connection connIndex=2 connection=3aebb7f0-bb7e-4e0d-abca-274f65213e81 event=0 ip=198.41.200.43 key_exchange=X25519MLKEM768 location=bom09 protocol=quic signature_algorithm=ECDSA
+2026-12-19T15:46:14Z INF Registered tunnel connection connIndex=0 connection=abe63a59-effd-4c82-8fac-32f5339dfc34 event=0 ip=198.41.192.107 key_exchange=X25519MLKEM768 location=del01 protocol=quic signature_algorithm=ECDSA

@@ -13,7 +13,7 @@ const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 // the run spread over a week etc.). days = 0 → all runnable immediately.
 export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
                                     days = 0, source = 'web', autoQueue = false, info: buyerInfo = null,
-                                    prefetched = null, monitorAddon = false }) {
+                                    prefetched = null, monitorAddon = false, products = null }) {
   const plan = SKUS[sku];
   if (!plan) throw new Error(`unknown sku ${sku}`);
   const { info, kit: rawKit } = prefetched || await kitFromUrl(url, { country, segments });
@@ -50,10 +50,12 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
     // hard kit gaps → order parks in needs_info until the buyer answers
     const startStatus = gaps.hard.length ? 'needs_info' : (autoQueue ? 'queued' : 'pending_payment');
     const order = (await client.query(
-      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id, public_id`,
-      [pid(), cust.id, site.id, sku, plan.priceCents, checkoutUrlFor(sku), dirs.length,
-       days, source, startStatus, JSON.stringify(gaps), monitorAddon])).rows[0];
+      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon, product_count)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id, public_id`,
+      [pid(), cust.id, site.id, sku,
+       plan.perProduct ? plan.priceCents * (products || plan.minQty || 1) : plan.priceCents,
+       checkoutUrlFor(sku), dirs.length,
+       days, source, startStatus, JSON.stringify(gaps), monitorAddon, products || null])).rows[0];
     // monitoring window per plan (live-link rechecks + drop alerts);
     // the Monitor add-on extends coverage to a year on the same site
     const monitorDays = Math.max(plan.monitorDays || 0, monitorAddon ? 365 : 0);
