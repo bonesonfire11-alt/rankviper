@@ -47,6 +47,31 @@
 
   <div id="stats" class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5"></div>
 
+  <!-- site ops: customer quotes (homepage testimonials) + catalog regen -->
+  <section class="mt-4 card p-4">
+    <details>
+      <summary class="cursor-pointer font-bold text-sm">Site ops <span class="text-[11px] font-normal text-ink-400">· customer quotes shown on homepage · regenerate /directories/</span></summary>
+      <div class="mt-3 grid md:grid-cols-2 gap-4">
+        <div>
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Customer quotes — real review replies only</div>
+          <div id="quoteList" class="space-y-1.5 mb-2"></div>
+          <input id="qQuote" class="inp w-full text-[11px]" placeholder="their exact words, e.g. 'Links went live in a week with screenshot proof'">
+          <div class="flex gap-2 mt-1.5">
+            <input id="qName" class="inp flex-1 text-[11px]" placeholder="first name (required)">
+            <input id="qBiz" class="inp flex-1 text-[11px]" placeholder="business/site (optional)">
+          </div>
+          <button onclick="quoteAdd()" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">add quote → homepage</button>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Catalog</div>
+          <p class="text-[11px] text-ink-500 mb-2">After editing manual-targets.json or a weekly sweep flags dead/paid sites, regenerate the public directories page so counts + cards stay honest.</p>
+          <button onclick="regenDirs(this)" class="rounded-full bg-stone-200 text-ink-700 text-[11px] font-bold px-3 py-1.5">↻ regenerate /directories/</button>
+          <pre id="regenOut" class="text-[10px] text-ink-400 mt-2 whitespace-pre-wrap hidden"></pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <!-- manual workbench: curated high-DA targets → hand + agent submissions -->
   <section class="mt-6 card p-5">
     <div class="flex justify-between items-center flex-wrap gap-2">
@@ -278,6 +303,11 @@ window.expand = async pid => {
               : `<input id="apBrief-${cs.id}" class="inp w-full mt-1 text-[11px]" placeholder="brief for the writer/Devin — tone, topics, links to include (optional)">
                  <button onclick="apStart('${cs.id}','${pid}')" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">▶ start autopilot</button>`}
           </div>`).join('') : ''}
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold text-ink-400 uppercase tracking-wider">Submissions — ${d.submissions.filter(s=>s.visible).length}/${d.submissions.length} pushed</span>
+          ${d.submissions.some(s=>!s.visible && ['live','link_posted','pending_review','submitted','email-confirmed','already-listed'].includes(s.status)) ? `
+            <button onclick="pushAll('${pid}')" class="rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1" title="make every finished submission visible on the customer dashboard">push all verified →</button>` : ''}
+        </div>
         <div class="max-h-72 overflow-auto bg-white rounded-lg border border-stone-200 p-2">
           ${d.submissions.map(s => `
             <div class="flex items-center gap-2 py-1 border-b border-stone-100 text-[11px]">
@@ -389,6 +419,42 @@ window.apPause = async (siteId, pid) => {
   const r = await fetch(`/api/ops/autopilot/${siteId}/pause`, { method:'POST', headers: H() }).then(r=>r.json());
   if (r.error) return alert(r.error);
   document.getElementById('exp-'+pid).classList.add('hidden'); expand(pid);
+};
+async function loadQuotes() {
+  const el = document.getElementById('quoteList');
+  if (!el) return;
+  const { quotes } = await fetch('/api/quotes').then(r=>r.json()).catch(()=>({quotes:[]}));
+  el.innerHTML = quotes.length ? quotes.map((q,i)=>`<div class="flex items-start gap-2 text-[11px] bg-white border border-stone-200 rounded-lg p-2">
+    <span class="flex-1">"${esc(q.quote)}" <span class="text-ink-400">— ${esc(q.name)}${q.biz?`, ${esc(q.biz)}`:''}</span></span>
+    <button onclick="quoteDel(${i})" class="text-red-400 font-bold" title="remove">✕</button></div>`).join('')
+    : '<div class="text-[11px] text-ink-400">no quotes yet — when review-reply emails come in, add them here</div>';
+}
+window.quoteAdd = async () => {
+  const body = { quote: document.getElementById('qQuote').value.trim(), name: document.getElementById('qName').value.trim(), biz: document.getElementById('qBiz').value.trim() };
+  if (!body.quote || !body.name) return alert('quote + first name required');
+  const r = await fetch('/api/ops/quote', { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify(body) }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  document.getElementById('qQuote').value = document.getElementById('qName').value = document.getElementById('qBiz').value = '';
+  loadQuotes();
+};
+window.quoteDel = async i => {
+  await fetch('/api/ops/quote/delete', { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ idx: i }) });
+  loadQuotes();
+};
+window.regenDirs = async btn => {
+  btn.disabled = true; btn.textContent = 'regenerating…';
+  const out = document.getElementById('regenOut');
+  const r = await fetch('/api/ops/regen-directories', { method:'POST', headers: H() }).then(r=>r.json()).catch(()=>({error:'request failed'}));
+  btn.disabled = false; btn.textContent = '↻ regenerate /directories/';
+  out.classList.remove('hidden');
+  out.textContent = r.ok ? r.out || 'done' : `failed: ${r.error || r.out || 'unknown'}`;
+};
+window.pushAll = async pid => {
+  const r = await fetch(`/api/admin/order/${pid}/push-all`, { method:'POST', headers: H() }).then(r=>r.json()).catch(()=>null);
+  if (!r || r.error) return alert(r?.error || 'failed');
+  alert(`${r.pushed} submission(s) pushed to the customer dashboard`);
+  document.getElementById('exp-'+pid).classList.add('hidden');
+  expand(pid);
 };
 window.gpPublish = async (pid, task, btn) => {
   btn.disabled = true; btn.textContent = 'publishing…';
@@ -726,6 +792,7 @@ function boot() {
   setInterval(loadAll, 15000);
   setInterval(pendBadge, 30000);
   pendBadge();
+  loadQuotes();
   loadAll();
 }
 // auto-skip gate if a stored key is valid

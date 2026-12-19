@@ -1686,6 +1686,54 @@ app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
   res.json({ ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length });
 });
 
+// push every showable submission at once — the common case is "push everything
+// verified", not clicking 100 rows one by one
+app.post('/api/admin/order/:publicId/push-all', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const r = await q(
+    `UPDATE submissions s SET visible=true FROM orders o
+      WHERE s.order_id=o.id AND o.public_id=$1 AND NOT s.visible
+        AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
+      RETURNING s.id`, [req.params.publicId]);
+  res.json({ pushed: r.length });
+});
+
+// ── customer quotes: real review replies stored by ops, shown on the site ──
+const getQuotes = async () => {
+  try { return JSON.parse((await one(`SELECT value FROM settings WHERE key='site_quotes'`))?.value || '[]'); }
+  catch { return []; }
+};
+app.get('/api/quotes', async (_req, res) => res.json({ quotes: await getQuotes() }));
+app.post('/api/ops/quote', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const { quote, name, biz } = req.body || {};
+  if (!quote || !name) return bad(res, 400, 'quote + name required');
+  const quotes = await getQuotes();
+  quotes.unshift({ quote: String(quote).slice(0, 400), name: String(name).slice(0, 60), biz: String(biz || '').slice(0, 80), at: new Date().toISOString() });
+  await q(`INSERT INTO settings (key, value) VALUES ('site_quotes', $1)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [JSON.stringify(quotes.slice(0, 20))]);
+  res.json({ ok: true, total: quotes.length });
+});
+app.post('/api/ops/quote/delete', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const quotes = await getQuotes();
+  const kept = quotes.filter((_, i) => i !== +req.body?.idx);
+  await q(`INSERT INTO settings (key, value) VALUES ('site_quotes', $1)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [JSON.stringify(kept)]);
+  res.json({ ok: true, total: kept.length });
+});
+
+// regenerate /directories/ after catalog edits — one click instead of shell access
+app.post('/api/ops/regen-directories', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const { spawn } = await import('child_process');
+  const child = spawn(process.execPath, ['scripts/gen-directories.mjs'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  child.stdout.on('data', d => out += d);
+  child.stderr.on('data', d => out += d);
+  child.on('exit', code => res.json({ ok: code === 0, out: out.slice(-2000) }));
+});
+
 // single pending-work counter for the admin top bar badge
 app.get('/api/ops/pending', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
