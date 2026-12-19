@@ -658,9 +658,22 @@ async function viewArticle(aid) {
   $('profIcon').innerHTML = ICON.user; $('secIcon').innerHTML = ICON.guard;
   $('profBody').innerHTML = `
     <div class="flex justify-between"><span class="text-ink-400">Email</span><b>${esc(me.customer.email)}</b></div>
-    <div class="flex justify-between"><span class="text-ink-400">Member since</span><b>${me.customer.since ? new Date(me.customer.since).toLocaleDateString() : '—'}</b></div>
+    <div class="mt-2"><span class="text-ink-400 text-xs font-semibold">Name</span>
+      <input id="profName" class="inp mt-1" value="${esc(me.customer.name || '')}" placeholder="Your name"></div>
+    <div class="mt-2"><span class="text-ink-400 text-xs font-semibold">Phone</span>
+      <input id="profPhone" class="inp mt-1" value="${esc(me.customer.phone || '')}" placeholder="+1 555 000 0000"></div>
+    <div class="flex items-center gap-3 mt-2">
+      <button onclick="saveProfile()" class="btn !py-1.5 !px-4 text-xs">Save details</button>
+      <span id="profMsg" class="text-xs"></span>
+    </div>
+    <div class="flex justify-between mt-3 pt-3 border-t border-stone-100"><span class="text-ink-400">Member since</span><b>${me.customer.since ? new Date(me.customer.since).toLocaleDateString() : '—'}</b></div>
     <div class="flex justify-between"><span class="text-ink-400">Orders</span><b>${me.orders.length}</b></div>
     ${ent.agency ? '<div class="flex justify-between"><span class="text-ink-400">Account type</span><b>Agency</b></div>' : ''}`;
+  window.saveProfile = async () => {
+    const m = $('profMsg');
+    const r = await api('/api/auth/profile', { name: $('profName').value.trim(), phone: $('profPhone').value.trim() }).catch(e => ({ error: e.message }));
+    m.innerHTML = r.error ? `<span class="text-red-600">${esc(r.error)}</span>` : '<span style="color:#136545">✓ saved</span>';
+  };
   window.changePw = async () => {
     const m = $('pwMsg');
     const cur = $('pwCur').value, next = $('pwNew').value;

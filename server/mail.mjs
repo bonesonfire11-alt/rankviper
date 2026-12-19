@@ -75,6 +75,40 @@ export async function sendRecoveryEmail({ email, orders }) {
   });
 }
 
+// --- welcome: fired the moment a first payment lands — credentials + links
+// to the account dashboard and this order's dashboard.
+export async function sendWelcomeEmail({ email, name, password, publicId, sku }) {
+  const acct = `${BASE()}/account`;
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `Your RankViper account is ready — order ${publicId}`,
+    html: layout(`Welcome${name ? `, <b>${name}</b>` : ''} — you're in`, `
+      <p style="font-size:14px;color:#3a463f">Payment received for <b>${sku}</b> — work has started. Your account is ready:</p>
+      <div style="background:#fff;border:1px solid #e4e0d5;border-radius:12px;padding:14px 16px;font-size:14px;color:#3a463f">
+        <div><b>Sign in:</b> ${email}</div>
+        <div><b>Password:</b> <code style="background:#f0ede4;padding:2px 8px;border-radius:6px">${password}</code></div>
+      </div>
+      <a href="${acct}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">Open my account</a>
+      <a href="${dash}" style="display:inline-block;margin:14px 0 14px 8px;color:#0e4f38;font-weight:600;font-size:14px">Order dashboard →</a>
+      <p style="font-size:12px;color:#98a29a">Change your password anytime in Account → Profile &amp; security.</p>`),
+  });
+}
+
+// --- account-ready note for returning buyers (already have a password) —
+// just points at the dashboards, never touches credentials.
+export async function sendPaidEmail({ email, name, publicId, sku }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `RankViper order ${publicId} — payment received`,
+    html: layout(`Order <b>${publicId}</b> confirmed`, `
+      <p style="font-size:14px;color:#3a463f">Payment received${name ? `, ${name}` : ''} — your <b>${sku}</b> run has started. Watch it live:</p>
+      ${dashBtn('Open my dashboard', dash)}
+      <p style="font-size:12px;color:#98a29a">All orders live under <a href="${BASE()}/account" style="color:#0e4f38">your account</a> too.</p>`),
+  });
+}
+
 export async function sendOrderEmail({ email, publicId, sku }) {
   const dash = `${BASE()}/o/${publicId}`;
   return send({

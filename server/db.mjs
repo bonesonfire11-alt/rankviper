@@ -155,6 +155,8 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS billing_interval text NOT NULL DEFAULT 'month';
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS is_agency boolean NOT NULL DEFAULT false;
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS referral_code text UNIQUE;
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS name text;
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone text;
 
     CREATE TABLE IF NOT EXISTS content_articles (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

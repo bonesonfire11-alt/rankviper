@@ -13,7 +13,7 @@ const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 // the run spread over a week etc.). days = 0 → all runnable immediately.
 export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
                                     days = 0, source = 'web', autoQueue = false, info: buyerInfo = null,
-                                    prefetched = null, monitorAddon = false, products = null }) {
+                                    prefetched = null, monitorAddon = false, products = null, buyer = null }) {
   const plan = SKUS[sku];
   if (!plan) throw new Error(`unknown sku ${sku}`);
   const { info, kit: rawKit } = prefetched || await kitFromUrl(url, { country, segments });
@@ -53,6 +53,12 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
       `INSERT INTO customers (email) VALUES ($1)
        ON CONFLICT (email) DO NOTHING RETURNING id`, [email]))
       .rows[0] || (await client.query(`SELECT id FROM customers WHERE email=$1`, [email])).rows[0];
+    // buyer details from the checkout form — first non-empty value wins so a
+    // later order can fill gaps but never overwrites what we already have
+    if (buyer?.name || buyer?.phone)
+      await client.query(
+        `UPDATE customers SET name=COALESCE(NULLIF($2,''),name), phone=COALESCE(NULLIF($3,''),phone) WHERE id=$1`,
+        [cust.id, String(buyer.name || '').slice(0, 120), String(buyer.phone || '').slice(0, 40)]);
     const site = (await client.query(
       `INSERT INTO sites (customer_id, url, name, country, segments, kit, audit)
        VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,

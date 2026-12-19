@@ -263,6 +263,7 @@ window.expand = async pid => {
   if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-500">${d.error}</span>`; return; }
   const k = d.kit || {}, c = k.contact || {};
   const facts = [
+    ['buyer', [d.customer_name, d.email, d.customer_phone].filter(Boolean).join(' · ')],
     ['name', k.name], ['email', c.email], ['phone', c.phone], ['address', [c.address1, c.city, c.state, c.zip].filter(Boolean).join(', ')],
     ['founded', k.founded], ['team', k.employees], ['contact person', [c.firstName, c.lastName].filter(Boolean).join(' ')],
     ['tagline', k.tagline], ['categories', (k.categories||[]).join(', ')],
@@ -494,6 +495,7 @@ window.expandCust = async email => {
         <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Customer</div>
         <div class="text-[11px] space-y-1">
           <div><b>${esc(d.customer.email)}</b>${d.customer.is_agency ? ' <span class="pill bg-violet-100 text-violet-700">agency</span>' : ''}</div>
+          ${d.customer.name ? `<div class="text-ink-700">${esc(d.customer.name)}${d.customer.phone ? ` · ${esc(d.customer.phone)}` : ''}</div>` : d.customer.phone ? `<div class="text-ink-500">${esc(d.customer.phone)}</div>` : ''}
           <div class="text-ink-500">since ${d.customer.created_at ? new Date(d.customer.created_at).toLocaleDateString() : '—'} · $${(revenue/100).toFixed(2)} lifetime</div>
           ${d.customer.referral_code ? `<div class="text-ink-500">referral code: <b class="font-mono">${esc(d.customer.referral_code)}</b></div>` : ''}
           ${d.connection ? `<div class="text-ink-500">site connected: ${esc(d.connection.domain)} <span class="${d.connection.access_status==='stale'?'text-amber-600':'text-brand-700'}">(${esc(d.connection.access_status)})</span></div>` : '<div class="text-ink-400">no site connection</div>'}
@@ -534,7 +536,7 @@ async function loadStats() {
   ].map(([l,v,c]) => `<div class="stat"><div class="text-[10px] uppercase tracking-wider text-ink-400 font-bold">${l}</div><b class="${c}">${v}</b></div>`).join('');
   document.getElementById('custRows').innerHTML = s.customers.map(c => `
     <tr class="border-b border-stone-100 hover:bg-cream-50 cursor-pointer" onclick="expandCust('${c.email.replace(/'/g,'')}')">
-      <td class="py-2 pr-3 font-semibold">${c.email}${c.has_account?'<span class="pill bg-brand-100 text-brand-700 ml-1">acct</span>':''}</td>
+      <td class="py-2 pr-3 font-semibold">${c.name ? `<div class="text-ink-800">${esc(c.name)}</div>` : ''}${c.email}${c.has_account?'<span class="pill bg-brand-100 text-brand-700 ml-1">acct</span>':''}${c.phone ? `<div class="text-[10px] font-normal text-ink-400">${esc(c.phone)}</div>` : ''}</td>
       <td class="pr-3">${c.orders}</td>
       <td class="pr-3 text-sky-700 font-semibold">${c.submitted}</td>
       <td class="pr-3 text-ink-500">${c.pending}</td>
@@ -602,12 +604,12 @@ function renderOrders() {
   const st = document.getElementById('ofStatus').value, sk = document.getElementById('ofSku').value;
   const list = ORDERS.filter(o =>
     (!st || o.status === st) && (!sk || o.sku === sk) &&
-    (!q || `${o.email} ${o.site_url} ${o.public_id}`.toLowerCase().includes(q)));
+    (!q || `${o.email} ${o.name||''} ${o.phone||''} ${o.site_url} ${o.public_id}`.toLowerCase().includes(q)));
   document.getElementById('orderCount').textContent = list.length === ORDERS.length ? `(${ORDERS.length})` : `(${list.length} of ${ORDERS.length})`;
   document.getElementById('rows').innerHTML = list.map(o => `
     <tr class="border-b border-stone-100">
       <td class="py-2 pr-3"><a class="text-brand-600 hover:underline font-semibold" href="/o/${o.public_id}" target="_blank">${o.public_id}</a></td>
-      <td class="pr-3 text-ink-400">${o.email}</td>
+      <td class="pr-3 text-ink-400">${o.name ? `<div class="text-ink-700 font-semibold">${esc(o.name)}</div>` : ''}${o.email}${o.phone ? `<div class="text-[10px]">${esc(o.phone)}</div>` : ''}</td>
       <td class="pr-3 text-ink-400 max-w-[180px] truncate">${o.site_url}</td>
       <td class="pr-3">${o.sku}</td>
       <td class="pr-3"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='needs_info'?'bg-orange-100 text-orange-700':o.status==='running'?'bg-blue-100 text-blue-700':o.status==='done'?'bg-brand-100 text-brand-700':'bg-stone-100 text-ink-500'}">${lbl(o.status)}</span></td>

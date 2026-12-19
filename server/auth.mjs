@@ -36,7 +36,7 @@ export async function sessionCustomer(req) {
   const m = /(?:^|;\s*)rv_session=([^;]+)/.exec(req.headers.cookie || '');
   if (!m) return null;
   const row = await one(
-    `SELECT c.id, c.email, c.created_at, s.id AS session_id FROM sessions s
+    `SELECT c.id, c.email, c.name, c.phone, c.created_at, s.id AS session_id FROM sessions s
      JOIN customers c ON c.id=s.customer_id
      WHERE s.token_hash=$1 AND s.expires_at > now()`, [hashTok(m[1])]);
   return row || null;
@@ -75,6 +75,21 @@ export async function consumeClaim(token) {
   if (!row) return null;
   await q(`UPDATE customers SET password_hash=$2 WHERE id=$1`, [row.customer_id, row.password_hash]);
   return row.customer_id;
+}
+
+// --- auto-provision on payment: give order-only customers (no password) a
+// real account and hand back the generated password to mail out. Existing
+// account-holders get {created:false} — we never expose or reset their hash.
+export async function provisionAccount(email) {
+  email = email.trim().toLowerCase();
+  const cust = await one(`SELECT id, password_hash FROM customers WHERE email=$1`, [email]);
+  if (!cust || cust.password_hash) return { created: false };
+  // readable-but-random: 3 chunks of consonant/vowel pairs + digits
+  const c = 'bcdfghjkmnpqrstvwxz', v = 'aeiou';
+  const chunk = () => c[Math.random() * c.length | 0] + v[Math.random() * v.length | 0] + c[Math.random() * c.length | 0] + v[Math.random() * v.length | 0];
+  const password = `${chunk()}-${chunk()}-${Math.random() * 900 + 100 | 0}`;
+  await q(`UPDATE customers SET password_hash=$2 WHERE id=$1 AND password_hash IS NULL`, [cust.id, hashPassword(password)]);
+  return { created: true, password };
 }
 
 // --- password reset: mail a token → /reset page sets a new password

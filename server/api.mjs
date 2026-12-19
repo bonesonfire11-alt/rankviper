@@ -38,7 +38,7 @@ app.post('/api/webhooks/payment', express.raw({ type: 'application/json' }), asy
     const payload = JSON.parse(body.toString('utf8'));
     const publicId = payload?.metadata?.publicId || payload?.data?.metadata?.publicId || payload?.public_id;
     if (!publicId) return bad(res, 400, 'no publicId in payload');
-    await markPaid(publicId);
+    if (await markPaid(publicId)) provisionAndWelcome(publicId).catch(() => {});
     res.json({ ok: true });
   } catch (e) {
     bad(res, 400, e.message);
@@ -61,7 +61,13 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
     if (evt.type === 'checkout.session.completed') {
       const publicId = evt.data?.object?.metadata?.publicId;
       if (publicId) {
-        await markPaid(publicId);
+        if (await markPaid(publicId)) provisionAndWelcome(publicId).catch(() => {});
+        // name/phone Stripe collected on its own form → fill profile gaps
+        const det = evt.data?.object?.customer_details || {};
+        if (det.name || det.phone)
+          await q(`UPDATE customers SET name=COALESCE(NULLIF($2,''),name), phone=COALESCE(NULLIF($3,''),phone)
+                   WHERE id=(SELECT customer_id FROM orders WHERE public_id=$1)`,
+            [publicId, String(det.name || '').slice(0, 120), String(det.phone || '').slice(0, 40)]).catch(() => {});
         // persist Stripe ids so the customer can self-serve billing later
         const sess = evt.data?.object || {};
         if (sess.customer || sess.subscription || sess.id)
@@ -183,7 +189,11 @@ async function stripeCheckout({ publicId, email, items }) {
     'metadata[publicId]': publicId,
     // buyers can paste a referral/promo code at checkout
     allow_promotion_codes: 'true',
+    // Stripe collects phone + billing name on its own form — webhook stores them
+    'phone_number_collection[enabled]': 'true',
+    'billing_address_collection': 'auto',
   });
+  if (!hasSub) body.set('customer_creation', 'always');
   items.forEach((it, i) => {
     body.set(`line_items[${i}][quantity]`, String(it.qty || 1));
     body.set(`line_items[${i}][price_data][currency]`, 'usd');
@@ -198,6 +208,21 @@ async function stripeCheckout({ publicId, email, items }) {
   });
   const j = await r.json().catch(() => ({}));
   return j.url ? { url: j.url, id: j.id } : null;
+}
+
+// first payment for an email → auto-provision the account and mail the
+// password + dashboard links. Returning customers just get a payment note —
+// credentials are never re-sent or reset.
+async function provisionAndWelcome(publicId) {
+  const o = await one(
+    `SELECT o.public_id, o.sku, c.email, c.name FROM orders o JOIN customers c ON c.id=o.customer_id
+     WHERE o.public_id=$1 AND o.paid`, [publicId]);
+  if (!o) return;
+  const { provisionAccount } = await import('./auth.mjs');
+  const { created, password } = await provisionAccount(o.email);
+  const { sendWelcomeEmail, sendPaidEmail } = await import('./mail.mjs');
+  if (created) await sendWelcomeEmail({ email: o.email, name: o.name, password, publicId, sku: o.sku }).catch(() => {});
+  else await sendPaidEmail({ email: o.email, name: o.name, publicId, sku: o.sku }).catch(() => {});
 }
 
 // --- retry checkout: an expired Stripe session leaves a dead checkout_url.
@@ -471,7 +496,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web', products = 0 } = req.body || {};
+    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web', products = 0, name = '', phone = '' } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -498,9 +523,13 @@ app.post('/api/orders', async (req, res) => {
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
-      info: buyerInfo, prefetched, monitorAddon: !!addMonitor, products: qty || null });
+      info: buyerInfo, prefetched, monitorAddon: !!addMonitor, products: qty || null,
+      buyer: { name: String(name || '').slice(0, 120), phone: String(phone || '').slice(0, 40) } });
     const totalCents = SKUS[sku].ecom ? ecomPrice(SKUS[sku], qty) : SKUS[sku].priceCents;
-    if (totalCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
+    if (totalCents === 0 || process.env.DEV_AUTO_PAID === '1') {
+      if (await markPaid(order.public_id))
+        provisionAndWelcome(order.public_id).catch(() => {});
+    }
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && totalCents > 0) {
       const annual = billing === 'annual' && SKUS[sku].recurring && SKUS[sku].annualCents;
@@ -841,11 +870,21 @@ app.get('/api/auth/me', async (req, res) => {
        EXISTS(SELECT 1 FROM content_sites WHERE customer_id=$1) AS has_sites,
        (SELECT is_agency FROM customers WHERE id=$1) AS agency`, [c.id]);
   res.json({
-    customer: { id: c.id, email: c.email, since: c.created_at || null },
+    customer: { id: c.id, email: c.email, name: c.name || null, phone: c.phone || null, since: c.created_at || null },
     entitlements: ent || {},
     orders: await customerOrders(c.id),
     reports: await customerReports(c.email),
   });
+});
+
+// profile details — name/phone collected at checkout, editable in-account
+app.post('/api/auth/profile', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const { name, phone } = req.body || {};
+  await q(`UPDATE customers SET name=$2, phone=$3 WHERE id=$1`,
+    [c.id, String(name || '').trim().slice(0, 120) || null, String(phone || '').trim().slice(0, 40) || null]);
+  res.json({ ok: true });
 });
 
 // self-serve billing: Stripe portal session for any paid order the customer owns
@@ -1873,7 +1912,7 @@ app.post('/api/admin/order/:publicId/push-all', async (req, res) => {
 // ── customer management: full picture of one customer for the admin panel ──
 app.get('/api/admin/customer/:email', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
-  const c = await one(`SELECT id, email, is_agency, referral_code, created_at FROM customers WHERE email=$1`,
+  const c = await one(`SELECT id, email, name, phone, is_agency, referral_code, created_at FROM customers WHERE email=$1`,
     [String(req.params.email).trim().toLowerCase()]);
   if (!c) return bad(res, 404, 'no customer with that email');
   const [orders, csites, conn] = await Promise.all([
@@ -2068,7 +2107,7 @@ app.get('/api/admin/stats', async (req, res) => {
             (SELECT count(*) FROM orders WHERE status IN ('queued','running','scheduled'))::int AS running,
             (SELECT coalesce(sum(amount_cents),0) FROM orders WHERE paid)::int AS revenue_cents`);
   const customers = await q(
-    `SELECT c.email, c.created_at AS since, c.password_hash IS NOT NULL AS has_account,
+    `SELECT c.email, c.name, c.phone, c.created_at AS since, c.password_hash IS NOT NULL AS has_account,
             count(DISTINCT o.id)::int AS orders,
             array_agg(DISTINCT o.public_id) FILTER (WHERE o.public_id IS NOT NULL) AS order_ids,
             coalesce(sum(o.amount_cents) FILTER (WHERE o.paid),0)::int AS revenue_cents,
@@ -2086,7 +2125,7 @@ app.get('/api/admin/stats', async (req, res) => {
 app.get('/api/admin/orders', async (req, res) => {
   if ((req.headers['x-admin-key'] || req.query.key) !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const orders = await q(
-    `SELECT o.public_id, o.sku, o.status, o.directories_count, o.created_at, c.email, s.url AS site_url,
+    `SELECT o.public_id, o.sku, o.status, o.directories_count, o.created_at, c.email, c.name, c.phone, s.url AS site_url,
             (SELECT count(*) FILTER (WHERE st.status IN ('submitted','awaiting-email')) FROM submissions st WHERE st.order_id=o.id) AS ok_count
      FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
      ORDER BY o.created_at DESC LIMIT 100`);
@@ -2096,7 +2135,9 @@ app.get('/api/admin/orders', async (req, res) => {
 // manually mark paid (admin / dev)
 app.post('/api/admin/mark-paid/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
-  res.json({ ok: await markPaid(req.params.publicId) });
+  const ok = await markPaid(req.params.publicId);
+  if (ok) provisionAndWelcome(req.params.publicId).catch(() => {});
+  res.json({ ok });
 });
 
 // ── per-submission manual control: the operator completes listings by hand
@@ -2136,7 +2177,7 @@ app.post('/api/admin/submission/:id/retry', async (req, res) => {
 app.get('/api/admin/order/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, o.customer_id, c.email, s.url, s.kit, s.country, s.onpage
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, o.customer_id, c.email, c.name AS customer_name, c.phone AS customer_phone, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'not found');
