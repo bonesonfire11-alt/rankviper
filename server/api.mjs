@@ -2228,10 +2228,11 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
        FROM submissions WHERE order_id=$1`, [order.id]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
+  const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
   delete order.kit;
   res.json({
-    order, targets, kit: {
+    order, targets, concierge, kit: {
       name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
       contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials,
       categories: kit.categories || kit.segments, email: kit.email,

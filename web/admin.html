@@ -41,162 +41,19 @@
     <h1 class="text-2xl font-display font-bold flex items-center gap-2">
       <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/></svg>
       Rank<span class="text-brand-700 italic">Viper</span> <span class="text-sm font-normal text-ink-400">· admin</span>
-      <span id="pendBadge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800 cursor-pointer" title="pending work — click to scroll to workbench"></span></h1>
+      <span id="pendBadge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800 cursor-pointer" title="pending work — click to scroll to orders"></span></h1>
     <button onclick="logout()" class="text-xs text-ink-400 hover:text-red-600 font-semibold">sign out</button>
   </div>
 
   <div id="stats" class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5"></div>
 
-  <!-- site ops: customer quotes (homepage testimonials) + catalog regen -->
-  <section class="mt-4 card p-4">
-    <details>
-      <summary class="cursor-pointer font-bold text-sm">Site ops <span class="text-[11px] font-normal text-ink-400">· customer quotes shown on homepage · regenerate /directories/</span></summary>
-      <div class="mt-3 grid md:grid-cols-2 gap-4">
-        <div>
-          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Customer quotes — real review replies only</div>
-          <div id="quoteList" class="space-y-1.5 mb-2"></div>
-          <input id="qQuote" class="inp w-full text-[11px]" placeholder="their exact words, e.g. 'Links went live in a week with screenshot proof'">
-          <div class="flex gap-2 mt-1.5">
-            <input id="qName" class="inp flex-1 text-[11px]" placeholder="first name (required)">
-            <input id="qBiz" class="inp flex-1 text-[11px]" placeholder="business/site (optional)">
-          </div>
-          <button onclick="quoteAdd()" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">add quote → homepage</button>
-        </div>
-        <div>
-          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Catalog</div>
-          <p class="text-[11px] text-ink-500 mb-2">After editing manual-targets.json or a weekly sweep flags dead/paid sites, regenerate the public directories page so counts + cards stay honest.</p>
-          <button onclick="regenDirs(this)" class="rounded-full bg-stone-200 text-ink-700 text-[11px] font-bold px-3 py-1.5">↻ regenerate /directories/</button>
-          <pre id="regenOut" class="text-[10px] text-ink-400 mt-2 whitespace-pre-wrap hidden"></pre>
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <!-- manual workbench: curated high-DA targets → hand + agent submissions -->
-  <section class="mt-6 card p-5">
+  <!-- 1. WORK QUEUE — pick a customer order -->
+  <section class="mt-6 card p-5" id="orderQueue">
     <div class="flex justify-between items-center flex-wrap gap-2">
       <div>
-        <h2 class="font-bold">Manual submissions <span class="text-[11px] font-semibold text-ink-400">· curated high-DA/PA targets</span></h2>
-        <p class="text-xs text-ink-400 mt-1">load an order → copy its listing facts → open each target, submit by hand or send it to the agent — then <b>push</b> what you want the customer to see</p>
+        <h2 class="font-bold">Customer orders <span id="orderCount" class="text-[11px] font-normal text-ink-400"></span></h2>
+        <p class="text-xs text-ink-400 mt-1">orders needing work are on top — click <b>Work →</b> to open its sites below</p>
       </div>
-      <a id="capHelper" href="/api/admin/captcha-helper.user.js" class="text-xs font-semibold text-brand-600 hover:underline" title="Tampermonkey userscript — auto-solves reCAPTCHA/hCaptcha/Turnstile while you work">install captcha helper ↗</a>
-    </div>
-    <div class="mt-3 flex flex-wrap items-center gap-2">
-      <input id="wbPid" class="inp w-44" placeholder="order public_id">
-      <button id="wbLoad" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Load order</button>
-      <span id="wbAgent" class="hidden items-center gap-1 ml-1 text-xs">
-        <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 hover:bg-brand-800" title="agent starts submitting now">▶ start agent</button>
-        <button onclick="wbAct('pause')" class="rounded-full bg-stone-200 text-ink-600 font-bold px-3 py-1.5 hover:bg-stone-300" title="pause the automated agent">❚❚ pause</button>
-        <button onclick="wbAct('resume')" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 hover:bg-brand-50" title="resume a paused order">resume</button>
-        <button onclick="wbAct('retry')" class="rounded-full border border-orange-400 text-orange-600 font-bold px-3 py-1.5 hover:bg-orange-50" title="requeue all failed submissions">↻ retry failed</button>
-      </span>
-      <span id="wbInfo" class="text-xs text-ink-400"></span>
-    </div>
-    <div id="wbKit" class="hidden mt-3"></div>
-    <div id="wbBar" class="hidden mt-3 flex flex-wrap items-center gap-2 text-xs">
-      <select id="wbType" class="inp">
-        <option value="">all types</option><option value="citation">citations</option><option value="directory">directories</option>
-        <option value="niche">niche</option><option value="startup">startup/tech</option><option value="profile">profiles</option><option value="guestpost">guest posts</option>
-      </select>
-      <input id="wbSearch" class="inp flex-1 min-w-32" placeholder="search name/domain…">
-      <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
-      <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
-      <button id="wbDevin" class="rounded-full border border-teal-500 text-teal-700 font-bold px-3 py-1.5 text-xs hover:bg-teal-50" title="send every unworked self-serve target (PRLog, HubPages, Dev.to…) to the devin lane — it signs up, posts, and records the live URL itself">self-serve → devin</button>
-      <button id="wbPushAll" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 text-xs hover:bg-brand-800" title="every completed/submitted listing becomes visible on the customer's dashboard">push all verified → customer</button>
-      <label class="flex items-center gap-1.5 text-xs text-ink-500 cursor-pointer shrink-0" title="when ON, every verified/submitted row goes straight to the customer dashboard — no manual push. turn OFF to curate by hand.">
-        <input type="checkbox" id="wbAutoPush" class="accent-brand-700"> auto-push
-      </label>
-      <span id="wbCount" class="text-ink-400 ml-auto"></span>
-    </div>
-    <div id="wbTargets" class="mt-3 max-h-[28rem] overflow-auto"></div>
-  </section>
-
-  <!-- customers -->
-  <section class="mt-6 card p-5">
-    <h2 class="font-bold">Customers</h2>
-    <p class="text-xs text-ink-400 mt-1">per-user submission status — click an email to expand their orders</p>
-    <table class="mt-3 w-full text-xs">
-      <thead><tr class="text-left text-ink-400 border-b border-stone-100">
-        <th class="py-2 pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Orders</th><th class="pr-3 font-semibold">Submitted</th>
-        <th class="pr-3 font-semibold">Pending</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Failed</th>
-        <th class="pr-3 font-semibold">Revenue</th><th class="font-semibold">Since</th>
-      </tr></thead>
-      <tbody id="custRows"></tbody>
-    </table>
-  </section>
-
-  <!-- traffic -->
-  <section class="mt-6 card p-5">
-    <h2 class="font-bold">Traffic — last 30 days</h2>
-    <p class="text-xs text-ink-400 mt-1">first-party pageviews (no cookies) — top pages, referrers, daily trend</p>
-    <div class="mt-3 grid md:grid-cols-3 gap-5 text-xs">
-      <div><div class="font-semibold text-ink-500 mb-1.5">Top pages</div><div id="pvPaths" class="space-y-1"></div></div>
-      <div><div class="font-semibold text-ink-500 mb-1.5">Referrers</div><div id="pvRefs" class="space-y-1"></div></div>
-      <div><div class="font-semibold text-ink-500 mb-1.5">Daily</div><div id="pvDaily" class="space-y-1"></div></div>
-    </div>
-    <div class="mt-4 pt-3 border-t border-stone-200 grid md:grid-cols-2 gap-5 text-xs">
-      <div><div class="font-semibold text-ink-500 mb-1.5">Funnel</div><div id="pvFunnel" class="space-y-1"></div></div>
-      <div><div class="font-semibold text-ink-500 mb-1.5">Orders by plan</div><div id="pvSku" class="space-y-1"></div></div>
-    </div>
-  </section>
-
-  <!-- guarantee watch -->
-  <section class="mt-6 card p-5">
-    <h2 class="font-bold">Guarantee watch</h2>
-    <p class="text-xs text-ink-400 mt-1">paid orders vs their verified-listings targets — "UNDER TARGET" rows need a re-run or partial refund</p>
-    <div id="guaranteeRows" class="mt-3 text-xs space-y-1"></div>
-  </section>
-
-  <!-- bulk import -->
-  <section class="mt-6 card p-5">
-    <h2 class="font-bold">Import paid customers (Excel / CSV)</h2>
-    <p class="text-xs text-ink-400 mt-1">Columns: <code class="bg-cream-100 px-1 rounded">url</code> (required), <code class="bg-cream-100 px-1 rounded">email</code>, <code class="bg-cream-100 px-1 rounded">sku</code>, <code class="bg-cream-100 px-1 rounded">country</code>, <code class="bg-cream-100 px-1 rounded">days</code></p>
-    <div class="mt-3 flex flex-wrap gap-3 items-center">
-      <input type="file" id="file" accept=".xlsx,.xls,.csv" class="text-xs">
-      <input id="defEmail" placeholder="default email" class="inp w-52">
-      <select id="defSku" class="inp">
-        <option value="growth">growth</option><option value="starter">starter</option>
-        <option value="pro">pro</option><option value="volume">volume</option>
-        <option value="free">free</option><option value="audit">audit</option>
-        <option value="auditfix">auditfix</option><option value="offpage">offpage</option>
-        <option value="full">full</option><option value="monitor">monitor</option>
-        <option value="siteguard">siteguard</option><option value="autopilot">autopilot</option>
-        <option value="agency">agency</option>
-        <option value="ecomonpage">ecomonpage</option>
-        <option value="ecombundle">ecombundle</option>
-        <option value="guestposts">guestposts</option>
-        <option value="report">report</option><option value="agreport">agreport</option>
-      </select>
-      <input id="defCountry" placeholder="country" value="us" class="inp w-20">
-      <input id="defDays" placeholder="days" value="0" class="inp w-16">
-      <button id="importBtn" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Import + queue</button>
-    </div>
-    <pre id="importOut" class="mt-3 text-xs text-ink-500 whitespace-pre-wrap max-h-48 overflow-auto"></pre>
-  </section>
-
-  <!-- live chat console -->
-  <section class="mt-6 card p-5">
-    <div class="flex justify-between items-center">
-      <h2 class="font-bold">Live chat <span id="chatUnread" class="text-[11px] font-semibold text-red-600"></span></h2>
-      <button id="chatReload" class="text-xs text-brand-600 font-semibold">↻ refresh</button>
-    </div>
-    <div class="mt-3 grid md:grid-cols-[240px_1fr] gap-4">
-      <div id="chatThreads" class="space-y-1 text-xs max-h-80 overflow-auto"></div>
-      <div>
-        <div id="chatInfo" class="text-[11px] text-ink-400 mb-2">pick a thread</div>
-        <div id="chatMsgs" class="space-y-2 text-xs max-h-64 overflow-auto border border-stone-100 rounded-lg p-3 bg-stone-50"></div>
-        <div class="flex gap-2 mt-2">
-          <input id="chatReply" class="inp flex-1" placeholder="reply to customer…">
-          <button id="chatSend" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Send</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- orders -->
-  <section class="mt-6 card p-5">
-    <div class="flex justify-between items-center flex-wrap gap-2">
-      <h2 class="font-bold">Orders <span id="orderCount" class="text-[11px] font-normal text-ink-400"></span></h2>
       <div class="flex items-center gap-2">
         <input id="ofSearch" class="inp w-44 text-[11px]" placeholder="search — email, site, order id">
         <select id="ofStatus" class="inp text-[11px] w-auto"><option value="">all statuses</option></select>
@@ -206,12 +63,155 @@
     </div>
     <table class="mt-3 w-full text-xs">
       <thead><tr class="text-left text-ink-400 border-b border-stone-100">
-        <th class="py-2 pr-3 font-semibold">Order</th><th class="pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Site</th><th class="pr-3 font-semibold">SKU</th>
-        <th class="pr-3 font-semibold">Status</th><th class="pr-3 font-semibold">Dirs</th><th class="pr-3 font-semibold">OK</th><th class="pr-3 font-semibold">Created</th><th class="font-semibold">Actions</th>
+        <th class="py-2 pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Site</th><th class="pr-3 font-semibold">Plan</th>
+        <th class="pr-3 font-semibold">Status</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Created</th><th class="font-semibold"></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
+
+  <!-- 2. WORKBENCH — the chosen order's sites live here -->
+  <section class="mt-4 card p-5 scroll-mt-4" id="workbench">
+    <div id="wbEmpty" class="py-10 text-center text-ink-400 text-sm">
+      <div class="text-2xl mb-2">☝</div>
+      Pick an order above — its directory list loads here.
+    </div>
+    <div id="wbMain" class="hidden">
+      <div class="flex justify-between items-start flex-wrap gap-3">
+        <div>
+          <h2 class="font-bold" id="wbTitle">Workbench</h2>
+          <div id="wbInfo" class="text-xs text-ink-400 mt-1"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <a id="capHelper" href="/api/admin/captcha-helper.user.js" class="text-xs font-semibold text-brand-600 hover:underline" title="Tampermonkey userscript — auto-solves reCAPTCHA/hCaptcha/Turnstile while you work">captcha helper ↗</a>
+          <input id="wbPid" class="inp w-36 text-[11px]" placeholder="order id">
+          <button id="wbLoad" class="rounded-full bg-stone-200 hover:bg-stone-300 text-ink-600 font-bold px-3 py-1.5 text-xs transition">load</button>
+        </div>
+      </div>
+
+      <!-- the two buttons that matter -->
+      <div class="mt-4 flex flex-wrap items-center gap-2.5">
+        <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-6 py-2.5 text-sm hover:bg-brand-800" title="agent starts working every queued site now">▶ Start automatic submissions</button>
+        <button id="wbPushAll" class="rounded-full bg-amber-500 text-white font-bold px-6 py-2.5 text-sm hover:bg-amber-600" title="every finished listing goes live on the customer's dashboard">Push done → customer dashboard</button>
+        <span id="wbAgent" class="items-center gap-1.5 text-xs">
+          <button onclick="wbAct('pause')" class="rounded-full bg-stone-200 text-ink-600 font-bold px-3 py-1.5 hover:bg-stone-300" title="pause the automated agent">❚❚ pause</button>
+          <button onclick="wbAct('resume')" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 hover:bg-brand-50" title="resume a paused order">resume</button>
+          <button onclick="wbAct('retry')" class="rounded-full border border-orange-400 text-orange-600 font-bold px-3 py-1.5 hover:bg-orange-50" title="requeue all failed submissions">↻ retry failed</button>
+        </span>
+        <label class="flex items-center gap-1.5 text-xs text-ink-500 cursor-pointer shrink-0" title="when ON, every finished row goes straight to the customer dashboard — no manual push.">
+          <input type="checkbox" id="wbAutoPush" class="accent-brand-700"> auto-push
+        </label>
+      </div>
+
+      <!-- manual concierge platforms — Yelp, Google Business etc. -->
+      <div id="wbConcierge" class="hidden mt-4"></div>
+
+      <div id="wbKit" class="hidden mt-3"></div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <select id="wbType" class="inp">
+          <option value="">all types</option><option value="citation">citations</option><option value="directory">directories</option>
+          <option value="niche">niche</option><option value="startup">startup/tech</option><option value="profile">profiles</option><option value="guestpost">guest posts</option>
+        </select>
+        <input id="wbSearch" class="inp flex-1 min-w-32" placeholder="search name/domain…">
+        <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
+        <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
+        <button id="wbDevin" class="rounded-full border border-teal-500 text-teal-700 font-bold px-3 py-1.5 text-xs hover:bg-teal-50" title="send every unworked self-serve target (PRLog, HubPages, Dev.to…) to the devin lane — it signs up, posts, and records the live URL itself">self-serve → devin</button>
+        <span id="wbCount" class="text-ink-400 ml-auto"></span>
+      </div>
+      <div id="wbTargets" class="mt-3 max-h-[28rem] overflow-auto"></div>
+    </div>
+  </section>
+
+  <!-- more tools — collapsed, out of the way -->
+  <details class="mt-6 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Live chat <span id="chatUnread" class="text-[11px] font-semibold text-red-600"></span></summary>
+    <div class="mt-3 grid md:grid-cols-[240px_1fr] gap-4">
+      <div id="chatThreads" class="space-y-1 text-xs max-h-80 overflow-auto"></div>
+      <div>
+        <div class="flex justify-end"><button id="chatReload" class="text-xs text-brand-600 font-semibold">↻ refresh</button></div>
+        <div id="chatInfo" class="text-[11px] text-ink-400 mb-2">pick a thread</div>
+        <div id="chatMsgs" class="space-y-2 text-xs max-h-64 overflow-auto border border-stone-100 rounded-lg p-3 bg-stone-50"></div>
+        <div class="flex gap-2 mt-2">
+          <input id="chatReply" class="inp flex-1" placeholder="reply to customer…">
+          <button id="chatSend" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Send</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="mt-4 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Customers <span class="text-[11px] font-normal text-ink-400">· per-user status, expand for their orders</span></summary>
+    <table class="mt-3 w-full text-xs">
+      <thead><tr class="text-left text-ink-400 border-b border-stone-100">
+        <th class="py-2 pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Orders</th><th class="pr-3 font-semibold">Submitted</th>
+        <th class="pr-3 font-semibold">Pending</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Failed</th>
+        <th class="pr-3 font-semibold">Revenue</th><th class="font-semibold">Since</th>
+      </tr></thead>
+      <tbody id="custRows"></tbody>
+    </table>
+  </details>
+
+  <details class="mt-4 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Traffic — last 30 days <span class="text-[11px] font-normal text-ink-400">· top pages, referrers, funnel</span></summary>
+    <div class="mt-3 grid md:grid-cols-3 gap-5 text-xs">
+      <div><div class="font-semibold text-ink-500 mb-1.5">Top pages</div><div id="pvPaths" class="space-y-1"></div></div>
+      <div><div class="font-semibold text-ink-500 mb-1.5">Referrers</div><div id="pvRefs" class="space-y-1"></div></div>
+      <div><div class="font-semibold text-ink-500 mb-1.5">Daily</div><div id="pvDaily" class="space-y-1"></div></div>
+    </div>
+    <div class="mt-4 pt-3 border-t border-stone-200 grid md:grid-cols-2 gap-5 text-xs">
+      <div><div class="font-semibold text-ink-500 mb-1.5">Funnel</div><div id="pvFunnel" class="space-y-1"></div></div>
+      <div><div class="font-semibold text-ink-500 mb-1.5">Orders by plan</div><div id="pvSku" class="space-y-1"></div></div>
+    </div>
+  </details>
+
+  <details class="mt-4 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Guarantee watch <span class="text-[11px] font-normal text-ink-400">· paid orders vs verified-listings targets</span></summary>
+    <div id="guaranteeRows" class="mt-3 text-xs space-y-1"></div>
+  </details>
+
+  <details class="mt-4 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Import paid customers <span class="text-[11px] font-normal text-ink-400">· Excel/CSV: url, email, sku, country, days</span></summary>
+    <div class="mt-3 flex flex-wrap gap-3 items-center">
+      <input type="file" id="file" accept=".xlsx,.xls,.csv" class="text-xs">
+      <input id="defEmail" placeholder="default email" class="inp w-52">
+      <select id="defSku" class="inp">
+        <option value="starter">starter</option><option value="bundle">bundle</option><option value="autopilot">autopilot</option>
+        <option value="ecomonpage">ecomonpage</option><option value="ecombundle">ecombundle</option>
+        <option value="guestposts">guestposts</option><option value="report">report</option><option value="agreport">agreport</option>
+        <option value="free">free</option><option value="audit">audit</option>
+        <option value="growth">growth (legacy)</option><option value="pro">pro (legacy)</option><option value="volume">volume (legacy)</option>
+        <option value="auditfix">auditfix (legacy)</option><option value="offpage">offpage (legacy)</option><option value="full">full (legacy)</option>
+        <option value="monitor">monitor (legacy)</option><option value="siteguard">siteguard (legacy)</option><option value="agency">agency (legacy)</option>
+      </select>
+      <input id="defCountry" placeholder="country" value="us" class="inp w-20">
+      <input id="defDays" placeholder="days" value="0" class="inp w-16">
+      <button id="importBtn" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Import + queue</button>
+    </div>
+    <pre id="importOut" class="mt-3 text-xs text-ink-500 whitespace-pre-wrap max-h-48 overflow-auto"></pre>
+  </details>
+
+  <details class="mt-4 card p-5">
+    <summary class="cursor-pointer font-bold text-sm">Site ops <span class="text-[11px] font-normal text-ink-400">· homepage quotes · regenerate /directories/</span></summary>
+    <div class="mt-3 grid md:grid-cols-2 gap-4">
+      <div>
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Customer quotes — real review replies only</div>
+        <div id="quoteList" class="space-y-1.5 mb-2"></div>
+        <input id="qQuote" class="inp w-full text-[11px]" placeholder="their exact words, e.g. 'Links went live in a week with screenshot proof'">
+        <div class="flex gap-2 mt-1.5">
+          <input id="qName" class="inp flex-1 text-[11px]" placeholder="first name (required)">
+          <input id="qBiz" class="inp flex-1 text-[11px]" placeholder="business/site (optional)">
+        </div>
+        <button onclick="quoteAdd()" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">add quote → homepage</button>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Catalog</div>
+        <p class="text-[11px] text-ink-500 mb-2">After editing manual-targets.json or a weekly sweep flags dead/paid sites, regenerate the public directories page.</p>
+        <button onclick="regenDirs(this)" class="rounded-full bg-stone-200 text-ink-700 text-[11px] font-bold px-3 py-1.5">↻ regenerate /directories/</button>
+        <pre id="regenOut" class="text-[10px] text-ink-400 mt-2 whitespace-pre-wrap hidden"></pre>
+      </div>
+    </div>
+  </details>
 </main>
 <script>
 const keyEl = document.getElementById('key');
@@ -240,7 +240,7 @@ async function pendBadge() {
   el.classList.remove('hidden');
   el.textContent = `${n} pending`;
   el.title = [p.push&&`${p.push} orders to push`, p.onpage&&`${p.onpage} on-page running`, p.autopilot&&`${p.autopilot} autopilot waiting`, p.devin&&`${p.devin} devin jobs queued`].filter(Boolean).join(' · ');
-  el.onclick = () => document.getElementById('wbPid')?.scrollIntoView({behavior:'smooth'});
+  el.onclick = () => document.getElementById('orderQueue')?.scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('gateBtn').onclick = async () => {
   localStorage.dlkey = keyEl.value.trim();
@@ -264,12 +264,25 @@ window.expand = async pid => {
   if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-500">${d.error}</span>`; return; }
   const k = d.kit || {}, c = k.contact || {};
   const facts = [
-    ['buyer', [d.customer_name, d.email, d.customer_phone].filter(Boolean).join(' · ')],
+    ['buyer', [d.order.customer_name, d.order.email, d.order.customer_phone].filter(Boolean).join(' · ')],
     ['name', k.name], ['email', c.email], ['phone', c.phone], ['address', [c.address1, c.city, c.state, c.zip].filter(Boolean).join(', ')],
     ['founded', k.founded], ['team', k.employees], ['contact person', [c.firstName, c.lastName].filter(Boolean).join(' ')],
     ['tagline', k.tagline], ['categories', (k.categories||[]).join(', ')],
   ].filter(([,v]) => v);
   tr.firstElementChild.innerHTML = `
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] mb-2">
+      <span class="font-bold text-ink-400 uppercase tracking-wider text-[10px]">order ${d.order.public_id} ·</span>
+      <button onclick="wbGo('${pid}')" class="text-brand-700 font-bold hover:underline">work →</button>
+      <button onclick="act('mark-paid','${pid}')" class="text-amber-600 hover:underline">paid</button>
+      <button onclick="act('run-now','${pid}')" class="text-brand-600 hover:underline">start</button>
+      <button onclick="act('pause','${pid}')" class="text-stone-500 hover:underline">pause</button>
+      <button onclick="act('resume','${pid}')" class="text-brand-600 hover:underline">resume</button>
+      <button onclick="act('retry','${pid}')" class="text-orange-500 hover:underline">retry</button>
+      <button onclick="act('recheck','${pid}')" class="text-blue-500 hover:underline">recheck</button>
+      <button onclick="act('geo','${pid}')" class="text-purple-500 hover:underline">geo</button>
+      <button onclick="act('content','${pid}')" class="text-ink-500 hover:underline">content</button>
+      <button onclick="act('fix-done','${pid}')" class="text-violet-600 hover:underline">fix✓</button>
+    </div>
     <div class="grid md:grid-cols-3 gap-3">
       <div class="bg-white rounded-lg border border-stone-200 p-3">
         <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Listing facts — copy from here for manual work</div>
@@ -600,38 +613,45 @@ async function loadOrders() {
   }
   renderOrders();
 }
+// work-priority sort: paid & unfinished first (running → needs info → queued),
+// then done, then unpaid/expired — newest first within each group
+const WORK_RANK = o =>
+  !o.paid ? 4 :
+  ['done','expired','dead'].includes(o.status) ? 3 :
+  o.status === 'running' ? 0 :
+  o.status === 'needs_info' ? 0 :
+  o.status === 'paused' ? 1 : 1;
 function renderOrders() {
   const q = (document.getElementById('ofSearch').value || '').toLowerCase();
   const st = document.getElementById('ofStatus').value, sk = document.getElementById('ofSku').value;
   const list = ORDERS.filter(o =>
     (!st || o.status === st) && (!sk || o.sku === sk) &&
-    (!q || `${o.email} ${o.name||''} ${o.phone||''} ${o.site_url} ${o.public_id}`.toLowerCase().includes(q)));
+    (!q || `${o.email} ${o.name||''} ${o.phone||''} ${o.site_url} ${o.public_id}`.toLowerCase().includes(q)))
+    .sort((a,b) => (WORK_RANK(a) - WORK_RANK(b)) || (new Date(b.created_at) - new Date(a.created_at)));
   document.getElementById('orderCount').textContent = list.length === ORDERS.length ? `(${ORDERS.length})` : `(${list.length} of ${ORDERS.length})`;
   document.getElementById('rows').innerHTML = list.map(o => `
-    <tr class="border-b border-stone-100">
-      <td class="py-2 pr-3"><a class="text-brand-600 hover:underline font-semibold" href="/o/${o.public_id}" target="_blank">${o.public_id}</a></td>
-      <td class="pr-3 text-ink-400">${o.name ? `<div class="text-ink-700 font-semibold">${esc(o.name)}</div>` : ''}${o.email}${o.phone ? `<div class="text-[10px]">${esc(o.phone)}</div>` : ''}</td>
-      <td class="pr-3 text-ink-400 max-w-[180px] truncate">${o.site_url}</td>
+    <tr class="border-b border-stone-100 ${!o.paid ? 'opacity-50' : ''}">
+      <td class="py-2 pr-3 text-ink-400">${o.name ? `<div class="text-ink-700 font-semibold">${esc(o.name)}</div>` : ''}${o.email}${o.phone ? `<div class="text-[10px]">${esc(o.phone)}</div>` : ''}</td>
+      <td class="pr-3 text-ink-400 max-w-[180px] truncate" title="${o.site_url}">${o.site_url}</td>
       <td class="pr-3">${o.sku}</td>
-      <td class="pr-3"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='needs_info'?'bg-orange-100 text-orange-700':o.status==='running'?'bg-blue-100 text-blue-700':o.status==='done'?'bg-brand-100 text-brand-700':'bg-stone-100 text-ink-500'}">${lbl(o.status)}</span></td>
-      <td class="pr-3">${o.directories_count}</td>
-      <td class="pr-3 text-brand-600 font-bold">${o.ok_count}</td>
+      <td class="pr-3"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='needs_info'?'bg-orange-100 text-orange-700':o.status==='running'?'bg-blue-100 text-blue-700':o.status==='done'?'bg-brand-100 text-brand-700':'bg-stone-100 text-ink-500'}">${o.paid ? lbl(o.status) : 'unpaid'}</span></td>
+      <td class="pr-3 text-brand-600 font-bold">${o.ok_count}/${o.directories_count}</td>
       <td class="pr-3 text-ink-400">${new Date(o.created_at).toLocaleDateString()}</td>
-      <td class="whitespace-nowrap">
-        <button onclick="act('mark-paid','${o.public_id}')" class="text-amber-600 hover:underline">paid</button>
-        <button onclick="act('run-now','${o.public_id}')" class="ml-1 text-brand-600 hover:underline">start</button>
-        <button onclick="act('pause','${o.public_id}')" class="ml-1 text-stone-500 hover:underline">pause</button>
-        <button onclick="act('resume','${o.public_id}')" class="ml-1 text-brand-600 hover:underline">resume</button>
-        <button onclick="act('retry','${o.public_id}')" class="ml-1 text-orange-500 hover:underline">retry</button>
-        <button onclick="act('recheck','${o.public_id}')" class="ml-1 text-blue-500 hover:underline">recheck</button>
-        <button onclick="act('geo','${o.public_id}')" class="ml-1 text-purple-500 hover:underline">geo</button>
-        <button onclick="act('content','${o.public_id}')" class="ml-1 text-ink-500 hover:underline">content</button>
-        <button onclick="act('fix-done','${o.public_id}')" class="ml-1 text-violet-600 hover:underline">fix✓</button>
-        <button onclick="expand('${o.public_id}')" class="ml-1 text-ink-400 hover:underline">▸</button>
+      <td class="whitespace-nowrap text-right">
+        ${!o.paid ? `<button onclick="act('mark-paid','${o.public_id}')" class="text-amber-600 hover:underline mr-2">mark paid</button>` : ''}
+        <button onclick="wbGo('${o.public_id}')" class="rounded-full bg-brand-700 text-white font-bold px-3.5 py-1.5 text-[11px] hover:bg-brand-800">Work →</button>
+        <button onclick="expand('${o.public_id}')" class="ml-1.5 text-ink-400 hover:underline align-middle" title="full details — kit, submissions, on-page, autopilot">▸</button>
       </td>
     </tr>
-    <tr id="exp-${o.public_id}" class="hidden"><td colspan="9" class="py-2 px-3 bg-cream-100 rounded"></td></tr>`).join('');
+    <tr id="exp-${o.public_id}" class="hidden"><td colspan="7" class="py-2 px-3 bg-cream-100 rounded"></td></tr>`).join('');
 }
+
+// click Work → load this order into the workbench and scroll to it
+window.wbGo = pid => {
+  document.getElementById('wbPid').value = pid;
+  document.getElementById('workbench').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  loadWorkbench(pid);
+};
 
 window.act = async (action, pid) => {
   const r = await fetch(`/api/admin/${action}/${pid}`, { method:'POST', headers: H() }).then(r=>r.json());
@@ -699,9 +719,32 @@ const DONE_STATUSES = ['live','submitted','link_posted','pending_review','blocke
 
 async function loadWorkbench(pid) {
   const r = await fetch(`/api/admin/manual/${pid}`, { headers: H() }).then(r=>r.json());
-  if (r.error) { document.getElementById('wbInfo').innerHTML = `<span class="text-red-500">${r.error}</span>`; return; }
+  if (r.error) {
+    document.getElementById('wbMain').classList.add('hidden');
+    document.getElementById('wbEmpty').classList.remove('hidden');
+    document.getElementById('wbEmpty').innerHTML = `<div class="py-10 text-center text-red-500 text-sm">${esc(r.error)} — pick an order above.</div>`;
+    return;
+  }
   WB = r;
-  document.getElementById('wbInfo').innerHTML = `<b>${r.order.email}</b> · ${r.order.url} · ${r.order.sku} · <a class="text-brand-600" href="/o/${pid}" target="_blank">customer dashboard ↗</a>`;
+  document.getElementById('wbEmpty').classList.add('hidden');
+  document.getElementById('wbMain').classList.remove('hidden');
+  document.getElementById('wbTitle').innerHTML = `${r.order.public_id} <span class="text-[11px] font-normal text-ink-400">${r.order.sku} · ${lbl(r.order.status)}${r.order.paid ? '' : ' · <b class="text-amber-600">unpaid</b>'}</span>`;
+  document.getElementById('wbInfo').innerHTML = `<b>${r.order.email}</b> · ${r.order.url} · <a class="text-brand-600" href="/o/${pid}" target="_blank">customer dashboard ↗</a> · <button onclick="expand('${r.order.public_id}')" class="text-ink-500 hover:underline">full details ▸</button>`;
+  // concierge platforms — the manual tier (Google Business, Yelp, Bing…)
+  const cz = document.getElementById('wbConcierge');
+  if (r.concierge?.length) {
+    cz.classList.remove('hidden');
+    cz.innerHTML = `<div class="bg-violet-50 border border-violet-200 rounded-lg p-3">
+      <div class="text-[10px] font-bold text-violet-800 uppercase tracking-wider mb-1.5">Your manual platforms — do these yourself in parallel (${r.concierge.filter(t=>t.status==='done').length}/${r.concierge.length} done)</div>
+      ${r.concierge.map(t => `<div class="flex items-center gap-2 text-[11px] py-0.5">
+        <button onclick="conciergeset('${pid}','${t.task}','${t.status==='done'?'todo':t.status==='todo'?'doing':t.status==='doing'?'done':'todo'}');setTimeout(()=>loadWorkbench('${pid}'),600)" class="w-4 text-center font-bold ${t.status==='done'?'text-brand-600':t.status==='doing'?'text-blue-500':'text-stone-300'}" title="click to advance status">${t.status==='done'?'✓':t.status==='doing'?'◐':'○'}</button>
+        <span class="flex-1 ${t.status==='done'?'line-through text-ink-400':''}">${esc(t.platform)}</span>
+        ${/^gp_/.test(t.task) && t.status !== 'done' ? `<button onclick="gpPublish('${pid}','${t.task}',this)" class="text-pink-600 font-semibold hover:underline" title="write + auto-publish now (telegraph/dev.to/hashnode)">publish →</button>` : ''}
+        ${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" class="text-blue-500">proof ↗</a>` : ''}
+      </div>`).join('')}
+      <div class="text-[10px] text-ink-400 mt-1.5">click ○ → ◐ → ✓ as you work · done ones ask for a proof link and land on the customer dashboard</div>
+    </div>`;
+  } else { cz.classList.add('hidden'); cz.innerHTML = ''; }
   // kit panel — every field click-to-copy
   const k = r.kit || {}, c = k.contact || {};
   const rows = [
@@ -719,8 +762,6 @@ async function loadWorkbench(pid) {
       </div>
     </div>`;
   document.getElementById('wbKit').classList.remove('hidden');
-  document.getElementById('wbBar').classList.remove('hidden');
-  document.getElementById('wbAgent').classList.remove('hidden');
   document.getElementById('wbAgent').classList.add('flex');
   if (r.order.sku === 'guestposts') document.getElementById('wbType').value = 'guestpost';
   renderTargets();
@@ -792,6 +833,9 @@ window.wbRecord = async (domain, status, askUrl) => {
     body: JSON.stringify({ domain, name: t.name, status, liveUrl, note }),
   }).then(r=>r.json());
   if (r.error) return alert(r.error);
+  // done work goes straight to the customer dashboard — no separate push step
+  if (['live','link_posted','pending_review','submitted'].includes(status) && r.sub?.id)
+    await fetch(`/api/admin/submission/${r.sub.id}/visible`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ visible: true }) });
   await loadWorkbench(WB.order.public_id);
 };
 
