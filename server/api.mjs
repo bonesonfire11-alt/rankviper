@@ -6,7 +6,7 @@ import multer from 'multer';
 import xlsx from 'xlsx';
 import 'dotenv/config';
 import { initSchema } from './db.mjs';
-import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo, pauseOrder, resumeOrder, retryFailed } from './queue.mjs';
+import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo, pauseOrder, resumeOrder, retryFailed, SHOWABLE } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
 import { spunVariant } from '../src/variants.mjs';
 import { SKUS, matchDirs, ecomPrice } from './plans.mjs';
@@ -104,6 +104,7 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
       if (sub) {
         const o = await one(`SELECT id, site_id, billing_interval FROM orders WHERE stripe_subscription=$1`, [sub]);
         if (o) {
+          await q(`UPDATE orders SET sub_canceled=false WHERE id=$1`, [o.id]).catch(() => {});
           const iv = o.billing_interval === 'year' ? '1 year' : '1 month';
           await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '${iv}' WHERE id=$1`, [o.site_id]).catch(() => {});
           // Site Guard renewal — re-activate the crawl row if it had lapsed
@@ -123,6 +124,7 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
       if (sub) {
         const o = await one(`SELECT o.id, c.id AS cust_id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.stripe_subscription=$1`, [sub]);
         if (o) {
+          await q(`UPDATE orders SET sub_canceled=true WHERE id=$1`, [o.id]).catch(() => {});
           await q(`UPDATE content_sites SET autopilot=false WHERE customer_id=$1`, [o.cust_id]).catch(() => {});
           // standalone Site Guard — stop the weekly crawl immediately
           await q(`UPDATE content_sites SET status='cancelled' WHERE order_id=$1`, [o.id]).catch(() => {});
@@ -1192,7 +1194,7 @@ app.get('/api/account/cards', async (req, res) => {
       card.progress = await progress(o);
       cards.submissions.push(card);
     }
-    if (['offpage', 'autopilotpro', 'bundle', 'pro', 'ecombundle'].includes(o.sku)) {
+    if (['offpage', 'autopilotpro', 'bundle', 'pro', 'ecombundle', 'guestposts'].includes(o.sku)) {
       card.progress = await citeProgress(o);
       cards.citations.push(card);
     }
@@ -1728,8 +1730,10 @@ app.post('/api/admin/submission/:id/update', async (req, res) => {
        note = COALESCE($3, note),
        final_url = COALESCE($4, final_url),
        check_url = COALESCE($4, check_url),
-       updated_at = now()
-     WHERE id=$1 RETURNING id, order_id, dir_name`, [req.params.id, status, note || null, liveUrl || null]);
+       updated_at = now(),
+       visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
+                      AND $2 = ANY($5::text[]) THEN true ELSE visible END
+     WHERE id=$1 RETURNING id, order_id, dir_name`, [req.params.id, status, note || null, liveUrl || null, SHOWABLE]);
   if (!row) return bad(res, 404, 'submission not found');
   // screenshot proof URL: stash in shot_path if it points at an image/file we host, else keep as link in note
   if (proofUrl) await q(`UPDATE submissions SET shot_path=$2 WHERE id=$1`, [req.params.id, proofUrl]).catch(() => {});
@@ -1804,8 +1808,10 @@ app.post('/api/admin/manual/:publicId/record', async (req, res) => {
   if (!order) return bad(res, 404, 'order not found');
   const dirName = (name || domain).slice(0, 200);
   const row = await one(
-    `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, live_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb, CASE WHEN $4='live' THEN now() ELSE NULL END, now())
+    `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, live_at, updated_at, visible)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb, CASE WHEN $4='live' THEN now() ELSE NULL END, now(),
+               (SELECT value FROM settings WHERE key='auto_push') = '1'
+               AND $4 = ANY('{live,link_posted,pending_review,submitted,email-confirmed,already-listed}'::text[]))
        ON CONFLICT (order_id, dir_name) DO UPDATE
          SET status=EXCLUDED.status,
              note=COALESCE(EXCLUDED.note, submissions.note),
@@ -1814,6 +1820,9 @@ app.post('/api/admin/manual/:publicId/record', async (req, res) => {
              shot_path=COALESCE(EXCLUDED.shot_path, submissions.shot_path),
              variant=EXCLUDED.variant,
              live_at=CASE WHEN EXCLUDED.status='live' THEN COALESCE(submissions.live_at, now()) ELSE submissions.live_at END,
+             visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
+                            AND EXCLUDED.status = ANY('{live,link_posted,pending_review,submitted,email-confirmed,already-listed}'::text[])
+                            THEN true ELSE submissions.visible END,
              updated_at=now()
        RETURNING id, dir_name, status`,
     [order.id, dirName, domain.toLowerCase().replace(/^www\./, '').slice(0, 200), status,
@@ -1853,6 +1862,23 @@ app.post('/api/admin/manual/:publicId/push', async (req, res) => {
   res.json({ ok: true, pushed: r.length });
 });
 
+// ops flags — auto_push: new verified work goes straight to the customer
+// dashboard without the manual push click. Kill-switch is one POST.
+app.get('/api/admin/settings', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const row = await one(`SELECT value FROM settings WHERE key='auto_push'`).catch(() => null);
+  res.json({ auto_push: row?.value === '1' });
+});
+app.post('/api/admin/settings', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  if ('auto_push' in (req.body || {})) {
+    await q(`INSERT INTO settings (key, value) VALUES ('auto_push', $1)
+         ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [req.body.auto_push ? '1' : '0']);
+  }
+  const row = await one(`SELECT value FROM settings WHERE key='auto_push'`).catch(() => null);
+  res.json({ ok: true, auto_push: row?.value === '1' });
+});
+
 // queue curated targets for the automated agent — the "50-100 automatic" lane
 app.post('/api/admin/manual/:publicId/queue', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
@@ -1886,7 +1912,7 @@ app.get('/api/admin/captcha-helper.user.js', async (req, res) => {
   const key = (process.env.DL_CAPSOLVER_KEY || process.env.DL_2CAPTCHA_KEY || '').trim();
   res.type('application/javascript').send(`// ==UserScript==
 // @name         RankViper Captcha Helper
-// @version      1.0
+// @version      1.1
 // @match        *://*/*
 // @grant        GM_xmlhttpRequest
 // @connect      api.capsolver.com
@@ -1917,9 +1943,16 @@ app.get('/api/admin/captcha-helper.user.js', async (req, res) => {
   }));
   const get = url => new Promise((ok, no) => GM_xmlhttpRequest({ method: 'GET', url, onload: r => ok(r.responseText), onerror: no }));
   const taskType = { recaptcha: 'ReCaptchaV2TaskProxyless', hcaptcha: 'HCaptchaTaskProxyless', turnstile: 'AntiTurnstileTaskProxyless' };
+  // spend cap — every solve costs money; never burn more than 30/hour even
+  // if a stray page keeps re-rendering a widget. Reset is automatic.
+  const MAX_SOLVES_PER_HOUR = 30;
+  const spendLog = () => { try { return JSON.parse(localStorage.getItem('rv_cap_log') || '[]').filter(t => Date.now() - t < 3600e3); } catch (e) { return []; } };
   async function solve(type, sitekey) {
     const url = location.href;
-    console.log('[RV-captcha] solving', type, sitekey.slice(0, 12) + '…');
+    const log = spendLog();
+    if (log.length >= MAX_SOLVES_PER_HOUR) return console.warn('[RV-captcha] hourly solve cap reached (' + MAX_SOLVES_PER_HOUR + ') — solve this one by hand or wait');
+    log.push(Date.now()); try { localStorage.setItem('rv_cap_log', JSON.stringify(log)); } catch (e) {}
+    console.log('[RV-captcha] solving', type, sitekey.slice(0, 12) + '…', '(' + log.length + '/' + MAX_SOLVES_PER_HOUR + ' this hour)');
     let token = null;
     if (PROVIDER === 'capsolver') {
       const t = await post('https://api.capsolver.com/createTask', { clientKey: KEY, task: { type: taskType[type], websiteURL: url, websiteKey: sitekey } }).catch(() => null);

@@ -78,7 +78,25 @@ export async function conciergeSweep() {
        FROM submissions s JOIN orders o ON o.id=s.order_id
        WHERE o.paid AND o.sku = ANY($1) AND s.status = 'already-listed'
        ON CONFLICT DO NOTHING`, [conciergeSkus]);
+  // PR placements: top up this month's guest-post tasks for active subs —
+  // cancelled subscriptions stop seeding new months
+  const gpOrders = await q(
+    `SELECT o.id FROM orders o
+      WHERE o.paid AND o.sku='guestposts' AND NOT COALESCE(o.sub_canceled, false)`);
+  for (const r of gpOrders) await seedGuestPostTasks(r.id);
   return rows.length;
+}
+
+// PR placements: monthly guest-post work items. Task names carry the month
+// so every billing cycle gets a fresh set; ON CONFLICT keeps it idempotent.
+export async function seedGuestPostTasks(orderId) {
+  await ensureConciergeSchema();
+  const mk = new Date().toISOString().slice(0, 7);
+  const per = SKUS.guestposts?.guestPosts || 2;
+  for (let i = 1; i <= per; i++)
+    await q('INSERT INTO concierge_tasks (order_id, task, platform, notes) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING',
+      [orderId, `gp_${mk}_${i}`, 'Guest post — blog assigned when placed',
+       'pitch + publish a guest post on a real niche-relevant blog (workbench → guest posts list); record the live URL as proof']);
 }
 
 // ── rating watch: completed review-platform tasks whose proof_url is the
@@ -126,7 +144,6 @@ export async function conciergeBrief(publicId) {
        JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
       WHERE o.public_id=$1`, [publicId]);
   if (!order) throw new Error('order not found');
-  const tasks = await q('SELECT task, platform, status, notes, proof_url, done_at FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]);
   const k = order.kit || {};
   const facts = {
     businessName: k.name,
@@ -163,10 +180,41 @@ export async function conciergeProgress(publicId) {
 export async function updateTask(publicId, task, { status, notes, proofUrl }) {
   const order = await one('SELECT id FROM orders WHERE public_id=$1', [publicId]);
   if (!order) throw new Error('order not found');
+  // guest-post tasks: the live URL IS the deliverable — the blog's domain
+  // becomes the platform name customers see on their dashboard
+  let platform = null;
+  if (proofUrl && /^gp_/.test(task)) { try { platform = 'Guest post on ' + new URL(proofUrl).hostname.replace(/^www\./, ''); } catch {} }
   await q(
     `UPDATE concierge_tasks SET status=$3, notes=COALESCE($4, notes), proof_url=COALESCE($5, proof_url),
+       platform=COALESCE($6, platform),
        done_at = CASE WHEN $3='done' THEN now() ELSE done_at END
      WHERE order_id=$1 AND task=$2`,
-    [order.id, task, status, notes, proofUrl]);
+    [order.id, task, status, notes, proofUrl, platform]);
   return { ok: true };
+}
+
+// daily digest to the operator: verified work sitting unpushed. Customers
+// never see hidden rows — this makes sure good work doesn't sit invisible
+// because nobody clicked push. Throttled to once per ~20h via settings.
+export async function pushDigestSweep() {
+  const rows = await q(
+    `SELECT o.public_id, s2.url AS site, count(*)::int AS n
+       FROM submissions s JOIN orders o ON o.id=s.order_id JOIN sites s2 ON s2.id=o.site_id
+      WHERE o.paid AND NOT s.visible
+        AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
+      GROUP BY o.public_id, s2.url ORDER BY n DESC`);
+  if (!rows.length) return 0;
+  const last = await one(`SELECT value FROM settings WHERE key='push_digest_at'`).catch(() => null);
+  if (last?.value && Date.now() - Date.parse(last.value) < 20 * 3600e3) return 0;
+  await q(`INSERT INTO settings (key, value) VALUES ('push_digest_at', $1)
+       ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [new Date().toISOString()]).catch(() => {});
+  const { sendOps } = await import('./mail.mjs');
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  await sendOps({
+    subject: `RankViper — ${total} verified listings waiting to push (${rows.length} orders)`,
+    html: `<p style="font-size:14px;color:#3a463f">Verified submissions are done but still hidden from customers. Push them from the admin workbench:</p>
+      <table style="font-size:13px;border-collapse:collapse">${rows.map(r =>
+        `<tr><td style="padding:4px 14px 4px 0"><a href="https://rankviper.com/admin">${r.public_id}</a></td><td style="padding:4px 14px 4px 0;color:#67726a">${r.site}</td><td style="padding:4px 0"><b>${r.n}</b> ready</td></tr>`).join('')}</table>`,
+  });
+  return rows.length;
 }

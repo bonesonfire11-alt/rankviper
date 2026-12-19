@@ -109,7 +109,9 @@ export async function recheckOrder(orderId) {
       const next = r.dofollow || r.live === 'yes' ? 'live' : 'link_posted';
       await q(`UPDATE submissions SET status=$4, live_at=COALESCE(live_at,now()), dofollow=$2,
                check_url=$3, last_checked=now(), note=COALESCE(note,'') || ' · verified ${next === 'live' ? 'live' : 'posted'}',
-               shot_path=COALESCE($5, shot_path) WHERE id=$1`,
+               shot_path=COALESCE($5, shot_path),
+               visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1' THEN true ELSE visible END
+               WHERE id=$1`,
         [s.id, !!r.dofollow, verifiedUrl, next, r.shotPath || null]);
       await pingOne(verifiedUrl);
     } else {

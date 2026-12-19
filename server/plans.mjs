@@ -19,6 +19,10 @@ export const SKUS = {
     priceTiers: [[100, 9799], [500, 14799], [Infinity, 24999]],
     cap: 50, tiers: [1, 2], concierge: true, monitorDays: 180, includesAudit: true, fixPlan: true },
 
+  // ── add-on: hand-placed guest posts on real niche blogs — monthly ──
+  guestposts: { name: 'PR Placements — guest posts', priceCents: 9900, cap: 0, tiers: [],
+    concierge: false, recurring: true, guestPosts: 2, monitorDays: 0 },
+
   // ── no longer sold — kept so existing orders, entitlements and checkout
   // links keep working exactly as purchased ──
   auditfix:{ name: 'On-page Fix Kit', priceCents: 8799, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, fixPlan: true, legacy: true },

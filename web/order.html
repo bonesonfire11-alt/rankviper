@@ -169,7 +169,7 @@ async function tick() {
   }
   const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'bundle'];
   const isContent = CONTENT_SKUS.includes(order.sku);
-  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete' };
+  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements — guest posts' };
   document.getElementById('head').innerHTML = `
     <div class="oh-hero">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -265,21 +265,38 @@ async function tick() {
     </div>`;
   // Citations & Mentions — the concierge work, a real deliverable on pro/offpage/bundle
   const conc = r.concierge || [];
+  const gp = conc.filter(t => /^gp_/.test(t.task));
+  const citeTasks = conc.filter(t => !/^gp_/.test(t.task));
   const CICON = { todo:'○', doing:'◐', done:'✓', blocked:'✕' };
   const CCOL = { todo:'text-ink-400', doing:'text-blue-600', done:'text-brand-600', blocked:'text-red-500' };
-  const concDone = conc.filter(t => t.status === 'done').length;
-  const concHtml = conc.length ? `
+  const concDone = citeTasks.filter(t => t.status === 'done').length;
+  const concHtml = citeTasks.length ? `
     <div class="card p-5">
       <div class="flex items-center justify-between">
         <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Citations &amp; Mentions — worked by our team</div>
-        <span class="pill bg-brand-100 text-brand-800">${concDone}/${conc.length} placed</span>
+        <span class="pill bg-brand-100 text-brand-800">${concDone}/${citeTasks.length} placed</span>
       </div>
-      <div class="mt-2.5 space-y-1">${conc.map(t => `<div class="flex items-center gap-2.5 text-[12px] py-1 border-b border-stone-100 last:border-0">
+      <div class="mt-2.5 space-y-1">${citeTasks.map(t => `<div class="flex items-center gap-2.5 text-[12px] py-1 border-b border-stone-100 last:border-0">
         <span class="${CCOL[t.status] || 'text-ink-400'} font-bold w-3">${CICON[t.status] || '○'}</span>
         <span class="${t.status==='done'?'text-ink-800 font-medium':'text-ink-500'} truncate">${t.platform || t.task}</span>
         ${t.rating ? `<span class="pill bg-amber-50 text-amber-800 border border-amber-200 text-[10px] shrink-0">★ ${Number(t.rating).toFixed(1)}</span>` : ''}
         ${t.proof_url ? `<a href="${t.proof_url}" target="_blank" class="text-brand-700 font-semibold text-[11px] shrink-0 ml-auto">proof →</a>` : ''}
       </div>`).join('')}</div>
+    </div>` : '';
+  // PR Placements — monthly guest posts on real blogs, their own deliverable
+  const gpDone = gp.filter(t => t.status === 'done').length;
+  const gpHtml = gp.length ? `
+    <div class="card p-5">
+      <div class="flex items-center justify-between">
+        <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">PR Placements — guest posts on real blogs</div>
+        <span class="pill bg-pink-100 text-pink-700">${gpDone}/${gp.length} published</span>
+      </div>
+      <div class="mt-2.5 space-y-1">${gp.map(t => `<div class="flex items-center gap-2.5 text-[12px] py-1 border-b border-stone-100 last:border-0">
+        <span class="${CCOL[t.status] || 'text-ink-400'} font-bold w-3">${CICON[t.status] || '○'}</span>
+        <span class="${t.status==='done'?'text-ink-800 font-medium':'text-ink-500'} truncate">${t.status==='done' && t.platform && !/assigned when placed/.test(t.platform) ? t.platform : `Guest post ${t.task.split('_').pop()} — ${t.task.split('_')[1]}`}</span>
+        ${t.proof_url ? `<a href="${t.proof_url}" target="_blank" class="text-brand-700 font-semibold text-[11px] shrink-0 ml-auto">read live →</a>` : `<span class="text-[10px] text-ink-300 shrink-0 ml-auto">${t.status==='doing'?'being pitched':'queued'}</span>`}
+      </div>`).join('')}</div>
+      <div class="mt-2 text-[11px] text-ink-400">Fresh placements are pitched every month your subscription is active.</div>
     </div>` : '';
   // NAP consistency — the exact identity submitted to every directory.
   // Mismatched name/address/phone across listings is what kills local trust.
@@ -359,6 +376,7 @@ async function tick() {
     })()}
     ${napCardHtml}
     ${concHtml}
+    ${gpHtml}
     ${ownCardHtml}
     ${refHtml}
     ${citationCardHtml}
@@ -444,6 +462,11 @@ async function tick() {
             <span class="pill ${f.resolved?'bg-brand-500 text-white':f.auto==='applied'?'bg-brand-100 text-brand-800':f.auto==='agent'?'bg-blue-100 text-blue-800':f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.resolved?'fixed ✓':f.auto?LANE[f.auto]:f.status}</span>
           </div>`).join('')}
         </div>` : '';
+  if (order.sku === 'guestposts') {
+    // placements live in the PR Placements card — no submission table at all
+    document.getElementById('subsTableWrap').classList.add('hidden');
+    document.getElementById('bar').style.width = '100%';
+  }
   if (auditOnly) {
     document.getElementById('bar').style.width = '100%';
     document.getElementById('subsTableHead').textContent = 'Audit checks — every signal we scored';

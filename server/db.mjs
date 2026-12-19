@@ -191,5 +191,8 @@ export async function initSchema() {
       read_at timestamptz,
       created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS chat_thread_idx ON chat_messages(thread, created_at);
+    -- ops flags: auto_push, push_digest_at — single-row key/value
+    CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text);
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS sub_canceled boolean;
   `);
 }

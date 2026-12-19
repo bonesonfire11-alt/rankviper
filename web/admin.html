@@ -76,6 +76,9 @@
       <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
       <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
       <button id="wbPushAll" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 text-xs hover:bg-brand-800" title="every completed/submitted listing becomes visible on the customer's dashboard">push all verified → customer</button>
+      <label class="flex items-center gap-1.5 text-xs text-ink-500 cursor-pointer shrink-0" title="when ON, every verified/submitted row goes straight to the customer dashboard — no manual push. turn OFF to curate by hand.">
+        <input type="checkbox" id="wbAutoPush" class="accent-brand-700"> auto-push
+      </label>
       <span id="wbCount" class="text-ink-400 ml-auto"></span>
     </div>
     <div id="wbTargets" class="mt-3 max-h-[28rem] overflow-auto"></div>
@@ -134,6 +137,7 @@
         <option value="agency">agency</option>
         <option value="ecomonpage">ecomonpage</option>
         <option value="ecombundle">ecombundle</option>
+        <option value="guestposts">guestposts</option>
       </select>
       <input id="defCountry" placeholder="country" value="us" class="inp w-20">
       <input id="defDays" placeholder="days" value="0" class="inp w-16">
@@ -608,6 +612,19 @@ document.getElementById('wbQueueSel').onclick = async () => {
   alert(`queued ${r.queued} of ${r.total} for the agent`);
   await loadWorkbench(WB.order.public_id);
 };
+// auto-push switch — one flag flips the whole push gate: verified work goes
+// straight to customer dashboards. Loads once, persists server-side.
+(async () => {
+  const cb = document.getElementById('wbAutoPush');
+  if (!cb) return;
+  const s = await fetch('/api/admin/settings', { headers: H() }).then(r => r.json()).catch(() => ({}));
+  cb.checked = !!s.auto_push;
+  cb.onchange = async () => {
+    const r = await fetch('/api/admin/settings', { method:'POST', headers:{ ...H(), 'Content-Type':'application/json' },
+      body: JSON.stringify({ auto_push: cb.checked }) }).then(r => r.json());
+    cb.checked = !!r.auto_push;
+  };
+})();
 document.getElementById('wbPushAll').onclick = async () => {
   if (!WB) return;
   const r = await fetch(`/api/admin/manual/${WB.order.public_id}/push`, {

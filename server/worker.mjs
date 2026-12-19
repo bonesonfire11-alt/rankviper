@@ -127,9 +127,11 @@ async function maintenance() {
   const { monthlyReports, whitelabelReports } = await import('./report.mjs');
   await monthlyReports().catch(e => console.error('[maint] report:', e.message));
   await whitelabelReports().catch(e => console.error('[maint] wl-report:', e.message));
-  const { conciergeSweep, ratingSweep } = await import('./concierge.mjs');
+  const { conciergeSweep, ratingSweep, pushDigestSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   const rat = await ratingSweep().catch(e => (console.error('[maint] ratings:', e.message), 0));
+  const pd = await pushDigestSweep().catch(e => (console.error('[maint] push-digest:', e.message), 0));
+  if (pd) console.log(`[maint] push digest: ${pd} orders have verified work waiting`);
   if (rat) console.log(`[maint] ratings refreshed: ${rat}`);
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
   // post-purchase email sequence (day 1/3/30 — idempotent via order_emails PK)

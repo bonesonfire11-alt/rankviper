@@ -174,7 +174,7 @@ const PILL = { queued:'bg-stone-100 text-ink-500', running:'bg-blue-100 text-blu
   needs_info:'bg-orange-100 text-orange-700', scheduled:'bg-indigo-100 text-indigo-700', pending_payment:'bg-amber-100 text-amber-800', expired:'bg-stone-100 text-ink-500', paused:'bg-stone-100 text-ink-500' };
 const SKU_NAME = { free:'Free run', starter:'Starter', growth:'Growth', offpage:'Off-page High DA/PA', auditfix:'On-page Fix Kit',
   full:'Go For Both', bundle:'Complete', monitor:'Monitor', siteguard:'Site Guard', autopilot:'Content Autopilot', autopilotpro:'Autopilot+Concierge', agency:'Agency',
-  pro:'Pro', volume:'Volume', audit:'SEO Audit', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete' };
+  pro:'Pro', volume:'Volume', audit:'SEO Audit', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements' };
 
 // ── auth (unchanged flow) ──────────────────────────────────────────────────
 function setMode(m) {
@@ -624,7 +624,10 @@ async function viewArticle(aid) {
         ${rows || '<div class="text-[12.5px] text-ink-400 py-3">Your run is queued — submissions appear here as they complete.</div>'}`;
     } else if (kind === 'cite') {
       const done = (d.concierge || []).filter(t => t.status === 'done').length;
-      const rows = (d.concierge || []).map(t => `<div class="dt-row"><span class="truncate">${esc(t.platform || t.task)}</span>
+      const tLabel = t => /^gp_/.test(t.task)
+        ? (t.status === 'done' && t.platform && !/assigned when placed/.test(t.platform) ? t.platform : `Guest post ${t.task.split('_').pop()} — ${t.task.split('_')[1]}`)
+        : (t.platform || t.task);
+      const rows = (d.concierge || []).map(t => `<div class="dt-row"><span class="truncate">${esc(tLabel(t))}</span>
         <span class="flex items-center gap-2 shrink-0">${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" rel="noopener" class="text-pine-700 font-semibold text-[11.5px]">proof ↗</a>` : ''}${dtPill(t.status)}</span></div>`).join('');
       h = `${plan}<h2 class="text-lg font-medium mt-1 mb-1">Citations &amp; Mentions</h2>
         <div class="text-[13px] text-ink-500 mb-3"><b style="color:#0e4f38">${done} placed</b> — high-DA placements worked by hand, each with live proof.</div>

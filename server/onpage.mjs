@@ -12,6 +12,59 @@ async function fetchText(url) {
   return { res, html, ms: Date.now() - t0 };
 }
 
+// ecom: the homepage audit can't see catalog-scale problems — sample real
+// product/category pages and return the per-page issues as fix-plan items.
+// Sources URLs from sitemap.xml (child sitemaps too), falls back to links on
+// the homepage. Returns [{page, label, fix}] — one row per page × issue.
+export async function sampleCatalog(origin, max = 6) {
+  const PRODUCTISH = /\/(products?|collections?|categor[a-z]*|items?|shop|store|p|dp|sku)[\/.]/i;
+  const urls = new Set();
+  const locsOf = txt => [...txt.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(m => m[1].trim());
+  try {
+    const r = await fetch(`${origin}/sitemap.xml`, { headers: UA, signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      let locs = locsOf(await r.text());
+      for (const child of locs.filter(u => /\.xml/i.test(u) && /sitemap/i.test(u)).slice(0, 2)) {
+        const rr = await fetch(child, { headers: UA, signal: AbortSignal.timeout(8000) }).catch(() => null);
+        if (rr?.ok) locs = locs.concat(locsOf(await rr.text()));
+      }
+      for (const u of locs) { try { if (PRODUCTISH.test(new URL(u).pathname)) urls.add(u); } catch {} }
+    }
+  } catch {}
+  if (!urls.size) {
+    try {
+      const { html } = await fetchText(origin);
+      const o = new URL(origin);
+      for (const m of html.matchAll(/href=["']([^"'#]+)["']/g)) {
+        try { const u = new URL(m[1], o); if (u.origin === o.origin && PRODUCTISH.test(u.pathname)) urls.add(u.href); } catch {}
+      }
+    } catch {}
+  }
+  const list = [...urls];
+  if (!list.length) return [];
+  const picked = [];                                  // spread across the catalog, not just the head
+  for (let i = 0; i < Math.min(max, list.length); i++) picked.push(list[Math.floor(i * list.length / max)]);
+  const issues = [];
+  for (const u of picked) {
+    try {
+      const { html } = await fetchText(u);
+      const page = new URL(u).pathname.slice(0, 60);
+      const checks = [
+        ['Product schema (JSON-LD)', /"@type"\s*:\s*"Product"/i.test(html),
+         'Add JSON-LD Product markup — name, price, availability, aggregateRating. Product pages without it lose rich results and AI shopping citations.'],
+        ['unique title tag', /<title[^>]*>\s*[^<]{10,}/i.test(html),
+         'Give this page a unique, descriptive <title> (product name + differentiator + brand).'],
+        ['meta description', /<meta[^>]+name=["']description["'][^>]*content=["'][^"']{40,}/i.test(html),
+         'Add a benefit-led meta description (~140 chars) — it is the snippet Google and AI answers quote.'],
+        ['single H1 naming the product', (html.match(/<h1[\s>]/gi) || []).length === 1,
+         'Exactly one <h1> that names the product — not a generic heading or several competing h1s.'],
+      ];
+      for (const [label, ok, fix] of checks) if (!ok) issues.push({ page, label, fix });
+    } catch {}
+  }
+  return issues;
+}
+
 export async function auditSite(inputUrl) {
   const url = inputUrl.startsWith('http') ? inputUrl : `https://${inputUrl}`;
   const checks = [];

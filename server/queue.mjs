@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { pool, q, one } from './db.mjs';
 import { SKUS, matchDirs, checkoutUrlFor, ecomPrice } from './plans.mjs';
 import { kitFromUrl, kitGaps, mergeKitInfo } from './kitgen.mjs';
-import { auditSite } from './onpage.mjs';
+import { auditSite, sampleCatalog } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
 import { solverConfigured } from '../src/captcha.mjs';
 
@@ -33,6 +33,17 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
       offpageAudit(info.url).catch(() => null),
     ]);
     audit = { ...a, offpage: off };
+    // ecom orders: audit real product/category pages too — the homepage pass
+    // alone can't see catalog-scale gaps (missing Product schema etc.)
+    if (plan.ecom && !a?.error) {
+      const cat = await sampleCatalog(new URL(info.url).origin, Math.min(8, Math.max(4, Math.ceil((products || 25) / 100)))).catch(() => []);
+      if (cat.length) {
+        audit.catalog = cat;
+        const base = (audit.fixPlan || []).length;
+        cat.forEach((c, i) => audit.fixPlan.push(
+          { step: base + i + 1, group: 'catalog', label: `${c.label} — ${c.page}`, status: 'fail', impact: '3pts', fix: c.fix }));
+      }
+    }
   }
 
   const client = await pool.connect();
@@ -121,7 +132,7 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   const row = await one(
     `UPDATE orders SET paid = true,
         status = CASE
-        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency') THEN 'done'
+        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts') THEN 'done'
         WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
@@ -147,6 +158,12 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
          VALUES ($1,$2,$3,$4,$5,false,'active')`,
         [o.customer_id, domain, (o.kit?.categories || o.kit?.segments || [])[0] || null, JSON.stringify(o.kit || {}), o.id]);
     }
+  }
+  // PR Placements: this month's guest-post tasks appear on the dashboard the
+  // moment payment lands — the sweep tops up future months while subscribed
+  if (row?.sku === 'guestposts') {
+    const { seedGuestPostTasks } = await import('./concierge.mjs');
+    await seedGuestPostTasks(row.id).catch(() => {});
   }
   return !!row;
 }
@@ -235,14 +252,19 @@ export async function runNow(publicId) {
   return !!(await one(`UPDATE orders SET status='queued' WHERE public_id=$1 AND status IN ('scheduled','pending_payment','queued') RETURNING id`, [publicId]));
 }
 
+// statuses a customer may see — shared by the push gate + auto-push
+export const SHOWABLE = ['live', 'link_posted', 'pending_review', 'submitted', 'email-confirmed', 'already-listed'];
+
 export async function updateSubmission(orderId, dirName, entry) {
   await q(
     `UPDATE submissions SET status=$3, note=$4, account_email=$5, filled=$6, shot_path=$7, final_url=$8,
-       check_url=COALESCE($9, check_url), attempts=attempts+1, updated_at=now()
+       check_url=COALESCE($9, check_url), attempts=attempts+1, updated_at=now(),
+       visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
+                      AND $3 = ANY($10::text[]) THEN true ELSE visible END
      WHERE order_id=$1 AND dir_name=$2`,
     [orderId, dirName, entry.status || 'unclear', (entry.note || '').slice(0, 500),
      entry.account?.email || null, JSON.stringify(entry.filled || []),
-     entry.shot?.replace(/\\/g, '/') || null, entry.finalUrl || null, entry.listingUrl || null]);
+     entry.shot?.replace(/\\/g, '/') || null, entry.finalUrl || null, entry.listingUrl || null, SHOWABLE]);
 }
 
 export async function finishOrder(orderId) {

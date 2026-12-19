@@ -7,9 +7,13 @@
 <link rel="canonical" href="https://rankviper.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Not showing on Google? Old SEO won't fix it — RankViper">
-<meta property="og:description" content="Verified citations + answer-first content that AI engines cite — tracked weekly on ChatGPT, Perplexity and Gemini, proven with screenshots.">
+<meta property="og:description" content="3 plans from $47.99 — verified citations, on-page fixes applied, and AI-tracked content. Every claim proven with a screenshot.">
 <meta property="og:url" content="https://rankviper.com/">
+<meta property="og:image" content="https://rankviper.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Not showing on Google? Old SEO won't fix it — RankViper">
+<meta name="twitter:description" content="3 plans from $47.99 — verified citations, on-page fixes, AI-tracked content. Proof on everything.">
+<meta name="twitter:image" content="https://rankviper.com/og.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://rankviper.com/#org","name":"RankViper","url":"https://rankviper.com/","description":"Verified directory submissions, answer-first AEO content, and AI visibility tracking — with proof for everything."},
@@ -620,6 +624,29 @@
       </div>
       <div class="mt-8 grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto" id="ecomPlans"></div>
     </div>
+    <div class="mt-14 pt-10 border-t hairline">
+      <div class="text-center">
+        <div class="text-[11px] font-bold uppercase tracking-[.2em] text-ink-400">Add-on — works with any plan</div>
+        <h3 class="mt-3 text-2xl font-medium tracking-tight">Real blogs link to you, <em class="text-pine-600">every month.</em></h3>
+      </div>
+      <div class="mt-8 max-w-xl mx-auto card p-6 sm:p-7 lift">
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <b class="text-lg">PR Placements — guest posts</b>
+            <span class="pill bg-pink-100 text-pink-700 ml-2">off-page SEO</span>
+          </div>
+          <div class="text-right whitespace-nowrap"><b class="text-2xl font-display">$99</b><span class="text-ink-400 text-sm">/mo</span></div>
+        </div>
+        <ul class="mt-4 space-y-2 text-[14px] text-ink-600">
+          <li><span class="tick">✓</span>2 guest posts published every month on real, niche-relevant blogs</li>
+          <li><span class="tick">✓</span>Vetted sites only — real traffic, real editorial, no link farms</li>
+          <li><span class="tick">✓</span>Contextual dofollow links — the authority layer directories can't give you</li>
+          <li><span class="tick">✓</span>Live URL + proof on your dashboard, like everything else we do</li>
+        </ul>
+        <button onclick="choose('guestposts')" class="btn w-full mt-5 py-3 text-sm">Add PR placements — $99/mo</button>
+        <p class="mt-2.5 text-center text-[12px] text-ink-400">Cancel anytime · stacks with any plan you already have</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1138,7 +1165,7 @@ window.choose = async (sku) => {
   // ecommerce plans bill per product — qty comes from the card's selector
   const products = ['ecomonpage','ecombundle'].includes(sku) ? +($(`eq-${sku}`)?.value || 0) : null;
   // subscription/content products don't need listing intake — straight to checkout
-  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard', 'agency', 'ecomonpage'];
+  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard', 'agency', 'ecomonpage', 'guestposts'];
   if (CONTENT_SKUS.includes(sku)) return createOrderNow(sku, url, email, country, null, false, billing, products);
 
   showIntake('<div class="text-sm text-ink-500 py-8 text-center">Scanning your site for the details directories require…<div class="mt-2 text-xs text-ink-400">takes 5-15 seconds</div></div>');
