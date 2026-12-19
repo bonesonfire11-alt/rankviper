@@ -240,20 +240,26 @@ let SITES = [];
 async function renderContent() {
   const { sites } = await api('/api/content/sites');
   SITES = sites || [];
-  const rows = SITES.map(s => `
+  const rows = SITES.map(s => {
+    const connected = !!s.has_creds;
+    return `
     <div class="pcard flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
-        <span class="pic">${ICON.content}</span>
+        <span class="pic" ${connected ? '' : 'style="background:linear-gradient(135deg,#a39d8d,#8b8577)"'}>${ICON.content}</span>
         <div><b class="text-sm">${esc(s.domain)}</b>
-          <div class="text-[11px] text-ink-400">${s.platform||'manual'} · ${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot?' · autopilot on':''}</div>
-          ${s.access_status==='stale'?`<div class="text-[11px] text-amber-700 font-semibold mt-1">⚠ connection broken — reconnect: credentials are being rejected</div>`:''}</div>
+          <span class="stat-pill ml-1 ${connected ? 'bg-pine-50 text-pine-700' : 'bg-stone-100 text-ink-500'}">${connected ? 'connected' : 'not connected'}</span>
+          <div class="text-[11px] text-ink-400 mt-0.5">${connected ? (s.platform || 'manual') + ' · ' : ''}${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot ? ' · autopilot on' : ''}</div>
+          ${s.access_status==='stale' && connected ? `<div class="text-[11px] text-amber-700 font-semibold mt-1">⚠ connection broken — reconnect: credentials are being rejected</div>` : ''}
+          ${!connected ? `<div class="text-[11px] text-ink-400 mt-1">No live connection — connect it above to publish directly to your site.</div>` : ''}</div>
       </div>
       <div class="flex gap-2">
         <button class="ghost" onclick="openSite('${s.id}')">manage</button>
-        <button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot?'pause':'start'}</button>
-        <button class="ghost" style="color:#b3343a" onclick="disconnectSite('${s.id}')">disconnect</button>
+        ${connected ? `<button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot?'pause':'start'}</button>
+        <button class="ghost" style="color:#b3343a" onclick="disconnectSite('${s.id}')">disconnect</button>`
+        : `<button class="ghost" style="color:#136545;border-color:#136545" onclick="prefillConn('${esc(s.domain)}')">connect site</button>`}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   $('contentMod').innerHTML = rows || '<div class="pcard text-sm text-ink-400">Connect your site above — articles land here once the connection is live.</div>';
 }
 
@@ -333,6 +339,12 @@ function mountConnForm() {
   const d = $('ns-domain'); let dt;
   d.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(detectPlat, 900); });
 }
+// site row "connect site" → jump to the connection card with the domain filled
+window.prefillConn = d => {
+  if (!$('ns-domain')) { const f = $('connForm'); if (f) { f.classList.remove('hidden'); mountConnForm(); } }
+  if ($('ns-domain')) { $('ns-domain').value = d; detectPlat(); }
+  $('connSec').scrollIntoView({ behavior: 'smooth' });
+};
 async function disconnectConn() {
   if (!confirm('Disconnect this site? Credentials are permanently deleted everywhere — fixes and article publishing stop.')) return;
   const { connection } = await api('/api/account/connection');

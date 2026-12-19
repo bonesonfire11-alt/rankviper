@@ -1028,7 +1028,9 @@ app.post('/api/content/sites', async (req, res) => {
 app.get('/api/content/sites', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
-  const sites = await q('SELECT id, domain, niche, wp_url, webhook_url, autopilot, status, platform, access_status, created_at FROM content_sites WHERE customer_id=$1 ORDER BY created_at DESC', [c.id]);
+  const sites = await q(`SELECT id, domain, niche, wp_url, webhook_url, autopilot, status, platform, access_status, created_at,
+    (access_enc IS NOT NULL OR wp_url IS NOT NULL OR webhook_url IS NOT NULL OR (platform='static' AND static_dir IS NOT NULL)) AS has_creds
+    FROM content_sites WHERE customer_id=$1 ORDER BY created_at DESC`, [c.id]);
   for (const s of sites) {
     s.stats = await one(`SELECT count(*) FILTER (WHERE status='planned') planned, count(*) FILTER (WHERE status='published') published, count(*) FILTER (WHERE status='draft') drafts, count(*) FILTER (WHERE status='failed') failed FROM content_articles WHERE site_id=$1`, [s.id]);
   }
