@@ -36,7 +36,7 @@ export async function compileMonthlyReport(customerId) {
 
   // 2. content sites: articles published this month + totals
   parts.articles = await q(
-    `SELECT count(*)::int FILTER (WHERE published_at > now() - interval '30 days') AS this_month,
+    `SELECT (count(*) FILTER (WHERE published_at > now() - interval '30 days'))::int AS this_month,
             count(*)::int AS total
        FROM content_articles a JOIN content_sites s ON s.id=a.site_id
       WHERE s.customer_id=$1 AND a.status='published'`, [customerId]);

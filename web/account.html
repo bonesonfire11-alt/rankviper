@@ -157,5 +157,5 @@ window.logout = async () => { await fetch('/api/auth/logout', { method:'POST' })
   }).catch(()=>{});
 })();
 </script>
-</body>
+<script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script></body>
 </html>

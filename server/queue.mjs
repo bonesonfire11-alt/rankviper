@@ -267,7 +267,7 @@ export async function reauditDue() {
 
 export async function orderStatus(publicId) {
   const order = await one(
-    `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps,
+    `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.directories_count, o.created_at, o.started_at, o.finished_at, o.kit_gaps, o.whitelabel,
             s.url AS site_url, s.name AS site_name, s.monitor_until, s.audit, c.email
      FROM orders o JOIN sites s ON s.id=o.site_id JOIN customers c ON c.id=o.customer_id
      WHERE o.public_id=$1`, [publicId]);

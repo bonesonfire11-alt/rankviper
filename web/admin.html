@@ -60,6 +60,17 @@
     </table>
   </section>
 
+  <!-- traffic -->
+  <section class="mt-6 card p-5">
+    <h2 class="font-bold">Traffic — last 30 days</h2>
+    <p class="text-xs text-ink-400 mt-1">first-party pageviews (no cookies) — top pages, referrers, daily trend</p>
+    <div class="mt-3 grid md:grid-cols-3 gap-5 text-xs">
+      <div><div class="font-semibold text-ink-500 mb-1.5">Top pages</div><div id="pvPaths" class="space-y-1"></div></div>
+      <div><div class="font-semibold text-ink-500 mb-1.5">Referrers</div><div id="pvRefs" class="space-y-1"></div></div>
+      <div><div class="font-semibold text-ink-500 mb-1.5">Daily</div><div id="pvDaily" class="space-y-1"></div></div>
+    </div>
+  </section>
+
   <!-- bulk import -->
   <section class="mt-6 card p-5">
     <h2 class="font-bold">Import paid customers (Excel / CSV)</h2>
@@ -104,7 +115,7 @@ const LABEL = { queued:'queued', running:'submitting', submitted:'link submitted
   'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits', live:'live',
   dropped:'dropped', needs_info:'needs buyer info', failed:'failed', blocked:'blocked', 'paid-wall':'paid-only',
   'no-form':'no form', unclear:'verifying', 'error-shown':'retry needed', 'no-submit-found':'no submit page',
-  'needs-manual':'manual', 'already-listed':'already listed', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment', paused:'paused', dead:'defunct dir' };
+  'needs-manual':'manual', 'already-listed':'already listed', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment', expired:'checkout expired', paused:'paused', dead:'defunct dir' };
 const lbl = s => LABEL[s] || s;
 
 window.logout = () => { delete localStorage.dlkey; location.reload(); };
@@ -269,6 +280,17 @@ async function loadStats() {
     <tr id="cust-${btoa(c.email).replace(/=/g,'')}" class="hidden"><td colspan="8" class="py-2 px-3 bg-cream-100 text-[11px] text-ink-500">${c.order_ids.map(id => `<a class="text-brand-600 mr-3" href="/o/${id}" target="_blank">${id}</a>`).join('')}</td></tr>`).join('');
 }
 
+async function loadTraffic() {
+  const s = await fetch('/api/ops/stats?days=30', { headers: H() }).then(r=>r.json());
+  if (s.error) return;
+  const row = (l,v) => `<div class="flex justify-between gap-3"><span class="truncate text-ink-600">${l}</span><b class="text-ink-800">${v}</b></div>`;
+  document.getElementById('pvPaths').innerHTML = s.paths.slice(0,15).map(p => row(p.path, p.hits)).join('') || '<div class="text-ink-400">no data yet</div>';
+  document.getElementById('pvRefs').innerHTML = s.refs.slice(0,10).map(p => row(p.ref, p.hits)).join('') || '<div class="text-ink-400">no referrers yet</div>';
+  const max = Math.max(...s.daily.map(d => d.hits), 1);
+  document.getElementById('pvDaily').innerHTML = s.daily.slice(-14).map(d =>
+    `<div class="flex items-center gap-2"><span class="w-20 text-ink-400">${d.day.slice(5)}</span><div class="h-2 bg-brand-500 rounded" style="width:${Math.max(2, d.hits/max*120)}px"></div><b>${d.hits}</b></div>`).join('') || '<div class="text-ink-400">no data yet</div>';
+}
+
 async function loadOrders() {
   const r = await fetch('/api/admin/orders', { headers: H() }).then(r=>r.json());
   if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-500">${r.error}</td></tr>`; return; }
@@ -319,7 +341,7 @@ document.getElementById('importBtn').onclick = async () => {
   loadAll();
 };
 
-function loadAll() { loadStats(); loadOrders(); }
+function loadAll() { loadStats(); loadOrders(); loadTraffic(); }
 function boot() {
   document.getElementById('reload').onclick = loadAll;
   setInterval(loadAll, 15000);

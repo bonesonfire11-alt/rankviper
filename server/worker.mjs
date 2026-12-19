@@ -128,6 +128,10 @@ async function maintenance() {
   const { conciergeSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
+  // post-purchase email sequence (day 1/3/30 — idempotent via order_emails PK)
+  const { emailSweep } = await import('./seqmail.mjs');
+  const seq = await emailSweep().catch(e => (console.error('[maint] seqmail:', e.message), 0));
+  if (seq) console.log(`[maint] sequence emails sent: ${seq}`);
   // re-verify applied site fixes against the live page (score updates honestly)
   const { verifyDue } = await import('./sitefixer.mjs');
   const vf = await verifyDue().catch(e => (console.error('[maint] fix-verify:', e.message), 0));

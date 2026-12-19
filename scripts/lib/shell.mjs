@@ -7,6 +7,10 @@ export const FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 export const LOGO = `<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function head({ title, desc, canonical, extraCss = '', extraHead = '' }) {
+  // set SOCIALS=https://x.com/you,https://linkedin.com/company/you at build time
+  // → Organization.sameAs is emitted across every generated page
+  const socials = (process.env.SOCIALS || '').split(',').map(u => u.trim()).filter(Boolean);
+  const sameAs = socials.length ? `,"sameAs":[${socials.map(u => JSON.stringify(u)).join(',')}]` : '';
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +27,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
 <meta name="twitter:description" content="${desc}">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://rankviper.com/#org","name":"RankViper","url":"https://rankviper.com/","description":"Verified directory submissions, answer-first content, and AI visibility tracking — with proof for everything."},
+{"@type":"Organization","@id":"https://rankviper.com/#org","name":"RankViper","url":"https://rankviper.com/","description":"Verified directory submissions, answer-first content, and AI visibility tracking — with proof for everything."${sameAs}},
 {"@type":"WebSite","@id":"https://rankviper.com/#site","url":"https://rankviper.com/","name":"RankViper","publisher":{"@id":"https://rankviper.com/#org"}},
 {"@type":"WebPage","name":"${title.replace(/"/g, '\\"')}","isPartOf":{"@id":"https://rankviper.com/#site"}${canonical ? `,"url":"${canonical}"` : ''}}
 ]}
@@ -145,7 +149,8 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>`;
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>`;
 }
 
 export function footer() {
@@ -179,6 +184,7 @@ export function footer() {
       <div class="mt-3 space-y-2 text-[13px]">
         <a href="/contact/" class="block hover:text-paper">Contact us</a>
         <a href="/process/" class="block hover:text-paper">How we work</a>
+        <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

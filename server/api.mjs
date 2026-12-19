@@ -61,6 +61,11 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
     if (evt.type === 'checkout.session.completed') {
       const publicId = evt.data?.object?.metadata?.publicId;
       if (publicId) await markPaid(publicId);
+    } else if (evt.type === 'checkout.session.expired') {
+      // abandoned checkout — mark it so stale pending_payment orders don't
+      // linger as phantom rows in dashboards and admin counts
+      const publicId = evt.data?.object?.metadata?.publicId;
+      if (publicId) await q(`UPDATE orders SET status='expired' WHERE public_id=$1 AND NOT paid AND status='pending_payment'`, [publicId]);
     }
     res.json({ received: true });
   } catch (e) { bad(res, 400, e.message); }
@@ -202,6 +207,32 @@ app.post('/api/audit', async (req, res) => {
       upsell: 'On-page fix — $99.99 · Off-page high-authority listings — $149.99 · Both — $199.99',
     });
   } catch (e) { bad(res, 500, e.message); }
+});
+
+// --- first-party analytics beacon: one row per (day, path, referrer). No
+// cookies, no PII — just counts so we can see traffic + conversion sources.
+const OK_PV_PATH = /^\/[a-zA-Z0-9\-_/]{0,120}$/;
+app.post('/api/pv', async (req, res) => {
+  try {
+    const { p, r } = req.body || {};
+    if (!OK_PV_PATH.test(p || '')) return res.json({ ok: true });
+    let ref = '';
+    try { ref = r ? new URL(r).hostname.slice(0, 80) : ''; } catch {}
+    await q(`INSERT INTO pageviews (day, path, ref, hits) VALUES (current_date,$1,$2,1)
+             ON CONFLICT (day, path, ref) DO UPDATE SET hits = pageviews.hits + 1`, [p, ref]);
+    res.json({ ok: true });
+  } catch { res.json({ ok: true }); }
+});
+// ops view: top paths + referrers for the last N days
+app.get('/api/ops/stats', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 401, 'unauthorized');
+  const days = Math.min(90, Math.max(1, +req.query.days || 30));
+  const [paths, refs, daily] = await Promise.all([
+    q(`SELECT path, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int GROUP BY path ORDER BY 2 DESC LIMIT 40`, [days]),
+    q(`SELECT ref, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int AND ref <> '' GROUP BY ref ORDER BY 2 DESC LIMIT 20`, [days]),
+    q(`SELECT day::text, SUM(hits)::int hits FROM pageviews WHERE day > current_date - ($1)::int GROUP BY day ORDER BY day`, [days]),
+  ]);
+  res.json({ days, paths, refs, daily });
 });
 
 // --- pre-payment intake: scrape the site once, report which listing fields
@@ -693,6 +724,31 @@ app.get('/api/ops/fix/jobs', async (req, res) => {
   const jobs = await q(`SELECT j.id, j.step, j.label, j.status, j.result, j.created_at, o.public_id
      FROM fix_jobs j JOIN orders o ON o.id=j.order_id ORDER BY j.id DESC LIMIT 50`);
   res.json({ jobs });
+});
+
+// agency whitelabel: hides RankViper branding on the customer's /o/ dashboard
+// so resellers can forward the link under their own name.
+app.post('/api/ops/whitelabel/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const on = req.body?.on !== false;
+  await q(`UPDATE orders SET whitelabel=$2 WHERE public_id=$1`, [req.params.publicId, on]);
+  res.json({ ok: true, whitelabel: on });
+});
+
+// ── public proof wall: anonymized recent verified listings. Screenshot +
+// directory only — no customer identity, no order ids. ──
+app.get('/api/proof-wall', async (_req, res) => {
+  try {
+    const rows = await q(
+      `SELECT s.dir_name, s.domain, s.status, s.shot_path, s.live_at, s.updated_at
+       FROM submissions s JOIN orders o ON o.id = s.order_id
+       WHERE s.status IN ('live','link_posted','email-confirmed') AND s.shot_path IS NOT NULL
+       ORDER BY COALESCE(s.live_at, s.updated_at) DESC LIMIT 60`);
+    res.json({ items: rows.map(r => ({
+      directory: r.dir_name, domain: r.domain, status: r.status,
+      shot: r.shot_path, at: r.live_at || r.updated_at,
+    })) });
+  } catch (e) { bad(res, 500, e.message); }
 });
 
 // ── concierge: tier-1 manual fulfillment ──

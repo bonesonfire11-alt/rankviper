@@ -73,6 +73,7 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS monitor_addon boolean NOT NULL DEFAULT false;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS whitelabel boolean NOT NULL DEFAULT false;
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS run_after timestamptz;
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
 
@@ -103,6 +104,13 @@ export async function initSchema() {
       level text NOT NULL DEFAULT 'info', message text,
       created_at timestamptz NOT NULL DEFAULT now());
 
+    CREATE TABLE IF NOT EXISTS pageviews (
+      day date NOT NULL, path text NOT NULL, ref text NOT NULL DEFAULT '',
+      hits int NOT NULL DEFAULT 0, PRIMARY KEY (day, path, ref));
+    CREATE TABLE IF NOT EXISTS order_emails (
+      order_id uuid REFERENCES orders(id) ON DELETE CASCADE,
+      kind text NOT NULL, sent_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (order_id, kind));
     CREATE TABLE IF NOT EXISTS leads (
       id bigserial PRIMARY KEY,
       email text NOT NULL, url text NOT NULL,

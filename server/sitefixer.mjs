@@ -114,8 +114,14 @@ It must answer "what is this and who is it for" in the first sentence — AI eng
 
 // ── fix actions keyed by check label ──
 // each returns {ok, detail} or throws; null = not handled → falls to agent/manual
+// FIX_WRITES_VIA_DEVIN=1 → copy-writing items skip askText and queue for the
+// fix runner instead: the agent writes the copy and applies it (no LLM spend).
+const LLM_WRITES = new Set(['Meta description', 'Title tag', 'Brand in title + domain match', 'Answer-first intro', 'Intro paragraph above the fold']);
+const writesViaAgent = () => process.env.FIX_WRITES_VIA_DEVIN === '1';
+
 async function wpApplyCheck(wp, ctx, check) {
   const { kit, domain, home, seoMeta } = ctx;
+  if (writesViaAgent() && LLM_WRITES.has(check.label)) return null;
   switch (check.label) {
     case 'Meta description': {
       if (!seoMeta || !home) return null; // no SEO plugin meta → agent
@@ -278,14 +284,22 @@ export async function applyAutoFixes(publicId) {
     if (wp && wpCtx) {
       try { outcome = await wpApplyCheck(wp, wpCtx, check); }
       catch (e) {
-        results.failed.push({ step: check.step, label: check.label, detail: e.message });
-        await run(order.id, check.step, check.label, 'wp-rest', 'failed', e.message);
-        continue;
+        // copy-writing with no LLM key → the agent lane writes it too; only a
+        // real apply error is a failure
+        if (/^LLM unavailable/.test(e.message)) outcome = null;
+        else {
+          results.failed.push({ step: check.step, label: check.label, detail: e.message });
+          await run(order.id, check.step, check.label, 'wp-rest', 'failed', e.message);
+          continue;
+        }
       }
     }
     if (outcome?.ok) {
       results.applied.push({ step: check.step, label: check.label, detail: outcome.detail });
       await run(order.id, check.step, check.label, 'wp-rest', 'applied', outcome.detail);
+      // REST applied it — a still-queued agent job for the same step is stale
+      await q(`UPDATE fix_jobs SET status='superseded', done_at=now()
+               WHERE order_id=$1 AND step=$2 AND status='queued'`, [order.id, check.step]);
       continue;
     }
     // agent lane: concrete file/CMS edits an agent can perform with access

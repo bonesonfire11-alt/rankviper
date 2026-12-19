@@ -34,5 +34,5 @@ document.getElementById('go').onclick = async () => {
 };
 document.getElementById('pw2').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('go').click(); });
 </script>
-</body>
+<script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script></body>
 </html>

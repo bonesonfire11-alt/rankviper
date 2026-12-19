@@ -79,3 +79,53 @@ export async function sendOrderEmail({ email, publicId, sku }) {
       <p style="font-size:12px;color:#98a29a">Keep this link — it's your permanent record.</p>`),
   });
 }
+
+// --- post-purchase sequence (worker sweep sends these on day 1/3/30) ---
+const dashBtn = (label, url) =>
+  `<a href="${url}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">${label}</a>`;
+
+export async function sendNextStepsEmail({ email, publicId }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `Your RankViper run is underway — what happens next`,
+    html: layout(`Your order <b>${publicId}</b> is in motion`, `
+      <p style="font-size:14px;color:#3a463f">Quick orientation so nothing surprises you:</p>
+      <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
+        <li><b>Submissions land over days, not minutes</b> — directories review at their own pace; your dashboard tracks each one live.</li>
+        <li><b>Every accepted listing gets a screenshot</b> — click any row to see the proof.</li>
+        <li><b>If a directory needs info</b> the order pauses and asks on your dashboard — answering it there resumes the run automatically.</li>
+        <li><b>Links flip to "live"</b> as they publish — we recheck every few hours for your whole monitoring window.</li>
+      </ul>
+      ${dashBtn('Watch it live', dash)}`),
+  });
+}
+
+export async function sendProgressEmail({ email, publicId, live, total }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `Progress on ${publicId} — ${live} live so far`,
+    html: layout(`Day 3 check-in`, `
+      <p style="font-size:14px;color:#3a463f"><b>${live}</b> of your <b>${total}</b> placements are live and verified already — more land as directories finish review.</p>
+      <p style="font-size:14px;color:#3a463f">Nothing to do unless your dashboard asks for missing info — a yellow banner appears there if it does.</p>
+      ${dashBtn('See the scoreboard', dash)}`),
+  });
+}
+
+export async function sendReportReadyEmail({ email, publicId, live }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `30 days in — ${live} verified listings on ${publicId}`,
+    html: layout(`Your month-one picture`, `
+      <p style="font-size:14px;color:#3a463f"><b>${live}</b> verified live listings — every one proven with a screenshot on your dashboard.</p>
+      <p style="font-size:14px;color:#3a463f">The compounding part starts now: AI assistants re-crawl these sources on their own schedule. Two ways to keep it moving:</p>
+      <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
+        <li><b>Content Autopilot</b> — answer-first articles published to your site, built to be the passage AI quotes. $77.99/mo.</li>
+        <li><b>Monitor</b> — we watch your links and alert the moment one drops. $17.99/mo.</li>
+      </ul>
+      ${dashBtn('Review everything', dash)}
+      <p style="font-size:12px;color:#98a29a">Reply to this email to add either — or grab them from your dashboard.</p>`),
+  });
+}

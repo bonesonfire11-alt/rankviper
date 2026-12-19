@@ -134,6 +134,7 @@
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
 <script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>
 
   <div class="max-w-6xl mx-auto px-5 pt-20 pb-10">
     <div class="max-w-3xl">
@@ -186,6 +187,7 @@
       <div class="mt-3 space-y-2 text-[13px]">
         <a href="/contact/" class="block hover:text-paper">Contact us</a>
         <a href="/process/" class="block hover:text-paper">How we work</a>
+        <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

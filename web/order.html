@@ -59,7 +59,7 @@ const LABEL = {
   live:'live', dropped:'dropped', needs_info:'info needed from you', failed:'failed', blocked:'blocked by directory',
   'paid-wall':'paid-only dir', 'no-form':'no form', unclear:'verifying', 'error-shown':'needs retry',
   'no-submit-found':'no submit page', 'needs-manual':'manual step', 'already-listed':'already listed', done:'done', scheduled:'scheduled', dead:'directory defunct',
-  pending_payment:'awaiting payment', paused:'paused by team',
+  pending_payment:'awaiting payment', expired:'checkout expired', paused:'paused by team',
 };
 const lbl = s => LABEL[s] || s;
 // shot_path is normally a locally-hosted run screenshot served under /proof/,
@@ -70,6 +70,14 @@ async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
   if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
   const { order, submissions, counts, alerts, geo } = r;
+  // agency whitelabel — reseller forwards this link; no RankViper branding
+  if (order.whitelabel && !document.body.dataset.wl) {
+    document.body.dataset.wl = '1';
+    document.title = 'Order status';
+    const nav = document.querySelector('nav');
+    if (nav) nav.innerHTML = `<div class="max-w-6xl mx-auto px-5 h-14 flex items-center gap-3"><span class="font-display font-extrabold">Client dashboard</span><span class="text-xs text-ink-400">order dashboard</span></div>`;
+    document.querySelectorAll('a[href="/"],a[href="/account"],a[href="/content.html"]').forEach(a => a.removeAttribute('href'));
+  }
   const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'bundle'];
   const isContent = CONTENT_SKUS.includes(order.sku);
   document.getElementById('head').innerHTML = `
@@ -336,5 +344,5 @@ fetch(`/api/orders/${pid}/concierge`).then(r=>r.json()).then(({ tasks }) => {
     </div>`;
 }).catch(()=>{});
 </script>
-</body>
+<script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script></body>
 </html>
