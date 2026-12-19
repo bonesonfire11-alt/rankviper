@@ -90,7 +90,8 @@ export async function auditSite(inputUrl) {
   // deep probes run in parallel too — redirect chain, 404 behavior, www/apex
   // canonicalization, sitemap + sampled page titles for duplication
   const auxPromise = (async () => {
-    const out = { httpsRedirect: null, notFound: null, canonical: null, sitemapLoc: [], titles: [], lastmod: 0 };
+    const out = { httpsRedirect: null, notFound: null, canonical: null, sitemapLoc: [], titles: [], lastmod: 0,
+                  pages: [], brokenImgs: null, brokenOut: null };
     try {
       const r = await fetch(`${finalUrl.origin}/sitemap.xml`, { signal: AbortSignal.timeout(8000) });
       if (r.ok) {
@@ -111,9 +112,28 @@ export async function auditSite(inputUrl) {
     if (nf.status === 'fulfilled') out.notFound = nf.value.status;
     if (altRes.status === 'fulfilled') out.canonical = new URL(altRes.value.url).hostname.replace(/^www\./, '') === domain.replace(/^www\./, '');
     for (const p of pages) {
-      if (p.status !== 'fulfilled' || !p.value.ok) continue;
-      const t = (await p.value.text()).match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+      if (p.status !== 'fulfilled' || !p.value.ok) { out.pages.push({ status: p.status === 'fulfilled' ? p.value.status : 0 }); continue; }
+      const body = await p.value.text();
+      const t = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+      out.pages.push({
+        status: p.value.status, title: t || null,
+        metaDesc: /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(body),
+        h1: (body.match(/<h1[\s>]/gi) || []).length,
+      });
       if (t) out.titles.push(t);
+    }
+    // sampled asset/link health — Semrush/Ahrefs flag these; both fixable
+    const imgs = $('img').map((_, el) => $(el).attr('src')).get().filter(s => s && /^https?:\/\//.test(s)).slice(0, 5);
+    if (imgs.length) {
+      const rs = await Promise.allSettled(imgs.map(u => fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(6000) })));
+      out.brokenImgs = rs.filter(r => r.status !== 'fulfilled' || r.value.status >= 400).length;
+      out.imgsSampled = imgs.length;
+    }
+    const outLinks = links.filter(h => /^https:\/\//.test(h)).slice(0, 4);
+    if (outLinks.length) {
+      const rs = await Promise.allSettled(outLinks.map(u => fetch(u, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) })));
+      out.brokenOut = rs.filter(r => r.status !== 'fulfilled' || r.value.status >= 400).length;
+      out.outSampled = outLinks.length;
     }
     return out;
   })();
@@ -133,9 +153,18 @@ export async function auditSite(inputUrl) {
     /<meta[^>]+charset/i.test(html) ? 'declared' : 'not found', 'Declare <meta charset="utf-8"> early in <head>.');
   add('technical', 'Canonical URL', 4, $('link[rel="canonical"]').length ? 'pass' : 'warn',
     $('link[rel="canonical"]').attr('href') || 'missing', 'Add <link rel="canonical"> to prevent duplicate-content dilution.');
-  const ldTypes = $('script[type="application/ld+json"]').map((_, el) => {
-    try { const j = JSON.parse($(el).text()); return [j['@type']].flat().concat(j['@graph']?.map(g => g['@type']) || []); } catch { return []; }
-  }).get().flat();
+  const ldBlocks = $('script[type="application/ld+json"]').map((_, el) => $(el).text()).get();
+  const ldBad = ldBlocks.filter(t => { try { JSON.parse(t); return false; } catch { return true; } }).length;
+  const ldTypes = ldBlocks.map(t => {
+    try { const j = JSON.parse(t); return [j['@type']].flat().concat(j['@graph']?.map(g => g['@type']) || []); } catch { return []; }
+  }).flat();
+  if (ldBlocks.length)
+    add('technical', 'Structured data valid', 3, ldBad === 0 ? 'pass' : 'fail',
+      `${ldBad}/${ldBlocks.length} JSON-LD blocks won't parse`,
+      'Malformed JSON-LD is ignored entirely — validate every schema block (common culprits: trailing commas, unescaped quotes).');
+  add('technical', 'og:image set', 2, $('meta[property="og:image"]').length ? 'pass' : 'warn',
+    $('meta[property="og:image"]').attr('content')?.slice(0, 60) || 'missing',
+    'Set og:image — the one tag that decides whether a shared link shows a picture or a blank card.');
   const hasOrg = ldTypes.some(t => /organization|localbusiness|store|corporation/i.test(t || ''));
   add('technical', 'Schema (JSON-LD)', 5, hasOrg ? 'pass' : ldTypes.length ? 'warn' : 'fail',
     ldTypes.length ? `found: ${ldTypes.slice(0, 4).join(', ')}` : 'none',
@@ -247,6 +276,16 @@ export async function auditSite(inputUrl) {
 
   // ── performance ──
   add('performance', 'HTTPS', 5, finalUrl.protocol === 'https:' ? 'pass' : 'fail', finalUrl.protocol, 'Serve everything over HTTPS — ranking + trust signal.');
+  const secH = home.res.headers;
+  add('performance', 'HSTS header', 3, secH.get('strict-transport-security') ? 'pass' : 'warn',
+    secH.get('strict-transport-security') || 'missing',
+    'Add Strict-Transport-Security — browsers then refuse http entirely; Semrush/Ahrefs flag its absence.');
+  add('performance', 'Content-Security-Policy', 3, secH.get('content-security-policy') ? 'pass' : 'warn',
+    secH.get('content-security-policy')?.slice(0, 50) || 'missing',
+    'Set a Content-Security-Policy — blocks injected scripts; start with default-src \'self\' and widen.');
+  add('performance', 'X-Content-Type-Options', 2, /nosniff/i.test(secH.get('x-content-type-options') || '') ? 'pass' : 'warn',
+    secH.get('x-content-type-options') || 'missing',
+    'Add X-Content-Type-Options: nosniff — one header line, stops MIME sniffing attacks.');
   add('performance', 'HTML size', 4, bytes < 400_000 ? 'pass' : bytes < 1_000_000 ? 'warn' : 'fail', `${(bytes / 1024).toFixed(0)} KB`,
     'Trim HTML/CSS/inline JS — aim <400KB document.');
   add('performance', 'Response time', 4, ms < 1500 ? 'pass' : ms < 3000 ? 'warn' : 'fail', `${ms}ms TTFB`,
@@ -268,6 +307,18 @@ export async function auditSite(inputUrl) {
   const cacheCtl = home.res.headers.get('cache-control') || '';
   add('performance', 'Cache policy', 2, /max-age=[1-9]\d{3,}/.test(cacheCtl) ? 'pass' : /max-age|s-maxage|public/i.test(cacheCtl) ? 'warn' : 'fail',
     cacheCtl || 'none', 'Serve Cache-Control with a real max-age — repeat visits and crawls should hit cache, not origin.');
+  const domNodes = $('*').length;
+  add('performance', 'DOM size', 2, domNodes < 1500 ? 'pass' : domNodes < 3000 ? 'warn' : 'fail',
+    `${domNodes.toLocaleString()} elements`,
+    'Trim DOM depth — >1,500 nodes slows rendering + interaction on every device; flatten wrappers, virtualize long lists.');
+  const hints = (html.match(/rel=["'](?:preconnect|dns-prefetch|preload)/gi) || []).length;
+  add('performance', 'Resource hints', 1, hints ? 'pass' : 'warn', `${hints} preconnect/preload hints`,
+    'Add <link rel="preconnect"> for third-party origins (fonts, CDNs, analytics) — free ~100ms each.');
+  const imgSrcs = $('img').map((_, el) => $(el).attr('src') || '').get();
+  const legacyImgs = imgSrcs.filter(s => /\.(jpe?g|png|gif)(\?\S*)?$/i.test(s)).length;
+  add('performance', 'Modern image formats', 2, !imgSrcs.length ? 'warn' : legacyImgs / imgSrcs.length <= 0.4 ? 'pass' : 'warn',
+    imgSrcs.length ? `${legacyImgs}/${imgSrcs.length} jpeg/png/gif` : 'no images',
+    'Serve WebP/AVIF — typically 30-60% smaller than jpeg/png at equal quality.');
   const psi = await psiPromise;
   const psiPerf = psi?.lighthouseResult?.categories?.performance?.score;
   if (psiPerf != null) {
@@ -284,6 +335,9 @@ export async function auditSite(inputUrl) {
   try { const r = await fetch(`${finalUrl.origin}/robots.txt`, { signal: AbortSignal.timeout(8000) }); if (r.ok) robotsBody = await r.text(); } catch {}
   const aiBots = ['gptbot', 'oai-searchbot', 'claudebot', 'perplexitybot', 'google-extended', 'ccbot', 'anthropic-ai', 'meta-externalagent'];
   const blocked = aiBots.filter(b => new RegExp(`user-agent:\\s*${b}[\\s\\S]*?disallow:\\s*\/`, 'i').test(robotsBody));
+  add('technical', 'Sitemap declared in robots.txt', 2, /sitemap:\s*\S+/i.test(robotsBody) ? 'pass' : 'warn',
+    /sitemap:\s*\S+/i.test(robotsBody) ? 'declared' : 'not declared',
+    'Add "Sitemap: https://yoursite.com/sitemap.xml" to robots.txt — it\'s the discovery hint every crawler reads first.');
   add('ai-readiness', 'AI crawlers allowed', 5, !robotsBody ? 'warn' : blocked.length > 2 ? 'fail' : blocked.length ? 'warn' : 'pass',
     blocked.length ? `blocking: ${blocked.join(', ')}` : robotsBody ? 'no AI-bot blocks' : 'no robots.txt',
     'Don\'t disallow GPTBot/ClaudeBot/PerplexityBot/OAI-SearchBot in robots.txt unless intentional — blocking them removes you from AI answers.');
@@ -375,6 +429,28 @@ export async function auditSite(inputUrl) {
         `${unique}/${aux.titles.length} sampled titles unique`,
         'Duplicate titles collapse pages into one entity — give every indexable page its own title.');
     }
+    if (aux.pages.length) {
+      const noDesc = aux.pages.filter(p => p.status === 200 && !p.metaDesc).length;
+      add('content', 'Meta descriptions (interior pages)', 4, noDesc === 0 ? 'pass' : 'fail',
+        `${noDesc}/${aux.pages.length} sampled pages missing one`,
+        'Every indexable page needs its own meta description — Google writes a worse one when you don\'t.');
+      const noH1 = aux.pages.filter(p => p.status === 200 && !p.h1).length;
+      add('content', 'H1 on interior pages', 3, noH1 === 0 ? 'pass' : 'fail',
+        `${noH1}/${aux.pages.length} sampled pages missing one`,
+        'Each page needs exactly one H1 — it\'s the primary relevance signal for that URL.');
+      const dead = aux.pages.filter(p => !p.status || p.status >= 400).length;
+      if (dead) add('links', 'Sitemap lists dead URLs', 3, 'fail',
+        `${dead}/${aux.pages.length} sampled sitemap URLs returned ${aux.pages.find(p => !p.status || p.status >= 400)?.status || 'timeout'}`,
+        'Remove dead URLs from the sitemap — crawlers treat stale sitemaps as a quality signal.');
+    }
+    if (aux.brokenImgs != null)
+      add('content', 'Broken images (sampled)', 3, aux.brokenImgs === 0 ? 'pass' : 'fail',
+        `${aux.brokenImgs}/${aux.imgsSampled} sampled image URLs failed`,
+        'Fix or remove dead image URLs — broken media reads as abandoned to users and crawlers.');
+    if (aux.brokenOut != null)
+      add('links', 'Broken outbound links (sampled)', 3, aux.brokenOut === 0 ? 'pass' : 'warn',
+        `${aux.brokenOut}/${aux.outSampled} external links dead`,
+        'Update or remove dead outbound links — they leak trust and annoy users.');
   }
 
   // ── score ──
