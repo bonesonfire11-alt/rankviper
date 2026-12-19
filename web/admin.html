@@ -64,7 +64,7 @@
     <table class="mt-3 w-full text-xs">
       <thead><tr class="text-left text-ink-400 border-b border-stone-100">
         <th class="py-2 pr-3 font-semibold">Customer</th><th class="pr-3 font-semibold">Site</th><th class="pr-3 font-semibold">Plan</th>
-        <th class="pr-3 font-semibold">Status</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Created</th><th class="font-semibold"></th>
+        <th class="pr-3 font-semibold">Status</th><th class="pr-3 font-semibold">Live</th><th class="pr-3 font-semibold">Paid</th><th class="pr-3 font-semibold">Created</th><th class="font-semibold"></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -296,8 +296,10 @@ window.expand = async pid => {
     ['tagline', k.tagline], ['categories', (k.categories||[]).join(', ')],
   ].filter(([,v]) => v);
   tr.firstElementChild.innerHTML = `
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] mb-2">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] mb-1.5">
       <span class="font-bold text-ink-400 uppercase tracking-wider text-[10px]">order ${d.order.public_id} ·</span>
+      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${d.order.paid ? 'bg-brand-100 text-brand-700' : 'bg-amber-100 text-amber-700'}">${d.order.paid ? `PAID $${((d.order.amount_cents||0)/100).toFixed(2)}${d.order.billing_interval ? '/'+d.order.billing_interval : ''}` : 'UNPAID'}</span>
+      <span class="text-ink-400 text-[10px]">${d.order.status} · placed ${new Date(d.order.created_at).toLocaleDateString('en',{month:'short',day:'numeric'})}${d.order.checkout_session_id ? ' · stripe' : ''}</span>
       <button onclick="wbGo('${pid}')" class="text-brand-700 font-bold hover:underline">work →</button>
       <button onclick="act('mark-paid','${pid}')" class="text-amber-600 hover:underline">paid</button>
       <button onclick="act('run-now','${pid}')" class="text-brand-600 hover:underline">start</button>
@@ -662,6 +664,7 @@ function renderOrders() {
       <td class="pr-3">${o.sku}</td>
       <td class="pr-3"><span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='needs_info'?'bg-orange-100 text-orange-700':o.status==='running'?'bg-blue-100 text-blue-700':o.status==='done'?'bg-brand-100 text-brand-700':'bg-stone-100 text-ink-500'}">${o.paid ? lbl(o.status) : 'unpaid'}</span></td>
       <td class="pr-3 text-brand-600 font-bold">${o.ok_count}/${o.directories_count}</td>
+      <td class="pr-3 font-semibold ${o.paid ? 'text-ink-700' : 'text-ink-300'}">${o.paid ? '$'+((o.amount_cents||0)/100).toFixed(0) : '—'}</td>
       <td class="pr-3 text-ink-400">${new Date(o.created_at).toLocaleDateString()}</td>
       <td class="whitespace-nowrap text-right">
         ${!o.paid ? `<button onclick="act('mark-paid','${o.public_id}')" class="text-amber-600 hover:underline mr-2">mark paid</button>` : ''}
@@ -669,7 +672,7 @@ function renderOrders() {
         <button onclick="expand('${o.public_id}')" class="ml-1.5 text-ink-400 hover:underline align-middle" title="full details — kit, submissions, on-page, autopilot">▸</button>
       </td>
     </tr>
-    <tr id="exp-${o.public_id}" class="hidden"><td colspan="7" class="py-2 px-3 bg-cream-100 rounded"></td></tr>`).join('');
+    <tr id="exp-${o.public_id}" class="hidden"><td colspan="8" class="py-2 px-3 bg-cream-100 rounded"></td></tr>`).join('');
 }
 
 // click Work → load this order into the workbench and scroll to it
@@ -737,6 +740,13 @@ document.getElementById('chatSend').onclick = async () => {
 document.getElementById('chatReply').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('chatSend').click(); });
 document.getElementById('chatReload').onclick = loadChat;
 setInterval(() => { loadChat(); if (chatSel) openChat(chatSel); }, 10000);
+// orders poll — paid orders land in the queue without a reload. Skipped
+// while an expand row is open or a filter/input has focus.
+setInterval(() => {
+  if (document.querySelector('tr[id^="exp-"]:not(.hidden), tr[id^="cust-"]:not(.hidden)')) return;
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  loadOrders();
+}, 30000);
 
 // ——— manual workbench ———
 let WB = null; // {order, targets, kit, onpage, csites, articles}

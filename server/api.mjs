@@ -215,14 +215,30 @@ async function stripeCheckout({ publicId, email, items }) {
 // credentials are never re-sent or reset.
 async function provisionAndWelcome(publicId) {
   const o = await one(
-    `SELECT o.public_id, o.sku, c.email, c.name FROM orders o JOIN customers c ON c.id=o.customer_id
+    `SELECT o.public_id, o.sku, o.amount_cents, o.status, o.created_at, c.email, c.name, s.url AS site_url
+       FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
      WHERE o.public_id=$1 AND o.paid`, [publicId]);
   if (!o) return;
   const { provisionAccount } = await import('./auth.mjs');
   const { created, password } = await provisionAccount(o.email);
-  const { sendWelcomeEmail, sendPaidEmail } = await import('./mail.mjs');
+  const { sendWelcomeEmail, sendPaidEmail, sendOps } = await import('./mail.mjs');
   if (created) await sendWelcomeEmail({ email: o.email, name: o.name, password, publicId, sku: o.sku }).catch(() => {});
   else await sendPaidEmail({ email: o.email, name: o.name, publicId, sku: o.sku }).catch(() => {});
+  // ops: order received — plan, buyer, site, status so work can start
+  sendOps({
+    subject: `RankViper — Order paid: ${o.sku} $${((o.amount_cents || 0) / 100).toFixed(2)} — ${o.site_url}`,
+    html: `
+      <h2 style="margin:0 0 10px">New paid order</h2>
+      <table style="font-size:14px;line-height:1.8">
+        <tr><td style="color:#888;padding-right:14px">Order</td><td><b>${o.public_id}</b></td></tr>
+        <tr><td style="color:#888;padding-right:14px">Plan</td><td><b>${SKUS[o.sku]?.name || o.sku}</b> — $${((o.amount_cents || 0) / 100).toFixed(2)}</td></tr>
+        <tr><td style="color:#888;padding-right:14px">Site</td><td>${o.site_url}</td></tr>
+        <tr><td style="color:#888;padding-right:14px">Buyer</td><td>${o.name || '—'} · ${o.email}</td></tr>
+        <tr><td style="color:#888;padding-right:14px">Status</td><td>${o.status}</td></tr>
+      </table>
+      <p style="margin-top:16px"><a href="${BASE()}/admin" style="display:inline-block;background:#15803d;color:#fff;padding:10px 20px;border-radius:99px;text-decoration:none;font-weight:700">Open admin → work this order</a></p>
+      <p style="color:#888;font-size:12px;margin-top:16px">Customer dashboard: ${BASE()}/o/${o.public_id}</p>`,
+  }).catch(() => {});
 }
 
 // --- retry checkout: an expired Stripe session leaves a dead checkout_url.
@@ -2208,7 +2224,7 @@ app.get('/api/admin/stats', async (req, res) => {
 app.get('/api/admin/orders', async (req, res) => {
   if ((req.headers['x-admin-key'] || req.query.key) !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const orders = await q(
-    `SELECT o.public_id, o.sku, o.status, o.directories_count, o.created_at, c.email, c.name, c.phone, s.url AS site_url,
+    `SELECT o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.billing_interval, o.directories_count, o.created_at, c.email, c.name, c.phone, s.url AS site_url,
             (SELECT count(*) FILTER (WHERE st.status IN ('submitted','awaiting-email')) FROM submissions st WHERE st.order_id=o.id) AS ok_count
      FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
      ORDER BY o.created_at DESC LIMIT 100`);
@@ -2260,7 +2276,7 @@ app.post('/api/admin/submission/:id/retry', async (req, res) => {
 app.get('/api/admin/order/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, o.customer_id, c.email, c.name AS customer_name, c.phone AS customer_phone, s.url, s.kit, s.country, s.onpage
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.amount_cents, o.billing_interval, o.checkout_session_id, o.created_at, o.customer_id, c.email, c.name AS customer_name, c.phone AS customer_phone, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'not found');

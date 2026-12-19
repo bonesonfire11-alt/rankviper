@@ -22,9 +22,10 @@ const layout = (title, body) => `
     <div style="margin-top:28px;font-size:11px;color:#98a29a">You're getting this because you ran a free check on rankviper.com.</div>
   </div>`;
 
-// internal: mail the operator (OPS_EMAIL env) — digests, alerts. Silent if unset.
+// internal: mail the operator (OPS_EMAIL env; falls back to the Zoho
+// catch-all) — digests, alerts, order notifications. Silent if unset.
 export async function sendOps({ subject, html }) {
-  const to = process.env.OPS_EMAIL;
+  const to = process.env.OPS_EMAIL || process.env.DL_SIGNUP_EMAIL;
   if (!to) return false;
   return send({ to, subject, html: layout(subject.replace(/^RankViper — /, ''), html) });
 }
