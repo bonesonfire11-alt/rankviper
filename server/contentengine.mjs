@@ -366,8 +366,8 @@ export async function siteFiles(siteId) {
   if (!site) throw new Error('site not found');
   const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
   const articles = await q(
-    `SELECT title, post_url, keyword FROM content_articles
-      WHERE site_id=$1 AND status='published' AND post_url IS NOT NULL
+    `SELECT title, link, keyword FROM content_articles
+      WHERE site_id=$1 AND status='published' AND link IS NOT NULL
       ORDER BY published_at DESC LIMIT 100`, [siteId]);
   const name = kit.name || site.domain;
   const desc = kit.descriptions?.medium || kit.tagline || site.niche || '';
@@ -380,7 +380,7 @@ export async function siteFiles(siteId) {
   ];
   if (articles.length) {
     lines.push('', '## Articles', '');
-    for (const a of articles) lines.push(`- [${a.title || a.keyword}](${a.post_url})`);
+    for (const a of articles) lines.push(`- [${a.title || a.keyword}](${a.link})`);
   }
   const llmsTxt = lines.join('\n') + '\n';
 

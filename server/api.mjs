@@ -18,7 +18,7 @@ import { launchKit, ecoPack, packPage } from './growthpack.mjs';
 import { generateDrafts } from '../src/content.mjs';
 import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
-import { ROOT } from '../src/state.mjs';
+import { ROOT, loadJSON } from '../src/state.mjs';
 import { q, one } from './db.mjs';
 import { sendReportEmail, sendOrderEmail, sendRecoveryEmail, sendClaimEmail, sendResetEmail } from './mail.mjs';
 import { register, login, consumeClaim, createReset, consumeReset, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports } from './auth.mjs';
@@ -82,7 +82,11 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
       const sub = evt.data?.object?.subscription;
       if (sub) {
         const o = await one(`SELECT id, site_id FROM orders WHERE stripe_subscription=$1`, [sub]);
-        if (o) await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '1 month' WHERE id=$1`, [o.site_id]).catch(() => {});
+        if (o) {
+          await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '1 month' WHERE id=$1`, [o.site_id]).catch(() => {});
+          // Site Guard renewal — re-activate the crawl row if it had lapsed
+          await q(`UPDATE content_sites SET status='active' WHERE order_id=$1 AND status='cancelled'`, [o.id]).catch(() => {});
+        }
       }
     } else if (evt.type === 'invoice.payment_failed') {
       const sub = evt.data?.object?.subscription;
@@ -96,7 +100,11 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
       const sub = evt.data?.object?.id;
       if (sub) {
         const o = await one(`SELECT o.id, c.id AS cust_id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.stripe_subscription=$1`, [sub]);
-        if (o) await q(`UPDATE content_sites SET autopilot=false WHERE customer_id=$1`, [o.cust_id]).catch(() => {});
+        if (o) {
+          await q(`UPDATE content_sites SET autopilot=false WHERE customer_id=$1`, [o.cust_id]).catch(() => {});
+          // standalone Site Guard — stop the weekly crawl immediately
+          await q(`UPDATE content_sites SET status='cancelled' WHERE order_id=$1`, [o.id]).catch(() => {});
+        }
       }
     }
     res.json({ received: true });
@@ -191,14 +199,24 @@ app.post('/api/visibility', async (req, res) => {
 });
 
 // --- public stats: live directory counts so homepage numbers never go stale
+let _pubStats = { at: 0, data: null };
 app.get('/api/public/stats', async (_req, res) => {
   try {
+    if (Date.now() - _pubStats.at < 300_000 && _pubStats.data) return res.json(_pubStats.data);
     const { verifiedDirs } = await import('./plans.mjs');
     const dirs = verifiedDirs();
     const countries = new Set();
     for (const d of dirs) for (const c of (d.countries || [])) if (c !== 'global') countries.add(c);
-    res.set('Cache-Control', 'public, max-age=3600');
-    res.json({ directories: dirs.length, countryPacks: countries.size, global: dirs.filter(d => d.countries?.includes('global')).length });
+    // live proof counters — real numbers beat marketing adjectives
+    const live = await one(`SELECT
+        (SELECT count(*)::int FROM submissions WHERE status='live') AS verified,
+        (SELECT count(*)::int FROM submissions WHERE shot_path IS NOT NULL) AS screenshots,
+        (SELECT count(*)::int FROM submissions WHERE status='live' AND live_at > now() - interval '7 days') AS verified_week`).catch(() => ({}));
+    _pubStats = { at: Date.now(), data: {
+      directories: dirs.length, countryPacks: countries.size,
+      global: dirs.filter(d => d.countries?.includes('global')).length, ...live } };
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(_pubStats.data);
   } catch (e) { bad(res, 500, e.message); }
 });
 
@@ -831,14 +849,21 @@ app.post('/api/ops/whitelabel/:publicId', async (req, res) => {
 // directory only — no customer identity, no order ids. ──
 app.get('/api/proof-wall', async (_req, res) => {
   try {
-    const rows = await q(
-      `SELECT s.dir_name, s.domain, s.status, s.shot_path, s.live_at, s.updated_at
-       FROM submissions s JOIN orders o ON o.id = s.order_id
-       WHERE s.status IN ('live','link_posted','email-confirmed') AND s.shot_path IS NOT NULL
-       ORDER BY COALESCE(s.live_at, s.updated_at) DESC LIMIT 60`);
-    res.json({ items: rows.map(r => ({
+    const [rows, stats] = await Promise.all([
+      q(
+        `SELECT s.dir_name, s.domain, s.status, s.shot_path, s.live_at, s.updated_at, s.dofollow
+         FROM submissions s JOIN orders o ON o.id = s.order_id
+         WHERE s.status IN ('live','link_posted','email-confirmed') AND s.shot_path IS NOT NULL
+         ORDER BY COALESCE(s.live_at, s.updated_at) DESC LIMIT 60`),
+      one(`SELECT (SELECT count(*)::int FROM submissions WHERE status='live') AS verified,
+                  (SELECT count(*)::int FROM submissions WHERE shot_path IS NOT NULL) AS screenshots,
+                  (SELECT count(*)::int FROM submissions WHERE dofollow) AS dofollow`),
+    ]);
+    const tiers = new Map(loadJSON('directories.json', []).map(d => [d.domain, d.tier]));
+    res.json({ stats, items: rows.map(r => ({
       directory: r.dir_name, domain: r.domain, status: r.status,
       shot: r.shot_path, at: r.live_at || r.updated_at,
+      dofollow: !!r.dofollow, tier: tiers.get(r.domain) || null,
     })) });
   } catch (e) { bad(res, 500, e.message); }
 });

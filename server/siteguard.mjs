@@ -59,9 +59,9 @@ export async function guardSite(siteId) {
   const base = site.wp_url || `https://${site.domain}`;
   const targets = [base.replace(/\/$/, '') + '/'];
   const arts = await q(
-    `SELECT post_url FROM content_articles WHERE site_id=$1 AND post_url IS NOT NULL AND status IN ('published','draft')
+    `SELECT link FROM content_articles WHERE site_id=$1 AND link IS NOT NULL AND status IN ('published','draft')
      ORDER BY created_at DESC LIMIT 4`, [siteId]);
-  for (const a of arts) targets.push(a.post_url);
+  for (const a of arts) targets.push(a.link);
 
   const allIssues = [];
   let checked = 0;

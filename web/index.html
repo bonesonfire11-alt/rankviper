@@ -123,7 +123,8 @@
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
 <script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
-<script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}}).catch(()=>{})</script>
+<script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}
+ if(s.verified){const v=document.getElementById('statVerified');if(v)v.textContent=s.verified.toLocaleString();const w=document.getElementById('statWeek');if(w&&s.verified_week)w.textContent=s.verified_week.toLocaleString();const sh=document.getElementById('statShots');if(sh&&s.screenshots)sh.textContent=s.screenshots.toLocaleString();}}).catch(()=>{})</script>
 
 <!-- HERO -->
 <section class="relative overflow-hidden">
@@ -166,8 +167,9 @@
     <div class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[13px] text-ink-500">
       <span><b class="text-ink-900 font-display" id="statDirs">149</b> verified directories</span>
       <span><b class="text-ink-900 font-display" id="statPacks">6</b> country packs</span>
-      <span><b class="text-ink-900 font-display">3</b> AI engines tracked live</span>
-      <span><b class="text-ink-900 font-display">$0</b> spent on placements</span>
+      <span><b class="text-ink-900 font-display" id="statVerified">—</b> listings verified live</span>
+      <span><b class="text-ink-900 font-display" id="statShots">—</b> proof screenshots</span>
+      <span><b class="text-ink-900 font-display" id="statWeek">—</b> verified this week</span>
     </div>
   </div>
 </section>
@@ -748,6 +750,7 @@ const COMBO_PLANS = [
 const AUTO_PLANS = [
   { sku:'autopilot', name:'Content Autopilot', price:'$77.99', per:'per month · cancel anytime', dirs:'20-30 articles/mo + AI tracking', feats:['Researched, answer-first articles published to your site','Built to rank in Google AND be cited by ChatGPT/Perplexity','FAQ + Article schema injected in every post','Weekly AI visibility score — watch citations grow','WordPress, Shopify, Joomla or webhook publishing — or drafts for review','IndexNow — Bing/Copilot index new posts in minutes'] },
   { sku:'monitor', name:'Monitor', price:'$17.99', per:'per month · add-on at checkout', dirs:'protects any paid plan', feats:['Monthly re-audit of your site','Dropped-listing alerts — weekly rechecks','Monthly AI citation check','Cancel anytime','Offered as an add-on when you pick a plan above'], addon:true },
+  { sku:'siteguard', name:'Site Guard', price:'$27.99', per:'per month · cancel anytime', dirs:'watchdog for your whole site', feats:['Weekly crawl — titles, meta, schema, indexability, broken links','Plain-English fix for every issue found','Weekly AI visibility score — watch AI engines learn you','No CMS access needed — runs on your public site','RankYak charges $99/mo for the same idea'] },
 ];
 const renderPlan = p => `
   <div class="card lift p-6 flex flex-col relative ${p.hot?'!border-pine-500 ring-1 ring-pine-500':''}">
@@ -1142,7 +1145,7 @@ window.choose = async (sku) => {
   const addMonitor = await monitorUpsell(sku);
   if (addMonitor === null) return;
   // subscription/content products don't need listing intake — straight to checkout
-  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix'];
+  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard'];
   if (CONTENT_SKUS.includes(sku)) return createOrderNow(sku, url, email, country, null, addMonitor);
 
   showIntake('<div class="text-sm text-ink-500 py-8 text-center">Scanning your site for the details directories require…<div class="mt-2 text-xs text-ink-400">takes 5-15 seconds</div></div>');

@@ -202,7 +202,7 @@ async function tick() {
 
   // ── audit report (audit-only orders render it as the whole page; 'full' prepends it) ──
   const a = order.audit;
-  const auditOnly = ['audit','auditfix'].includes(order.sku);
+  const auditOnly = ['audit','auditfix','siteguard'].includes(order.sku);
   const hasAudit = a && a.score !== undefined;
   const STATUS_ICON = { pass:'<span class="text-brand-600">✓</span>', warn:'<span class="text-amber-500">!</span>', fail:'<span class="text-red-500">✕</span>' };
   const scoreColor = a?.score >= 85 ? 'text-brand-600' : a?.score >= 50 ? 'text-amber-500' : 'text-red-500';
@@ -258,7 +258,24 @@ async function tick() {
     document.getElementById('bar').style.width = '100%';
     if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
     document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
-    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml;
+    const g = r.guard?.latest;
+    const gVis = r.guard?.visibility || [];
+    const SEV = { critical:'text-red-600', warn:'text-amber-600', info:'text-ink-400' };
+    const guardHtml = order.sku === 'siteguard' ? `
+      <div class="card p-6 md:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Site Guard — weekly health check</div>
+          ${g ? `<span class="text-[11px] text-ink-400">last run ${new Date(g.run_at).toLocaleDateString()} · ${g.pages_checked} pages · next check within 7 days</span>` : ''}
+        </div>
+        ${g ? `<div class="flex items-center gap-5 mt-4">
+          <div class="grade-ring rounded-full w-20 h-20 p-1.5 flex-shrink-0" style="--p:${g.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-2xl font-black font-display ${g.score>=80?'text-brand-600':g.score>=50?'text-amber-500':'text-red-500'}">${g.score}</div></div></div>
+          <div class="flex-1 min-w-[220px]">
+            ${(g.issues||[]).length ? (g.issues||[]).map(i=>`<div class="text-xs py-1 border-b border-stone-100"><b class="${SEV[i.sev]||''}">${i.sev}</b> — ${i.what}<div class="text-[11px] text-ink-400">${(i.page||'').replace(/^https?:\/\//,'')} · → ${i.fix}</div></div>`).join('') : '<div class="text-sm text-brand-700 font-semibold">No issues found — titles, meta, schema, indexability and internal links all clean. ✓</div>'}
+          </div>
+        </div>` : '<div class="text-sm text-ink-500 mt-4">First weekly crawl scheduled — your homepage plus up to 4 pages get checked for broken meta, noindex, schema, and dead links.</div>'}
+        ${gVis.length ? `<div class="mt-4 pt-3 border-t border-stone-100 text-xs text-ink-500"><b>AI visibility trend:</b> ${gVis.map(v=>v.score).reverse().join(' → ')} <span class="text-ink-400">(weekly)</span></div>` : ''}
+      </div>` : '';
+    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + guardHtml;
     document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + fixPlanHtml;
     document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
       <tr class="border-b border-stone-100">

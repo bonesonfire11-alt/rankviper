@@ -158,7 +158,8 @@ write('pricing', assemble({
   <p><b class="text-ink-900">All-in-One — $397 once:</b> everything in Go For Both, plus humans claiming the ten big platforms by hand (Google Business, Yelp, Bing Places, Apple Business, Facebook, LinkedIn, Wikidata, Crunchbase, Trustpilot, Instagram), a full year of monitoring, monthly re-audits, monthly AI citation checks, and priority queue. <b class="text-pine-700">Guaranteed 60 verified live listings.</b></p>`)
 + section('Step 4 — monthly', 'The compounding layer', `
   <p><b class="text-ink-900">Content Autopilot — $77.99/mo:</b> 20-30 researched answer-first articles published to your site, weekly AI visibility tracking, content refresh, Site Guard. Cancel anytime.</p>
-  <p><b class="text-ink-900">Monitor — $17.99/mo (add-on):</b> keeps what a paid plan earns — monthly re-audit, weekly dropped-listing alerts, monthly AI citation check. It is offered as an optional add-on when you check out any paid plan — one combined payment, only the Monitor part renews monthly.</p>`, true)
+  <p><b class="text-ink-900">Monitor — $17.99/mo (add-on):</b> keeps what a paid plan earns — monthly re-audit, weekly dropped-listing alerts, monthly AI citation check. It is offered as an optional add-on when you check out any paid plan — one combined payment, only the Monitor part renews monthly.</p>
+  <p><b class="text-ink-900">Site Guard — $27.99/mo standalone:</b> a watchdog for your whole site — weekly crawl checking titles, meta, schema, indexability and broken internal links, a plain-English fix for every issue, plus a weekly AI visibility score. Needs no CMS access — it runs on your public pages. RankYak sells the equivalent for $99/mo.</p>`, true)
 + cta('Scan first, decide after', 'The free scan shows your audit score and matched directories before any payment.')));
 
 console.log('service pages done');

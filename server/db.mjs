@@ -139,6 +139,7 @@ export async function initSchema() {
       status text NOT NULL DEFAULT 'active',
       created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS content_sites_customer_idx ON content_sites(customer_id);
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS order_id uuid;
 
     CREATE TABLE IF NOT EXISTS content_articles (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

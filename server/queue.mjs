@@ -119,13 +119,27 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   const row = await one(
     `UPDATE orders SET paid = true,
         status = CASE
-        WHEN sku IN ('audit','auditfix','monitor') THEN 'done'
+        WHEN sku IN ('audit','auditfix','monitor','siteguard') THEN 'done'
         WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
         ELSE 'pending_payment' END,
-        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor') THEN now() ELSE finished_at END
-     WHERE public_id = $1 AND NOT paid RETURNING id`, [publicId, autoStart]);
+        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard') THEN now() ELSE finished_at END
+     WHERE public_id = $1 AND NOT paid RETURNING id, sku`, [publicId, autoStart]);
+  // standalone Site Guard: no CMS needed — a domain-only content_sites row
+  // puts the order's site into the weekly crawl + visibility sweeps.
+  if (row?.sku === 'siteguard') {
+    const o = await one(
+      `SELECT o.id, o.customer_id, s.url, s.name, s.kit FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.id=$1`, [row.id]);
+    if (o) {
+      const domain = new URL(o.url).hostname.replace(/^www\./, '');
+      const exists = await one('SELECT id FROM content_sites WHERE order_id=$1', [o.id]);
+      if (!exists) await q(
+        `INSERT INTO content_sites (customer_id, domain, niche, kit, order_id, autopilot, status)
+         VALUES ($1,$2,$3,$4,$5,false,'active')`,
+        [o.customer_id, domain, (o.kit?.categories || o.kit?.segments || [])[0] || null, JSON.stringify(o.kit || {}), o.id]);
+    }
+  }
   return !!row;
 }
 
@@ -298,5 +312,16 @@ export async function orderStatus(publicId) {
     deadlineAt: new Date(new Date(order.finished_at).getTime() + 60 * 864e5).toISOString(),
     met: (counts.live || 0) >= g,
   } : null;
-  return { order, submissions, counts, alerts, geo, guarantee };
+  // standalone Site Guard: latest weekly crawl + AI-visibility trend for the
+  // linked content_sites row (created at markPaid for sku='siteguard')
+  let guard = null;
+  if (order.sku === 'siteguard') {
+    const cs = await one(`SELECT id FROM content_sites WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)`, [publicId]);
+    if (cs) {
+      const latest = await one(`SELECT score, issues, run_at, pages_checked FROM siteguard_checks WHERE site_id=$1 ORDER BY run_at DESC LIMIT 1`, [cs.id]).catch(() => null);
+      const vis = await q(`SELECT score, created_at FROM visibility_checks WHERE site_id=$1 ORDER BY created_at DESC LIMIT 8`, [cs.id]).catch(() => []);
+      guard = { latest, visibility: vis };
+    }
+  }
+  return { order, submissions, counts, alerts, geo, guarantee, guard };
 }
