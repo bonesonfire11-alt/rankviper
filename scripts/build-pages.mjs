@@ -46,8 +46,8 @@ const section = (label, h2, inner, white = false) => `
 
 /* ───────────── ON-PAGE SEO ───────────── */
 write('on-page-seo', assemble({
-  title: 'On-Page SEO Audit & Fix Kit — 47 Checks, Plain-English Fixes | RankViper',
-  desc: 'A professional on-page SEO audit that reads your site the way Google and AI crawlers do — 47 weighted checks, a prioritized fix plan, and verification after you apply fixes.',
+  title: 'On-Page SEO Audit & Fix Kit — 47 Checks | RankViper',
+  desc: 'A pro on-page audit that reads your site like Google and AI crawlers do — 47 checks, a prioritized fix plan, and verification after fixes.',
   canonical: 'https://rankviper.com/on-page-seo/',
 }, hero('On-page SEO', 'Your site, audited the way<br><em class="text-pine-600">Google and AI read it.</em>',
   'Most SEO audits drown you in 200 meaningless warnings. Ours checks the 47 things that actually move rankings — then writes every fix in plain English, in priority order.')
@@ -69,8 +69,8 @@ write('on-page-seo', assemble({
 
 /* ───────────── OFF-PAGE SEO ───────────── */
 write('off-page-seo', assemble({
-  title: 'Directory Submissions & Citations — Verified, Manual, Proven | RankViper',
-  desc: 'Manual + verified submissions to ~150 hand-probed directories within 7 days. Screenshot proof and live listing links on your private dashboard. No spam networks, no paid placements.',
+  title: 'Directory Submissions & Citations — Verified | RankViper',
+  desc: 'Verified submissions to ~150 hand-probed directories. Screenshot proof and live links on your dashboard. No spam, no paid placements.',
   canonical: 'https://rankviper.com/off-page-seo/',
 }, hero('Off-page SEO', 'Citations that actually exist.<br><em class="text-pine-600">Proven with screenshots.</em>',
   'The directory-submission industry sells spreadsheet rows. We sell verified live listings — each one photographed mid-submission, rechecked every 4 hours, with the live URL on your dashboard.')
@@ -91,8 +91,8 @@ write('off-page-seo', assemble({
 
 /* ───────────── CONTENT AUTOPILOT ───────────── */
 write('content-autopilot', assemble({
-  title: 'Content Autopilot — Answer-First Articles That Rank and Get Cited | RankViper',
-  desc: 'Researched, answer-first articles published to your site on autopilot — built to rank in Google and be cited by ChatGPT, Perplexity and Gemini. $77.99/mo, cancel anytime.',
+  title: 'Content Autopilot — Articles That Get Cited | RankViper',
+  desc: 'Researched, answer-first articles published on autopilot — built to rank in Google and get cited by ChatGPT and Perplexity. $77.99/mo.',
   canonical: 'https://rankviper.com/content-autopilot/',
 }, hero('Content autopilot', 'Articles that rank in Google<br><em class="text-pine-600">and get quoted by AI.</em>',
   'The format AI engines cite is specific: direct answer first, depth after, real citations, FAQ with schema. Every article we publish to your site is built in exactly that format — researched against live top-ranking pages, not invented.')
@@ -135,8 +135,8 @@ write('process', assemble({
 
 /* ───────────── PRICING ───────────── */
 write('pricing', assemble({
-  title: 'Pricing — Citations from $47.99, Autopilot $77.99/mo | RankViper',
-  desc: 'On-page fix kit $87.99, verified directory citations from $47.99, Go For Both $187.99, or the complete All-in-One package at $397. Monthly: Content Autopilot $77.99 and the Monitor add-on $17.99. Screenshot proof on everything.',
+  title: 'Pricing — Citations from $47.99 | RankViper',
+  desc: 'Verified citations from $47.99, on-page fix kit $87.99, Go For Both $187.99, All-in-One $397. Monthly: Autopilot $77.99, Monitor $17.99. Proof on everything.',
   canonical: 'https://rankviper.com/pricing/',
 }, hero('Pricing', 'Simple prices.<br><em class="text-pine-600">Proof included in all of them.</em>',
   'Directory submissions build your citation footprint — the work. The AI citation report measures whether ChatGPT, Perplexity and Gemini actually name you — the proof. Pick the layer you need; every paid plan includes the live dashboard and screenshot proof.')

@@ -1,0 +1,26 @@
+# RankViper
+
+> AI-citation SEO service: verified directory submissions, done-for-you on-page fixes, answer-first content autopilot, and weekly AI visibility tracking — every claim proven with a screenshot on a live dashboard.
+
+RankViper gets businesses named by ChatGPT, Perplexity, Gemini and Copilot. The method: verified citations on the directories AI engines corroborate from, entity-consistent schema, answer-first (AEO) content built to be quoted, and llms.txt/crawler access — all verified with before/after AI answer probes and per-submission screenshots.
+
+## Services
+
+- [Free site report](https://rankviper.com/): instant on-page + AI-visibility audit with a concrete fix plan
+- [On-page SEO fixes](https://rankviper.com/on-page-seo/): we apply the audit fixes for you — titles, meta, schema, alt text, robots/llms.txt, OG tags
+- [Directory submissions](https://rankviper.com/off-page-seo/): hand-verified listings on ~150 real directories with screenshot proof, rechecked for live links
+- [Content Autopilot](https://rankviper.com/content-autopilot/): 20–30 researched, answer-first articles/mo published to WordPress, Shopify or Joomla — Article + FAQ schema, IndexNow ping
+- [AI visibility tracking](https://rankviper.com/visibility/): weekly probes of what major AI assistants answer about your brand, with excerpts and trend line
+- [Pricing](https://rankviper.com/pricing/): one-time plans from $47.99; Content Autopilot $77.99/mo; uptime Monitor $17.99/mo
+
+## How it works
+
+- [Process](https://rankviper.com/process/): order → audit → fix plan → verified submissions → rechecks → reports
+
+## Free tools
+
+- [All tools](https://rankviper.com/tools/): alt-text check, broken links, canonical check, content brief, keyword density and more — no signup
+
+## Policies
+
+- [Privacy](https://rankviper.com/privacy/) · [Refund](https://rankviper.com/refund/) · [Terms](https://rankviper.com/terms/)

@@ -16,6 +16,18 @@ ${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:type" content="website">
+${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
+<meta property="og:site_name" content="RankViper">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://rankviper.com/#org","name":"RankViper","url":"https://rankviper.com/","description":"Verified directory submissions, answer-first content, and AI visibility tracking — with proof for everything."},
+{"@type":"WebSite","@id":"https://rankviper.com/#site","url":"https://rankviper.com/","name":"RankViper","publisher":{"@id":"https://rankviper.com/#org"}},
+{"@type":"WebPage","name":"${title.replace(/"/g, '\\"')}","isPartOf":{"@id":"https://rankviper.com/#site"}${canonical ? `,"url":"${canonical}"` : ''}}
+]}
+</script>
 <link rel="icon" href="${FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

@@ -101,7 +101,7 @@ function render(d) {
 </script>`;
 
 const html = head({
-  title: 'AI Visibility Score — Is ChatGPT Citing Your Website? Free Check | RankViper',
+  title: 'AI Visibility Score — Is ChatGPT Citing You? | RankViper',
   desc: 'Free AI visibility check: what do ChatGPT, Perplexity and Gemini actually answer about your brand? Live multi-engine probe with real citations. No signup.',
   canonical: 'https://rankviper.com/visibility/',
   extraCss: css,

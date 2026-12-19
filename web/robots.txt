@@ -2,9 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /order
+Disallow: /o/
 Disallow: /account
 Disallow: /reset
 Disallow: /report
+Disallow: /content.html
 Disallow: /api/
 
 # AI crawlers — explicitly welcome (we sell AI visibility)
