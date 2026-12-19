@@ -361,35 +361,48 @@ export async function orderStatus(publicId) {
   if (!order) return null;
   // an agency customer's orders are neutral-branded without the ops flag
   order.whitelabel = order.whitelabel || order.is_agency;
-  if (order.status === 'pending_payment' || order.status === 'expired') {
-    const co = await one(`SELECT checkout_url FROM orders WHERE public_id=$1`, [publicId]);
-    order.checkout_url = co?.checkout_url || null;
-  }
-  // customers only see rows ops has pushed — in-flight work stays hidden,
-  // failures never surface; the dashboard reads as "in progress" until pushed
-  const submissions = await q(
-    `SELECT dir_name, domain, status, note, shot_path, final_url, check_url, dofollow, live_at, variant, account_email, updated_at
-     FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) AND visible ORDER BY id`, [publicId]);
+  // every query below only needs publicId / order.cust_id — run them in
+  // parallel: ~10 sequential Neon RTTs (~2.5s) collapse into two rounds
+  const oid = `(SELECT id FROM orders WHERE public_id=$1)`;
+  const isContent = ['autopilot', 'autopilotpro'].includes(order.sku);
+  const wantsGuard = isContent || order.sku === 'siteguard';
+  const [
+    co, submissions, pipe, alerts, geo, cs,
+    concierge, fixes, onp, articles,
+  ] = await Promise.all([
+    (order.status === 'pending_payment' || order.status === 'expired')
+      ? one(`SELECT checkout_url FROM orders WHERE public_id=$1`, [publicId]) : Promise.resolve(null),
+    // customers only see rows ops has pushed — in-flight work stays hidden,
+    // failures never surface; the dashboard reads "in progress" until pushed
+    q(`SELECT dir_name, domain, status, note, shot_path, final_url, check_url, dofollow, live_at, variant, account_email, updated_at
+       FROM submissions WHERE order_id=${oid} AND visible ORDER BY id`, [publicId]),
+    // progress numbers the customer CAN see before we push individual links
+    one(`SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE status NOT IN ('queued','paused','failed','dropped'))::int AS submitted,
+              count(*) FILTER (WHERE status IN ('live','link_posted','already-listed'))::int AS live
+         FROM submissions WHERE order_id=${oid}`, [publicId]),
+    q(`SELECT level, message, created_at FROM alerts WHERE order_id=${oid} ORDER BY created_at DESC LIMIT 20`, [publicId]),
+    q(`SELECT g.day, g.named, g.total, g.provider, g.competitors, g.created_at FROM geo_checks g
+       JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]),
+    wantsGuard ? one(`SELECT id FROM content_sites WHERE order_id=${oid}`, [publicId]).catch(() => null) : Promise.resolve(null),
+    q(`SELECT task, platform, status, proof_url, rating, done_at FROM concierge_tasks
+       WHERE order_id=${oid} ORDER BY id`, [publicId]).catch(() => []),
+    q(`SELECT step, label, action, status, detail, applied_at, verified_at FROM fix_runs
+       WHERE order_id=${oid} ORDER BY step`, [publicId]).catch(() => []),
+    one(`SELECT s.onpage FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [publicId]),
+    isContent ? q(
+      `SELECT a.title, a.keyword, a.status, a.published_at
+         FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
+        WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 12`, [order.cust_id]).catch(() => []) : Promise.resolve([]),
+  ]);
+  if (co) order.checkout_url = co.checkout_url || null;
   const counts = {};
   for (const s of submissions) counts[s.status] = (counts[s.status] || 0) + 1;
-  // progress numbers the customer CAN see before we push individual links:
-  // how many submissions are underway vs planned — names/links stay hidden
-  // until a row is verified + pushed from the admin side
-  const pipe = await one(
-    `SELECT count(*)::int AS total,
-            count(*) FILTER (WHERE status NOT IN ('queued','paused','failed','dropped'))::int AS submitted,
-            count(*) FILTER (WHERE status IN ('live','link_posted','already-listed'))::int AS live
-       FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)`, [publicId]);
   const pipeline = {
     planned: Math.max(pipe?.total || 0, order.directories_count || 0),
     submitted: pipe?.submitted || 0,
     live: pipe?.live || 0,
   };
-  const alerts = await q(
-    `SELECT level, message, created_at FROM alerts WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY created_at DESC LIMIT 20`, [publicId]);
-  const geo = await q(
-    `SELECT g.day, g.named, g.total, g.provider, g.competitors, g.created_at FROM geo_checks g
-     JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]);
   // unpaid audit orders only see the teaser — full report unlocks on payment
   if (['audit','auditfix','full','report','agreport'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
     order.audit = { score: order.audit.score, grade: order.audit.grade, summary: order.audit.summary, locked: true };
@@ -404,32 +417,15 @@ export async function orderStatus(publicId) {
   // weekly site-health crawl + AI-visibility trend for the linked
   // content_sites row — siteguard standalone, or folded into autopilot plans
   let guard = null;
-  if (['siteguard','autopilot','autopilotpro'].includes(order.sku)) {
-    const cs = await one(`SELECT id FROM content_sites WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)`, [publicId]);
-    if (cs) {
-      const latest = await one(`SELECT score, issues, run_at, pages_checked FROM siteguard_checks WHERE site_id=$1 ORDER BY run_at DESC LIMIT 1`, [cs.id]).catch(() => null);
-      const vis = await q(`SELECT score, created_at FROM visibility_checks WHERE site_id=$1 ORDER BY created_at DESC LIMIT 8`, [cs.id]).catch(() => []);
-      guard = { latest, visibility: vis };
-    }
+  if (cs) {
+    const [latest, vis] = await Promise.all([
+      one(`SELECT score, issues, run_at, pages_checked FROM siteguard_checks WHERE site_id=$1 ORDER BY run_at DESC LIMIT 1`, [cs.id]).catch(() => null),
+      q(`SELECT score, created_at FROM visibility_checks WHERE site_id=$1 ORDER BY created_at DESC LIMIT 8`, [cs.id]).catch(() => []),
+    ]);
+    guard = { latest, visibility: vis };
   }
-  // product-card detail: concierge work items (citations) + on-page fix runs
-  const concierge = await q(
-    `SELECT task, platform, status, proof_url, rating, done_at FROM concierge_tasks
-     WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY id`, [publicId]).catch(() => []);
-  const fixes = await q(
-    `SELECT step, label, action, status, detail, applied_at, verified_at FROM fix_runs
-     WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY step`, [publicId]).catch(() => []);
   // admin-gated on-page run — customer sees progress + the finished
   // before/after report (score, grade, per-check improvements)
-  const onp = await one(
-    `SELECT s.onpage FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [publicId]);
   const onpage = onp?.onpage && onp.onpage.status && onp.onpage.status !== 'idle' ? onp.onpage : null;
-  // content autopilot: recent articles for the customer's card view
-  const articles = ['autopilot', 'autopilotpro'].includes(order.sku)
-    ? await q(
-      `SELECT a.title, a.keyword, a.status, a.published_at
-         FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
-        WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 12`, [order.cust_id]).catch(() => [])
-    : [];
   return { order, submissions, counts, pipeline, alerts, geo, guarantee, guard, concierge, fixes, onpage, articles };
 }

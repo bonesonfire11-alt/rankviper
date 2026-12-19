@@ -149,7 +149,7 @@ app.use(express.static(path.join(ROOT, 'web'), {
   setHeaders: (res, filePath) => {
     // HTML revalidates every load (cheap ETag check) so page edits ship
     // immediately; fingerprintable assets get a short cache.
-    if (/\.(css|js|png|jpe?g|webp|svg|ico|woff2?)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=300');
+    if (/\.(css|js|png|jpe?g|webp|svg|ico|woff2?)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=3600');
     else res.setHeader('Cache-Control', 'no-cache');
   },
 }));
@@ -588,9 +588,15 @@ app.post('/api/orders', async (req, res) => {
 });
 
 // --- customer dashboard data
+// dashboards poll this every 5s — a 3s cache keeps Neon load flat while
+// still updating fast enough to read as live
+const statusCache = new Map();
 app.get('/api/orders/:publicId', async (req, res) => {
+  const hit = statusCache.get(req.params.publicId);
+  if (hit && Date.now() - hit.t < 3000) return res.json(hit.data);
   const data = await orderStatus(req.params.publicId);
   if (!data) return bad(res, 404, 'order not found');
+  statusCache.set(req.params.publicId, { t: Date.now(), data });
   res.json(data);
 });
 
@@ -2310,9 +2316,21 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
-  const subs = await q(
-    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible, run_after
-       FROM submissions WHERE order_id=$1`, [order.id]);
+  // subs + concierge + content-site/article inventory are independent —
+  // parallelize (Neon RTT is ~280ms each, sequential reads made the
+  // workbench take seconds to open)
+  const [subs, concierge, csites, articles] = await Promise.all([
+    q(`SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible, run_after
+       FROM submissions WHERE order_id=$1`, [order.id]),
+    q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []),
+    q(`SELECT cs.id, cs.domain, cs.platform, cs.status, cs.autopilot, cs.ops_gate, cs.access_status,
+            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='published')::int AS published,
+            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='planned')::int AS planned
+       FROM content_sites cs WHERE cs.customer_id=$1 ORDER BY cs.created_at DESC`, [order.cust_id]).catch(() => []),
+    q(`SELECT a.id, a.site_id, a.title, a.keyword, a.status, a.published_at
+       FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
+      WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 15`, [order.cust_id]).catch(() => []),
+  ]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   // plan-scoped workset: the sold count split ~30/30/40 across listings /
   // directories / blog posts, highest DA picked first. Non-primary rows stay
@@ -2325,17 +2343,6 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
     const picked = targets.filter(t => t.bucket === b).sort((a, z) => z.da - a.da).slice(0, Math.round(plan * frac));
     picked.forEach(t => { t.primary = true; });
   }
-  const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
-  // content autopilot: the customer's sites + article inventory for this order
-  const csites = await q(
-    `SELECT cs.id, cs.domain, cs.platform, cs.status, cs.autopilot, cs.ops_gate, cs.access_status,
-            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='published')::int AS published,
-            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='planned')::int AS planned
-       FROM content_sites cs WHERE cs.customer_id=$1 ORDER BY cs.created_at DESC`, [order.cust_id]).catch(() => []);
-  const articles = await q(
-    `SELECT a.id, a.site_id, a.title, a.keyword, a.status, a.published_at
-       FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
-      WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 15`, [order.cust_id]).catch(() => []);
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
   delete order.kit;
   const onpage = order.onpage; delete order.onpage;

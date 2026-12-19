@@ -6,7 +6,7 @@ const { Pool } = pg;
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  max: 5,
+  max: 10, // parallel endpoint batches need more than 5 slots or they re-serialize
   idleTimeoutMillis: 30000,
 });
 
