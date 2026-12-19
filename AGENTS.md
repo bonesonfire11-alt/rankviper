@@ -29,7 +29,12 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - `GET /api/ops/access/:publicId` — decrypted customer site creds + fix plan
 - `GET /api/ops/fix/jobs` · `GET /api/ops/fix/claim` · `POST /api/ops/fix/done` — agent job queue
 - `POST /api/ops/whitelabel/:publicId` — strip branding from an /o/ dashboard (agency resale)
+- `GET /api/ops/guarantee` — orders vs verified-listings targets (make-good watchlist)
 - `GET /api/proof-wall` (public) — anonymized verified-submission screenshots
+- `GET /api/public/stats` (public) — live counters for the homepage strip
+- `GET /api/orders/:id/report.pdf` — branded PDF (whitelabel-neutral when flagged)
+- `POST /api/orders/:id/billing-portal` — Stripe portal session (cancel/manage)
+- `POST /api/orders/:id/competitors` — set ≤3 rival domains; benchmarked on geo checks
 
 ## Devin usage (user's $20/mo subscription)
 
@@ -43,6 +48,10 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 
 ## Conventions
 
-- Generated pages: edit `scripts/lib/shell.mjs` or the `scripts/build-*.mjs` source, never the built `web/*/index.html` output — rebuild with `node scripts/build-pages.mjs` (+build-tools/build-legal/build-visibility/build-404/build-proof).
+- Generated pages: edit `scripts/lib/shell.mjs` or the `scripts/build-*.mjs` source, never the built `web/*/index.html` output — rebuild with `node scripts/build-pages.mjs` (+build-tools/build-legal/build-visibility/build-404/build-proof/build-directories/build-vs).
 - Order statuses get labels in BOTH `web/order.html` and `web/admin.html` maps.
+- `content_articles.link` holds the published URL (there is NO `post_url` column — don't reintroduce it).
+- `siteguard` SKU: markPaid spawns a linked `content_sites` row (order_id) → weekly guard crawl + weekly visibility score run automatically; subscription.deleted sets status='cancelled', invoice.paid re-activates.
+- `geo_checks.competitors` stores per-check rival mention counts (tested against the same engine answers — free).
+- SKUS with `guarantee` (starter 15/growth 40/offpage 25/full 40/bundle 60): guaranteeDue() in maintenance flags under-target orders at 60d.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.

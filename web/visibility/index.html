@@ -61,6 +61,12 @@
   pre{background:#072c1f;color:#d8ebe0;border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;position:relative}
   .copy{position:absolute;top:8px;right:8px;background:#0e4f38;color:#faf8f3;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
   .csv{display:inline-block;margin:8px 0;background:#edf5f0;color:#0e4f38;border:1px solid #a8d4bd;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  /* comparison tables */
+  .vs-table td.yes{color:#0e4f38;font-weight:700;text-align:center}
+  .vs-table td.no{color:#98a29a;text-align:center}
+  .vs-table td.part{color:#b3541e;font-size:12px}
+  .vs-table th:nth-child(3){color:#0e4f38}
+  .vs-table td:nth-child(3){background:#f0f7f2}
   /* nav dropdown */
   .navdrop{position:relative}
   .navdrop .panel{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;transition:.2s;background:#fffefb;border:1px solid #e8e2d5;border-radius:14px;box-shadow:0 24px 50px -20px rgba(14,79,56,.22);padding:10px;min-width:280px;z-index:60}
@@ -256,6 +262,7 @@ function render(d) {
         <a href="/contact/" class="block hover:text-paper">Contact us</a>
         <a href="/process/" class="block hover:text-paper">How we work</a>
         <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
+        <a href="/compare/" class="block hover:text-paper">vs the alternatives</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

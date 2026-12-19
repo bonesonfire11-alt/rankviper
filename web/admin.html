@@ -71,6 +71,13 @@
     </div>
   </section>
 
+  <!-- guarantee watch -->
+  <section class="mt-6 card p-5">
+    <h2 class="font-bold">Guarantee watch</h2>
+    <p class="text-xs text-ink-400 mt-1">paid orders vs their verified-listings targets — "UNDER TARGET" rows need a re-run or partial refund</p>
+    <div id="guaranteeRows" class="mt-3 text-xs space-y-1"></div>
+  </section>
+
   <!-- bulk import -->
   <section class="mt-6 card p-5">
     <h2 class="font-bold">Import paid customers (Excel / CSV)</h2>
@@ -84,6 +91,7 @@
         <option value="free">free</option><option value="audit">audit</option>
         <option value="auditfix">auditfix</option><option value="offpage">offpage</option>
         <option value="full">full</option><option value="monitor">monitor</option>
+        <option value="siteguard">siteguard</option><option value="autopilot">autopilot</option>
       </select>
       <input id="defCountry" placeholder="country" value="us" class="inp w-20">
       <input id="defDays" placeholder="days" value="0" class="inp w-16">
@@ -291,6 +299,20 @@ async function loadTraffic() {
     `<div class="flex items-center gap-2"><span class="w-20 text-ink-400">${d.day.slice(5)}</span><div class="h-2 bg-brand-500 rounded" style="width:${Math.max(2, d.hits/max*120)}px"></div><b>${d.hits}</b></div>`).join('') || '<div class="text-ink-400">no data yet</div>';
 }
 
+async function loadGuarantee() {
+  const el = document.getElementById('guaranteeRows');
+  try {
+    const r = await fetch('/api/ops/guarantee', { headers: H() }).then(r=>r.json());
+    if (!r.items?.length) { el.innerHTML = '<span class="text-ink-400">no guaranteed plans yet</span>'; return; }
+    el.innerHTML = r.items.map(i => {
+      const col = i.status==='met'?'text-brand-600':i.status.startsWith('UNDER')?'text-red-600 font-bold':'text-amber-600';
+      return `<div class="flex items-center gap-3"><span class="${col} w-44">${i.status}</span>
+        <span class="w-24">${i.sku}</span><span class="w-28">${i.live}/${i.target} verified</span>
+        <span class="text-ink-400">${i.daysSinceFinish}d since finish</span>
+        <a href="/o/${i.publicId}" target="_blank" class="text-brand-600 font-semibold">${i.publicId} →</a></div>`;
+    }).join('');
+  } catch { el.innerHTML = '<span class="text-ink-400">failed to load</span>'; }
+}
 async function loadOrders() {
   const r = await fetch('/api/admin/orders', { headers: H() }).then(r=>r.json());
   if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-500">${r.error}</td></tr>`; return; }
@@ -341,7 +363,7 @@ document.getElementById('importBtn').onclick = async () => {
   loadAll();
 };
 
-function loadAll() { loadStats(); loadOrders(); loadTraffic(); }
+function loadAll() { loadStats(); loadOrders(); loadTraffic(); loadGuarantee(); }
 function boot() {
   document.getElementById('reload').onclick = loadAll;
   setInterval(loadAll, 15000);

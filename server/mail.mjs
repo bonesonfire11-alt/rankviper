@@ -124,6 +124,7 @@ export async function sendReportReadyEmail({ email, publicId, live }) {
       <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
         <li><b>Content Autopilot</b> — answer-first articles published to your site, built to be the passage AI quotes. $77.99/mo.</li>
         <li><b>Monitor</b> — we watch your links and alert the moment one drops. $17.99/mo.</li>
+        <li><b>Site Guard</b> — weekly crawl of your whole site: titles, schema, broken links, indexability — plus your AI visibility score. $27.99/mo.</li>
       </ul>
       ${dashBtn('Review everything', dash)}
       <p style="font-size:12px;color:#98a29a">Reply to this email to add either — or grab them from your dashboard.</p>`),

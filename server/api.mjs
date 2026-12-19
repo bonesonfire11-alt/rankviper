@@ -881,6 +881,24 @@ app.get('/api/orders/:publicId/concierge', async (req, res) => {
 const opsOk = req =>
   (process.env.OPS_KEY && req.headers['x-ops-key'] === process.env.OPS_KEY) ||
   (process.env.ADMIN_KEY && req.headers['x-admin-key'] === process.env.ADMIN_KEY);
+// ── guarantee watch: paid orders approaching/past the 60-day verified
+// target — the make-good worklist, not a black box. ──
+app.get('/api/ops/guarantee', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const { SKUS } = await import('./plans.mjs');
+  const rows = await q(
+    `SELECT o.public_id, o.sku, o.status, o.finished_at,
+            (SELECT count(*)::int FROM submissions s WHERE s.order_id=o.id AND s.status='live') AS live
+     FROM orders o WHERE o.paid AND o.status='done' AND o.finished_at IS NOT NULL
+     ORDER BY o.finished_at DESC LIMIT 200`);
+  res.json({ items: rows.filter(r => SKUS[r.sku]?.guarantee).map(r => ({
+    publicId: r.public_id, sku: r.sku, live: r.live, target: SKUS[r.sku].guarantee,
+    daysSinceFinish: Math.floor((Date.now() - new Date(r.finished_at)) / 864e5),
+    status: r.live >= SKUS[r.sku].guarantee ? 'met'
+      : (Date.now() - new Date(r.finished_at)) > 60 * 864e5 ? 'UNDER TARGET — make good' : 'in window',
+  })) });
+});
+
 app.get('/api/ops/concierge', async (req, res) => {
   if (!opsOk(req)) return bad(res, 403, 'ops key required');
   const rows = await q(
