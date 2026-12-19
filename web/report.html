@@ -82,10 +82,18 @@ window.choose = () => location.href = '/#pricing';
     </div>
 
     <div class="mt-8 card p-6">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-4">All ${(a.checks||[]).length} checks</div>
-      ${Object.entries(byGroup).map(([g,items])=>`
-        <div class="mb-4"><div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-1.5">${g.replace('-',' ')}</div>
-        ${items.map(i=>`<div class="flex items-start gap-2 py-1.5 border-b border-paper text-[13px]"><span class="w-4 mt-0.5">${ICON[i.status]||''}</span><span class="flex-1"><b>${i.label}</b> <span class="text-ink-400">${i.detail||''}</span>${i.fixLocked?' <span class="text-ink-400">🔒 fix locked</span>':''}</span><span class="pill ${i.status==='pass'?'bg-pine-50 text-pine-700':i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span></div>`).join('')}</div>`).join('')}
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-4">Top issues</div>
+      ${(a.checks||[]).filter(i=>i.status!=='pass').slice(0,6).map(i=>`<div class="flex items-start gap-2 py-1.5 border-b border-paper text-[13px]"><span class="w-4 mt-0.5">${ICON[i.status]||''}</span><span class="flex-1"><b>${i.label}</b> <span class="text-ink-400">🔒 where + how to fix — in the full report</span></span><span class="pill ${i.status==='warn'?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i.status}</span></div>`).join('')||'<div class="text-sm text-pine-600">All checks passed.</div>'}
+      <div class="mt-4 text-[12px] text-ink-400">${(a.checks||[]).length} checks run — full detail, page-by-page, in the downloadable report below.</div>
+    </div>
+
+    <div class="mt-8 card p-6 !bg-amber-50/60 !border-amber-200 text-center">
+      <h2 class="text-2xl font-medium tracking-tight">The full report — every issue, every page</h2>
+      <p class="mt-2 text-sm text-ink-500 max-w-xl mx-auto">Page-by-page findings with the exact element, the fix, off-page authority breakdown and a prioritized plan — a PDF you can download or hand to a client.</p>
+      <div class="mt-5 grid sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+        <a href="/#pricing" class="btn py-3 px-4 text-sm">Full report — branded · <b>$4.99</b></a>
+        <a href="/#pricing" class="btn-ghost !bg-white py-3 px-4 text-sm !border-amber-300 !text-amber-700">Whitelabel (agency resell) · <b>$9.99</b></a>
+      </div>
     </div>
 
     <div class="mt-8 card p-6 !bg-pine-50/50 !border-pine-200 text-center">

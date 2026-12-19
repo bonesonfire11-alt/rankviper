@@ -29,15 +29,22 @@ export async function sendOps({ subject, html }) {
   return send({ to, subject, html: layout(subject.replace(/^RankViper — /, ''), html) });
 }
 
-export async function sendReportEmail({ email, url, lid, score, grade, auth, issues }) {
+export async function sendReportEmail({ email, url, lid, score, grade, auth, issues, summary }) {
   const report = `${BASE()}/r/${lid}`;
+  // same summary the homepage shows — headline numbers only. The deep
+  // page-by-page detail is the paid $4.99/$9.99 PDF.
+  const stat = (n, l, c) => `<td style="text-align:center;padding:8px"><div style="font-size:22px;font-weight:700;color:${c}">${n}</div><div style="font-size:11px;color:#67726a">${l}</div></td>`;
   return send({
     to: email,
     subject: `Your RankViper report — ${url.replace(/^https?:\/\//, '')} scored ${score}/100`,
     html: layout(`Your site scored <b style="color:#0e4f38">${score}/100</b>`, `
-      <p style="font-size:14px;color:#3a463f">Off-page authority estimate: <b>${auth ?? '—'}/100</b> · ${issues} items need attention.</p>
-      <a href="${report}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">View your full report</a>
-      <p style="font-size:13px;color:#67726a">Your fixes are listed inside — Starter gets you 50 verified listings ($47.99), Complete fixes the on-page issues too ($197 one-time).</p>`),
+      <table style="width:100%;background:#fff;border-radius:8px"><tr>
+        ${stat(score + '/100', 'on-page', '#0e4f38')}
+        ${stat((auth ?? '—') + (auth != null ? '/100' : ''), 'off-page', '#b3541e')}
+        ${summary ? `${stat(summary.pass ?? 0, 'passed', '#0e4f38')}${stat(summary.warn ?? 0, 'warnings', '#b3541e')}${stat(summary.fail ?? 0, 'failed', '#a32d2d')}` : stat(issues, 'items need attention', '#a32d2d')}
+      </tr></table>
+      <a href="${report}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">View your report</a>
+      <p style="font-size:13px;color:#67726a">Top issues shown inside — the full page-by-page PDF with every fix is $4.99 (whitelabel for agencies $9.99). Want it fixed instead? Starter gets you 50 verified listings ($47.99), Complete fixes the on-page issues too ($197 one-time).</p>`),
   });
 }
 

@@ -927,6 +927,7 @@ app.post('/api/leads/score', async (req, res) => {
     if (l && score !== undefined) sendReportEmail({
       email, url, lid, score, grade: audit?.grade || '—', auth,
       issues: audit?.checks ? audit.checks.filter(c => c.status !== 'pass').length : 0,
+      summary: audit?.summary || null,
     }).catch(() => {});
     res.json({ ok: true });
   } catch (e) { bad(res, 500, e.message); }
@@ -936,7 +937,12 @@ app.post('/api/leads/score', async (req, res) => {
 app.get('/api/report/:lid', async (req, res) => {
   const row = await one(`SELECT url, audit, score, auth_score, created_at FROM leads WHERE public_id=$1`, [req.params.lid]);
   if (!row?.audit) return bad(res, 404, 'report not found');
-  res.json({ url: row.url, audit: row.audit, createdAt: row.created_at });
+  // free report = homepage-level only: scores + check statuses. The deep
+  // payload (element evidence, per-page rows, fix text) is the paid PDF.
+  const a = { ...row.audit };
+  delete a.issues; delete a.pages; delete a.fixPlan;
+  if (a.checks) a.checks = a.checks.map(c => { const { fix, ...rest } = c; return rest; });
+  res.json({ url: row.url, audit: a, createdAt: row.created_at });
 });
 app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.html')));
 
