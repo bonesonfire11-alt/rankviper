@@ -9,7 +9,7 @@ import { initSchema } from './db.mjs';
 import { ensureCustomerIndex, createOrder, markPaid, orderStatus, bulkImport, runNow, submitInfo, pauseOrder, resumeOrder, retryFailed } from './queue.mjs';
 import { kitFromUrl } from './kitgen.mjs';
 import { spunVariant } from '../src/variants.mjs';
-import { SKUS, matchDirs } from './plans.mjs';
+import { SKUS, matchDirs, ecomPrice } from './plans.mjs';
 import { runGeoCheck } from './geo.mjs';
 import { recheckOrder } from './recheck.mjs';
 import { reviewLinks, reviewEmailTemplate } from './reviewpack.mjs';
@@ -468,10 +468,10 @@ app.post('/api/orders', async (req, res) => {
     // Monitor is a checkout add-on to a paid plan — never a standalone purchase
     if (sku === 'monitor') return bad(res, 400, 'Monitor is a monthly add-on — choose a plan first, then add Monitor during checkout');
     if (addMonitor && (sku === 'free' || sku === 'audit' || SKUS[sku].priceCents === 0)) return bad(res, 400, 'Monitor can only be added to a paid plan');
-    // per-product plans (ecommerce): qty is required and bounded
-    const qty = Math.max(0, Math.min(2000, Math.round(+products || 0)));
-    if (SKUS[sku].perProduct && qty < (SKUS[sku].minQty || 1))
-      return bad(res, 400, `this plan prices per product — ${SKUS[sku].minQty || 1} products minimum`);
+    // ecommerce plans price by catalog tier — product count picks the tier
+    const qty = Math.max(0, Math.min(5000, Math.round(+products || 0)));
+    if (SKUS[sku].ecom && !qty)
+      return bad(res, 400, 'pick your catalog size — up to 100, 100-500, or 500+ products');
     if (freeLimited(req.ip, 20)) return bad(res, 429, 'daily order limit reached — contact us for bulk');
     // free lead-magnet: one per customer, capped per IP, auto-queued
     if (sku === 'free') {
@@ -487,15 +487,15 @@ app.post('/api/orders', async (req, res) => {
     const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
       info: buyerInfo, prefetched, monitorAddon: !!addMonitor, products: qty || null });
-    const totalCents = SKUS[sku].perProduct ? SKUS[sku].priceCents * qty : SKUS[sku].priceCents;
+    const totalCents = SKUS[sku].ecom ? ecomPrice(SKUS[sku], qty) : SKUS[sku].priceCents;
     if (totalCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
     let checkoutUrl = order.checkout_url;
     if (!checkoutUrl && totalCents > 0) {
       const annual = billing === 'annual' && SKUS[sku].recurring && SKUS[sku].annualCents;
       const items = [annual
         ? { amountCents: SKUS[sku].annualCents, name: `${SKUS[sku].name} (annual)`, recurring: true, interval: 'year' }
-        : SKUS[sku].perProduct
-          ? { amountCents: SKUS[sku].priceCents, name: `${SKUS[sku].name} — ${qty} products`, qty, recurring: false }
+        : SKUS[sku].ecom
+          ? { amountCents: totalCents, name: `${SKUS[sku].name} — ~${qty} products`, recurring: false }
           : { amountCents: SKUS[sku].priceCents, name: SKUS[sku].name, recurring: !!SKUS[sku].recurring }];
       // env-provided checkout URLs can't combine line items — when one is set,
       // the add-on is skipped rather than silently unbilled

@@ -11,10 +11,13 @@ export const SKUS = {
   bundle:  { name: 'Complete', priceCents: 19700, cap: 150, tiers: [1, 2, 3], concierge: true, monitorDays: 365, includesAudit: true, fixPlan: true, guarantee: 60 },
   autopilot: { name: 'Content Autopilot — monthly', priceCents: 4999, annualCents: 49990, cap: 0, tiers: [], concierge: false, auditOnly: true, recurring: true, content: true, siteGuard: true },
 
-  // ── ecommerce — priced per product page. priceCents is the UNIT price,
-  // billed × product count at checkout (min 25 products) ──
-  ecomonpage: { name: 'Ecommerce On-Page SEO', priceCents: 299, perProduct: true, minQty: 25, cap: 0, tiers: [], concierge: false, auditOnly: true, fixPlan: true, ecom: true },
-  ecombundle: { name: 'Ecommerce Complete — on + off-page', priceCents: 499, perProduct: true, minQty: 25, cap: 50, tiers: [1, 2], concierge: true, monitorDays: 180, includesAudit: true, fixPlan: true, ecom: true },
+  // ── ecommerce — flat price by catalog size: up to 100 / 100-500 / 500+ ──
+  ecomonpage: { name: 'Ecommerce On-Page SEO', priceCents: 4799, ecom: true,
+    priceTiers: [[100, 4799], [500, 9799], [Infinity, 19999]],
+    cap: 0, tiers: [], concierge: false, auditOnly: true, fixPlan: true },
+  ecombundle: { name: 'Ecommerce Complete — on + off-page', priceCents: 9799, ecom: true,
+    priceTiers: [[100, 9799], [500, 14799], [Infinity, 24999]],
+    cap: 50, tiers: [1, 2], concierge: true, monitorDays: 180, includesAudit: true, fixPlan: true },
 
   // ── no longer sold — kept so existing orders, entitlements and checkout
   // links keep working exactly as purchased ──
@@ -61,6 +64,12 @@ export function matchDirs({ country = 'us', segments = [], sku = 'growth' }) {
     pool = pool.concat(extra.map(d => ({ ...d, requires: {} })));
   }
   return pool.slice(0, plan.cap);
+}
+
+// ecommerce flat pricing: catalog size → first tier that covers it
+export function ecomPrice(plan, qty) {
+  const t = (plan.priceTiers || []).find(([max]) => qty <= max);
+  return t ? t[1] : plan.priceCents;
 }
 
 export function checkoutUrlFor(sku) {

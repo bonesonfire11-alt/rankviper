@@ -1,7 +1,7 @@
 // server/queue.mjs — order lifecycle: create → paid → queued → claimed by worker.
 import crypto from 'node:crypto';
 import { pool, q, one } from './db.mjs';
-import { SKUS, matchDirs, checkoutUrlFor } from './plans.mjs';
+import { SKUS, matchDirs, checkoutUrlFor, ecomPrice } from './plans.mjs';
 import { kitFromUrl, kitGaps, mergeKitInfo } from './kitgen.mjs';
 import { auditSite } from './onpage.mjs';
 import { offpageAudit } from './offpage.mjs';
@@ -53,7 +53,7 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
       `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon, product_count)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id, public_id`,
       [pid(), cust.id, site.id, sku,
-       plan.perProduct ? plan.priceCents * (products || plan.minQty || 1) : plan.priceCents,
+       plan.ecom ? ecomPrice(plan, products || 0) : plan.priceCents,
        checkoutUrlFor(sku), dirs.length,
        days, source, startStatus, JSON.stringify(gaps), monitorAddon, products || null])).rows[0];
     // monitoring window per plan (live-link rechecks + drop alerts);
