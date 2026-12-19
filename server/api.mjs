@@ -546,9 +546,10 @@ app.post('/api/orders', async (req, res) => {
           ? { amountCents: SKUS.monitor.annualCents, name: `${SKUS.monitor.name} (annual)`, recurring: true, interval: 'year' }
           : { amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
       }
-      // detailed report add-on — one-off $4.99 line item, PDF on the dashboard
+      // detailed report add-on — one-off $4.99 line item (cheaper than the
+      // $14.99 standalone SKU on purpose: checkout sweetener, not a re-price)
       if (addReport && !order.checkout_url) {
-        items.push({ amountCents: SKUS.report.priceCents, name: `${SKUS.report.name} (add-on)`, recurring: false });
+        items.push({ amountCents: 499, name: `${SKUS.report.name} (add-on)`, recurring: false });
       }
       const sess = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
       if (sess) {

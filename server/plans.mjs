@@ -21,8 +21,8 @@ export const SKUS = {
 
   // ── paid deep report: full page-by-page audit as a branded PDF — the
   // cheap entry product; whitelabel = agency resell rights, neutral branding ──
-  report:  { name: 'Deep Site Audit — full PDF report', priceCents: 499, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
-  agreport:{ name: 'Deep Site Audit — whitelabel (agency resell)', priceCents: 999, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, whitelabel: true },
+  report:  { name: 'Deep Site Audit — full PDF report', priceCents: 1499, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true },
+  agreport:{ name: 'Deep Site Audit — whitelabel (agency resell)', priceCents: 2499, cap: 0, tiers: [], concierge: false, monitorDays: 0, auditOnly: true, whitelabel: true },
 
   // ── add-on: hand-placed guest posts on real niche blogs — monthly ──
   guestposts: { name: 'PR Placements — guest posts', priceCents: 9900, cap: 0, tiers: [],
