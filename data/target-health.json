@@ -2366,6 +2366,158 @@
       "code": 200,
       "lane": "free",
       "free": true
+    },
+    "owler.com": {
+      "name": "Owler",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "gust.com": {
+      "name": "Gust",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "ibegin.com": {
+      "name": "iBegin",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "find-us-here.com": {
+      "name": "Find-Us-Here",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "tuugo.us": {
+      "name": "Tuugo",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "yalwa.com": {
+      "name": "Yalwa",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "alivedirectory.com": {
+      "name": "Alive Directory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "a1webdirectory.org": {
+      "name": "A1 Web Directory",
+      "type": "directory",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "biz.prlog.org": {
+      "name": "PRLog",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "sites.google.com": {
+      "name": "Sites.Google",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "40billion.com": {
+      "name": "40Billion",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "apsense.com": {
+      "name": "Apsense",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "e27.co": {
+      "name": "e27",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "bizcommunity.com": {
+      "name": "BizCommunity",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "yourstory.com": {
+      "name": "YourStory Companies",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "peerlist.io": {
+      "name": "Peerlist",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "fazier.com": {
+      "name": "Fazier",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "startupfa.com": {
+      "name": "StartupFA",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "promoteproject.com": {
+      "name": "Promote Project",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
     }
   }
 }

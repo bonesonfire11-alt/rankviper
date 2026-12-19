@@ -2684,5 +2684,233 @@
     "checkedAt": "2026-12-19T17:00:45.760Z",
     "free": false,
     "lane": "dead"
+  },
+  {
+    "name": "Owler",
+    "domain": "owler.com",
+    "type": "citation",
+    "da": 74,
+    "submit_url": "https://corp.owler.com/claim-company",
+    "note": "claim company profile — free",
+    "niches": [
+      "any"
+    ]
+  },
+  {
+    "name": "Gust",
+    "domain": "gust.com",
+    "type": "citation",
+    "da": 74,
+    "submit_url": "https://gust.com/",
+    "note": "startup company profile — free",
+    "niches": [
+      "startup",
+      "saas"
+    ]
+  },
+  {
+    "name": "iBegin",
+    "domain": "ibegin.com",
+    "type": "citation",
+    "da": 49,
+    "submit_url": "https://www.ibegin.com/",
+    "note": "local business listing — free",
+    "niches": [
+      "local",
+      "any"
+    ]
+  },
+  {
+    "name": "Find-Us-Here",
+    "domain": "find-us-here.com",
+    "type": "citation",
+    "da": 45,
+    "submit_url": "https://www.find-us-here.com/",
+    "note": "business listing — free",
+    "niches": [
+      "local",
+      "any"
+    ]
+  },
+  {
+    "name": "Tuugo",
+    "domain": "tuugo.us",
+    "type": "citation",
+    "da": 54,
+    "submit_url": "https://www.tuugo.us/Companies",
+    "note": "US business directory — free",
+    "niches": [
+      "local",
+      "any"
+    ]
+  },
+  {
+    "name": "Yalwa",
+    "domain": "yalwa.com",
+    "type": "citation",
+    "da": 38,
+    "submit_url": "https://www.yalwa.com/",
+    "note": "classifieds + business listing — free",
+    "niches": [
+      "local",
+      "any"
+    ]
+  },
+  {
+    "name": "Alive Directory",
+    "domain": "alivedirectory.com",
+    "type": "directory",
+    "da": 74,
+    "submit_url": "https://www.alivedirectory.com/submit.php",
+    "note": "verified free submit form at /submit.php",
+    "niches": [
+      "any"
+    ]
+  },
+  {
+    "name": "A1 Web Directory",
+    "domain": "a1webdirectory.org",
+    "type": "directory",
+    "da": 62,
+    "submit_url": "https://www.a1webdirectory.org/submit/",
+    "note": "free web directory — human reviewed",
+    "niches": [
+      "any"
+    ]
+  },
+  {
+    "name": "PRLog",
+    "domain": "biz.prlog.org",
+    "type": "guestpost",
+    "da": 82,
+    "submit_url": "https://biz.prlog.org/",
+    "note": "free press-release distribution — self-publish, instant",
+    "self": true,
+    "niches": [
+      "any"
+    ]
+  },
+  {
+    "name": "Sites.Google",
+    "domain": "sites.google.com",
+    "type": "guestpost",
+    "da": 98,
+    "submit_url": "https://sites.google.com/new",
+    "note": "free Google-hosted page — build a niche resource page with the link",
+    "self": true,
+    "niches": [
+      "any"
+    ]
+  },
+  {
+    "name": "40Billion",
+    "domain": "40billion.com",
+    "type": "guestpost",
+    "da": 53,
+    "submit_url": "https://www.40billion.com/",
+    "note": "business network — publish articles/promoted posts",
+    "self": true,
+    "niches": [
+      "business",
+      "startup"
+    ]
+  },
+  {
+    "name": "Apsense",
+    "domain": "apsense.com",
+    "type": "guestpost",
+    "da": 69,
+    "submit_url": "https://www.apsense.com/",
+    "note": "business social network — article publishing",
+    "self": true,
+    "niches": [
+      "business",
+      "any"
+    ]
+  },
+  {
+    "name": "e27",
+    "domain": "e27.co",
+    "type": "guestpost",
+    "da": 73,
+    "submit_url": "https://e27.co/",
+    "note": "Asia startup ecosystem — contribute stories, editorial review",
+    "niches": [
+      "startup",
+      "saas"
+    ]
+  },
+  {
+    "name": "BizCommunity",
+    "domain": "bizcommunity.com",
+    "type": "guestpost",
+    "da": 69,
+    "submit_url": "https://www.bizcommunity.com/",
+    "note": "marketing/business news — opinion pieces, editorial review",
+    "niches": [
+      "marketing",
+      "business"
+    ]
+  },
+  {
+    "name": "YourStory Companies",
+    "domain": "yourstory.com",
+    "type": "startup",
+    "da": 85,
+    "submit_url": "https://yourstory.com/companies",
+    "note": "company profile on India startup media — free",
+    "niches": [
+      "startup",
+      "saas"
+    ]
+  },
+  {
+    "name": "Peerlist",
+    "domain": "peerlist.io",
+    "type": "startup",
+    "da": 69,
+    "submit_url": "https://peerlist.io/",
+    "note": "professional network — launch products, dofollow",
+    "niches": [
+      "startup",
+      "saas",
+      "tech"
+    ]
+  },
+  {
+    "name": "Fazier",
+    "domain": "fazier.com",
+    "type": "startup",
+    "da": 64,
+    "submit_url": "https://fazier.com/",
+    "note": "Product Hunt alternative — free launch, dofollow",
+    "niches": [
+      "startup",
+      "saas"
+    ]
+  },
+  {
+    "name": "StartupFA",
+    "domain": "startupfa.com",
+    "type": "startup",
+    "da": 75,
+    "submit_url": "https://startupfa.com/",
+    "note": "startup directory — free listing, dofollow",
+    "niches": [
+      "startup",
+      "saas"
+    ]
+  },
+  {
+    "name": "Promote Project",
+    "domain": "promoteproject.com",
+    "type": "startup",
+    "da": 39,
+    "submit_url": "https://www.promoteproject.com/",
+    "note": "project/startup promotion — free, dofollow, fast approval",
+    "niches": [
+      "startup",
+      "any"
+    ]
   }
 ]

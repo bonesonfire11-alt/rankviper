@@ -29,7 +29,7 @@ ${cards.join('\n')}
   </div>`;
 
 const byTier = t => verified.filter(d => (d.tier || 3) === t).sort((a, b) => a.name.localeCompare(b.name));
-const tierCards = t => byTier(t).map(d => card(d.name, d.domain, d.category || 'directory', t === 1 ? 'high-value' : ''));
+const tierCards = t => byTier(t).map(d => card(d.name, d.domain, `DA ~${d.da || '—'} · ${d.category || 'directory'}`, t === 1 ? 'high-value' : ''));
 
 const MANUAL_GROUPS = [
   ['citation', 'Hand-claimed citations', 'The platforms a human works by hand for Complete and Ecommerce Complete orders — Google Business, Yelp, Apple, review sites and data aggregators.'],
@@ -43,7 +43,7 @@ const manualSections = MANUAL_GROUPS
   .map(([type, label, blurb]) => {
     const list = extras.filter(t => t.type === type).sort((a, b) => (b.da || 0) - (a.da || 0));
     return list.length ? section(label, list.length, blurb,
-      list.map(t => card(t.name, t.domain, `DA ${t.da || '—'}${t.niches?.length ? ' · ' + t.niches.join('/') : ''}`, t.type === 'guestpost' ? 'editorial' : ''))) : '';
+      list.map(t => card(t.name, t.domain, `DA ~${t.da || '—'}${t.niches?.length ? ' · ' + t.niches.join('/') : ''}`, t.type === 'guestpost' ? 'editorial' : ''))) : '';
   }).join('\n');
 
 let html = readFileSync(PAGE, 'utf8');
@@ -63,7 +63,8 @@ const listing =
     'Established directories with real traffic and working submission paths.', tierCards(2)) +
   section('Tier 3 — niche reach', byTier(3).length,
     'Smaller directories and niche boards that round out the footprint.', tierCards(3)) +
-  manualSections;
+  manualSections +
+  `\n  <p class="mt-10 text-xs text-ink-400 max-w-2xl">DA ~ = approximate Moz Domain Authority — a third-party estimate that fluctuates monthly, shown so you can judge backlink quality yourself. Not a Google metric; we publish it because higher-authority domains pass stronger links.</p>`;
 
 writeFileSync(PAGE, head + listing + '\n' + tail);
 console.log(`regenerated: ${verified.length} verified (T1:${byTier(1).length} T2:${byTier(2).length} T3:${byTier(3).length}) + ${extras.length} hand-worked = ${total} total`);

@@ -663,7 +663,7 @@ async function viewArticle(aid) {
   $('cardSubs').innerHTML = cards.submissions?.length
     ? card(ICON.subs, 'Directory Submissions', 'Verified listings going live on real directories — screenshot-proofed.',
         cards.submissions.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status, 'subs')).join(''))
-    : lockCard(ICON.subs, 'Directory Submissions', 'Verified listings across our real submission pool — 291 probed directories, citations and placements, screenshot-proofed.', 'from $47.99', 'Start a run', '/#pricing');
+    : lockCard(ICON.subs, 'Directory Submissions', 'Verified listings across our real submission pool — 310 probed directories, citations and placements, screenshot-proofed.', 'from $47.99', 'Start a run', '/#pricing');
 
   // Citations & Mentions (concierge)
   $('cardCite').innerHTML = cards.citations?.length

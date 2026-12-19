@@ -17,7 +17,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 13
+    "fields": 13,
+    "da": 72
   },
   {
     "name": "BBB",
@@ -38,7 +39,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 26
+    "fields": 26,
+    "da": 93
   },
   {
     "name": "Yelp for Business",
@@ -58,7 +60,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 115
+    "fields": 115,
+    "da": 93
   },
   {
     "name": "Apple Business Connect",
@@ -78,7 +81,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 99
   },
   {
     "name": "Wellfound",
@@ -98,7 +102,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 8
+    "fields": 8,
+    "da": 85
   },
   {
     "name": "SaaSHub",
@@ -120,7 +125,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 50
   },
   {
     "name": "AlternativeTo",
@@ -141,7 +147,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 8
+    "fields": 8,
+    "da": 76
   },
   {
     "name": "Clutch",
@@ -161,7 +168,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 1
+    "fields": 1,
+    "da": 78
   },
   {
     "name": "There's An AI For That",
@@ -181,7 +189,8 @@
       "googleSignin": true,
       "paidTiers": true
     },
-    "fields": 27
+    "fields": 27,
+    "da": 56
   },
   {
     "name": "Futurepedia",
@@ -201,7 +210,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 20
+    "fields": 20,
+    "da": 50
   },
   {
     "name": "Toolify",
@@ -221,7 +231,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 9
+    "fields": 9,
+    "da": 55
   },
   {
     "name": "RetailMeNot",
@@ -241,7 +252,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 20
+    "fields": 20,
+    "da": 85
   },
   {
     "name": "About.me",
@@ -261,7 +273,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 92
   },
   {
     "name": "Wikidata",
@@ -281,7 +294,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 33
+    "fields": 33,
+    "da": 95
   },
   {
     "name": "FreeIndex",
@@ -301,7 +315,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 55
   },
   {
     "name": "YellowPages.ca",
@@ -321,7 +336,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 65
   },
   {
     "name": "Justdial",
@@ -342,7 +358,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 75
   },
   {
     "name": "Sulekha",
@@ -362,7 +379,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 3
+    "fields": 3,
+    "da": 77
   },
   {
     "name": "IndiaMART",
@@ -382,7 +400,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 3
+    "fields": 3,
+    "da": 78
   },
   {
     "name": "ThomasNet",
@@ -403,7 +422,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 80
   },
   {
     "name": "411.ca",
@@ -423,7 +443,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 55
   },
   {
     "name": "ResellerRatings",
@@ -443,7 +464,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 6
+    "fields": 6,
+    "da": 75
   },
   {
     "name": "MyWOT",
@@ -463,7 +485,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 3
+    "fields": 3,
+    "da": 66
   },
   {
     "name": "Trustburn",
@@ -483,7 +506,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 11
+    "fields": 11,
+    "da": 45
   },
   {
     "name": "BestCompany",
@@ -503,7 +527,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 11
+    "fields": 11,
+    "da": 64
   },
   {
     "name": "TrustedSite",
@@ -523,7 +548,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 8
+    "fields": 8,
+    "da": 59
   },
   {
     "name": "PeerSpot",
@@ -543,7 +569,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 7
+    "fields": 7,
+    "da": 60
   },
   {
     "name": "FeaturedCustomers",
@@ -564,7 +591,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 45
+    "fields": 45,
+    "da": 55
   },
   {
     "name": "Nextdoor Business",
@@ -584,7 +612,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 90
   },
   {
     "name": "Hotfrog",
@@ -605,7 +634,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 57
   },
   {
     "name": "Brownbook",
@@ -625,7 +655,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 7
+    "fields": 7,
+    "da": 67
   },
   {
     "name": "Alignable",
@@ -646,7 +677,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 6
+    "fields": 6,
+    "da": 65
   },
   {
     "name": "ChamberofCommerce.com",
@@ -667,7 +699,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 40
+    "fields": 40,
+    "da": 72
   },
   {
     "name": "eLocal",
@@ -687,7 +720,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 60
   },
   {
     "name": "CitySquares",
@@ -707,7 +741,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 47
   },
   {
     "name": "Cybo",
@@ -727,7 +762,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 15
+    "fields": 15,
+    "da": 52
   },
   {
     "name": "n49",
@@ -747,7 +783,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 4
+    "fields": 4,
+    "da": 50
   },
   {
     "name": "Ailoq",
@@ -767,7 +804,8 @@
       "googleSignin": true,
       "paidTiers": true
     },
-    "fields": 16
+    "fields": 16,
+    "da": 45
   },
   {
     "name": "StartupBase",
@@ -787,7 +825,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 40
   },
   {
     "name": "KillerStartups",
@@ -807,7 +846,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 0
+    "fields": 0,
+    "da": 50
   },
   {
     "name": "Launching Next",
@@ -829,7 +869,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 40
+    "fields": 40,
+    "da": 40
   },
   {
     "name": "HackerNoon Brand",
@@ -850,7 +891,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 9
+    "fields": 9,
+    "da": 90
   },
   {
     "name": "GoodFirms",
@@ -871,7 +913,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 14
+    "fields": 14,
+    "da": 66
   },
   {
     "name": "Serchen",
@@ -892,7 +935,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 3
+    "fields": 3,
+    "da": 45
   },
   {
     "name": "SoftwareSuggest",
@@ -912,7 +956,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 56
+    "fields": 56,
+    "da": 55
   },
   {
     "name": "FinancesOnline",
@@ -932,7 +977,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 26
+    "fields": 26,
+    "da": 66
   },
   {
     "name": "DesignRush",
@@ -952,7 +998,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 36
+    "fields": 36,
+    "da": 70
   },
   {
     "name": "Sortlist",
@@ -972,7 +1019,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 55
   },
   {
     "name": "The Manifest",
@@ -992,7 +1040,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 0
+    "fields": 0,
+    "da": 60
   },
   {
     "name": "SelectedFirms",
@@ -1012,7 +1061,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 14
+    "fields": 14,
+    "da": 46
   },
   {
     "name": "Agency Spotter",
@@ -1032,7 +1082,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 16
+    "fields": 16,
+    "da": 46
   },
   {
     "name": "Insidr.ai",
@@ -1052,7 +1103,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 3
+    "fields": 3,
+    "da": 35
   },
   {
     "name": "AI Tools FYI",
@@ -1072,7 +1124,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 24
+    "fields": 24,
+    "da": 40
   },
   {
     "name": "TopAI.tools",
@@ -1092,7 +1145,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 40
   },
   {
     "name": "OpenTools",
@@ -1112,7 +1166,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 0
+    "fields": 0,
+    "da": 35
   },
   {
     "name": "AI Tool Board",
@@ -1132,7 +1187,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 30
+    "fields": 30,
+    "da": 30
   },
   {
     "name": "FutureTools",
@@ -1152,7 +1208,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 22
+    "fields": 22,
+    "da": 52
   },
   {
     "name": "AiAgents.Directory",
@@ -1172,7 +1229,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 10
+    "fields": 10,
+    "da": 25
   },
   {
     "name": "MCP Servers",
@@ -1193,7 +1251,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 18
+    "fields": 18,
+    "da": 30
   },
   {
     "name": "TinyLaunch",
@@ -1214,7 +1273,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 20
   },
   {
     "name": "DontPayFull",
@@ -1234,7 +1294,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 6
+    "fields": 6,
+    "da": 60
   },
   {
     "name": "CouponChief",
@@ -1254,7 +1315,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 55
   },
   {
     "name": "Offers.com",
@@ -1274,7 +1336,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 80
   },
   {
     "name": "Jasmine Directory",
@@ -1294,7 +1357,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 4
+    "fields": 4,
+    "da": 58
   },
   {
     "name": "192.com",
@@ -1314,7 +1378,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 40
+    "fields": 40,
+    "da": 60
   },
   {
     "name": "Hotfrog UK",
@@ -1334,7 +1399,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 55
   },
   {
     "name": "Approved Business",
@@ -1354,7 +1420,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 0
+    "fields": 0,
+    "da": 40
   },
   {
     "name": "Profile Canada",
@@ -1374,7 +1441,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 26
+    "fields": 26,
+    "da": 40
   },
   {
     "name": "FoundLocally",
@@ -1394,7 +1462,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 4
+    "fields": 4,
+    "da": 40
   },
   {
     "name": "Hotfrog Canada",
@@ -1414,7 +1483,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 55
   },
   {
     "name": "Word of Mouth",
@@ -1434,7 +1504,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 38
+    "fields": 38,
+    "da": 46
   },
   {
     "name": "Hotfrog AU",
@@ -1454,7 +1525,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 55
   },
   {
     "name": "TradeIndia",
@@ -1474,7 +1546,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 14
+    "fields": 14,
+    "da": 85
   },
   {
     "name": "GoYellow",
@@ -1494,7 +1567,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 11
+    "fields": 11,
+    "da": 72
   },
   {
     "name": "golocal",
@@ -1514,7 +1588,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 16
+    "fields": 16,
+    "da": 50
   },
   {
     "name": "Local.com",
@@ -1534,7 +1609,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 6
+    "fields": 6,
+    "da": 62
   },
   {
     "name": "TradeKey",
@@ -1554,7 +1630,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 28
+    "fields": 28,
+    "da": 66
   },
   {
     "name": "Go4WorldBusiness",
@@ -1575,7 +1652,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 15
+    "fields": 15,
+    "da": 50
   },
   {
     "name": "MacRAEs Blue Book",
@@ -1596,7 +1674,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 46
   },
   {
     "name": "ProvenExpert",
@@ -1617,7 +1696,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 11
+    "fields": 11,
+    "da": 70
   },
   {
     "name": "Bark",
@@ -1638,7 +1718,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 17
+    "fields": 17,
+    "da": 70
   },
   {
     "name": "Startup Info",
@@ -1658,7 +1739,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 46
   },
   {
     "name": "Startup Stash",
@@ -1678,7 +1760,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 8
+    "fields": 8,
+    "da": 52
   },
   {
     "name": "TopDevelopers",
@@ -1699,7 +1782,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 1
+    "fields": 1,
+    "da": 56
   },
   {
     "name": "CrowdReviews",
@@ -1719,7 +1803,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 53
+    "fields": 53,
+    "da": 40
   },
   {
     "name": "Lacartes",
@@ -1739,7 +1824,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 10
+    "fields": 10,
+    "da": 54
   },
   {
     "name": "Fyple",
@@ -1759,7 +1845,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 10
+    "fields": 10,
+    "da": 40
   },
   {
     "name": "Askmap",
@@ -1779,7 +1866,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 6
+    "fields": 6,
+    "da": 55
   },
   {
     "name": "2findlocal",
@@ -1799,7 +1887,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 42
   },
   {
     "name": "Express Business Directory",
@@ -1819,7 +1908,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 45
   },
   {
     "name": "StartupBuffer",
@@ -1839,7 +1929,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 29
+    "fields": 29,
+    "da": 35
   },
   {
     "name": "AllTopStartups",
@@ -1859,7 +1950,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 46
   },
   {
     "name": "VentureRadar",
@@ -1879,7 +1971,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 44
+    "fields": 44,
+    "da": 36
   },
   {
     "name": "SpotSaaS",
@@ -1899,7 +1992,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 10
+    "fields": 10,
+    "da": 30
   },
   {
     "name": "Alternative.me",
@@ -1919,7 +2013,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 56
   },
   {
     "name": "ITFirms",
@@ -1939,7 +2034,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 132
+    "fields": 132,
+    "da": 46
   },
   {
     "name": "AgencyVista",
@@ -1959,7 +2055,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 9
+    "fields": 9,
+    "da": 40
   },
   {
     "name": "Toolhunter",
@@ -2246,7 +2343,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 70
   },
   {
     "name": "Abilogic",
@@ -2266,7 +2364,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 6
+    "fields": 6,
+    "da": 50
   },
   {
     "name": "Viesearch",
@@ -2286,7 +2385,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 13
+    "fields": 13,
+    "da": 45
   },
   {
     "name": "Gimpsy",
@@ -2306,7 +2406,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 6
+    "fields": 6,
+    "da": 36
   },
   {
     "name": "WorldSiteIndex",
@@ -2326,7 +2427,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 36
   },
   {
     "name": "OnTopList",
@@ -2346,7 +2448,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 34
+    "fields": 34,
+    "da": 48
   },
   {
     "name": "9Sites",
@@ -2366,7 +2469,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 36
   },
   {
     "name": "ExactSeek",
@@ -2386,7 +2490,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 9
+    "fields": 9,
+    "da": 63
   },
   {
     "name": "Active Search Results",
@@ -2406,7 +2511,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 40
   },
   {
     "name": "Directory World",
@@ -2426,7 +2532,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 40
   },
   {
     "name": "GainWeb",
@@ -2446,7 +2553,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 65
+    "fields": 65,
+    "da": 36
   },
   {
     "name": "SitePromotionDirectory",
@@ -2466,7 +2574,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 66
   },
   {
     "name": "Weboworld",
@@ -2486,7 +2595,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 14
+    "fields": 14,
+    "da": 40
   },
   {
     "name": "Marketing Internet Directory",
@@ -2506,7 +2616,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 36
+    "fields": 36,
+    "da": 46
   },
   {
     "name": "ProLinkDirectory",
@@ -2526,7 +2637,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 50
+    "fields": 50,
+    "da": 40
   },
   {
     "name": "DirectoryFire",
@@ -2546,7 +2658,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 40
   },
   {
     "name": "Aviva Directory",
@@ -2566,7 +2679,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 20
+    "fields": 20,
+    "da": 56
   },
   {
     "name": "SoMuch",
@@ -2586,7 +2700,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 2
+    "fields": 2,
+    "da": 56
   },
   {
     "name": "Directory Critic",
@@ -2606,7 +2721,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 0
+    "fields": 0,
+    "da": 59
   },
   {
     "name": "UK Small Business Directory",
@@ -2626,7 +2742,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 36
+    "fields": 36,
+    "da": 45
   },
   {
     "name": "Bizify",
@@ -2646,7 +2763,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 21
+    "fields": 21,
+    "da": 40
   },
   {
     "name": "AussieWeb",
@@ -2666,7 +2784,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 42
+    "fields": 42,
+    "da": 32
   },
   {
     "name": "Local Business Guide",
@@ -2686,7 +2805,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 30
   },
   {
     "name": "ExportersIndia",
@@ -2706,7 +2826,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 14
+    "fields": 14,
+    "da": 50
   },
   {
     "name": "AskLaila",
@@ -2726,7 +2847,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 63
+    "fields": 63,
+    "da": 44
   },
   {
     "name": "Grotal",
@@ -2746,7 +2868,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 26
+    "fields": 26,
+    "da": 32
   },
   {
     "name": "ClickIndia",
@@ -2766,7 +2889,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 22
+    "fields": 22,
+    "da": 45
   },
   {
     "name": "IndianYellowPages",
@@ -2786,7 +2910,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 26
+    "fields": 26,
+    "da": 45
   },
   {
     "name": "Fundoodata",
@@ -2806,7 +2931,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 16
+    "fields": 16,
+    "da": 30
   },
   {
     "name": "LocalPages",
@@ -2826,7 +2952,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 22
+    "fields": 22,
+    "da": 39
   },
   {
     "name": "DiscoverOurTown",
@@ -2846,7 +2973,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 38
+    "fields": 38,
+    "da": 30
   },
   {
     "name": "YaSabe",
@@ -2866,7 +2994,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 45
   },
   {
     "name": "Citysearch",
@@ -2886,7 +3015,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 4
+    "fields": 4,
+    "da": 80
   },
   {
     "name": "Bunity",
@@ -2906,7 +3036,8 @@
       "googleSignin": true,
       "paidTiers": false
     },
-    "fields": 19
+    "fields": 19,
+    "da": 43
   },
   {
     "name": "CanadaOne",
@@ -2926,7 +3057,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 40
+    "fields": 40,
+    "da": 50
   },
   {
     "name": "MyLocalServices",
@@ -2946,7 +3078,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 6
+    "fields": 6,
+    "da": 40
   },
   {
     "name": "The Wholesaler",
@@ -2966,7 +3099,8 @@
       "googleSignin": false,
       "paidTiers": true
     },
-    "fields": 24
+    "fields": 24,
+    "da": 32
   },
   {
     "name": "KennstDuEinen",
@@ -2986,7 +3120,8 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 45
+    "fields": 45,
+    "da": 30
   },
   {
     "name": "SideProjectors",
@@ -3006,6 +3141,7 @@
       "googleSignin": false,
       "paidTiers": false
     },
-    "fields": 2
+    "fields": 2,
+    "da": 36
   }
 ]
