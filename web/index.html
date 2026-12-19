@@ -141,7 +141,7 @@
  if(s.verified){const v=document.getElementById('statVerified');if(v)v.textContent=s.verified.toLocaleString();const w=document.getElementById('statWeek');if(w&&s.verified_week)w.textContent=s.verified_week.toLocaleString();const sh=document.getElementById('statShots');if(sh&&s.screenshots)sh.textContent=s.screenshots.toLocaleString();}}).catch(()=>{})</script>
 
 <!-- HERO -->
-<section class="relative overflow-hidden">
+<section id="check" class="relative overflow-hidden">
   <div class="glow w-[700px] h-[400px] -top-40 left-1/2 -translate-x-1/2 bg-pine-200/50"></div>
   <div class="relative max-w-6xl mx-auto px-5 pt-20 pb-16 text-center">
     <div class="inline-flex items-center gap-2 pill bg-pine-50 border border-pine-200 text-pine-700">
@@ -1065,6 +1065,9 @@ $('previewBtn').onclick = async () => {
   setTimeout(()=>{ const n=$('leadNote'); if(n&&leadId) n.innerHTML=`📧 report link sent to <b>${email}</b> · share: <a href="/r/${leadId}" target="_blank" class="text-pine-700 font-semibold">rankviper.com/r/${leadId}</a>`; },1200);
   showVar(0);
 };
+
+// deep-link /#check → focus the URL box (proof wall + LP CTAs land here)
+if (location.hash === '#check') setTimeout(() => $('url')?.focus(), 400);
 
 // customer quotes — only real replies added via admin; nothing renders when empty
 fetch('/api/quotes').then(r=>r.json()).then(({quotes}) => {

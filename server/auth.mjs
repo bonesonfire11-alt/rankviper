@@ -27,8 +27,9 @@ export async function createSession(customerId) {
   return token;
 }
 
+const SECURE = /^https:/.test(process.env.PUBLIC_BASE_URL || '');
 export const sessionCookie = token =>
-  `rv_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}`;
+  `rv_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}${SECURE ? '; Secure' : ''}`;
 
 // Attach req.customer when the rv_session cookie maps to a live session.
 export async function sessionCustomer(req) {

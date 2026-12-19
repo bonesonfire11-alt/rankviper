@@ -192,13 +192,15 @@ window.wallFilter = k => {
 };
 const LBL = { live:'live ✓', link_posted:'posted', 'email-confirmed':'verified' };
 const TIER = { 1:'tier 1', 2:'tier 2', 3:'tier 3' };
+// run shots live under /runs/ (and /proof/); admin-recorded proof may be any external URL — use it as-is
+const shotUrl = p => !p ? '' : (p.startsWith('http') ? p : '/' + p);
 function renderWall(k) {
   const week = Date.now() - 7*86400e3;
   const list = WALL.filter(i => k==='all' ? true : k==='live' ? i.status==='live' : new Date(i.at).getTime() > week);
   document.getElementById('wallEmpty').classList.toggle('hidden', !!list.length);
   document.getElementById('wall').innerHTML = list.map(i => `
     <figure class="card overflow-hidden lift">
-      <a href="${i.shot}" target="_blank" rel="noopener" class="block"><img src="${i.shot}" alt="${i.directory} submission proof" loading="lazy" class="w-full aspect-[4/3] object-cover object-top border-b hairline"></a>
+      <a href="${shotUrl(i.shot)}" target="_blank" rel="noopener" class="block"><img src="${shotUrl(i.shot)}" alt="${i.directory} submission proof" loading="lazy" class="w-full aspect-[4/3] object-cover object-top border-b hairline"></a>
       <figcaption class="p-3.5 flex items-center justify-between">
         <div><div class="font-semibold text-[13px]">${i.directory}${i.da?` <span class="text-ink-400 font-normal text-[11px]">DA ~${i.da}</span>`:''}</div>
         <div class="text-[11px] text-ink-400">${i.domain||''}${i.tier ? ' · '+TIER[i.tier] : ''}</div></div>
