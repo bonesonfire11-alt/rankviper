@@ -95,6 +95,109 @@ export async function saveAccess(orderId, platform, fields, consent) {
     [orderId, platform, encData(clean)]);
 }
 
+// ——— live credential verification ————————————————————————————————
+// Actually touches the platform before we claim "connected". Returns
+// {ok:true, detail} or {ok:false, reason, fix} — the fix text is shown
+// to the customer under the retry button.
+export async function testAccess(platform, f) {
+  const T = 12000;
+  try {
+    if (platform === 'wordpress') {
+      const base = String(f.siteUrl).replace(/\/+$/, '');
+      const r = await fetch(`${base}/wp-json/wp/v2/users/me`, {
+        headers: { Authorization: 'Basic ' + Buffer.from(`${f.username}:${f.appPassword}`).toString('base64') },
+        signal: AbortSignal.timeout(T) });
+      if (r.status === 200) return { ok: true, detail: `WordPress API verified — authenticated as ${(await r.json()).name || f.username}` };
+      if (r.status === 401 || r.status === 403) return { ok: false, reason: 'WordPress rejected the credentials (HTTP ' + r.status + ')', fix: 'Regenerate the application password in WP admin → Users → Profile → Application Passwords. Make sure the username matches exactly.' };
+      if (r.status === 404) return { ok: false, reason: 'WordPress REST API not found at ' + base, fix: 'Check the site URL is the WordPress root (not /blog/ or a subpage), and that permalinks are enabled (Settings → Permalinks).' };
+      return { ok: false, reason: `WordPress returned HTTP ${r.status}`, fix: 'The site may be blocking API access — check for security plugins (Wordfence/iThemes) that disable the REST API.' };
+    }
+    if (platform === 'shopify') {
+      const shop = String(f.shop).replace(/^https?:\/\//, '').replace(/\/+$/, '');
+      const r = await fetch(`https://${shop}/admin/api/2024-01/shop.json`, {
+        headers: { 'X-Shopify-Access-Token': f.accessToken }, signal: AbortSignal.timeout(T) });
+      if (r.status === 200) return { ok: true, detail: `Shopify verified — ${(await r.json()).shop?.name || shop}` };
+      if (r.status === 401) return { ok: false, reason: 'Shopify rejected the access token', fix: 'Copy the Admin API access token again: Shopify admin → Settings → Apps → Develop apps → your app → API credentials.' };
+      if (r.status === 404) return { ok: false, reason: 'Store not found at ' + shop, fix: 'Use the .myshopify.com domain exactly as shown in your Shopify admin URL.' };
+      return { ok: false, reason: `Shopify returned HTTP ${r.status}`, fix: 'Check the app is installed (not just created) and has content/pages/products scopes enabled.' };
+    }
+    if (platform === 'joomla') {
+      const base = String(f.siteUrl).replace(/\/+$/, '');
+      const r = await fetch(`${base}/api/index.php/v1/users?limit=1`, {
+        headers: { Authorization: 'Bearer ' + f.apiToken }, signal: AbortSignal.timeout(T) });
+      if (r.status === 200) return { ok: true, detail: 'Joomla API verified — token works' };
+      if (r.status === 401 || r.status === 403) return { ok: false, reason: 'Joomla rejected the API token', fix: 'Joomla admin → Users → your super user → Joomla API Token tab → copy the token again.' };
+      if (r.status === 404) return { ok: false, reason: 'Joomla API not found at ' + base, fix: 'Joomla 4+ required — make sure "Web Services" is enabled and the URL is the site root.' };
+      return { ok: false, reason: `Joomla returned HTTP ${r.status}`, fix: 'Check the API plugin is enabled (System → Plugins → Web Services).' };
+    }
+    if (platform === 'ghost') {
+      const [id, secret] = String(f.adminKey).split(':');
+      const base = String(f.siteUrl).replace(/\/+$/, '');
+      const { createHmac } = await import('node:crypto');
+      const header = Buffer.from(JSON.stringify({ alg: 'HS256', kid: id, typ: 'JWT' })).toString('base64url');
+      const now = Math.floor(Date.now() / 1000);
+      const payload = Buffer.from(JSON.stringify({ iat: now, exp: now + 300, aud: '/admin/' })).toString('base64url');
+      const sig = createHmac('sha256', Buffer.from(secret, 'hex')).update(`${header}.${payload}`).digest('base64url');
+      const r = await fetch(`${base}/ghost/api/admin/site/`, {
+        headers: { Authorization: `Ghost ${header}.${payload}.${sig}` }, signal: AbortSignal.timeout(T) });
+      if (r.status === 200) return { ok: true, detail: `Ghost verified — ${(await r.json()).site?.title || base}` };
+      if (r.status === 401 || r.status === 403) return { ok: false, reason: 'Ghost rejected the Admin API key', fix: 'Ghost admin → Settings → Integrations → your custom integration → copy the Admin API Key (format id:secret, not the Content API key).' };
+      if (r.status === 404) return { ok: false, reason: 'Ghost API not found at ' + base, fix: 'Use the site root URL — the Ghost admin panel lives at ' + base + '/ghost.' };
+      return { ok: false, reason: `Ghost returned HTTP ${r.status}`, fix: 'Check the site is self-hosted Ghost 4+ or Ghost(Pro) with custom integrations enabled.' };
+    }
+    if (platform === 'github') {
+      const r = await fetch(`https://api.github.com/repos/${f.repo}`, {
+        headers: { Authorization: 'Bearer ' + f.token, 'User-Agent': 'RankViper', Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(T) });
+      if (r.status === 200) {
+        const j = await r.json();
+        if (j.permissions && j.permissions.push === false)
+          return { ok: false, reason: 'Token can read the repo but cannot push', fix: 'Recreate the fine-grained token with Contents: Read and write permission for ' + f.repo + '.' };
+        return { ok: true, detail: `GitHub verified — ${f.repo}${j.default_branch ? ' (default branch: ' + j.default_branch + ')' : ''}` };
+      }
+      if (r.status === 401) return { ok: false, reason: 'GitHub rejected the token', fix: 'Create a fresh fine-grained token: GitHub → Settings → Developer settings → Fine-grained tokens → select ' + f.repo.split('/')[1] + ' → Contents: Read and write.' };
+      if (r.status === 404) return { ok: false, reason: 'Repository ' + f.repo + ' not found (or token has no access)', fix: 'Check owner/repo spelling, and that the fine-grained token is scoped to this exact repository.' };
+      return { ok: false, reason: `GitHub returned HTTP ${r.status}`, fix: 'Rate limited or GitHub is down — try again in a minute.' };
+    }
+    if (platform === 'ftp') {
+      // real FTP handshake on a raw socket: banner → USER → 331 → PASS → 230
+      const { Socket } = await import('node:net');
+      const port = parseInt(f.port || '21', 10);
+      const reply = await new Promise((resolve, reject) => {
+        const s = new Socket(); let buf = '', stage = 0;
+        const done = (ok, msg) => { try { s.destroy(); } catch {} resolve({ ok, msg }); };
+        s.setTimeout(T, () => done(false, 'connection timed out'));
+        s.on('error', e => done(false, e.code === 'ECONNREFUSED' ? `nothing listening on ${f.host}:${port}` : e.message));
+        s.on('data', d => {
+          buf += d.toString();
+          if (!buf.includes('\n')) return;
+          const code = parseInt(buf.slice(0, 3), 10);
+          const line = buf.trim(); buf = '';
+          if (stage === 0 && code === 220) { stage = 1; s.write(`USER ${f.user}\r\n`); }
+          else if (stage === 0) return done(false, `Unexpected FTP banner: ${line}`);
+          else if (stage === 1 && code === 331) { stage = 2; s.write(`PASS ${f.password}\r\n`); }
+          else if (stage === 1) return done(false, `FTP rejected username: ${line}`);
+          else if (stage === 2 && code === 230) return done(true, 'FTP login verified — credentials accepted');
+          else if (stage === 2 && code === 530) return done(false, 'FTP login failed — wrong username or password');
+          else if (stage === 2) return done(false, `FTP responded: ${line}`);
+        });
+        s.connect(port, f.host);
+      });
+      if (reply.ok) return { ok: true, detail: reply.msg + (f.webroot ? ` — will work in ${f.webroot}` : '') };
+      return { ok: false, reason: reply.msg, fix: port === 21 ? 'Check host/port (21 = FTP, 22 = SFTP — pick 22 if your host uses SFTP). In cPanel → FTP Accounts, confirm the user exists.' : 'For SFTP, Devin connects at job time — if port ' + port + ' is right, check the username/password with your host.' };
+    }
+    if (platform === 'other') {
+      if (!/^https?:\/\//.test(f.adminUrl || '')) return { ok: false, reason: 'Admin URL must start with https://', fix: 'Paste the full admin login URL including https://' };
+      const r = await fetch(f.adminUrl, { redirect: 'manual', signal: AbortSignal.timeout(T) }).catch(e => ({ status: 0, _err: e.message }));
+      if (r.status === 0) return { ok: false, reason: 'Could not reach ' + f.adminUrl + ' — ' + (r._err || 'unreachable'), fix: 'Check the URL is correct and the admin panel is publicly reachable (no IP allow-list blocking us).' };
+      return { ok: true, detail: `Admin panel reachable (HTTP ${r.status}) — Devin will use it to log in and work` };
+    }
+    return { ok: true, detail: 'saved' };
+  } catch (e) {
+    return { ok: false, reason: e.message.slice(0, 200), fix: 'Check the details and try again — if it keeps failing, use the admin-login option at the bottom.' };
+  }
+}
+
 // disconnect = real revocation: credentials are deleted, not flagged
 export async function revokeAccess(orderId) {
   await ensureAccessSchema();

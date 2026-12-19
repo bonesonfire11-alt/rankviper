@@ -429,8 +429,9 @@ tick();
   card.id = 'accessCard';
   const render = () => {
     if (acc.connected) {
-      card.innerHTML = `<div class="flex items-center gap-2 font-bold text-sm text-brand-800">✓ Site connected — ${NAMES[acc.platform]||acc.platform}</div>
-        <div class="text-xs text-ink-500 mt-1">We have your access. Fixes get applied to your site and re-verified on this page until every item passes.</div>
+      card.innerHTML = `<div class="flex items-center gap-2 font-bold text-sm text-brand-800">✓ Website connected — ${NAMES[acc.platform]||acc.platform}</div>
+        ${acc.detail?`<div class="text-xs text-brand-700 mt-1">${acc.detail}</div>`:''}
+        <div class="text-xs text-ink-500 mt-1">Devin is working on your site — fixes get applied and re-verified on this page until every item passes.</div>
         <div class="mt-3 flex gap-3">
           <button onclick="document.getElementById('accForm').classList.toggle('hidden')" class="text-[11px] text-ink-400 hover:text-ink-600">update access</button>
           <button onclick="disconnectAccess()" class="text-[11px] text-red-400 hover:text-red-600">disconnect — delete credentials</button>
@@ -445,12 +446,11 @@ tick();
     f.innerHTML = `
       <select id="accPlatform" class="w-full rounded-lg bg-white border border-stone-200 px-3 py-2 text-sm">${Object.entries(NAMES).map(([k,n])=>`<option value="${k}" ${acc.platform===k?'selected':''}>${n}</option>`).join('')}</select>
       <div id="accFields" class="mt-3 space-y-3"></div>
-      <label class="flex items-start gap-2 mt-3 text-[11px] text-ink-600 leading-snug">
-        <input type="checkbox" id="accConsent" class="mt-0.5 shrink-0">
-        <span>I authorize RankViper to access my website using these credentials and to apply the SEO fixes and publish the content described in my order. I can revoke access anytime via "disconnect", which deletes my credentials immediately.</span>
-      </label>
       <div id="accMsg" class="text-xs mt-2"></div>
-      <button onclick="saveAccess()" class="mt-3 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-5 py-2 transition">Connect →</button>`;
+      <button onclick="authorizeAccess()" class="mt-3 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-5 py-2 transition">Connect →</button>
+      <div id="accFallback" class="mt-3 hidden text-[11px] text-ink-500 border-t border-stone-200 pt-3">
+        Still can't connect? Pick <b>"Other CMS / manual"</b> above and paste your site's <b>admin panel login URL + username + password</b> — Devin will log into your backend directly and work from there.
+      </div>`;
     const draw = () => {
       const p = card.querySelector('#accPlatform').value;
       card.querySelector('#accFields').innerHTML = FIELDSETS[p].map(([k,l,ph,req,hint]) => `
@@ -462,16 +462,54 @@ tick();
     card.querySelector('#accPlatform').onchange = draw;
     draw();
   };
-  window.saveAccess = async () => {
+  // step 1: explicit authorization screen — nothing touches the site
+  // until the customer clicks "Authorize & Connect" here
+  window.authorizeAccess = () => {
     const p = card.querySelector('#accPlatform').value;
     const m = card.querySelector('#accMsg');
-    if (!card.querySelector('#accConsent')?.checked) { m.innerHTML = '<span class="text-red-500">Check the authorization box first — we can\'t touch your site without your permission.</span>'; return; }
     const fields = {};
     for (const [k] of FIELDSETS[p]) fields[k] = card.querySelector(`#acc-${k}`)?.value.trim();
-    const r = await fetch(`/api/orders/${pid}/access`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ platform: p, fields, consent: true }) }).then(r=>r.json());
-    if (r.error) { m.innerHTML = `<span class="text-red-500">${r.error}</span>`; return; }
-    acc.connected = true; acc.platform = p;
-    render();
+    const missing = FIELDSETS[p].filter(([k,,,req]) => req && !fields[k]).map(([,l]) => l);
+    if (missing.length) { m.innerHTML = `<span class="text-red-500">Required: ${missing.join(', ')}</span>`; return; }
+    const ov = document.createElement('div');
+    ov.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+    ov.innerHTML = `<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="text-lg font-bold">Authorize site access</div>
+      <div class="text-sm text-ink-600 mt-2 leading-relaxed">You're giving RankViper's engineer (Devin) permission to access <b>${ord.order?.url || 'your site'}</b> via <b>${NAMES[p]}</b> and to:</div>
+      <ul class="text-sm text-ink-600 mt-2 space-y-1.5 list-none pl-0">
+        <li>✓ Apply the SEO fixes listed in your fix plan</li>
+        <li>✓ Publish approved content to your site</li>
+        <li>✓ Re-verify each change after it's made</li>
+      </ul>
+      <div class="text-xs text-ink-500 mt-3">Credentials are stored encrypted, used only for your order, and <b>deleted permanently</b> when you disconnect. You can revoke access anytime.</div>
+      <div class="flex gap-2 mt-5">
+        <button id="authYes" class="flex-1 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold py-2.5 transition">Authorize &amp; Connect</button>
+        <button id="authNo" class="rounded-full border border-stone-300 px-5 text-sm text-ink-600 hover:bg-stone-50 transition">Cancel</button>
+      </div>
+      <div id="authMsg" class="text-xs mt-3"></div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#authNo').onclick = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    ov.querySelector('#authYes').onclick = async () => {
+      const btn = ov.querySelector('#authYes');
+      btn.disabled = true; btn.textContent = 'Connecting — verifying credentials…';
+      const r = await fetch(`/api/orders/${pid}/access`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ platform: p, fields, consent: true }) }).then(r=>r.json()).catch(() => ({ error:'network error — check your connection and retry' }));
+      if (r.error) {
+        ov.remove();
+        m.innerHTML = `<div class="rounded-lg bg-red-50 border border-red-200 p-3 mt-1">
+          <b class="text-red-700">Connection failed</b>
+          <div class="text-red-600 mt-1">${r.reason || r.error}</div>
+          ${r.fix ? `<div class="text-ink-600 mt-2"><b>How to fix:</b> ${r.fix}</div>` : ''}
+          <div class="text-ink-500 mt-2">Correct the details above and hit <b>Connect →</b> to retry — or use the admin-login option below.</div>
+        </div>`;
+        card.querySelector('#accFallback')?.classList.remove('hidden');
+        return;
+      }
+      ov.remove();
+      acc.connected = true; acc.platform = p; acc.detail = r.detail;
+      render();
+    };
   };
   window.disconnectAccess = async () => {
     if (!confirm('Disconnect this site? Your stored credentials will be permanently deleted and automated fixes will stop.')) return;

@@ -149,7 +149,7 @@ app.use('/proof', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 app.use('/runs', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 
 const BASE = () => process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 4321}`;
-const bad = (res, code, msg) => res.status(code).json({ error: msg });
+const bad = (res, code, msg, extra) => res.status(code).json({ error: msg, ...(extra || {}) });
 const OK_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,200}\.[^\s@.]{2,}$/;
 const OK_URL = u => { try { const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`); return /\./.test(x.hostname) && x.hostname.length > 3; } catch { return false; } };
 
@@ -958,7 +958,7 @@ app.post('/api/content/sites', async (req, res) => {
     const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot,
             platform = null, shop, accessToken, siteUrl, apiToken, catid,
             repo, token, branch, path, host, port, user, password, webroot, adminKey,
-            consent } = req.body || {};
+            adminUrl, username, notes, consent } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
     // connecting real credentials requires explicit consent (recorded)
     let plat = platform || (wpUrl ? 'wordpress' : webhookUrl ? 'webhook' : 'manual');
@@ -966,7 +966,27 @@ app.post('/api/content/sites', async (req, res) => {
       return bad(res, 400, 'consent required — check the authorization box before connecting');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
     // platform creds are AES-256-GCM encrypted at rest (siteaccess.mjs)
-    const { encData } = await import('./siteaccess.mjs');
+    const { encData, testAccess } = await import('./siteaccess.mjs');
+    // verify credentials actually work before claiming "connected"
+    const TEST_FIELDS = {
+      wordpress: { siteUrl: wpUrl, username: wpUser, appPassword: wpAppPassword },
+      shopify: { shop, accessToken },
+      joomla: { siteUrl, apiToken },
+      github: { repo, token, branch, path },
+      ftp: { host, port, user, password, webroot },
+      ghost: { siteUrl, adminKey },
+      other: { adminUrl },
+    };
+    let verified = null;
+    if (TEST_FIELDS[plat]) {
+      const t = await testAccess(plat, TEST_FIELDS[plat]);
+      if (!t.ok) return bad(res, 400, t.reason || 'connection failed', { reason: t.reason, fix: t.fix });
+      verified = t.detail;
+    } else if (plat === 'webhook') {
+      const t = await testAccess('other', { adminUrl: webhookUrl });
+      if (!t.ok) return bad(res, 400, 'Webhook URL unreachable — ' + (t.reason || ''), { reason: t.reason, fix: t.fix });
+      verified = 'webhook reachable';
+    }
     let accessEnc = null;
     if (plat === 'shopify') {
       if (!shop || !accessToken) return bad(res, 400, 'Shopify needs the .myshopify.com domain + Admin API access token');
@@ -983,6 +1003,9 @@ app.post('/api/content/sites', async (req, res) => {
     } else if (plat === 'ghost') {
       if (!siteUrl || !adminKey) return bad(res, 400, 'Ghost needs the site URL + an Admin API key');
       accessEnc = encData({ siteUrl, adminKey });
+    } else if (plat === 'other') {
+      if (!adminUrl || !username || !password) return bad(res, 400, 'Admin login needs the panel URL + username + password');
+      accessEnc = encData({ adminUrl, username, password, notes: notes || '' });
     }
     const rows = await q(
       `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc, consent_at)
@@ -991,7 +1014,7 @@ app.post('/api/content/sites', async (req, res) => {
     // connection successful → start everything: keyword research runs now,
     // due articles flow to the Devin lane on the next sweep
     planKeywords(rows[0].id).catch(e => console.error('[content] auto-research:', e.message));
-    res.json({ ok: true, id: rows[0].id });
+    res.json({ ok: true, id: rows[0].id, verified: !!verified, detail: verified });
   } catch (e) { bad(res, 400, e.message); }
 });
 
@@ -1078,13 +1101,18 @@ app.post('/api/orders/:publicId/access', async (req, res) => {
     const order = await one('SELECT id, sku, paid FROM orders WHERE public_id=$1', [req.params.publicId]);
     if (!order) return bad(res, 404, 'not found');
     const { platform, fields, consent } = req.body || {};
-    await saveAccess(order.id, platform, fields || {}, !!consent);
+    if (!consent) return bad(res, 400, 'consent required — you must authorize site access before connecting');
+    // actually verify the credentials work before claiming "connected"
+    const { testAccess } = await import('./siteaccess.mjs');
+    const test = await testAccess(platform, fields || {});
+    if (!test.ok) return bad(res, 400, test.reason || 'connection failed', { reason: test.reason, fix: test.fix });
+    await saveAccess(order.id, platform, fields || {}, true);
     // paid fix-plan orders: fire the auto-fixer in the background — the
     // dashboard's fix plan fills in as items apply and verify
     if (order.paid && ['auditfix', 'full', 'bundle'].includes(order.sku))
       import('./sitefixer.mjs').then(m => m.applyAutoFixes(req.params.publicId))
         .catch(e => console.error('[fix] auto-apply:', e.message));
-    res.json({ ok: true });
+    res.json({ ok: true, verified: true, detail: test.detail });
   } catch (e) { bad(res, 400, e.message); }
 });
 // disconnect — deletes the stored credentials entirely

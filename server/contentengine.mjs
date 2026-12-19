@@ -137,6 +137,26 @@ function withSchema(out, biz, domain) {
 // article — uses the operator's Devin subscription instead of per-call LLM
 // credits. Devin saves article.json in its work dir; the runner posts it back.
 function articleJobPrompt(site, article, biz, meta) {
+  // admin-login sites: the agent gets backend credentials and figures out
+  // the CMS — wp-login admin creds also unlock REST API basic auth on most
+  // hosts; others accept login-form or have documented APIs
+  if (site.platform === 'other' && site.creds?.adminUrl) {
+    return `You are a professional SEO content writer with backend admin access to the customer's website.
+
+SITE: ${site.domain} — ${biz} (${site.niche || ''})
+ADMIN LOGIN: ${site.creds.adminUrl} — user: ${site.creds.username} — password: ${site.creds.password}
+${site.creds.notes ? `Customer notes: ${site.creds.notes}` : ''}
+
+TASK: Write a complete article for the keyword "${article.keyword}", then publish it on the site.
+
+DELIVERY (both required):
+A) Log into the admin backend and publish the article as a live post/page. Try in order: (1) CMS REST API with these credentials (many admin logins work for REST basic-auth — e.g. /wp-json/wp/v2/posts on WordPress), (2) the platform's documented API, (3) form-based login + POST via curl cookies. Confirm the article is live and record its public URL.
+B) Write article.json in the working directory containing exactly:
+{"title":"≤60 chars","metaDescription":"140–155 chars","slug":"url-slug","answerFirst":"2–3 sentence opening answer","faq":[{"q":"...","a":"..."}],"html":"<p>…</p>"}
+
+QUALITY: 1500–1800 words, answer-first opening, 5–8 descriptive H2s, FAQ at the end, current-year facts, original phrasing, no AI tells, one natural mention of ${biz}.
+Reply with one line: word count + live URL (or exactly why publishing failed).`;
+  }
   // ghost sites: the agent posts through the Ghost Admin API directly
   if (site.platform === 'ghost' && site.creds?.adminKey) {
     return `You are a professional SEO content writer with Ghost Admin API access.
@@ -408,7 +428,7 @@ async function publishTo(site, article, written) {
   if (plat === 'joomla') return publishJoomla(site, article, written);
   if (plat === 'webhook' && site.webhook_url) return publishWebhook(site, article, written);
   if (plat === 'static') return publishStatic(site, article, written);
-  if (plat === 'github' || plat === 'ftp' || plat === 'ghost') {
+  if (plat === 'github' || plat === 'ftp' || plat === 'ghost' || plat === 'other') {
     // the agent already pushed (git), uploaded (lftp) or posted (Ghost Admin
     // API) the content — record the expected live URL
     const base = (site.static_base || `https://${site.domain}/blog`).replace(/\/+$/, '');
@@ -434,7 +454,7 @@ export async function runDueArticles() {
     // per-call LLM credits — the operator's Devin subscription writes it.
     // github/ftp-connected sites ALWAYS use the agent lane: only the agent
     // can clone/commit/push or upload — there's no API to post to.
-    if (process.env.ARTICLES_VIA_DEVIN === '1' || ['github', 'ftp', 'ghost'].includes(row.platform)) {
+    if (process.env.ARTICLES_VIA_DEVIN === '1' || ['github', 'ftp', 'ghost', 'other'].includes(row.platform)) {
       await queueAgentArticle(site, row).catch(e => {
         q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`, [row.id, e.message.slice(0, 300)]);
       });
