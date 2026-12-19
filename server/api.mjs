@@ -21,7 +21,7 @@ import { offpageAudit } from './offpage.mjs';
 import { ROOT, loadJSON } from '../src/state.mjs';
 import { q, one } from './db.mjs';
 import { sendReportEmail, sendOrderEmail, sendRecoveryEmail, sendClaimEmail, sendResetEmail } from './mail.mjs';
-import { register, login, consumeClaim, createReset, consumeReset, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports } from './auth.mjs';
+import { register, login, consumeClaim, createReset, consumeReset, createSession, sessionCustomer, destroySession, sessionCookie, customerOrders, customerReports, hashPassword, checkPassword } from './auth.mjs';
 
 const app = express();
 
@@ -808,6 +808,19 @@ app.post('/api/auth/logout', async (req, res) => {
   res.json({ ok: true });
 });
 
+// in-account password change — verify the current one, then rotate
+app.post('/api/auth/password', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const { current, password } = req.body || {};
+  if (!password || password.length < 8) return bad(res, 400, 'new password must be 8+ characters');
+  const cust = await one(`SELECT password_hash FROM customers WHERE id=$1`, [c.id]);
+  if (cust?.password_hash && !checkPassword(current || '', cust.password_hash))
+    return bad(res, 401, 'current password is wrong');
+  await q(`UPDATE customers SET password_hash=$2 WHERE id=$1`, [c.id, hashPassword(password)]);
+  res.json({ ok: true });
+});
+
 app.get('/api/auth/claim', async (req, res) => {
   const customerId = await consumeClaim(req.query.token || '');
   if (!customerId) return res.redirect('/account?error=claim-expired');
@@ -828,7 +841,7 @@ app.get('/api/auth/me', async (req, res) => {
        EXISTS(SELECT 1 FROM content_sites WHERE customer_id=$1) AS has_sites,
        (SELECT is_agency FROM customers WHERE id=$1) AS agency`, [c.id]);
   res.json({
-    customer: { id: c.id, email: c.email },
+    customer: { id: c.id, email: c.email, since: c.created_at || null },
     entitlements: ent || {},
     orders: await customerOrders(c.id),
     reports: await customerReports(c.email),
@@ -1696,6 +1709,33 @@ app.post('/api/admin/order/:publicId/push-all', async (req, res) => {
         AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
       RETURNING s.id`, [req.params.publicId]);
   res.json({ pushed: r.length });
+});
+
+// ── customer management: full picture of one customer for the admin panel ──
+app.get('/api/admin/customer/:email', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const c = await one(`SELECT id, email, is_agency, referral_code, created_at FROM customers WHERE email=$1`,
+    [String(req.params.email).trim().toLowerCase()]);
+  if (!c) return bad(res, 404, 'no customer with that email');
+  const [orders, csites, conn] = await Promise.all([
+    customerOrders(c.id),
+    q(`SELECT id, domain, platform, status, autopilot, ops_gate,
+              (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='published')::int AS published
+       FROM content_sites cs WHERE cs.customer_id=$1`, [c.id]).catch(() => []),
+    one(`SELECT domain, platform, access_status FROM content_sites WHERE customer_id=$1 AND access_enc IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [c.id]).catch(() => null),
+  ]);
+  res.json({ customer: c, orders, csites, connection: conn });
+});
+
+// send a password-reset link to any customer — support flow when they can't log in
+app.post('/api/admin/customer/reset', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const token = await createReset(email);
+  if (!token) return bad(res, 404, 'no customer with that email');
+  const { sendResetEmail } = await import('./mail.mjs');
+  const sent = await sendResetEmail({ email, url: `${BASE()}/reset?token=${token}` });
+  res.json({ ok: true, sent });
 });
 
 // ── customer quotes: real review replies stored by ops, shown on the site ──

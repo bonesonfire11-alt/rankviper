@@ -35,7 +35,7 @@ export async function sessionCustomer(req) {
   const m = /(?:^|;\s*)rv_session=([^;]+)/.exec(req.headers.cookie || '');
   if (!m) return null;
   const row = await one(
-    `SELECT c.id, c.email, s.id AS session_id FROM sessions s
+    `SELECT c.id, c.email, c.created_at, s.id AS session_id FROM sessions s
      JOIN customers c ON c.id=s.customer_id
      WHERE s.token_hash=$1 AND s.expires_at > now()`, [hashTok(m[1])]);
   return row || null;

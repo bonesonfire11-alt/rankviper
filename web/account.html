@@ -119,45 +119,81 @@
       </div>
     </div>
 
-    <!-- ── your plans — what you bought, always visible ── -->
-    <section class="mt-6" id="planHero"></section>
+    <!-- ── section nav — one dashboard, clear structure ── -->
+    <nav class="mt-5 flex flex-wrap gap-1.5 text-xs border-b border-stone-200 pb-3">
+      <a href="#sec-overview" class="pill bg-stone-100 text-ink-600 hover:bg-pine-50 hover:text-pine-700">Overview</a>
+      <a href="#sec-orders" class="pill bg-stone-100 text-ink-600 hover:bg-pine-50 hover:text-pine-700">Orders</a>
+      <a href="#sec-sites" class="pill bg-stone-100 text-ink-600 hover:bg-pine-50 hover:text-pine-700">Websites</a>
+      <a href="#sec-billing" class="pill bg-stone-100 text-ink-600 hover:bg-pine-50 hover:text-pine-700">Billing &amp; receipts</a>
+      <a href="#sec-profile" class="pill bg-stone-100 text-ink-600 hover:bg-pine-50 hover:text-pine-700">Profile</a>
+    </nav>
 
-    <!-- ── ONE site connection — powers every product card ── -->
-    <section class="mt-8">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Site connection</div>
-      <div id="connSec"></div>
+    <!-- ── OVERVIEW: plans + product cards ── -->
+    <div id="sec-overview" class="scroll-mt-24">
+      <section class="mt-6" id="planHero"></section>
+      <section class="mt-6">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Your products</div>
+        <div class="grid sm:grid-cols-2 gap-4" id="cardsGrid">
+          <div id="cardSubs"></div>
+          <div id="cardCite"></div>
+          <div id="cardOnpage"></div>
+          <div id="cardContent"></div>
+          <div id="cardMonitor"></div>
+          <div id="cardGuard"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── ORDERS: every order in one table ── -->
+    <section class="mt-10 scroll-mt-24" id="sec-orders">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Orders</div>
+      <div id="ordersTable"></div>
     </section>
 
-    <!-- ── product cards — unlocked by what you paid for ── -->
-    <section class="mt-6 grid sm:grid-cols-2 gap-4" id="cardsGrid">
-      <div id="cardSubs"></div>
-      <div id="cardCite"></div>
-      <div id="cardOnpage"></div>
-      <div id="cardContent"></div>
-      <div id="cardMonitor"></div>
-      <div id="cardGuard"></div>
-    </section>
+    <!-- ── WEBSITES: connection, content sites, agency ── -->
+    <div id="sec-sites" class="scroll-mt-24">
+      <section class="mt-10">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Site connection</div>
+        <div id="connSec"></div>
+      </section>
+      <section class="mt-8 hidden" id="contentSec">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Content Pilot — articles &amp; sites</div>
+        <div id="contentMod"></div>
+      </section>
+      <section class="mt-8 hidden" id="agencySec">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Agency portfolio</div>
+        <div id="agencyList" class="space-y-2"></div>
+      </section>
+    </div>
 
-    <!-- ── content pilot manager (unlocked customers) ── -->
-    <section class="mt-8 hidden" id="contentSec">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Content Pilot — articles &amp; sites</div>
-      <div id="contentMod"></div>
-    </section>
-
-    <!-- ── module: agency portfolio (agency only) ── -->
-    <section class="mt-8 hidden" id="agencySec">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Agency portfolio</div>
-      <div id="agencyList" class="space-y-2"></div>
-    </section>
-
-    <!-- ── module: referral + billing ── -->
-    <section class="mt-8 grid sm:grid-cols-2 gap-4">
-      <div id="refMod"></div>
+    <!-- ── BILLING: payment history + subscription management ── -->
+    <section class="mt-10 scroll-mt-24" id="sec-billing">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Billing &amp; receipts</div>
       <div id="billingMod"></div>
+      <div class="mt-4" id="refMod"></div>
+    </section>
+
+    <!-- ── PROFILE: account, security ── -->
+    <section class="mt-10 scroll-mt-24" id="sec-profile">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Profile &amp; security</div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="pcard"><div class="pc-head"><span class="pic" id="profIcon"></span><b class="text-sm">Account</b></div>
+          <div id="profBody" class="mt-2 text-[13px] text-ink-600 space-y-1.5"></div>
+          <button onclick="logout()" class="ghost !py-1.5 !text-[12px] mt-3">Sign out</button>
+        </div>
+        <div class="pcard"><div class="pc-head"><span class="pic" id="secIcon"></span><b class="text-sm">Change password</b></div>
+          <div class="mt-3 space-y-2">
+            <input id="pwCur" type="password" class="inp" placeholder="current password" autocomplete="current-password">
+            <input id="pwNew" type="password" class="inp" placeholder="new password (8+ characters)" autocomplete="new-password">
+            <div id="pwMsg" class="text-[12px]"></div>
+            <button class="ghost !py-1.5 !text-[12px]" onclick="changePw()">Update password</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ── free reports ── -->
-    <section class="mt-8">
+    <section class="mt-10">
       <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Free reports</div>
       <div id="reports" class="space-y-2"></div>
     </section>
@@ -600,6 +636,40 @@ async function viewArticle(aid) {
     : `<div class="mt-3 flex items-center justify-between gap-3 flex-wrap"><span style="color:rgba(233,244,238,.85);font-size:13px">No paid plan yet — the cards below unlock with your first purchase.</span><a href="/#pricing" class="pt-pill" style="padding:6px 14px;font-size:11px">See plans →</a></div>`}
   </div>`;
 
+  // ── orders table — every order, one place ──
+  const oStatus = o => o.status === 'needs_info' ? 'info needed' : (o.status === 'done' && RECUR.has(o.sku)) ? 'active' : o.status === 'done' ? 'complete' : (o.status || 'queued').replace(/_/g, ' ');
+  $('ordersTable').innerHTML = me.orders.length ? `<div class="card overflow-hidden">
+    <table class="w-full text-[12.5px]"><thead><tr class="text-left text-[10px] text-ink-400 uppercase tracking-[.12em] border-b hairline bg-paper/60">
+      <th class="py-2.5 px-4 font-semibold">Order</th><th class="font-semibold">Plan</th><th class="font-semibold">Site</th>
+      <th class="font-semibold">Amount</th><th class="font-semibold">Status</th><th class="font-semibold">Listings</th><th class="font-semibold pr-4">Placed</th></tr></thead>
+    <tbody>${me.orders.map(o => `
+      <tr class="border-b border-stone-100 hover:bg-cream-50 transition">
+        <td class="py-2.5 px-4"><a href="/o/${o.public_id}" class="font-semibold text-pine-700 hover:underline">${o.public_id}</a></td>
+        <td>${esc(SKU_NAME[o.sku] || o.sku)}</td>
+        <td class="text-ink-500 max-w-[140px] truncate">${esc(host(o.site_url) || o.site_name || '—')}</td>
+        <td class="text-ink-500">${o.amount_cents ? fmtAmt(o) : '<span class="text-ink-300">free</span>'}</td>
+        <td><span class="pill ${PILL[o.status] || 'bg-stone-100 text-ink-500'}">${oStatus(o)}</span></td>
+        <td class="text-ink-500">${o.live_count || 0}${o.directories_count ? '/' + o.directories_count : ''} live</td>
+        <td class="text-ink-400 pr-4">${new Date(o.created_at).toLocaleDateString()}</td>
+      </tr>`).join('')}</tbody></table></div>`
+    : '<div class="card p-6 text-sm text-ink-400">No orders yet — <a href="/#pricing" class="text-pine-700 font-semibold">pick a plan</a> or run the free check.</div>';
+
+  // ── profile + security ──
+  $('profIcon').innerHTML = ICON.user; $('secIcon').innerHTML = ICON.guard;
+  $('profBody').innerHTML = `
+    <div class="flex justify-between"><span class="text-ink-400">Email</span><b>${esc(me.customer.email)}</b></div>
+    <div class="flex justify-between"><span class="text-ink-400">Member since</span><b>${me.customer.since ? new Date(me.customer.since).toLocaleDateString() : '—'}</b></div>
+    <div class="flex justify-between"><span class="text-ink-400">Orders</span><b>${me.orders.length}</b></div>
+    ${ent.agency ? '<div class="flex justify-between"><span class="text-ink-400">Account type</span><b>Agency</b></div>' : ''}`;
+  window.changePw = async () => {
+    const m = $('pwMsg');
+    const cur = $('pwCur').value, next = $('pwNew').value;
+    if (next.length < 8) { m.innerHTML = '<span class="text-red-600">new password must be 8+ characters</span>'; return; }
+    const r = await api('/api/auth/password', { current: cur, password: next }).catch(e => ({ error: e.message }));
+    m.innerHTML = r.error ? `<span class="text-red-600">${esc(r.error)}</span>` : '<span style="color:#136545">✓ password updated</span>';
+    if (!r.error) { $('pwCur').value = $('pwNew').value = ''; }
+  };
+
   // ── per-product order detail modal ──
   const ST_PILL = { live: 'background:#e3f0e8;color:#0e4f38', applied: 'background:#e3f0e8;color:#0e4f38', verified: 'background:#e3f0e8;color:#0e4f38', done: 'background:#e3f0e8;color:#0e4f38',
     submitted: 'background:#e4ecf7;color:#2c4a7c', queued: 'background:#eceadf;color:#67726a', doing: 'background:#e4ecf7;color:#2c4a7c', todo: 'background:#eceadf;color:#67726a',
@@ -740,13 +810,23 @@ async function viewArticle(aid) {
     $('refOut').innerHTML = '<span class="text-ink-400">Unlocks with your first paid order — give $15, get $15 credit.</span>';
   }
 
-  // ── billing ──
-  $('billingMod').innerHTML = ent.stripe
-    ? `<div class="pcard"><div class="pc-head"><span class="pic">${ICON.bill}</span><b class="text-sm">Billing</b></div>
-         <div class="mt-2.5 space-y-2">${me.orders.filter(o => o.status !== 'expired' && o.sku !== 'free').map(o => `
-           <div class="flex items-center justify-between text-[12.5px]"><span>${SKU_NAME[o.sku]||o.sku}</span>
-             <button class="ghost !py-1" onclick="billPortal('${o.public_id}')">manage</button></div>`).join('')}</div></div>`
-    : `<div class="pcard"><div class="pc-head"><span class="pic">${ICON.bill}</span><b class="text-sm">Billing</b></div><p class="pc-blurb">No paid plans yet — receipts, subscriptions and payment methods appear here after your first order.</p></div>`;
+  // ── billing — payment history + subscription management ──
+  const paidOrders = me.orders.filter(o => o.sku !== 'free' && o.status !== 'expired' && o.status !== 'pending_payment');
+  $('billingMod').innerHTML = paidOrders.length ? `<div class="card overflow-hidden">
+      <table class="w-full text-[12.5px]"><thead><tr class="text-left text-[10px] text-ink-400 uppercase tracking-[.12em] border-b hairline bg-paper/60">
+        <th class="py-2.5 px-4 font-semibold">Plan</th><th class="font-semibold">Amount</th><th class="font-semibold">Billing</th>
+        <th class="font-semibold">Since</th><th class="font-semibold pr-4">Manage</th></tr></thead>
+      <tbody>${paidOrders.map(o => `
+        <tr class="border-b border-stone-100">
+          <td class="py-2.5 px-4 font-semibold">${esc(SKU_NAME[o.sku] || o.sku)}</td>
+          <td>${o.amount_cents ? fmtAmt(o) : '—'}</td>
+          <td class="text-ink-500">${RECUR.has(o.sku) ? (o.billing_interval === 'year' ? 'annual subscription' : 'monthly subscription') : 'one-time'}</td>
+          <td class="text-ink-400">${new Date(o.created_at).toLocaleDateString()}</td>
+          <td class="pr-4">${ent.stripe ? `<button class="ghost !py-1" onclick="billPortal('${o.public_id}')">Stripe portal →</button>` : '<span class="text-ink-400">—</span>'}</td>
+        </tr>`).join('')}</tbody></table>
+      <div class="px-4 py-2.5 text-[11px] text-ink-400 border-t hairline">Receipts + card management are handled in the Stripe portal — refunds follow the <a href="/refund/" class="text-pine-700">refund policy</a>.</div>
+    </div>`
+    : `<div class="card p-6 text-sm text-ink-400">No paid plans yet — receipts, subscriptions and payment methods appear here after your first order.</div>`;
 
   // ── free reports ──
   $('reports').innerHTML = me.reports.length ? me.reports.map(r => `

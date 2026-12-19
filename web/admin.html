@@ -193,9 +193,14 @@
 
   <!-- orders -->
   <section class="mt-6 card p-5">
-    <div class="flex justify-between items-center">
-      <h2 class="font-bold">Orders</h2>
-      <button id="reload" class="text-xs text-brand-600 font-semibold">↻ reload</button>
+    <div class="flex justify-between items-center flex-wrap gap-2">
+      <h2 class="font-bold">Orders <span id="orderCount" class="text-[11px] font-normal text-ink-400"></span></h2>
+      <div class="flex items-center gap-2">
+        <input id="ofSearch" class="inp w-44 text-[11px]" placeholder="search — email, site, order id">
+        <select id="ofStatus" class="inp text-[11px] w-auto"><option value="">all statuses</option></select>
+        <select id="ofSku" class="inp text-[11px] w-auto"><option value="">all plans</option></select>
+        <button id="reload" class="text-xs text-brand-600 font-semibold">↻ reload</button>
+      </div>
     </div>
     <table class="mt-3 w-full text-xs">
       <thead><tr class="text-left text-ink-400 border-b border-stone-100">
@@ -474,9 +479,47 @@ window.conciergeset = async (pid, task, status) => {
   expand(pid);
 };
 
-window.expandCust = email => {
+window.expandCust = async email => {
   const tr = document.getElementById('cust-' + btoa(email).replace(/=/g,''));
-  tr.classList.toggle('hidden');
+  if (!tr.classList.contains('hidden')) { tr.classList.add('hidden'); return; }
+  tr.classList.remove('hidden');
+  tr.firstElementChild.innerHTML = '<span class="text-ink-400">loading customer…</span>';
+  const d = await fetch(`/api/admin/customer/${encodeURIComponent(email)}`, { headers: H() }).then(r=>r.json());
+  if (d.error) { tr.firstElementChild.innerHTML = `<span class="text-red-500">${d.error}</span>`; return; }
+  const o = d.orders || [], revenue = o.reduce((a, x) => a + (x.amount_cents || 0), 0);
+  tr.firstElementChild.innerHTML = `
+    <div class="grid md:grid-cols-3 gap-3">
+      <div class="bg-white rounded-lg border border-stone-200 p-3">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Customer</div>
+        <div class="text-[11px] space-y-1">
+          <div><b>${esc(d.customer.email)}</b>${d.customer.is_agency ? ' <span class="pill bg-violet-100 text-violet-700">agency</span>' : ''}</div>
+          <div class="text-ink-500">since ${d.customer.created_at ? new Date(d.customer.created_at).toLocaleDateString() : '—'} · $${(revenue/100).toFixed(2)} lifetime</div>
+          ${d.customer.referral_code ? `<div class="text-ink-500">referral code: <b class="font-mono">${esc(d.customer.referral_code)}</b></div>` : ''}
+          ${d.connection ? `<div class="text-ink-500">site connected: ${esc(d.connection.domain)} <span class="${d.connection.access_status==='stale'?'text-amber-600':'text-brand-700'}">(${esc(d.connection.access_status)})</span></div>` : '<div class="text-ink-400">no site connection</div>'}
+          ${(d.csites||[]).map(cs => `<div class="text-ink-500">content site: ${esc(cs.domain)} · ${cs.published} published · autopilot ${cs.ops_gate ? '<b class="text-brand-700">on</b>' : '<span class="text-amber-600">waiting start</span>'}</div>`).join('')}
+          <div class="flex gap-3 pt-1">
+            <button onclick="custReset('${email.replace(/'/g,'')}')" class="text-brand-700 font-semibold hover:underline">send password reset →</button>
+            <a href="mailto:${esc(email)}" class="text-brand-700 font-semibold hover:underline">email them →</a>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-2 bg-white rounded-lg border border-stone-200 p-3">
+        <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Orders (${o.length})</div>
+        ${o.length ? o.map(x => `<div class="flex items-center gap-2 text-[11px] py-0.5 border-b border-stone-100 last:border-0">
+          <a class="text-brand-600 font-semibold w-20" href="/o/${x.public_id}" target="_blank">${x.public_id}</a>
+          <span class="w-24">${x.sku}</span>
+          <span class="pill ${x.status==='done'?'bg-brand-100 text-brand-700':x.status==='running'?'bg-blue-100 text-blue-700':x.status==='needs_info'?'bg-orange-100 text-orange-700':'bg-stone-100 text-ink-500'}">${x.status}</span>
+          <span class="text-ink-400 flex-1 truncate">${esc(x.site_url || '')}</span>
+          <span class="text-brand-600 font-bold w-10 text-right">${x.live_count||0} live</span>
+          <span class="text-ink-400">${x.amount_cents ? '$'+(x.amount_cents/100).toFixed(0) : ''}</span>
+          <button onclick="expand('${x.public_id}')" class="text-ink-400 hover:underline" title="open order workspace">▸</button>
+        </div>`).join('') : '<div class="text-[11px] text-ink-400">no orders</div>'}
+      </div>
+    </div>`;
+};
+window.custReset = async email => {
+  const r = await fetch('/api/admin/customer/reset', { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ email }) }).then(r=>r.json());
+  alert(r.error || (r.sent ? 'password reset email sent to ' + email : 'reset link created but email delivery is off (no RESEND key)'));
 };
 
 async function loadStats() {
@@ -538,10 +581,29 @@ async function loadGuarantee() {
     }).join('');
   } catch { el.innerHTML = '<span class="text-ink-400">failed to load</span>'; }
 }
+let ORDERS = [];
 async function loadOrders() {
   const r = await fetch('/api/admin/orders', { headers: H() }).then(r=>r.json());
   if (r.error) { document.getElementById('rows').innerHTML = `<tr><td class="py-3 text-red-500">${r.error}</td></tr>`; return; }
-  document.getElementById('rows').innerHTML = r.orders.map(o => `
+  ORDERS = r.orders;
+  // build filter dropdowns once — statuses + skus actually present
+  const st = document.getElementById('ofStatus'), sk = document.getElementById('ofSku');
+  if (st.options.length === 1) {
+    [...new Set(ORDERS.map(o => o.status))].forEach(s => st.add(new Option(s, s)));
+    [...new Set(ORDERS.map(o => o.sku))].forEach(s => sk.add(new Option(s, s)));
+    st.onchange = sk.onchange = renderOrders;
+    document.getElementById('ofSearch').oninput = renderOrders;
+  }
+  renderOrders();
+}
+function renderOrders() {
+  const q = (document.getElementById('ofSearch').value || '').toLowerCase();
+  const st = document.getElementById('ofStatus').value, sk = document.getElementById('ofSku').value;
+  const list = ORDERS.filter(o =>
+    (!st || o.status === st) && (!sk || o.sku === sk) &&
+    (!q || `${o.email} ${o.site_url} ${o.public_id}`.toLowerCase().includes(q)));
+  document.getElementById('orderCount').textContent = list.length === ORDERS.length ? `(${ORDERS.length})` : `(${list.length} of ${ORDERS.length})`;
+  document.getElementById('rows').innerHTML = list.map(o => `
     <tr class="border-b border-stone-100">
       <td class="py-2 pr-3"><a class="text-brand-600 hover:underline font-semibold" href="/o/${o.public_id}" target="_blank">${o.public_id}</a></td>
       <td class="pr-3 text-ink-400">${o.email}</td>
