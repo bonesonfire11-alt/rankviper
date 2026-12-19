@@ -1253,8 +1253,13 @@ window.choose = async (sku) => {
   if (billing === null) return;
   // ecommerce plans bill per product — qty comes from the card's selector
   const products = ['ecomonpage','ecombundle'].includes(sku) ? +($(`eq-${sku}`)?.value || 0) : null;
+  // report SKUs are instant digital downloads — email only, zero friction
+  if (['report', 'agreport'].includes(sku)) {
+    return createOrderNow(sku, url, email, country, null, false, billing, products,
+      { name: sessionStorage.ciName || '', phone: sessionStorage.ciPhone || '' });
+  }
   // subscription/content products don't need listing intake — just contact details
-  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard', 'agency', 'ecomonpage', 'guestposts', 'report', 'agreport'];
+  const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'monitor', 'audit', 'auditfix', 'siteguard', 'agency', 'ecomonpage', 'guestposts'];
   if (CONTENT_SKUS.includes(sku)) {
     const buyer = await contactModal();
     if (!buyer) return;
