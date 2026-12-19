@@ -2290,12 +2290,12 @@ const manualTargets = () => loadJSON('manual-targets.json', []);
 app.get('/api/admin/manual/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.customer_id AS cust_id, c.email, s.url, s.kit, s.country, s.onpage
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.customer_id AS cust_id, o.ops_notes, o.pace_per_day, c.email, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
   const subs = await q(
-    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible
+    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible, run_after
        FROM submissions WHERE order_id=$1`, [order.id]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
@@ -2499,24 +2499,45 @@ app.post('/api/admin/settings', async (req, res) => {
   res.json({ ok: true, auto_push: row?.value === '1' });
 });
 
+// save ops workflow notes + pacing on an order — the per-customer work
+// log survives across sessions ("day 1: 20 submitted, 3 live, pushed")
+app.post('/api/admin/order/:publicId/notes', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const notes = req.body?.notes != null ? String(req.body.notes).slice(0, 8000) : undefined;
+  const pace = req.body?.pace_per_day != null ? Math.max(0, Math.min(200, +req.body.pace_per_day || 0)) : undefined;
+  const row = await one(
+    `UPDATE orders SET ops_notes=COALESCE($2, ops_notes), pace_per_day=COALESCE($3, pace_per_day)
+      WHERE public_id=$1 RETURNING public_id`, [req.params.publicId, notes ?? null, pace ?? null]);
+  if (!row) return bad(res, 404, 'order not found');
+  res.json({ ok: true });
+});
+
 // queue curated targets for the automated agent — the "50-100 automatic" lane
 app.post('/api/admin/manual/:publicId/queue', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const domains = Array.isArray(req.body?.domains) ? req.body.domains : [];
-  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [req.params.publicId]);
+  const order = await one(`SELECT id, pace_per_day FROM orders WHERE public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
+  // pacing: spread the batch over N days (spam-safe) — ~25min apart inside
+  // each day, next day's batch lands tomorrow. perDay=0 → all at once.
+  const perDay = req.body?.perDay != null
+    ? Math.max(0, Math.min(200, +req.body.perDay || 0))
+    : (order.pace_per_day || 0);
+  if (req.body?.perDay != null)
+    await q(`UPDATE orders SET pace_per_day=$2 WHERE id=$1`, [order.id, perDay]).catch(() => {});
+  const runAfter = i => new Date(Date.now() + (perDay ? Math.floor(i / perDay) * 86400000 + (i % perDay) * 1500000 : i * 60000));
   const list = manualTargets().filter(t => domains.includes(t.domain));
   let queued = 0;
   for (const [i, t] of list.entries()) {
     const r = await one(
       `INSERT INTO submissions (order_id, dir_name, domain, status, check_url, run_after, updated_at)
-         VALUES ($1,$2,$3,'queued',$4, now() + ($5 || ' minutes')::interval, now())
+         VALUES ($1,$2,$3,'queued',$4,$5, now())
          ON CONFLICT (order_id, dir_name) DO UPDATE
            SET status=CASE WHEN submissions.status IN ('live','submitted','link_posted','pending_review','queued') THEN submissions.status ELSE 'queued' END,
                check_url=COALESCE(submissions.check_url, EXCLUDED.check_url),
-               run_after=CASE WHEN submissions.status IN ('live','submitted','link_posted','pending_review','queued') THEN submissions.run_after ELSE now() + ($5 || ' minutes')::interval END,
+               run_after=CASE WHEN submissions.status IN ('live','submitted','link_posted','pending_review','queued') THEN submissions.run_after ELSE EXCLUDED.run_after END,
                updated_at=now()
-         RETURNING id, status`, [order.id, t.name.slice(0, 200), t.domain, t.submit, i]);
+         RETURNING id, status`, [order.id, t.name.slice(0, 200), t.domain, t.submit, runAfter(i)]);
     if (r?.status === 'queued') queued++;
   }
   // flip a done/failed order back to queued so the worker picks it up

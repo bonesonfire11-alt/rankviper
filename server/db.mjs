@@ -91,6 +91,8 @@ export async function initSchema() {
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
     ALTER TABLE sites ADD COLUMN IF NOT EXISTS competitors jsonb;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS report_to text;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS ops_notes text;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS pace_per_day int;
 
     CREATE TABLE IF NOT EXISTS sessions (
       id bigserial PRIMARY KEY,

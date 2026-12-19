@@ -92,6 +92,20 @@
       <!-- plan cards — same 3-card nav the customer sees -->
       <div id="wbCards" class="mt-4"></div>
 
+      <!-- per-order workflow log — saved to the order, resume across days -->
+      <div class="mt-3 bg-amber-50/60 border border-amber-200 rounded-lg p-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Workflow log — saved to this order, resume across days</div>
+          <span id="wbNoteState" class="text-[10px] text-ink-400"></span>
+        </div>
+        <textarea id="wbNotes" rows="2" class="inp w-full mt-1.5 text-xs" placeholder="day 1: submitted 20 → 3 live, pushed to customer. day 2: continue from directory 21…"></textarea>
+        <div class="mt-1.5 flex items-center gap-3 text-[11px] flex-wrap">
+          <button onclick="wbSaveNotes(this)" class="rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5">save log</button>
+          <label class="flex items-center gap-1.5 text-ink-500">pace <input id="wbPace" type="number" min="0" class="inp w-14 text-[11px]" placeholder="all"> <span>/day — queued submissions spread across days (spam-safe)</span></label>
+          <span id="wbResume" class="text-ink-400 ml-auto"></span>
+        </div>
+      </div>
+
       <!-- on-page work view -->
       <div id="wbvOn" class="hidden mt-4"></div>
 
@@ -907,6 +921,16 @@ async function loadWorkbench(pid) {
       : ['audit','auditfix','siteguard','report','agreport'].includes(r.order.sku) ? 'on' : 'off';
   }
   renderWbCards(); renderWbOn(); renderWbContent(); applyWbView();
+  // workflow log + resume point
+  document.getElementById('wbNotes').value = r.order.ops_notes || '';
+  document.getElementById('wbPace').value = r.order.pace_per_day || '';
+  document.getElementById('wbNoteState').textContent = r.order.ops_notes ? 'saved earlier' : '';
+  const lastWorked = r.targets.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status))
+    .sort((a,b) => new Date(b.sub.updated_at) - new Date(a.sub.updated_at))[0];
+  const nextUp = r.targets.find(t => !t.sub || !DONE_STATUSES.includes(t.sub.status));
+  document.getElementById('wbResume').textContent =
+    (lastWorked ? `last: ${lastWorked.name} ${new Date(lastWorked.sub.updated_at).toLocaleDateString('en',{month:'short',day:'numeric'})}` : 'nothing worked yet')
+    + (nextUp ? ` · next: ${nextUp.name}` : ' · all done');
   document.getElementById('wbEmpty').classList.add('hidden');
   document.getElementById('wbMain').classList.remove('hidden');
   document.getElementById('wbTitle').innerHTML = `${r.order.public_id} <span class="text-[11px] font-normal text-ink-400">${r.order.sku} · ${lbl(r.order.status)}${r.order.paid ? '' : ' · <b class="text-amber-600">unpaid</b>'}</span>`;
@@ -948,6 +972,19 @@ async function loadWorkbench(pid) {
   renderTargets();
 }
 
+// workflow log — per-order notes + pace, saved server-side so work
+// resumes exactly where it left off, days later
+window.wbSaveNotes = async btn => {
+  btn.disabled = true;
+  const r = await fetch(`/api/admin/order/${WB.order.public_id}/notes`, {
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' },
+    body: JSON.stringify({ notes: document.getElementById('wbNotes').value, pace_per_day: document.getElementById('wbPace').value || null }),
+  }).then(r=>r.json());
+  btn.disabled = false;
+  document.getElementById('wbNoteState').textContent = r.ok ? `✓ saved ${new Date().toLocaleTimeString()}` : (r.error || 'save failed');
+  if (r.ok) { WB.order.ops_notes = document.getElementById('wbNotes').value; WB.order.pace_per_day = +document.getElementById('wbPace').value || null; }
+};
+
 window.wbAct = async action => {
   if (!WB) return;
   const r = await fetch(`/api/admin/${action}/${WB.order.public_id}`, { method:'POST', headers: H() }).then(r=>r.json());
@@ -984,7 +1021,7 @@ function renderTargets() {
       <a href="${esc(t.submit)}" target="_blank" class="w-44 truncate font-semibold text-ink-800 hover:text-brand-700" title="${esc(t.note||'')} — open submission page">${esc(t.name)} ↗</a>
       <span class="pill ${TYPE_COLOR[t.type]||'bg-stone-200 text-ink-500'}">${t.type}</span>
       ${nicheMatch(t) ? '<span class="pill bg-violet-100 text-violet-700">match</span>' : ''}
-      <span class="w-24 ${statusCls}">${s ? lbl(s.status) : '—'}</span>
+      <span class="w-24 ${statusCls}">${s ? lbl(s.status) : '—'}${s?.status==='queued' && s.run_after && new Date(s.run_after) > Date.now() ? `<span class="block text-[9px] font-normal text-ink-400">→ ${new Date(s.run_after).toLocaleDateString('en',{month:'short',day:'numeric'})}</span>` : ''}</span>
       ${pushBtn}
       <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
       <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
@@ -1038,10 +1075,11 @@ document.getElementById('wbQueueSel').onclick = async () => {
   if (!WB) return;
   const domains = [...document.querySelectorAll('.wbCk:checked')].map(c => c.dataset.d);
   if (!domains.length) return alert('check some targets first');
+  const perDay = +document.getElementById('wbPace').value || null;
   const r = await fetch(`/api/admin/manual/${WB.order.public_id}/queue`, {
-    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains }),
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains, perDay }),
   }).then(r=>r.json());
-  alert(`queued ${r.queued} of ${r.total} for the agent`);
+  alert(`queued ${r.queued} of ${r.total} for the agent${perDay ? ` — paced ${perDay}/day` : ''}`);
   await loadWorkbench(WB.order.public_id);
 };
 // auto-push switch — one flag flips the whole push gate: verified work goes
@@ -1069,11 +1107,12 @@ document.getElementById('wbQueueAll').onclick = async () => {
   if (!WB) return;
   const untried = WB.targets.filter(t => t.type !== 'guestpost' && (!t.sub || !DONE_STATUSES.includes(t.sub.status))).map(t => t.domain);
   if (!untried.length) return alert('everything already worked');
-  if (!confirm(`Queue ${untried.length} untried targets for the automated agent?`)) return;
+  const perDay = +document.getElementById('wbPace').value || null;
+  if (!confirm(`Queue ${untried.length} untried targets for the automated agent${perDay ? `, paced ${perDay}/day over ${Math.ceil(untried.length/perDay)} days` : ''}?`)) return;
   const r = await fetch(`/api/admin/manual/${WB.order.public_id}/queue`, {
-    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains: untried }),
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains: untried, perDay }),
   }).then(r=>r.json());
-  alert(`queued ${r.queued} of ${r.total} for the agent`);
+  alert(`queued ${r.queued} of ${r.total} for the agent${perDay ? ` — paced ${perDay}/day` : ''}`);
   await loadWorkbench(WB.order.public_id);
 };
 document.getElementById('wbDevin').onclick = async () => {
