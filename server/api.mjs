@@ -2253,7 +2253,7 @@ app.post('/api/admin/submission/:id/update', async (req, res) => {
        final_url = COALESCE($4, final_url),
        check_url = COALESCE($4, check_url),
        updated_at = now(),
-       visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
+       visible = CASE WHEN COALESCE((SELECT value FROM settings WHERE key='auto_push'),'1') = '1'
                       AND $2 = ANY($5::text[]) THEN true ELSE visible END
      WHERE id=$1 RETURNING id, order_id, dir_name`, [req.params.id, status, note || null, liveUrl || null, SHOWABLE]);
   if (!row) return bad(res, 404, 'submission not found');
@@ -2357,7 +2357,7 @@ async function recordSubmission(publicId, { domain, name, status, liveUrl, note,
   const row = await one(
     `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, account_email, live_at, updated_at, visible)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10, CASE WHEN $4='live' THEN now() ELSE NULL END, now(),
-               (SELECT value FROM settings WHERE key='auto_push') = '1'
+               COALESCE((SELECT value FROM settings WHERE key='auto_push'),'1') = '1'
                AND $4 = ANY('{live,link_posted,pending_review,submitted,email-confirmed,already-listed}'::text[]))
        ON CONFLICT (order_id, dir_name) DO UPDATE
          SET status=EXCLUDED.status,
@@ -2368,7 +2368,7 @@ async function recordSubmission(publicId, { domain, name, status, liveUrl, note,
              account_email=COALESCE(EXCLUDED.account_email, submissions.account_email),
              variant=EXCLUDED.variant,
              live_at=CASE WHEN EXCLUDED.status='live' THEN COALESCE(submissions.live_at, now()) ELSE submissions.live_at END,
-             visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
+             visible = CASE WHEN COALESCE((SELECT value FROM settings WHERE key='auto_push'),'1') = '1'
                             AND EXCLUDED.status = ANY('{live,link_posted,pending_review,submitted,email-confirmed,already-listed}'::text[])
                             THEN true ELSE submissions.visible END,
              updated_at=now()
@@ -2513,7 +2513,7 @@ app.post('/api/admin/manual/:publicId/push', async (req, res) => {
 app.get('/api/admin/settings', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const row = await one(`SELECT value FROM settings WHERE key='auto_push'`).catch(() => null);
-  res.json({ auto_push: row?.value === '1' });
+  res.json({ auto_push: row?.value !== '0' }); // default ON — verified work syncs to the customer automatically
 });
 app.post('/api/admin/settings', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
@@ -2522,7 +2522,7 @@ app.post('/api/admin/settings', async (req, res) => {
          ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [req.body.auto_push ? '1' : '0']);
   }
   const row = await one(`SELECT value FROM settings WHERE key='auto_push'`).catch(() => null);
-  res.json({ ok: true, auto_push: row?.value === '1' });
+  res.json({ ok: true, auto_push: row?.value !== '0' });
 });
 
 // save ops workflow notes + pacing on an order — the per-customer work
