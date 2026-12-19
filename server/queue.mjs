@@ -13,7 +13,7 @@ const pid = () => crypto.randomBytes(6).toString('base64url').toLowerCase();
 // the run spread over a week etc.). days = 0 → all runnable immediately.
 export async function createOrder({ email, url, sku = 'growth', country = 'us', segments = [],
                                     days = 0, source = 'web', autoQueue = false, info: buyerInfo = null,
-                                    prefetched = null, monitorAddon = false, products = null, buyer = null }) {
+                                    prefetched = null, monitorAddon = false, reportAddon = false, products = null, buyer = null }) {
   const plan = SKUS[sku];
   if (!plan) throw new Error(`unknown sku ${sku}`);
   const { info, kit: rawKit } = prefetched || await kitFromUrl(url, { country, segments });
@@ -27,7 +27,7 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
   const difficulty = d => (d.requires?.captcha ? 1000 : 0) + (d.requires?.googleSignin ? 500 : 0) + (d.fields || 10);
   dirs.sort((a, b) => difficulty(a) - difficulty(b) || (a.tier || 9) - (b.tier || 9));
   let audit = null;
-  if (plan.auditOnly || plan.includesAudit) {
+  if (plan.auditOnly || plan.includesAudit || reportAddon) {
     const [a, off] = await Promise.all([
       auditSite(info.url).catch(e => ({ error: e.message })),
       offpageAudit(info.url).catch(() => null),
@@ -67,12 +67,12 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
     // hard kit gaps → order parks in needs_info until the buyer answers
     const startStatus = gaps.hard.length ? 'needs_info' : (autoQueue ? 'queued' : 'pending_payment');
     const order = (await client.query(
-      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon, product_count)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id, public_id`,
+      `INSERT INTO orders (public_id, customer_id, site_id, sku, amount_cents, checkout_url, directories_count, days, source, status, kit_gaps, monitor_addon, product_count, report_addon)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id, public_id`,
       [pid(), cust.id, site.id, sku,
        plan.ecom ? ecomPrice(plan, products || 0) : plan.priceCents,
        checkoutUrlFor(sku), dirs.length,
-       days, source, startStatus, JSON.stringify(gaps), monitorAddon, products || null])).rows[0];
+       days, source, startStatus, JSON.stringify(gaps), monitorAddon, products || null, reportAddon])).rows[0];
     if (plan.whitelabel)
       await client.query(`UPDATE orders SET whitelabel=true WHERE id=$1`, [order.id]);
     // monitoring window per plan (live-link rechecks + drop alerts);

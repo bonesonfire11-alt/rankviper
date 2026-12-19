@@ -496,7 +496,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web', products = 0, name = '', phone = '' } = req.body || {};
+    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, addReport = false, billing = 'month', source = 'web', products = 0, name = '', phone = '' } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -505,6 +505,7 @@ app.post('/api/orders', async (req, res) => {
     // Monitor is a checkout add-on to a paid plan — never a standalone purchase
     if (sku === 'monitor') return bad(res, 400, 'Monitor is a monthly add-on — choose a plan first, then add Monitor during checkout');
     if (addMonitor && (sku === 'free' || sku === 'audit' || SKUS[sku].priceCents === 0)) return bad(res, 400, 'Monitor can only be added to a paid plan');
+    if (addReport && (['free', 'audit', 'report', 'agreport'].includes(sku) || SKUS[sku].priceCents === 0)) return bad(res, 400, 'the detailed report can only be added to a paid plan');
     // ecommerce plans price by catalog tier — product count picks the tier
     const qty = Math.max(0, Math.min(5000, Math.round(+products || 0)));
     if (SKUS[sku].ecom && !qty)
@@ -523,7 +524,7 @@ app.post('/api/orders', async (req, res) => {
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
     const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
-      info: buyerInfo, prefetched, monitorAddon: !!addMonitor, products: qty || null,
+      info: buyerInfo, prefetched, monitorAddon: !!addMonitor, reportAddon: !!addReport, products: qty || null,
       buyer: { name: String(name || '').slice(0, 120), phone: String(phone || '').slice(0, 40) } });
     const totalCents = SKUS[sku].ecom ? ecomPrice(SKUS[sku], qty) : SKUS[sku].priceCents;
     if (totalCents === 0 || process.env.DEV_AUTO_PAID === '1') {
@@ -544,6 +545,10 @@ app.post('/api/orders', async (req, res) => {
         items.push(annual
           ? { amountCents: SKUS.monitor.annualCents, name: `${SKUS.monitor.name} (annual)`, recurring: true, interval: 'year' }
           : { amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+      }
+      // detailed report add-on — one-off $4.99 line item, PDF on the dashboard
+      if (addReport && !order.checkout_url) {
+        items.push({ amountCents: SKUS.report.priceCents, name: `${SKUS.report.name} (add-on)`, recurring: false });
       }
       const sess = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
       if (sess) {

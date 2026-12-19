@@ -81,6 +81,7 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS monitor_addon boolean NOT NULL DEFAULT false;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS report_addon boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS product_count int;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS whitelabel boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS checkout_session_id text;
