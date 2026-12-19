@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My account — RankViper</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3C/svg%3E">
+<title>My dashboard — RankViper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 12 L16 29 L5 12 Z' fill='%230e4f38'/%3E%3Ccircle cx='12' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3Ccircle cx='20' cy='11.5' r='1.8' fill='%23faf8f3'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/app.css?v=2">
 <style>
@@ -18,6 +18,27 @@
   .tab{padding:.4rem 1rem;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer}
   .tab.on{background:#0e4f38;color:#faf8f3}
   .tab.off{color:#67726a}
+  .mod{position:relative}
+  .mod.locked{background:#f5f2ea;border-style:dashed}
+  .mod.locked .mod-body{opacity:.55;pointer-events:none;filter:blur(.4px)}
+  .lockbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:rgba(250,248,243,.9);
+    border-top:1px dashed #ddd6c5;border-radius:0 0 1rem 1rem;padding:.7rem 1.1rem}
+  .prodchip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:9999px;background:#d8ebe0;color:#136545}
+  .prodchip.off{background:#edeae0;color:#a39d8d}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e8e2d5;vertical-align:top}
+  th{color:#67726a;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+  .stat{display:inline-block;background:#edf5f0;border-radius:8px;padding:6px 12px;margin:3px 6px 3px 0;font-size:12.5px}
+  .stat b{font-size:16px;display:block}
+  .vis-bar{height:8px;background:#e8e2d5;border-radius:4px;overflow:hidden;margin-top:6px}
+  .vis-fill{height:100%;border-radius:4px}
+  .ghost{background:transparent;color:#161d19;border:1.5px solid #d9d2c2;border-radius:9999px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+  .ghost:hover{border-color:#0e4f38;color:#0e4f38}
+  .modal{position:fixed;inset:0;background:rgba(22,29,25,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal .inner{background:#faf8f3;border:1px solid #e8e2d5;border-radius:12px;max-width:780px;width:100%;max-height:85vh;overflow:auto;padding:26px}
+  .modal .close{float:right;cursor:pointer;color:#67726a;font-size:20px}
+  .article-body{background:#f7f4ec;border-radius:8px;padding:18px;margin-top:14px;font-size:14px;line-height:1.7}
+  pre{background:#072c1f;color:#d8ebe0;border-radius:6px;padding:12px;font-size:12px;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -29,7 +50,7 @@
 </nav>
 <main class="max-w-5xl mx-auto px-5 py-10">
 
-  <!-- signed out: sign in / register -->
+  <!-- signed out -->
   <div id="authBox" class="hidden">
     <div class="max-w-md mx-auto card p-8">
       <div class="flex gap-2 justify-center mb-6">
@@ -37,7 +58,7 @@
         <button id="tabUp" class="tab off">Register</button>
       </div>
       <h1 class="text-2xl font-medium tracking-tight text-center" id="authTitle">Welcome back</h1>
-      <p class="text-xs text-ink-400 text-center mt-1" id="authSub">your orders + reports live behind your account</p>
+      <p class="text-xs text-ink-400 text-center mt-1" id="authSub">one dashboard — every product you own</p>
       <div id="claimNote" class="hidden mt-3 text-xs bg-pine-50 border border-pine-100 text-pine-700 rounded-lg p-3"></div>
       <div id="errNote" class="hidden mt-3 text-xs bg-red-50 border border-red-100 text-red-600 rounded-lg p-3"></div>
       <div class="mt-5 space-y-3">
@@ -52,51 +73,77 @@
     </div>
   </div>
 
-  <!-- signed in -->
-  <div id="meBox" class="hidden">
+  <!-- signed in: the unified dashboard -->
+  <div id="dashBox" class="hidden">
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h1 class="text-3xl font-medium tracking-tight">My account</h1>
+        <h1 class="text-3xl font-medium tracking-tight">Dashboard</h1>
         <div class="text-sm text-ink-500 mt-1" id="meEmail"></div>
       </div>
-      <div class="flex gap-2">
-        <a href="/" class="pill bg-stone-100 text-ink-500 border border-line !py-2 !px-4">+ new check</a>
-        <button onclick="logout()" class="pill bg-stone-100 text-ink-500 border border-line !py-2 !px-4 hover:text-red-600">Sign out</button>
-      </div>
+      <div class="flex gap-2 items-center flex-wrap" id="prodChips"></div>
     </div>
 
-    <div class="mt-8">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3 flex items-center justify-between">Content autopilot <a href="/content.html" class="text-pine-700 normal-case font-semibold text-xs">manage →</a></div>
-      <div id="contentSites" class="space-y-2"></div>
-    </div>
-    <div class="mt-8">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Orders</div>
+    <!-- ── module: directory submissions ── -->
+    <section class="mt-8">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Submission runs</div>
       <div id="orders" class="space-y-2"></div>
-    </div>
-    <div class="mt-8">
+    </section>
+
+    <!-- ── module: content autopilot ── -->
+    <section class="mt-8">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Content autopilot</div>
+      <div id="contentMod"></div>
+    </section>
+
+    <!-- ── module: monitor + site guard ── -->
+    <section class="mt-8 grid sm:grid-cols-2 gap-4" id="careMods">
+      <div id="monitorMod"></div>
+      <div id="guardMod"></div>
+    </section>
+
+    <!-- ── module: agency portfolio (agency only) ── -->
+    <section class="mt-8 hidden" id="agencySec">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Agency portfolio</div>
+      <div id="agencyList" class="space-y-2"></div>
+    </section>
+
+    <!-- ── module: referral + billing ── -->
+    <section class="mt-8 grid sm:grid-cols-2 gap-4">
+      <div id="refMod"></div>
+      <div id="billingMod"></div>
+    </section>
+
+    <!-- ── free reports ── -->
+    <section class="mt-8">
       <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Free reports</div>
       <div id="reports" class="space-y-2"></div>
-    </div>
+    </section>
   </div>
 </main>
+
+<div id="modal" class="modal hidden"><div class="inner"><span class="close" onclick="document.getElementById('modal').classList.add('hidden')">✕</span><div id="modal-content"></div></div></div>
+
 <script>
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let mode = 'in';
 const PILL = { queued:'bg-stone-100 text-ink-500', running:'bg-blue-100 text-blue-800', done:'bg-pine-50 text-pine-700',
-  needs_info:'bg-orange-100 text-orange-700', scheduled:'bg-indigo-100 text-indigo-700', pending_payment:'bg-amber-100 text-amber-800' };
+  needs_info:'bg-orange-100 text-orange-700', scheduled:'bg-indigo-100 text-indigo-700', pending_payment:'bg-amber-100 text-amber-800', expired:'bg-stone-100 text-ink-500', paused:'bg-stone-100 text-ink-500' };
+const SKU_NAME = { free:'Free run', starter:'Starter', growth:'Growth', offpage:'Off-page High DA/PA', auditfix:'On-page Fix Kit',
+  full:'Go For Both', bundle:'All-in-One', monitor:'Monitor', siteguard:'Site Guard', autopilot:'Content Autopilot', autopilotpro:'Autopilot+Concierge', agency:'Agency' };
 
+// ── auth (unchanged flow) ──────────────────────────────────────────────────
 function setMode(m) {
   mode = m;
   $('tabIn').className = 'tab ' + (m==='in'?'on':'off');
   $('tabUp').className = 'tab ' + (m==='up'?'on':'off');
   $('authTitle').textContent = m==='in' ? 'Welcome back' : 'Create your account';
-  $('authSub').textContent = m==='in' ? 'your orders + reports live behind your account' : 'orders, dashboards + reports — one login';
+  $('authSub').textContent = m==='in' ? 'one dashboard — every product you own' : 'orders, dashboards + reports — one login';
   $('go').textContent = m==='in' ? 'Sign in' : 'Create account';
   $('pw').autocomplete = m==='in' ? 'current-password' : 'new-password';
 }
 $('tabIn').onclick = () => setMode('in');
 $('tabUp').onclick = () => setMode('up');
-
 function note(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
 $('go').onclick = async () => {
   $('errNote').classList.add('hidden'); $('claimNote').classList.add('hidden');
@@ -121,6 +168,199 @@ $('recoverLink').onclick = async () => {
 };
 window.logout = async () => { await fetch('/api/auth/logout', { method:'POST' }); location.href = '/'; };
 
+async function api(path, body) {
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+// ── locked module card ─────────────────────────────────────────────────────
+const lockCard = (name, blurb, price, cta, href) => `
+  <div class="card mod locked p-5">
+    <div class="mod-body"><b class="text-sm">${name}</b><p class="text-[12.5px] text-ink-500 mt-1 leading-relaxed">${blurb}</p></div>
+    <div class="lockbar"><span class="text-[12px] font-semibold text-ink-500">🔒 not on your plan — ${price}</span>
+      <a href="${href}" class="ghost !py-1.5">${cta}</a></div>
+  </div>`;
+
+// ── content autopilot module (embedded management) ──────────────────────────
+let SITES = [];
+async function renderContent() {
+  const { sites } = await api('/api/content/sites');
+  SITES = sites || [];
+  const rows = SITES.map(s => `
+    <div class="card p-4 flex items-center justify-between gap-3 flex-wrap">
+      <div><b class="text-sm">${esc(s.domain)}</b>
+        <div class="text-[11px] text-ink-400">${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot?' · autopilot on':''}</div></div>
+      <div class="flex gap-2">
+        <button class="ghost" onclick="openSite('${s.id}')">manage</button>
+        <button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot?'pause':'start'}</button>
+      </div>
+    </div>`).join('');
+  $('contentMod').innerHTML = rows + `
+    <div class="card p-5 mt-3"><b class="text-sm">Add a site</b>
+      <div class="grid sm:grid-cols-2 gap-3 mt-3">
+        <input id="ns-domain" class="inp" placeholder="domain — yoursite.com" onblur="detectPlat()">
+        <input id="ns-niche" class="inp" placeholder="niche — e.g. pet supplies">
+        <div class="sm:col-span-2 flex gap-2 items-center">
+          <select id="ns-platform" class="inp" onchange="platFields()" style="flex:1">
+            <option value="">— platform (auto-detected) —</option>
+            <option value="wordpress">WordPress</option>
+            <option value="shopify">Shopify</option>
+            <option value="joomla">Joomla 4+</option>
+            <option value="webhook">Other — webhook / Zapier</option>
+            <option value="manual">Manual — articles to dashboard</option>
+          </select>
+          <button class="ghost" onclick="detectPlat(true)" style="white-space:nowrap">detect</button>
+        </div>
+        <div id="platf" class="sm:col-span-2 grid sm:grid-cols-2 gap-3"></div>
+      </div>
+      <p id="platHint" class="text-[12px] text-ink-400 mt-2"></p>
+      <button class="btn px-5 py-2 text-sm mt-2" onclick="addSite()">Connect site</button>
+    </div>`;
+  const d = $('ns-domain'); let dt;
+  d.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(detectPlat, 900); });
+}
+
+const NATIVE = new Set(['wordpress', 'shopify', 'joomla']);
+let DETECTED = null;
+async function detectPlat(force) {
+  const d = $('ns-domain')?.value.trim();
+  if (!d || d.length < 4 || (!force && d === DETECTED)) return;
+  DETECTED = d;
+  const hint = $('platHint');
+  hint.textContent = 'detecting platform…';
+  const r = await fetch('/api/content/detect-platform?domain=' + encodeURIComponent(d)).then(r=>r.json()).catch(()=>null);
+  if (!r) { hint.textContent = 'detection failed — pick your platform manually'; return; }
+  if (NATIVE.has(r.platform)) {
+    $('ns-platform').value = r.platform; platFields();
+    hint.innerHTML = `<b style="color:#136545">✓ ${esc(r.hint)}</b>`;
+  } else {
+    $('ns-platform').value = r.platform === 'unknown' ? '' : 'webhook'; platFields();
+    hint.innerHTML = `<b style="color:#b57614">${esc(r.hint)}</b>`;
+  }
+}
+const PLAT_FIELDS = {
+  wordpress: { fields: [['ns-wpurl','WordPress URL — https://yoursite.com'],['ns-wpuser','WP username'],['ns-wppass','WP application password']],
+    hint: 'WordPress admin → Users → your profile → Application Passwords. Articles publish as drafts unless autopilot is live.' },
+  shopify: { fields: [['ns-shop','Store domain — yourstore.myshopify.com'],['ns-shoptoken','Admin API access token — shpat_…']],
+    hint: 'Shopify admin → Settings → Apps → Develop apps → scopes: write_content + read_content → copy the token.' },
+  joomla: { fields: [['ns-jurl','Joomla site URL — https://yoursite.com'],['ns-jtoken','Joomla API token'],['ns-jcat','Category ID (default 2)']],
+    hint: 'Joomla 4+: Users → your super user → Joomla API Token tab → copy.' },
+  webhook: { fields: [['ns-webhook','Webhook URL — your endpoint or Zapier/Make hook']],
+    hint: 'We POST title, html, slug, metaDescription and schema — works with Zapier, Make, or an endpoint on your site.' },
+  manual: { fields: [], hint: 'Finished articles wait in your dashboard — copy them into your CMS.' },
+};
+function platFields() {
+  const p = $('ns-platform').value, spec = PLAT_FIELDS[p];
+  $('platf').innerHTML = spec ? spec.fields.map(([id, ph]) => `<input id="${id}" class="inp" placeholder="${ph}">`).join('') : '';
+  $('platHint').textContent = spec ? spec.hint : '';
+}
+async function addSite() {
+  const v = id => $(id)?.value.trim();
+  if (!v('ns-domain')) return alert('domain required');
+  const p = v('ns-platform');
+  if (!p) { detectPlat(true); return alert('detecting your platform — pick one manually if detection fails'); }
+  const body = { domain: v('ns-domain'), niche: v('ns-niche'), platform: p };
+  if (p === 'wordpress') Object.assign(body, { wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass') });
+  if (p === 'shopify') Object.assign(body, { shop: v('ns-shop'), accessToken: v('ns-shoptoken') });
+  if (p === 'joomla') Object.assign(body, { siteUrl: v('ns-jurl'), apiToken: v('ns-jtoken'), catid: v('ns-jcat') });
+  if (p === 'webhook') body.webhookUrl = v('ns-webhook');
+  await api('/api/content/sites', body);
+  renderContent();
+}
+async function toggleAuto(id, on) {
+  const reviewMode = on && confirm('Publish articles LIVE automatically?\n\nOK = live publishing\nCancel = save as drafts for your review') ? 'publish' : 'draft';
+  await api(`/api/content/sites/${id}/autopilot`, { on, reviewMode });
+  renderContent();
+}
+async function openSite(id) {
+  const d = await api(`/api/content/sites/${id}`);
+  const m = $('modal'), mc = $('modal-content');
+  let h = `<h2 class="text-xl font-medium" style="margin-top:0">${esc(d.site.domain)}</h2>
+  <div class="flex gap-2 items-center flex-wrap">
+    <button class="btn px-4 py-2 text-sm" onclick="research('${id}')">Run keyword research</button>
+    <input id="wk" class="inp" placeholder="or write one article now — keyword" style="flex:1;min-width:200px">
+    <button class="ghost" onclick="writeNow('${id}')">write</button>
+  </div>`;
+  if (d.visibility?.length) {
+    const v = d.visibility[0];
+    const col = v.score >= 75 ? '#136545' : v.score >= 45 ? '#b57614' : '#a63a2b';
+    h += `<div class="card p-4 mt-3" style="background:#f7f4ec"><b>AI visibility: ${v.score}/100</b> <span class="text-ink-400 text-xs">— ${esc(v.grade)} · ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div></div>`;
+  }
+  if (d.guard?.length) {
+    const g = d.guard[0];
+    const crit = (g.issues || []).filter(i => i.sev === 'critical');
+    const col = g.score >= 80 ? '#136545' : g.score >= 55 ? '#b57614' : '#a63a2b';
+    h += `<div class="card p-4 mt-3" style="background:#f7f4ec"><b>Site Guard: ${g.score}/100</b> <span class="text-ink-400 text-xs">— ${g.pages_checked} pages · ${new Date(g.run_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${g.score}%;background:${col}"></div></div>
+      ${crit.length ? `<div class="text-xs mt-1.5" style="color:#a63a2b">⚠ ${crit.length} critical: ${esc(crit[0].what)}${crit.length > 1 ? ` +${crit.length - 1} more` : ''}</div>` : '<div class="text-xs mt-1.5" style="color:#136545">no critical issues</div>'}
+      <div class="flex gap-2 mt-2"><button class="ghost" onclick="runGuard('${id}')">re-check now</button><button class="ghost" onclick="getFiles('${id}')">llms.txt + schema</button></div></div>`;
+  } else {
+    h += `<div class="flex gap-2 mt-3"><button class="ghost" onclick="runGuard('${id}')">run Site Guard check</button><button class="ghost" onclick="getFiles('${id}')">llms.txt + schema</button></div>`;
+  }
+  h += `<table class="mt-4"><tr><th>keyword</th><th>status</th><th>date</th><th></th></tr>`;
+  for (const a of d.articles) {
+    h += `<tr><td>${esc(a.title || a.keyword)}</td>
+      <td><span class="pill ${a.status==='published'?'bg-pine-50 text-pine-700':a.status==='draft'?'bg-blue-50 text-blue-800':a.status==='failed'?'bg-red-50 text-red-600':'bg-stone-100 text-ink-500'}">${a.status}</span>${a.error ? `<div class="text-[11px] mt-0.5" style="color:#a63a2b">${esc(a.error.slice(0, 80))}</div>` : ''}</td>
+      <td class="text-[12.5px] text-ink-400">${a.published_at ? new Date(a.published_at).toLocaleDateString() : a.scheduled_for || '—'}</td>
+      <td>${a.body_html ? `<button class="ghost" onclick="viewArticle('${a.id}')">view</button>` : ''}${a.status === 'published' ? ` <button class="ghost" onclick="refreshArticle('${a.id}')">${a.refreshed_at ? 're-refresh' : 'refresh'}</button>` : ''}</td></tr>`;
+  }
+  h += '</table>';
+  if (!d.articles.length) h += '<p class="text-ink-400 text-sm mt-3">No keywords yet — run research first.</p>';
+  mc.innerHTML = h;
+  m.classList.remove('hidden');
+}
+async function research(id) {
+  if (!confirm('Research 30 keywords and plan the calendar? Takes ~30 seconds.')) return;
+  const r = await api(`/api/content/sites/${id}/research`, {});
+  alert(`researched ${r.researched}, added ${r.added} new keywords`);
+  openSite(id);
+}
+async function writeNow(id) {
+  const kw = $('wk').value.trim();
+  if (!kw) return alert('enter a keyword');
+  $('modal-content').insertAdjacentHTML('beforeend', '<p style="color:#b57614">researching + writing + publishing — takes 1-2 minutes…</p>');
+  try {
+    const r = await api(`/api/content/sites/${id}/write`, { keyword: kw });
+    alert(`${r.status}: ${r.title}${r.link ? '\n' + r.link : ''}`);
+    openSite(id);
+  } catch (e) { alert('failed: ' + e.message); openSite(id); }
+}
+async function refreshArticle(aid) {
+  if (!confirm('Rewrite this article with fresh research and update it on your site? Takes 1-2 minutes.')) return;
+  try { const r = await api(`/api/content/articles/${aid}/refresh`, {}); alert('refreshed: ' + r.title); }
+  catch (e) { alert('refresh failed: ' + e.message); }
+}
+async function runGuard(id) {
+  const mc = $('modal-content');
+  mc.insertAdjacentHTML('beforeend', '<p id="guarding" style="color:#b57614">crawling pages…</p>');
+  try {
+    const r = await api(`/api/content/sites/${id}/guard`, {});
+    document.getElementById('guarding')?.remove();
+    alert(`Site Guard: ${r.score}/100 — ${r.issues.length} issues across ${r.pagesChecked} pages`);
+    openSite(id);
+  } catch (e) { document.getElementById('guarding')?.remove(); alert('guard failed: ' + e.message); }
+}
+async function getFiles(id) {
+  const f = await api(`/api/content/sites/${id}/files`);
+  $('modal-content').innerHTML = `<h2 class="text-xl font-medium" style="margin-top:0">AI-readiness files</h2>
+    <p class="text-ink-400 text-[13px]">${esc(f.instructions)}</p>
+    <h3 class="text-sm font-semibold">llms.txt <button class="ghost" style="float:right" onclick="navigator.clipboard.writeText(document.getElementById('llms').textContent).then(()=>this.textContent='copied ✓')">copy</button></h3>
+    <pre id="llms" style="max-height:220px">${esc(f.llmsTxt)}</pre>
+    <h3 class="text-sm font-semibold mt-4">Organization schema <button class="ghost" style="float:right" onclick="navigator.clipboard.writeText(document.getElementById('orgschema').textContent).then(()=>this.textContent='copied ✓')">copy</button></h3>
+    <pre id="orgschema" style="max-height:220px">${esc(f.orgSchemaTag)}</pre>`;
+}
+async function viewArticle(aid) {
+  const { article: a } = await api(`/api/content/articles/${aid}`);
+  const meta = typeof a.meta === 'string' ? JSON.parse(a.meta) : (a.meta || {});
+  $('modal-content').innerHTML = `<h2 class="text-xl font-medium" style="margin-top:0">${esc(a.title)}</h2>
+    <p class="text-ink-400 text-[13px]">${esc(meta.metaDescription || '')}</p>
+    ${meta.answerFirst ? `<div style="background:#d8ebe0;border-radius:8px;padding:12px;font-size:13px;margin:10px 0"><b style="color:#136545">Answer-first passage (what AI lifts):</b><br>${esc(meta.answerFirst)}</div>` : ''}
+    <div class="article-body">${a.body_html}</div>
+    ${(a.schema_json ? '<details style="margin-top:12px"><summary class="text-ink-400" style="cursor:pointer">injected schema (JSON-LD)</summary><pre>' + esc(typeof a.schema_json === 'string' ? a.schema_json : JSON.stringify(a.schema_json, null, 2)) + '</pre></details>' : '')}`;
+}
+
+// ── dashboard boot ──────────────────────────────────────────────────────────
 (async () => {
   const me = await fetch('/api/auth/me').then(r=>r.json());
   if (!me.customer) {
@@ -130,32 +370,93 @@ window.logout = async () => { await fetch('/api/auth/logout', { method:'POST' })
       note($('errNote'), 'That claim link expired — register again for a fresh one.');
     return;
   }
-  $('meBox').classList.remove('hidden');
+  $('dashBox').classList.remove('hidden');
+  const ent = me.entitlements || {};
   $('meEmail').textContent = me.customer.email;
   $('navRight').innerHTML = `<span class="text-ink-400">${me.customer.email}</span><button onclick="logout()" class="pill bg-stone-100 text-ink-500 border border-line !py-1.5 !px-3">Sign out</button>`;
+
+  // product chips — what's active on this account
+  const chips = [];
+  if (me.orders.some(o => o.status !== 'expired')) chips.push('Submissions');
+  if (ent.content) chips.push('Content Autopilot');
+  if (ent.guard) chips.push('Site Guard');
+  if (ent.monitor) chips.push('Monitor');
+  if (ent.agency) chips.push('Agency');
+  if (!chips.length) chips.push('Free tier');
+  $('prodChips').innerHTML = chips.map(c => `<span class="prodchip">${c}</span>`).join('');
+
+  // ── orders (always visible) ──
   $('orders').innerHTML = me.orders.length ? me.orders.map(o => `
     <a href="/o/${o.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
-      <div><b class="text-sm">${o.site_name || o.site_url}</b><div class="text-[11px] text-ink-400">${o.sku.toUpperCase()} · ${new Date(o.created_at).toLocaleDateString()} · ${o.live_count} live</div></div>
+      <div><b class="text-sm">${o.site_name || o.site_url}</b>
+        <div class="text-[11px] text-ink-400">${SKU_NAME[o.sku] || o.sku.toUpperCase()} · ${new Date(o.created_at).toLocaleDateString()} · ${o.live_count} live</div></div>
       <span class="pill ${PILL[o.status]||'bg-stone-100 text-ink-500'}">${o.status.replace('_',' ')}</span>
     </a>`).join('')
-    : '<div class="card p-6 text-sm text-ink-400">No orders yet — run a free check on the homepage.</div>';
+    : lockCard('Directory submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
+
+  // ── content autopilot: enabled vs locked ──
+  if (ent.content || ent.has_sites) {
+    await renderContent().catch(() => { $('contentMod').innerHTML = '<div class="card p-5 text-sm text-ink-400">content service unavailable — refresh in a moment</div>'; });
+  } else {
+    $('contentMod').innerHTML = lockCard('Content Autopilot',
+      'Researched, answer-first articles planned, written and published to your site on schedule — built for Google AND AI answers.',
+      '$77.99/mo', 'See the plan', '/#pricing');
+  }
+
+  // ── monitor + site guard ──
+  $('monitorMod').innerHTML = ent.monitor
+    ? `<div class="card mod p-5"><b class="text-sm">✓ Listing Monitor</b><p class="text-[12.5px] text-ink-500 mt-1">Live links rechecked weekly — drops trigger re-queues and alerts automatically.</p></div>`
+    : lockCard('Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically.', '$17.99/mo', 'Add Monitor', '/#pricing');
+  $('guardMod').innerHTML = ent.guard
+    ? `<div class="card mod p-5"><b class="text-sm">✓ Site Guard</b><p class="text-[12.5px] text-ink-500 mt-1">Weekly crawl + AI visibility scoring on your site — scores and issues appear inside each content site above.</p></div>`
+    : lockCard('Site Guard', 'Weekly site-health crawl + AI visibility score tracking — catch decay before rankings do.', '$27.99/mo', 'Add Site Guard', '/#pricing');
+
+  // ── agency portfolio ──
+  if (ent.agency) {
+    $('agencySec').classList.remove('hidden');
+    const first = me.orders[0];
+    if (first) fetch(`/api/orders/${first.public_id}/portfolio`).then(r=>r.json()).then(d => {
+      $('agencyList').innerHTML = (d.orders||[]).map(o => `
+        <a href="/o/${o.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
+          <div><b class="text-sm">${esc(o.site_name || o.site_url)}</b><div class="text-[11px] text-ink-400">${SKU_NAME[o.sku]||o.sku} · ${o.live_count||0} live</div></div>
+          <span class="pill ${PILL[o.status]||'bg-stone-100 text-ink-500'}">${o.status}</span></a>`).join('');
+    }).catch(()=>{});
+  }
+
+  // ── referral (paid customers) ──
+  $('refMod').innerHTML = '<div class="card mod p-5"><b class="text-sm">Referral code</b><p class="text-[12.5px] text-ink-400 mt-1" id="refOut">…</p></div>';
+  const paidOrder = me.orders.find(o => !['free'].includes(o.sku) && o.status !== 'pending_payment');
+  if (ent.paid && paidOrder) {
+    fetch(`/api/orders/${paidOrder.public_id}/referral`).then(r=>r.json()).then(d => {
+      $('refOut').innerHTML = d.code
+        ? `Share <b class="font-mono text-pine-700">${esc(d.code)}</b> — friends get $15 off, you get a $15 credit. <button class="ghost !py-1" onclick="navigator.clipboard.writeText('${esc(d.code)}')">copy</button>`
+        : 'Your code generates on the next check — refresh shortly.';
+    }).catch(() => { $('refOut').textContent = 'unavailable right now'; });
+  } else {
+    $('refOut').innerHTML = '<span class="text-ink-400">Unlocks with your first paid order — give $15, get $15 credit.</span>';
+  }
+
+  // ── billing ──
+  $('billingMod').innerHTML = ent.stripe
+    ? `<div class="card mod p-5"><b class="text-sm">Billing</b>
+         <div class="mt-2 space-y-2">${me.orders.filter(o => o.status !== 'expired' && o.sku !== 'free').map(o => `
+           <div class="flex items-center justify-between text-[12.5px]"><span>${SKU_NAME[o.sku]||o.sku}</span>
+             <button class="ghost !py-1" onclick="billPortal('${o.public_id}')">manage</button></div>`).join('')}</div></div>`
+    : `<div class="card mod p-5"><b class="text-sm">Billing</b><p class="text-[12.5px] text-ink-400 mt-1">No paid plans yet — receipts, subscriptions and payment methods appear here after your first order.</p></div>`;
+
+  // ── free reports ──
   $('reports').innerHTML = me.reports.length ? me.reports.map(r => `
     <a href="/r/${r.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
       <div><b class="text-sm">${r.url}</b><div class="text-[11px] text-ink-400">${new Date(r.created_at).toLocaleDateString()}</div></div>
       <span class="pill ${r.score>=85?'bg-pine-50 text-pine-700':r.score>=50?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${r.score}/100</span>
     </a>`).join('')
-    : '<div class="card p-6 text-sm text-ink-400">No reports yet.</div>';
-
-  // content autopilot sites
-  fetch('/api/content/sites').then(r=>r.json()).then(({ sites }) => {
-    $('contentSites').innerHTML = (sites && sites.length) ? sites.map(s => `
-      <a href="/content.html" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
-        <div><b class="text-sm">${s.domain}</b><div class="text-[11px] text-ink-400">${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot?' · autopilot on':''}</div></div>
-        <span class="pill ${s.autopilot?'bg-pine-50 text-pine-700':'bg-stone-100 text-ink-500'}">${s.autopilot?'active':'paused'}</span>
-      </a>`).join('')
-      : '<div class="card p-5 text-sm text-ink-400">No content sites yet — <a href="/content.html" class="text-pine-700 font-semibold">connect your site</a> to start articles on autopilot. Requires the <a href="/#pricing" class="text-pine-700 font-semibold">Content Autopilot plan</a>.</div>';
-  }).catch(()=>{});
+    : '<div class="card p-6 text-sm text-ink-400">No reports yet — run a free check on the homepage.</div>';
 })();
+
+window.billPortal = async (pid) => {
+  const r = await api('/api/billing/portal', { publicId: pid }).catch(e => ({ error: e.message }));
+  if (r.url) location.href = r.url; else alert(r.error || 'billing unavailable');
+};
 </script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script></body>
 </html>

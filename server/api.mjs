@@ -792,11 +792,40 @@ app.get('/api/auth/claim', async (req, res) => {
 app.get('/api/auth/me', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return res.json({ customer: null });
+  const ent = await one(
+    `SELECT
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku IN ('autopilot','autopilotpro')) AS content,
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku='siteguard') AS guard,
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND (monitor_addon OR sku='monitor')) AS monitor,
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku<>'free') AS paid,
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND stripe_customer IS NOT NULL) AS stripe,
+       EXISTS(SELECT 1 FROM content_sites WHERE customer_id=$1) AS has_sites,
+       (SELECT is_agency FROM customers WHERE id=$1) AS agency`, [c.id]);
   res.json({
     customer: { email: c.email },
+    entitlements: ent || {},
     orders: await customerOrders(c.id),
     reports: await customerReports(c.email),
   });
+});
+
+// self-serve billing: Stripe portal session for any paid order the customer owns
+app.post('/api/billing/portal', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const o = await one(
+    `SELECT stripe_customer FROM orders WHERE public_id=$1 AND customer_id=$2 AND stripe_customer IS NOT NULL`,
+    [String(req.body?.publicId || ''), c.id]);
+  if (!o) return bad(res, 404, 'no billing account on that order');
+  try {
+    const Stripe = (await import('stripe')).default;
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const sess = await stripe.billingPortal.sessions.create({
+      customer: o.stripe_customer,
+      return_url: `${process.env.PUBLIC_BASE_URL}/account`,
+    });
+    res.json({ url: sess.url });
+  } catch (e) { bad(res, 400, e.message); }
 });
 
 // --- lead capture: every free-check click stores email+url before the audit runs
