@@ -108,7 +108,13 @@ export async function geoDue() {
      SELECT o.public_id, EXTRACT(day FROM now() - o.finished_at)::int AS day FROM orders o
      WHERE o.status='done' AND o.paid AND (o.sku='monitor' OR o.monitor_addon OR o.sku='bundle' OR o.sku='siteguard')
        AND o.finished_at < now() - interval '30 days'
-       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.created_at > now() - interval '30 days')`);
+       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.created_at > now() - interval '30 days')
+     UNION
+     -- Autopilot promises a weekly AI visibility score — separate cadence.
+     SELECT o.public_id, EXTRACT(day FROM now() - o.finished_at)::int AS day FROM orders o
+     WHERE o.status='done' AND o.paid AND o.sku IN ('autopilot','autopilotpro')
+       AND o.finished_at < now() - interval '7 days'
+       AND NOT EXISTS (SELECT 1 FROM geo_checks g WHERE g.order_id=o.id AND g.created_at > now() - interval '7 days')`);
   let n = 0;
   for (const o of rows.slice(0, 2)) { await runGeoCheck(o.publicId ?? o.public_id, o.day).catch(() => {}); n++; }
   return n;

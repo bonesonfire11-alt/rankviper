@@ -177,7 +177,7 @@ async function tick() {
           <h1 class="text-2xl font-extrabold tracking-tight">${order.site_name || order.site_url}</h1>
           <div class="text-[13px] mt-1" style="color:rgba(233,244,238,.85)">${SKU_LABEL[order.sku] || order.sku} · order <code>${order.public_id}</code>${order.stripe_subscription ? ' · <a href="#" onclick="billingPortal();return false" class="font-semibold underline" style="color:#9fd9b8">Manage billing</a>' : ''}</div>
         </div>
-        <span class="oh-pill">${lbl(order.status)}</span>
+        <span class="oh-pill">${order.status === 'done' && ['autopilot','autopilotpro','monitor','siteguard','guestposts','agency'].includes(order.sku) ? 'active' : lbl(order.status)}</span>
       </div>
     </div>
     ${isContent ? `
@@ -197,11 +197,12 @@ async function tick() {
   const done = submissions.filter(s=>s.status!=='queued').length;
   document.getElementById('bar').style.width = submissions.length ? Math.round(done/submissions.length*100)+'%' : '0%';
   // nothing pushed yet → show honest "in progress", never a 0/0 or failures
+  const unit = order.sku === 'guestposts' ? 'placements' : order.sku === 'autopilot' || order.sku === 'autopilotpro' ? 'deliverables' : 'listings';
   document.getElementById('stats').textContent = submissions.length
     ? `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ')
     : ['queued','running','scheduled','paused'].includes(order.status)
-      ? 'work in progress — verified listings appear here as they publish'
-      : 'listings appear here as they publish';
+      ? `work in progress — verified ${unit} appear here as they publish`
+      : `${unit} appear here as they publish`;
 
   const paidParam = new URLSearchParams(location.search).get('paid');
   const payHtml = (order.status === 'pending_payment' || order.status === 'expired') ? `

@@ -51,7 +51,7 @@
     <div class="flex justify-between items-center flex-wrap gap-2">
       <div>
         <h2 class="font-bold">Manual submissions <span class="text-[11px] font-semibold text-ink-400">· curated high-DA/PA targets</span></h2>
-        <p class="text-xs text-ink-400 mt-1">load an order → copy its listing facts → open each target, submit by hand or send it to the agent — marks land on the customer's dashboard automatically</p>
+        <p class="text-xs text-ink-400 mt-1">load an order → copy its listing facts → open each target, submit by hand or send it to the agent — then <b>push</b> what you want the customer to see</p>
       </div>
       <a id="capHelper" href="/api/admin/captcha-helper.user.js" class="text-xs font-semibold text-brand-600 hover:underline" title="Tampermonkey userscript — auto-solves reCAPTCHA/hCaptcha/Turnstile while you work">install captcha helper ↗</a>
     </div>
@@ -516,6 +516,7 @@ async function loadWorkbench(pid) {
   document.getElementById('wbBar').classList.remove('hidden');
   document.getElementById('wbAgent').classList.remove('hidden');
   document.getElementById('wbAgent').classList.add('flex');
+  if (r.order.sku === 'guestposts') document.getElementById('wbType').value = 'guestpost';
   renderTargets();
 }
 
@@ -560,7 +561,7 @@ function renderTargets() {
       <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
       <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
       <button onclick="wbRecord('${t.domain}','live',true)" class="text-brand-700 font-bold hover:underline px-1" title="live — paste the listing URL">live…</button>
-      ${t.type === 'guestpost' ? '<span class="text-stone-300 px-1" title="guest posts need human outreach — work this one by hand">manual</span>' : `<button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>`}
+      ${t.type === 'guestpost' ? (t.self ? '<span class="text-brand-700 px-1 font-semibold" title="self-publish — sign up and post directly, guaranteed placement">self-pub</span>' : '<span class="text-stone-300 px-1" title="editorial pitch — acceptance not guaranteed">pitch</span>') : `<button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>`}
       <button onclick="wbRecord('${t.domain}','skipped')" class="text-stone-400 hover:underline px-1" title="won't do this one">✕</button>
     </div>`;
   }).join('') || '<div class="text-ink-400 py-4">no targets match</div>';

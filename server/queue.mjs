@@ -132,12 +132,12 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   const row = await one(
     `UPDATE orders SET paid = true,
         status = CASE
-        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts') THEN 'done'
+        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro') THEN 'done'
         WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
         ELSE 'pending_payment' END,
-        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard','agency') THEN now() ELSE finished_at END
+        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro') THEN now() ELSE finished_at END
      WHERE public_id = $1 AND NOT paid RETURNING id, sku`, [publicId, autoStart]);
   // Agency seat: the subscription unlocks whitelabel + the portfolio view on
   // every order this customer runs.
