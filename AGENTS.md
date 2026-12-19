@@ -54,4 +54,5 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - `siteguard` SKU: markPaid spawns a linked `content_sites` row (order_id) → weekly guard crawl + weekly visibility score run automatically; subscription.deleted sets status='cancelled', invoice.paid re-activates.
 - `geo_checks.competitors` stores per-check rival mention counts (tested against the same engine answers — free).
 - SKUS with `guarantee` (starter 15/growth 40/offpage 25/full 40/bundle 60): guaranteeDue() in maintenance flags under-target orders at 60d.
+- Concierge checklists (offpage/bundle) = 10 tier-1 + 5 aggregator tasks; conciergeSweep tops up missing tasks every run (idempotent) and auto-adds `nap_check_*` tasks for submissions landed 'already-listed'. ratingSweep scrapes Trustpilot/Yelp ratings weekly from task proof_url → alerts on drops >0.3.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.

@@ -17,8 +17,11 @@ export async function ensureConciergeSchema() {
     proof_url TEXT,
     created_at TIMESTAMPTZ DEFAULT now(),
     done_at TIMESTAMPTZ,
+    rating NUMERIC, rating_at TIMESTAMPTZ,
     UNIQUE(order_id, task)
   )`);
+  await q(`ALTER TABLE concierge_tasks ADD COLUMN IF NOT EXISTS rating NUMERIC`);
+  await q(`ALTER TABLE concierge_tasks ADD COLUMN IF NOT EXISTS rating_at TIMESTAMPTZ`);
 }
 
 // the canonical tier-1 checklist — order matters, GBP first
@@ -35,26 +38,85 @@ const TIER1 = [
   { task: 'instagram', platform: 'Instagram Business', hint: 'convert/create business account linked to FB page' },
 ];
 
+// data aggregators — the networks that feed hundreds of downstream apps
+// (maps, in-car nav, voice assistants). BrightLocal sells these at $30 per
+// network as an add-on; concierge plans get them included.
+const AGGREGATORS = [
+  { task: 'agg_foursquare', platform: 'Foursquare for Business', hint: 'foursquare.com/add — feeds hundreds of apps, voice search, and pin data' },
+  { task: 'agg_dataaxle', platform: 'Data Axle (Infogroup)', hint: 'dataaxleusa.com business submission — the biggest US data aggregator; many small directories pull from it' },
+  { task: 'agg_neustar', platform: 'Neustar/Localeze', hint: 'via a partner submission channel (e.g. iGlobal/Ezlocal pull Localeze data) — feeds telecom + 411 directories' },
+  { task: 'agg_tomtom', platform: 'TomTom / GPS network', hint: 'business.tomtom.com listing — feeds in-car navigation systems' },
+  { task: 'agg_osm', platform: 'OpenStreetMap', hint: 'add the business as a POI node — free, feeds Apple Maps + countless apps' },
+];
+
 export async function createConciergeChecklist(orderId) {
   await ensureConciergeSchema();
-  for (const t of TIER1) {
+  for (const t of [...TIER1, ...AGGREGATORS]) {
     await q('INSERT INTO concierge_tasks (order_id, task, platform, notes) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING',
       [orderId, t.task, t.platform, t.hint]);
   }
-  return TIER1.length;
+  return TIER1.length + AGGREGATORS.length;
 }
 
-// fire checklists for paid concierge orders that lack one — called from maintenance
+// fire checklists for paid concierge orders that lack one — called from
+// maintenance. ON CONFLICT inside createConciergeChecklist makes this a
+// top-up too: existing orders gain newly added tasks automatically.
 export async function conciergeSweep() {
   await ensureConciergeSchema();
   const conciergeSkus = Object.keys(SKUS).filter(k => SKUS[k].concierge);
   const rows = await q(
-    `SELECT o.id FROM orders o
-      WHERE o.paid IS TRUE AND o.sku = ANY($1)
-        AND NOT EXISTS (SELECT 1 FROM concierge_tasks t WHERE t.order_id=o.id)`,
-    [conciergeSkus]);
+    `SELECT o.id FROM orders o WHERE o.paid IS TRUE AND o.sku = ANY($1)`, [conciergeSkus]);
   for (const r of rows) await createConciergeChecklist(r.id);
+  // NAP verification tasks: submissions that found an existing listing get a
+  // human consistency check — mismatched NAP on an old listing is a real
+  // ranking leak, not a free pass.
+  await q(
+    `INSERT INTO concierge_tasks (order_id, task, platform, notes)
+       SELECT s.order_id, 'nap_check_' || lower(regexp_replace(s.dir_name, '[^a-zA-Z0-9]', '_', 'g')),
+              s.dir_name || ' (existing listing)',
+              'directory already lists this business — verify name/address/phone match the kit exactly; request a correction or merge if stale/duplicated'
+       FROM submissions s JOIN orders o ON o.id=s.order_id
+       WHERE o.paid AND o.sku = ANY($1) AND s.status = 'already-listed'
+       ON CONFLICT DO NOTHING`, [conciergeSkus]);
   return rows.length;
+}
+
+// ── rating watch: completed review-platform tasks whose proof_url is the
+// live listing get their rating scraped weekly (Trustpilot/Yelp embed
+// aggregateRating JSON-LD). A drop fires an alert — that's monitoring GBP
+// can't give us without the API. ──
+const RATED = ['Yelp', 'Trustpilot'];
+const RATING_RES = [
+  /"ratingValue"\s*:\s*"?([\d.]+)"?/i,
+  /aggregateRating[^}]*?ratingValue["'\s:]+([\d.]+)/i,
+  /aria-label="([\d.]+) star/i,
+];
+
+export async function ratingSweep() {
+  await ensureConciergeSchema();
+  const rows = await q(
+    `SELECT t.id, t.order_id, t.platform, t.proof_url, t.rating FROM concierge_tasks t
+     WHERE t.status='done' AND t.proof_url IS NOT NULL AND t.platform = ANY($1)
+       AND (t.rating_at IS NULL OR t.rating_at < now() - interval '7 days')`, [RATED]);
+  let n = 0;
+  for (const t of rows.slice(0, 6)) {
+    try {
+      const r = await fetch(t.proof_url, { signal: AbortSignal.timeout(15000), redirect: 'follow',
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0' } });
+      if (!r.ok) continue;
+      const html = await r.text();
+      let rating = null;
+      for (const re of RATING_RES) { const m = html.match(re); if (m) { rating = parseFloat(m[1]); break; } }
+      if (!rating || rating > 5) continue;
+      if (t.rating != null && rating < t.rating - 0.3) {
+        await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,'warn',$2)`,
+          [t.order_id, `review watch: ${t.platform} rating dropped ${t.rating} → ${rating}`]);
+      }
+      await q(`UPDATE concierge_tasks SET rating=$2, rating_at=now() WHERE id=$1`, [t.id, rating]);
+      n++;
+    } catch { /* scrape best-effort */ }
+  }
+  return n;
 }
 
 // everything the operator needs to do the work without asking the customer anything
@@ -94,7 +156,7 @@ export async function conciergeBrief(publicId) {
 export async function conciergeProgress(publicId) {
   const order = await one('SELECT id FROM orders WHERE public_id=$1', [publicId]);
   if (!order) return [];
-  return q('SELECT task, platform, status, proof_url, done_at FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]);
+  return q('SELECT task, platform, status, proof_url, done_at, rating FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]);
 }
 
 // ops: update a task (POST /api/ops/concierge with OPS_KEY)

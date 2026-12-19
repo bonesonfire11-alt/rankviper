@@ -185,11 +185,13 @@ async function tick() {
     ['Founded', kit.founded_year],
   ].filter(([,v]) => v);
   const napMissing = ['phone','address_or_city'].filter(k => !kit[k]);
+  const alreadyCount = submissions.filter(s=>s.status==='already-listed').length;
   const napCardHtml = napFields.length ? `
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Your NAP — submitted identically everywhere</div>
       <div class="mt-2 space-y-1">${napFields.map(([k,v])=>`<div class="text-xs flex gap-2"><span class="w-24 text-ink-400">${k}</span><span class="font-medium text-ink-800">${String(v).slice(0,80)}</span></div>`).join('')}</div>
       ${napMissing.length ? `<div class="mt-2 text-[11px] text-amber-600">⚠ no ${napMissing.map(k=>k==='phone'?'phone':'address').join(' or ')} on file — Google Business & Yelp require them; add via "we need a few details" if asked.</div>` : '<div class="mt-2 text-[11px] text-brand-700">✓ consistent across every listing — inconsistent NAP is a top local-ranking killer</div>'}
+      ${alreadyCount ? `<div class="mt-2 text-[11px] text-ink-400">${alreadyCount} director${alreadyCount>1?'ies were':'y was'} already listing you — consistency check ${order.sku==='offpage'||order.sku==='bundle'?'queued with our team':'verify them against the NAP above'}</div>` : ''}
     </div>` : '';
   // ownership: the account emails used per directory — the customer keeps the
   // keys (our catch-all mailbox can recover any account on request)
@@ -451,6 +453,7 @@ fetch(`/api/orders/${pid}/concierge`).then(r=>r.json()).then(({ tasks }) => {
       ${tasks.map(t => `<div class="flex items-center gap-2 text-[12px] py-0.5">
         <span class="${COL[t.status]} font-bold">${ICON[t.status]}</span>
         <span class="${t.status==='done'?'text-ink-700':'text-ink-500'}">${t.platform}</span>
+        ${t.rating ? `<span class="pill bg-amber-50 text-amber-800 border border-amber-200 text-[10px]">★ ${Number(t.rating).toFixed(1)}</span>` : ''}
         ${t.proof_url ? `<a href="${t.proof_url}" target="_blank" class="text-brand-700 text-[10px]">view →</a>` : ''}
       </div>`).join('')}
     </div>`;
