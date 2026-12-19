@@ -29,6 +29,7 @@ Customer flow: paste URL → preview → pay (checkout link per SKU / webhook ma
 - **`days` field** — spreads that order's submissions evenly across N days (`submissions.run_after` + jitter). The worker only runs submissions whose time has come; the order shows `scheduled` until done.
 - **`POST /api/admin/run-now/:publicId`** — clears the drip schedule, runs immediately.
 - **`/admin`** — admin UI: bulk import form, order table, mark-paid / run-now buttons, links to each customer dashboard.
+- **Manual workbench** (`/admin` top section) — `manual-targets.json` holds ~149 curated high-DA targets (citations, directories, niche, startup/tech, profiles, guest posts). `GET /api/admin/manual/:publicId` returns order + copy-kit + targets merged with submission status; `POST .../record` upserts a submissions row (`variant:{manual:true}`) so hand-done work lands on the customer dashboard; `POST .../queue` {domains[]} inserts `queued` rows (submit URL stashed in `check_url`) for the automated agent; `GET /api/admin/captcha-helper.user.js` emits a Tampermonkey script that auto-solves reCAPTCHA/hCaptcha/Turnstile via DL_CAPSOLVER_KEY/DL_2CAPTCHA_KEY during manual work.
 - **Realtime kit** — the worker re-scrapes the customer's live site at run start (signup email preserved for account continuity).
 
 ## Free CAPTCHA solver (solver/)

@@ -1757,6 +1757,169 @@ app.get('/api/admin/order/:publicId', async (req, res) => {
   }});
 });
 
+// ── manual workbench: curated high-DA target list + hand-submission tracking ──
+const manualTargets = () => loadJSON('manual-targets.json', []);
+
+// order + kit + every curated target merged with that order's submission rows
+app.get('/api/admin/manual/:publicId', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const order = await one(
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, c.email, s.url, s.kit, s.country
+       FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const subs = await q(
+    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant
+       FROM submissions WHERE order_id=$1`, [order.id]);
+  const byDomain = new Map(subs.map(s => [s.domain, s]));
+  const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
+  const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
+  delete order.kit;
+  res.json({
+    order, targets, kit: {
+      name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
+      contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials,
+      categories: kit.categories || kit.segments, email: kit.email,
+    },
+  });
+});
+
+// record hand-done work: upsert a submissions row on the order (variant.manual=true)
+app.post('/api/admin/manual/:publicId/record', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const { domain, name, status, liveUrl, note, proofUrl, checkUrl } = req.body || {};
+  if (!domain || !status) return bad(res, 400, 'domain + status required');
+  const ALLOWED = ['live', 'link_posted', 'pending_review', 'submitted', 'needs-manual', 'blocked', 'failed', 'skipped'];
+  if (!ALLOWED.includes(status)) return bad(res, 400, `status must be one of ${ALLOWED.join(', ')}`);
+  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const dirName = (name || domain).slice(0, 200);
+  const row = await one(
+    `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, live_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb, CASE WHEN $4='live' THEN now() ELSE NULL END, now())
+       ON CONFLICT (order_id, dir_name) DO UPDATE
+         SET status=EXCLUDED.status,
+             note=COALESCE(EXCLUDED.note, submissions.note),
+             final_url=COALESCE(EXCLUDED.final_url, submissions.final_url),
+             check_url=COALESCE(EXCLUDED.check_url, submissions.check_url),
+             shot_path=COALESCE(EXCLUDED.shot_path, submissions.shot_path),
+             variant=EXCLUDED.variant,
+             live_at=CASE WHEN EXCLUDED.status='live' THEN COALESCE(submissions.live_at, now()) ELSE submissions.live_at END,
+             updated_at=now()
+       RETURNING id, dir_name, status`,
+    [order.id, dirName, domain.toLowerCase().replace(/^www\./, '').slice(0, 200), status,
+     note || null, liveUrl || null, checkUrl || liveUrl || null, proofUrl || null, JSON.stringify({ manual: true })]);
+  res.json({ ok: true, sub: row });
+});
+
+// queue curated targets for the automated agent — the "50-100 automatic" lane
+app.post('/api/admin/manual/:publicId/queue', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const domains = Array.isArray(req.body?.domains) ? req.body.domains : [];
+  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const list = manualTargets().filter(t => domains.includes(t.domain));
+  let queued = 0;
+  for (const [i, t] of list.entries()) {
+    const r = await one(
+      `INSERT INTO submissions (order_id, dir_name, domain, status, check_url, run_after, updated_at)
+         VALUES ($1,$2,$3,'queued',$4, now() + ($5 || ' minutes')::interval, now())
+         ON CONFLICT (order_id, dir_name) DO UPDATE
+           SET status=CASE WHEN submissions.status IN ('live','submitted','link_posted','pending_review','queued') THEN submissions.status ELSE 'queued' END,
+               check_url=COALESCE(submissions.check_url, EXCLUDED.check_url),
+               run_after=CASE WHEN submissions.status IN ('live','submitted','link_posted','pending_review','queued') THEN submissions.run_after ELSE now() + ($5 || ' minutes')::interval END,
+               updated_at=now()
+         RETURNING id, status`, [order.id, t.name.slice(0, 200), t.domain, t.submit, i]);
+    if (r?.status === 'queued') queued++;
+  }
+  // flip a done/failed order back to queued so the worker picks it up
+  await q(`UPDATE orders SET status='queued' WHERE id=$1 AND status IN ('done','paused','failed')`, [order.id]).catch(() => {});
+  res.json({ ok: true, queued, total: list.length });
+});
+
+// Tampermonkey userscript: auto-solves captchas on any page using the configured
+// solver key — install once, then just fill forms and captchas resolve themselves.
+app.get('/api/admin/captcha-helper.user.js', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const provider = process.env.DL_CAPSOLVER_KEY ? 'capsolver' : process.env.DL_2CAPTCHA_KEY ? '2captcha' : null;
+  const key = (process.env.DL_CAPSOLVER_KEY || process.env.DL_2CAPTCHA_KEY || '').trim();
+  res.type('application/javascript').send(`// ==UserScript==
+// @name         RankViper Captcha Helper
+// @version      1.0
+// @match        *://*/*
+// @grant        GM_xmlhttpRequest
+// @connect      api.capsolver.com
+// @connect      api.2captcha.com
+// ==/UserScript==
+// Auto-solves reCAPTCHA v2, hCaptcha and Cloudflare Turnstile while you work
+// directory submissions by hand. Provider: ${provider || 'NONE — set DL_CAPSOLVER_KEY or DL_2CAPTCHA_KEY'}
+(function () {
+  const PROVIDER = ${JSON.stringify(provider)};
+  const KEY = ${JSON.stringify(key)};
+  if (!KEY) return console.warn('[RV-captcha] no solver key configured');
+  const seen = new Set();
+  const find = () => {
+    const grab = sel => { const el = document.querySelector(sel); return el && (el.getAttribute('data-sitekey') || el.getAttribute('sitekey')); };
+    const iframes = [...document.querySelectorAll('iframe[src]')].map(f => f.src).join(' ');
+    let type = null, sitekey = grab('.cf-turnstile') || grab('.h-captcha') || grab('.g-recaptcha') || grab('[data-sitekey]');
+    if (!sitekey) { const m = iframes.match(/[?&#]k=([0-9A-Za-z_-]{10,})/) || iframes.match(/[?&#]sitekey=([0-9A-Za-z_-]{10,})/); sitekey = m && m[1]; }
+    if (grab('.cf-turnstile') || /challenges\\.cloudflare\\.com/.test(iframes)) type = 'turnstile';
+    else if (grab('.h-captcha') || /hcaptcha\\.com/.test(iframes)) type = 'hcaptcha';
+    else if (sitekey || /recaptcha\\/(api|enterprise)\\.js/.test(iframes + [...document.querySelectorAll('script[src]')].map(s => s.src).join(' '))) type = 'recaptcha';
+    if (!type || !sitekey || seen.has(sitekey)) return;
+    seen.add(sitekey);
+    solve(type, sitekey);
+  };
+  const post = (url, body) => new Promise((ok, no) => GM_xmlhttpRequest({
+    method: 'POST', url, headers: { 'Content-Type': 'application/json' },
+    data: JSON.stringify(body), onload: r => { try { ok(JSON.parse(r.responseText)); } catch (e) { no(e); } }, onerror: no,
+  }));
+  const get = url => new Promise((ok, no) => GM_xmlhttpRequest({ method: 'GET', url, onload: r => ok(r.responseText), onerror: no }));
+  const taskType = { recaptcha: 'ReCaptchaV2TaskProxyless', hcaptcha: 'HCaptchaTaskProxyless', turnstile: 'AntiTurnstileTaskProxyless' };
+  async function solve(type, sitekey) {
+    const url = location.href;
+    console.log('[RV-captcha] solving', type, sitekey.slice(0, 12) + '…');
+    let token = null;
+    if (PROVIDER === 'capsolver') {
+      const t = await post('https://api.capsolver.com/createTask', { clientKey: KEY, task: { type: taskType[type], websiteURL: url, websiteKey: sitekey } }).catch(() => null);
+      if (!t || !t.taskId) return;
+      for (let i = 0; i < 30; i++) {
+        await new Promise(r => setTimeout(r, 4000));
+        const g = await post('https://api.capsolver.com/getTaskResult', { clientKey: KEY, taskId: t.taskId }).catch(() => null);
+        if (g && g.status === 'ready') { token = g.solution && (g.solution.gRecaptchaResponse || g.solution.token || g.solution.captchaResponse); break; }
+      }
+    } else if (PROVIDER === '2captcha') {
+      const method = type === 'hcaptcha' ? 'hcaptcha' : type === 'turnstile' ? 'turnstile' : 'userrecaptcha';
+      const r = await get('https://api.2captcha.com/in.php?key=' + KEY + '&method=' + method + '&sitekey=' + sitekey + '&pageurl=' + encodeURIComponent(url) + '&json=1').catch(() => null);
+      let id = null; try { id = JSON.parse(r).request; } catch (e) {}
+      if (!id || id === 'ERROR_WRONG_USER_KEY') return;
+      for (let i = 0; i < 30; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const g = await get('https://api.2captcha.com/res.php?key=' + KEY + '&action=get&id=' + id + '&json=1').catch(() => null);
+        try { const j = JSON.parse(g); if (j.status === 1) { token = j.request; break; } } catch (e) {}
+      }
+    }
+    if (!token) { seen.delete(sitekey); return console.warn('[RV-captcha] solve failed'); }
+    // inject the token everywhere the widgets look for it
+    document.querySelectorAll('textarea[name="g-recaptcha-response"], textarea[name="h-captcha-response"], textarea[name="cf-turnstile-response"], #g-recaptcha-response, #h-captcha-response, #cf-turnstile-response')
+      .forEach(t => { t.value = token; t.innerHTML = token; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); });
+    document.querySelectorAll('[data-sitekey]').forEach(el => {
+      const cb = el.getAttribute('data-callback');
+      if (cb && typeof window[cb] === 'function') try { window[cb](token); } catch (e) {}
+    });
+    if (window.___grecaptcha_cfg && window.___grecaptcha_cfg.clients) {
+      for (const c of Object.values(window.___grecaptcha_cfg.clients)) {
+        for (const o of [c.l, c.H, c.X, c.Z, c.S, c.U]) { const cb = o && o.callback; if (typeof cb === 'function') try { cb(token); } catch (e) {} }
+      }
+    }
+    console.log('[RV-captcha] token injected — submit the form');
+  }
+  setInterval(find, 3000);
+  find();
+})();
+`);
+});
+
 // mark fix-plan items resolved — dashboard progress → 100% as we complete fixes
 app.post('/api/admin/fix-done/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
