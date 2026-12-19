@@ -11,3 +11,4 @@ worker2.log
 sessions/
 playbooks.json
 fixrunner.log
+watchdog.log
