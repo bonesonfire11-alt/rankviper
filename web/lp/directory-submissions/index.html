@@ -91,164 +91,247 @@
   .spin-sm{display:inline-block;width:16px;height:16px;border:2px solid #d8ebe0;border-top-color:#0e4f38;border-radius:50%;animation:sp 1s linear infinite}
   
 </style>
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><style>
+:root{--pine:#0e4f38;--pine2:#14684a;--pineD:#0a3a2a;--paper:#faf8f3;--cream:#f4f0e6;--ink:#221f19;--mut:#6b6558;--line:#e8e2d4;--amber:#b45309}
+.lp-wrap{max-width:74rem;margin:0 auto;padding:0 1.5rem}
+.lp-narrow{max-width:46rem;margin:0 auto}
+.lp-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--pine)}
+.lp-eyebrow::before{content:'';width:1.6rem;height:2px;background:var(--pine)}
+.lp-h1{font-family:inherit;font-size:clamp(2.5rem,4.6vw,3.9rem);font-weight:600;line-height:1.06;letter-spacing:-.025em;color:var(--ink)}
+.lp-h1 em,.lp-h2 em{font-style:italic;color:var(--pine)}
+.lp-h2{font-size:clamp(1.85rem,3.2vw,2.6rem);font-weight:600;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.lp-h3{font-size:1.05rem;font-weight:700;color:var(--ink)}
+.lp-lead{font-size:1.075rem;line-height:1.75;color:var(--mut);margin-top:1.1rem}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;width:100%;
+  background:linear-gradient(135deg,var(--pine) 0%,var(--pine2) 100%);color:#fff;
+  font-weight:700;font-size:1rem;border:none;cursor:pointer;border-radius:999px;
+  padding:1.05rem 2rem;box-shadow:0 10px 28px -8px rgba(14,79,56,.55),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .15s,box-shadow .15s;text-decoration:none}
+.lp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(14,79,56,.6)}
+.lp-btn:active{transform:translateY(0)}
+.lp-btn:disabled{opacity:.7;cursor:wait;transform:none}
+.lp-btn-o{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1.5px solid var(--pine);
+  color:var(--pine);font-weight:700;font-size:1rem;border-radius:999px;padding:1rem 2rem;cursor:pointer;background:transparent;
+  transition:background .15s,transform .15s;text-decoration:none}
+.lp-btn-o:hover{background:rgba(14,79,56,.06);transform:translateY(-2px)}
+.lp-btn-sm{font-size:.85rem;padding:.7rem 1.6rem}
+.lp-input{width:100%;padding:.95rem 1.15rem;border:1.5px solid var(--line);border-radius:.8rem;
+  font-size:.95rem;background:#fff;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
+.lp-input:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(14,79,56,.12)}
+.lp-card{background:#fff;border:1px solid var(--line);border-radius:1.25rem;
+  box-shadow:0 6px 24px -10px rgba(30,25,15,.10)}
+.lp-chip{display:inline-flex;align-items:center;gap:.45rem;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:.45rem .95rem;font-size:.8rem;font-weight:600;color:var(--mut)}
+.lp-num{font-size:3.2rem;font-weight:600;color:var(--pine);opacity:.28;line-height:1;font-style:italic}
+.lp-check{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;background:rgba(14,79,56,.1);
+  display:inline-flex;align-items:center;justify-content:center;margin-top:.15rem}
+.lp-check svg{width:.8rem;height:.8rem}
+.lp-sec{padding:4.5rem 0}
+.lp-sec-alt{background:var(--cream)}
+.lp-dark{background:linear-gradient(160deg,var(--pineD),var(--pine));color:var(--paper)}
+.lp-dark .lp-h2{color:#fff}
+.lp-callout{border-left:4px solid var(--amber);background:#fef9ec;border-radius:0 1rem 1rem 0;padding:1.4rem 1.6rem;margin-top:2rem}
+.lp-callout-pine{border-left-color:var(--pine);background:rgba(14,79,56,.06)}
+.lp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem;min-width:680px}
+.lp-table th{padding:1rem 1.1rem;text-align:left;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--line)}
+.lp-table th.us{background:rgba(14,79,56,.08);color:var(--pine);border-top-left-radius:.9rem;border-top-right-radius:.9rem}
+.lp-table td{padding:1rem 1.1rem;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5;color:var(--mut)}
+.lp-table td.us{background:rgba(14,79,56,.05);color:var(--pineD);font-weight:600}
+.lp-table tr:last-child td.us{border-bottom-left-radius:.9rem;border-bottom-right-radius:.9rem}
+.lp-table tr:hover td{background:rgba(0,0,0,.015)}
+.lp-table tr:hover td.us{background:rgba(14,79,56,.07)}
+.lp-faq{border:1px solid var(--line);border-radius:1rem;background:#fff;overflow:hidden}
+.lp-faq summary{padding:1.15rem 1.4rem;font-weight:600;font-size:.98rem;color:var(--ink);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;list-style:none;gap:1rem}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary .x{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--cream);
+  display:inline-flex;align-items:center;justify-content:center;color:var(--pine);font-size:1.15rem;font-weight:400;transition:transform .2s}
+.lp-faq[open] summary .x{transform:rotate(45deg);background:var(--pine);color:#fff}
+.lp-faq .a{padding:0 1.4rem 1.3rem;font-size:.93rem;line-height:1.7;color:var(--mut)}
+.lp-stat-n{font-size:clamp(1.9rem,3vw,2.6rem);font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.lp-plan{position:relative;transition:transform .18s,box-shadow .18s}
+.lp-plan:hover{transform:translateY(-4px);box-shadow:0 18px 40px -14px rgba(30,25,15,.18)}
+.lp-plan.hot{border:2px solid var(--pine)}
+.lp-plan .tag{position:absolute;top:-.7rem;left:1.3rem;background:var(--pine);color:#fff;font-size:.68rem;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:.3rem .8rem}
+.lp-img{transition:transform .25s,box-shadow .25s}
+.lp-img:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 34px -10px rgba(30,25,15,.25)}
+/* sticky bottom CTA — appears after scrolling past the hero */
+#lpBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(250,248,243,.94);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s;display:flex;align-items:center;justify-content:center;gap:1rem;padding:.75rem 1rem}
+#lpBar.on{transform:none}
+html{scroll-behavior:smooth}
+@media (max-width:860px){.lp-sec{padding:3rem 0}.lp-split{grid-template-columns:1fr!important}.lp-hero-form{margin-top:2.2rem}}
+</style>
 </head>
-<header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b hairline">
-  <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-[64px]">
-    <a href="/" class="flex items-center gap-2.5"><svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span></a>
-    <a href="#offer" class="btn px-5 py-2 text-sm">Get started</a>
+<header style="position:sticky;top:0;z-index:50;background:rgba(250,248,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)">
+  <nav class="lp-wrap" style="display:flex;align-items:center;justify-content:space-between;height:64px">
+    <a href="/" style="display:flex;align-items:center;gap:.6rem;text-decoration:none"><svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="font-display" style="font-size:1.25rem;letter-spacing:-.01em;color:var(--ink)">Rank<em style="color:var(--pine)">Viper</em></span></a>
+    <a href="#offer" class="lp-btn lp-btn-sm" style="width:auto">Get started</a>
   </nav>
 </header>
-<section class="pt-16 md:pt-24 pb-14 bg-gradient-to-b from-pine-50/60 to-paper">
-  <div class="max-w-3xl mx-auto px-5 text-center">
-    <div class="label justify-center">Done-for-you citation building</div>
-    <h1 class="mt-5 font-display text-[38px] md:text-[54px] font-medium tracking-tight leading-[1.07]">150 real directories.<br><em class="text-pine-600">Submitted. Verified. Photographed.</em></h1>
-    <p class="mt-5 text-ink-500 text-[16.5px] leading-relaxed max-w-xl mx-auto">Not a spreadsheet of "submitted" links you can't check. Real accounts on real directories, unique descriptions per listing, and photographic proof of every accepted placement on a live dashboard you keep forever.</p>
+
+<section class="lp-sec-alt" style="padding:4.5rem 0 5rem">
+  <div class="lp-wrap lp-split" style="display:grid;grid-template-columns:1.15fr .85fr;gap:3.5rem;align-items:center">
+    <div>
+  <span class="lp-eyebrow">Done-for-you citation building</span>
+  <h1 class="lp-h1" style="margin-top:1.1rem">150 real directories.<br><em>Submitted. Verified. Photographed.</em></h1>
+  <p class="lp-lead" style="max-width:34rem">Not a spreadsheet of "submitted" links you can't check. Real accounts on real directories, unique descriptions per listing, and photographic proof of every accepted placement on a live dashboard you keep forever.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.6rem"><span class="lp-chip">Unique copy per directory</span><span class="lp-chip">CSV export with logins</span><span class="lp-chip">Weekly live-link rechecks</span><span class="lp-chip">Rejections auto-substituted</span></div></div>
+    <div class="lp-hero-form">
+<div class="lp-card" id="offer" style="padding:1.8rem;position:relative">
+  <div style="font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pine)">Start your run</div>
+  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="lp-input" style="margin-top:.9rem">
+  <input id="lpEmail" type="email" required placeholder="you@company.com" class="lp-input" style="margin-top:.7rem">
+  <button id="lpBtn" onclick="lpGo('growth')" class="lp-btn" style="margin-top:1rem">Start my submission run — $97.99</button>
+  <div style="margin-top:.8rem;text-align:center;font-size:.72rem;color:var(--mut);line-height:1.5">Growth · ~150 directories · guaranteed 40 verified live in 60 days — or we keep working free</div>
+  <div style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line);display:flex;justify-content:center;gap:1.1rem;font-size:.7rem;color:var(--mut)">
+    <span>✓ Stripe secure</span><span>✓ Instant dashboard</span><span>✓ Written guarantee</span>
+  </div>
+</div></div>
+  </div>
+</section>
+
+<section class="lp-sec"><div class="lp-wrap">
+  <div class="lp-narrow">
+    <h2 class="lp-h2">The dirty secret of the submissions industry</h2>
+    <p class="lp-lead">Most "directory submission" services fall into two buckets: cheap gigs that paste one description into spun-up junk sites, and agencies that charge $15/citation for a spreadsheet you can't verify.</p>
+    <p class="lp-lead">Both fail the same test: <b>show me the live listing.</b> We built RankViper around that test. Every directory in our 438-entry catalog was probed for a working submission path before it earned a row. Every accepted listing gets photographed. Every account login gets exported to you.</p>
+    <div class="lp-callout"><div class="lp-h3">"Submitted" is not a deliverable</div>
+      <p style="margin-top:.5rem;font-size:.93rem;color:#7c5a1e;line-height:1.7">A submission that never gets reviewed, gets rejected, or lands on a directory nobody indexes produces nothing. That's why our guarantees count <b>verified live listings</b> — public profile pages that respond — and why rejections automatically trigger substitutes.</p>
+    </div>
+  </div></div></section>
+<section class="lp-sec lp-sec-alt"><div class="lp-wrap">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;max-width:52rem;margin:0 auto;text-align:center">
     
-<div id="offer" class="card p-6 md:p-7 max-w-md mx-auto mt-8 shadow-lg">
-  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="tin">
-  <input id="lpEmail" type="email" required placeholder="you@company.com" class="tin mt-3">
-  <button id="lpBtn" onclick="lpGo('growth')" class="btn w-full mt-4 py-3.5 text-[15px]">Start my submission run — $97.99</button>
-  <div class="mt-3 text-center text-[11px] text-ink-400">Growth · ~150 directories · guaranteed 40 verified live in 60 days — or we keep working free</div>
-</div>
+    <div><div class="lp-stat-n font-display" data-stat="directories">—</div>
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-top:.4rem">verified directories</div></div>
+    <div><div class="lp-stat-n font-display" data-stat="screenshots">—</div>
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-top:.4rem">proof screenshots</div></div>
+    <div><div class="lp-stat-n font-display" data-stat="verified">—</div>
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-top:.4rem">listings verified live</div></div>
+    <div><div class="lp-stat-n font-display" data-stat="verified_week">—</div>
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-top:.4rem">verified this week</div></div>
+  </div></div></section>
+<section class="lp-sec lp-sec-alt"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center"><h2 class="lp-h2">What a run actually looks like</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:3rem" class="lp-split">
+    
+    <div><div class="lp-num font-display">1</div>
+      <div class="lp-h3" style="margin-top:1rem">We build your kit</div>
+      <div style="margin-top:.6rem;font-size:.92rem;color:var(--mut);line-height:1.7">Your site is scraped once and turned into a structured business profile — name, NAP, descriptions at three lengths, categories, socials, founding year — the fields directories actually ask for. Gaps get flagged before the run, not discovered mid-way.</div></div>
+    <div><div class="lp-num font-display">2</div>
+      <div class="lp-h3" style="margin-top:1rem">We submit + shepherd</div>
+      <div style="margin-top:.6rem;font-size:.92rem;color:var(--mut);line-height:1.7">Paced submissions across your matched directories — real signups, CAPTCHAs solved, confirmation emails clicked, "already listed" cases flagged into a NAP-consistency worklist instead of silently skipped.</div></div>
+    <div><div class="lp-num font-display">3</div>
+      <div class="lp-h3" style="margin-top:1rem">You audit the proof</div>
+      <div style="margin-top:.6rem;font-size:.92rem;color:var(--mut);line-height:1.7">Live dashboard per order: every directory, its status, its account email, its screenshot. Weekly rechecks during monitoring. CSV export with logins — the "report with logins" BrightLocal charges $3.20/citation to produce.</div></div>
+  </div></div></section>
+<section class="lp-sec"><div class="lp-wrap">
+  <div class="lp-narrow"><h2 class="lp-h2">Every run includes</h2>
+    <div style="margin-top:2.2rem;display:grid;gap:1.1rem">
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>The real catalog</b> — 438 platforms we've probed for a live submission path; published openly at rankviper.com/directories/ so you can judge before paying</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>Unique copy per directory</b> — descriptions written from your kit per platform, never copy-paste (duplicate content is what gets listings flagged)</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>Dedicated account emails</b> — each signup under an email you can recover; the accounts are yours, not ours</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>Confirmation emails clicked</b> — the step that turns "submitted" into "published", handled automatically</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>NAP-consistency flagging</b> — directories already listing you with wrong/old details get queued for a correction check instead of skipped</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>Weekly live verification</b> — links rechecked during your monitoring window; drops trigger alerts, not silent decay</div></div>
+      <div style="display:flex;gap:.9rem;align-items:flex-start"><span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="font-size:.98rem;line-height:1.65"><b>Written guarantee</b> — 15/25/40/60 verified listings by plan, or we keep submitting at our cost</div></div></div>
+    
+  </div></div></section>
+<section class="lp-sec"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center;margin-bottom:2.5rem"><h2 class="lp-h2">How it actually compares</h2></div>
+  <div style="overflow-x:auto"><table class="lp-table">
+    <thead><tr><th></th><th class="us">RankViper</th><th>SEO agencies</th><th>Fiverr gigs</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:700;color:var(--ink)">Price per verified citation</td><td class="us">~$0.96 (Growth)</td><td>$3.20+ (BrightLocal benchmark)</td><td>$0.30 but unverified</td></tr>
+      <tr><td style="font-weight:700;color:var(--ink)">Proof of work</td><td class="us">Screenshot per accepted listing</td><td>PDF report, links you audit yourself</td><td>None or a collage</td></tr>
+      <tr><td style="font-weight:700;color:var(--ink)">Copy quality</td><td class="us">Unique per directory</td><td>Varies by package</td><td>One description pasted everywhere</td></tr>
+      <tr><td style="font-weight:700;color:var(--ink)">Account ownership</td><td class="us">CSV export with logins — yours</td><td>Often held by the agency</td><td>Frequently lost</td></tr>
+      <tr><td style="font-weight:700;color:var(--ink)">Dropped-listing handling</td><td class="us">Weekly rechecks + alerts</td><td>Rechecks cost extra</td><td>Never checked</td></tr>
+      <tr><td style="font-weight:700;color:var(--ink)">Guarantee</td><td class="us">Verified count in writing, 60 days</td><td>Volume promised, verification rare</td><td>None</td></tr>
+    </tbody></table></div></div></section>
+<section class="lp-sec lp-sec-alt"><div class="lp-wrap">
+  <div style="text-align:center"><h2 class="lp-h2">Proof, not promises</h2>
+    <p class="lp-lead" style="max-width:36rem;margin-left:auto;margin-right:auto">Every accepted listing is photographed. Real screenshots from real customer runs — pull any row and the evidence is there.</p>
+    <div id="lpProof" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:2.5rem" class="lp-split"></div>
+    <a href="/proof/" style="display:inline-block;margin-top:1.6rem;font-size:.85rem;color:var(--pine);font-weight:600">browse the full public proof wall →</a>
+  </div></div></section>
+<section class="lp-sec"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center"><h2 class="lp-h2">Pick your run</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.5rem" class="lp-split">
+    
+    <div class="lp-card lp-plan " style="padding:1.7rem">
+      <div style="font-weight:700;font-size:1rem">Starter</div>
+      <div class="font-display" style="font-size:2.1rem;margin-top:.3rem;color:var(--ink)">$47.99</div>
+      <div style="font-size:.85rem;color:var(--mut);margin-top:.7rem;line-height:1.6">Up to 50 directories · guaranteed 15 verified live listings</div>
+      <button data-pick="starter" data-label="Start Starter — $47.99" class="lp-btn-o" style="margin-top:1.2rem;font-size:.88rem;padding:.75rem 1rem">Select Starter</button>
+    </div>
+    <div class="lp-card lp-plan hot" style="padding:1.7rem"><span class="tag">Most chosen</span>
+      <div style="font-weight:700;font-size:1rem">Growth</div>
+      <div class="font-display" style="font-size:2.1rem;margin-top:.3rem;color:var(--ink)">$97.99</div>
+      <div style="font-size:.85rem;color:var(--mut);margin-top:.7rem;line-height:1.6">~150 directories · guaranteed 40 verified · 30-day monitoring</div>
+      <button data-pick="growth" data-label="Start Growth — $97.99" class="lp-btn" style="margin-top:1.2rem;font-size:.88rem;padding:.75rem 1rem">Select Growth</button>
+    </div>
+    <div class="lp-card lp-plan " style="padding:1.7rem">
+      <div style="font-weight:700;font-size:1rem">All-in-One</div>
+      <div class="font-display" style="font-size:2.1rem;margin-top:.3rem;color:var(--ink)">$397</div>
+      <div style="font-size:.85rem;color:var(--mut);margin-top:.7rem;line-height:1.6">Everything + human concierge on tier-1 + aggregators + on-page fix kit</div>
+      <button data-pick="bundle" data-label="Start All-in-One — $397" class="lp-btn-o" style="margin-top:1.2rem;font-size:.88rem;padding:.75rem 1rem">Select All-in-One</button>
+    </div>
   </div>
   
-<div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-2xl mx-auto text-center">
-  
-  <div><div class="font-display text-2xl md:text-3xl" data-stat="directories">—</div><div class="text-[11px] uppercase tracking-wider text-ink-400 mt-1">verified directories</div></div>
-  <div><div class="font-display text-2xl md:text-3xl" data-stat="screenshots">—</div><div class="text-[11px] uppercase tracking-wider text-ink-400 mt-1">proof screenshots</div></div>
-  <div><div class="font-display text-2xl md:text-3xl" data-stat="verified">—</div><div class="text-[11px] uppercase tracking-wider text-ink-400 mt-1">listings verified live</div></div>
-  <div><div class="font-display text-2xl md:text-3xl" data-stat="verified_week">—</div><div class="text-[11px] uppercase tracking-wider text-ink-400 mt-1">verified this week</div></div>
-</div></section>
-
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-2xl mx-auto">
-    <h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">The dirty secret of the submissions industry</h2>
-    <p class="mt-4 text-ink-500 text-[16px] leading-relaxed">Most "directory submission" services fall into two buckets: cheap gigs that paste one description into spun-up junk sites, and agencies that charge $15/citation for a spreadsheet you can't verify.</p>
-    <p class="mt-4 text-ink-500 text-[16px] leading-relaxed">Both fail the same test: <b>show me the live listing.</b> We built RankViper around that test. Every directory in our 438-entry catalog was probed for a working submission path before it earned a row. Every accepted listing gets photographed. Every account login gets exported to you.</p>
-    <div class="mt-8 card p-6 bg-amber-50/60 !border-amber-200">
-      <div class="font-semibold text-[15px]">"Submitted" is not a deliverable</div>
-      <p class="mt-2 text-[14px] text-ink-600 leading-relaxed">A submission that never gets reviewed, gets rejected, or lands on a directory nobody indexes produces nothing. That's why our guarantees count <b>verified live listings</b> — public profile pages that respond — and why rejections automatically trigger substitutes.</p>
-    </div>
-  </div></div></section>
-<section class="py-14 bg-paper-50"><div class="max-w-4xl mx-auto px-5">
-  <div class="grid md:grid-cols-3 gap-8">
-    <div class="relative"><div class="num">1</div>
-      <div class="mt-4 font-display text-lg">We build your kit</div>
-      <div class="mt-2 text-[14px] text-ink-500 leading-relaxed">Your site is scraped once and turned into a structured business profile — name, NAP, descriptions at three lengths, categories, socials, founding year — the fields directories actually ask for. Gaps get flagged before the run, not discovered mid-way.</div></div>
-    <div class="relative"><div class="num">2</div>
-      <div class="mt-4 font-display text-lg">We submit + shepherd</div>
-      <div class="mt-2 text-[14px] text-ink-500 leading-relaxed">Paced submissions across your matched directories — real signups, CAPTCHAs solved, confirmation emails clicked, "already listed" cases flagged into a NAP-consistency worklist instead of silently skipped.</div></div>
-    <div class="relative"><div class="num">3</div>
-      <div class="mt-4 font-display text-lg">You audit the proof</div>
-      <div class="mt-2 text-[14px] text-ink-500 leading-relaxed">Live dashboard per order: every directory, its status, its account email, its screenshot. Weekly rechecks during monitoring. CSV export with logins — the "report with logins" BrightLocal charges $3.20/citation to produce.</div></div>
-  </div></div></section>
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-2xl mx-auto"><h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">Every run includes</h2>
-    <div class="mt-8 space-y-3.5"><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>The real catalog</b> — 438 platforms we've probed for a live submission path; published openly at rankviper.com/directories/ so you can judge before paying</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>Unique copy per directory</b> — descriptions written from your kit per platform, never copy-paste (duplicate content is what gets listings flagged)</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>Dedicated account emails</b> — each signup under an email you can recover; the accounts are yours, not ours</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>Confirmation emails clicked</b> — the step that turns "submitted" into "published", handled automatically</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>NAP-consistency flagging</b> — directories already listing you with wrong/old details get queued for a correction check instead of skipped</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>Weekly live verification</b> — links rechecked during your monitoring window; drops trigger alerts, not silent decay</div></div><div class="flex gap-3"><svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-[15px] leading-relaxed"><b>Written guarantee</b> — 15/25/40/60 verified listings by plan, or we keep submitting at our cost</div></div></div>
-    
-  </div></div></section>
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="overflow-x-auto"><table class="w-full text-[13.5px] min-w-[640px]">
-    <thead><tr class="text-left border-b hairline"><th class="py-3 pr-4 text-ink-400 font-semibold text-[11px] uppercase tracking-wider"></th>
-      <th class="py-3 pr-4 text-pine-700 font-semibold text-[11px] uppercase tracking-wider">RankViper</th>
-      <th class="py-3 pr-4 text-ink-400 font-semibold text-[11px] uppercase tracking-wider">SEO agencies</th>
-      <th class="py-3 text-ink-400 font-semibold text-[11px] uppercase tracking-wider">Fiverr gigs</th></tr></thead>
-    <tbody>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Price per verified citation</td>
-        <td class="py-3.5 pr-4 text-pine-800">~$0.96 (Growth)</td><td class="py-3.5 pr-4 text-ink-500">$3.20+ (BrightLocal benchmark)</td><td class="py-3.5 text-ink-500">$0.30 but unverified</td></tr>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Proof of work</td>
-        <td class="py-3.5 pr-4 text-pine-800">Screenshot per accepted listing</td><td class="py-3.5 pr-4 text-ink-500">PDF report, links you audit yourself</td><td class="py-3.5 text-ink-500">None or a collage</td></tr>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Copy quality</td>
-        <td class="py-3.5 pr-4 text-pine-800">Unique per directory</td><td class="py-3.5 pr-4 text-ink-500">Varies by package</td><td class="py-3.5 text-ink-500">One description pasted everywhere</td></tr>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Account ownership</td>
-        <td class="py-3.5 pr-4 text-pine-800">CSV export with logins — yours</td><td class="py-3.5 pr-4 text-ink-500">Often held by the agency</td><td class="py-3.5 text-ink-500">Frequently lost</td></tr>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Dropped-listing handling</td>
-        <td class="py-3.5 pr-4 text-pine-800">Weekly rechecks + alerts</td><td class="py-3.5 pr-4 text-ink-500">Rechecks cost extra</td><td class="py-3.5 text-ink-500">Never checked</td></tr>
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">Guarantee</td>
-        <td class="py-3.5 pr-4 text-pine-800">Verified count in writing, 60 days</td><td class="py-3.5 pr-4 text-ink-500">Volume promised, verification rare</td><td class="py-3.5 text-ink-500">None</td></tr>
-    </tbody></table></div></div></section>
-<section class="py-16 bg-paper-50"><div class="max-w-4xl mx-auto px-5">
-  <div class="text-center"><h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">Proof, not promises</h2>
-    <p class="mt-4 text-ink-500 text-[15px] max-w-xl mx-auto">Every accepted listing is photographed. These are real screenshots from real customer runs — pull any row and the evidence is there.</p>
-    <div id="lpProof" class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
-    <a href="/proof/" class="mt-5 inline-block text-[13px] text-pine-700 underline">browse the full public proof wall →</a>
-  </div></div></section>
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-3xl mx-auto">
-    <div class="text-center"><h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">Pick your run</h2></div>
-    <div class="mt-8 grid sm:grid-cols-3 gap-4 text-left">
+<div class="lp-card" id="offer" style="padding:1.8rem;position:relative">
+  <div style="font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pine)">Start your run</div>
+  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="lp-input" style="margin-top:.9rem">
+  <input id="lpEmail" type="email" required placeholder="you@company.com" class="lp-input" style="margin-top:.7rem">
+  <button id="lpBtn" onclick="lpGo('growth')" class="lp-btn" style="margin-top:1rem">Start Growth — $97.99</button>
+  <div style="margin-top:.8rem;text-align:center;font-size:.72rem;color:var(--mut);line-height:1.5">Secure Stripe checkout · instant dashboard · work starts same day</div>
+  <div style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line);display:flex;justify-content:center;gap:1.1rem;font-size:.7rem;color:var(--mut)">
+    <span>✓ Stripe secure</span><span>✓ Instant dashboard</span><span>✓ Written guarantee</span>
+  </div>
+</div></div></section>
+<section class="lp-sec lp-dark"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center">
+    <div class="lp-eyebrow" style="color:#9fd4b8">In writing, not implied</div>
+    <h2 class="lp-h2" style="margin-top:1.2rem">The 60-day verified-listing guarantee</h2>
+    <p class="lp-lead" style="color:#c8d8cf">Every plan carries a published verified count — 15, 25, 40 or 60 live listings depending on tier. If your run lands short within 60 days, we keep submitting at our expense until it lands — or refund the shortfall. Full terms are public on the <a href="/refund/" style="color:#9fd4b8">refund page</a>.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-top:2rem">
       
-      <div class="card p-5 ">
-        <div class="font-semibold">Starter — <span class="font-display">$47.99</span></div>
-        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">up to 50 directories<br>guaranteed 15 verified</div>
-        <button data-pick="starter" data-label="Start Starter — $47.99" class="mt-4 btn-ghost w-full py-2.5 text-sm">Select Starter</button>
-      </div>
-      <div class="card p-5 !border-pine-500 relative"><span class="absolute -top-2.5 left-4 pill bg-pine-100 text-pine-700">most chosen</span>
-        <div class="font-semibold">Growth — <span class="font-display">$97.99</span></div>
-        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">~150 directories<br>guaranteed 40 verified · monitoring</div>
-        <button data-pick="growth" data-label="Start Growth — $97.99" class="mt-4 btn w-full py-2.5 text-sm">Select Growth</button>
-      </div>
-      <div class="card p-5 ">
-        <div class="font-semibold">All-in-One — <span class="font-display">$397</span></div>
-        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">everything + concierge humans<br>tier-1 platforms + aggregators + fix kit</div>
-        <button data-pick="bundle" data-label="Start All-in-One — $397" class="mt-4 btn-ghost w-full py-2.5 text-sm">Select All-in-One</button>
-      </div>
+        <span style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:.55rem 1.1rem;font-size:.82rem">Screenshot on every accepted listing</span>
+        <span style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:.55rem 1.1rem;font-size:.82rem">CSV export with account logins</span>
+        <span style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:.55rem 1.1rem;font-size:.82rem">You own every account permanently</span>
     </div>
-    
-<div id="offer" class="card p-6 md:p-7 max-w-md mx-auto mt-8 shadow-lg">
-  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="tin">
-  <input id="lpEmail" type="email" required placeholder="you@company.com" class="tin mt-3">
-  <button id="lpBtn" onclick="lpGo('growth')" class="btn w-full mt-4 py-3.5 text-[15px]">Start Growth — $97.99</button>
-  <div class="mt-3 text-center text-[11px] text-ink-400">Secure Stripe checkout · instant dashboard · work starts same day</div>
-</div>
   </div></div></section>
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-3xl mx-auto"><div class="card p-8 md:p-10 !border-pine-300 bg-gradient-to-br from-pine-50/70 to-paper text-center">
-    <div class="text-[11px] font-bold uppercase tracking-[.2em] text-pine-600">In writing, not implied</div>
-    <div class="mt-3 font-display text-2xl md:text-[32px] tracking-tight">The 60-day verified-listing guarantee</div>
-    <p class="mt-4 text-ink-500 text-[15px] leading-relaxed max-w-xl mx-auto">Every plan carries a published verified count — 15, 25, 40 or 60 live listings depending on tier. If your run lands short within 60 days we keep submitting at our expense until it lands, or refund the shortfall. The full terms are public on the <a href="/refund/" class="text-pine-700 underline">refund page</a>.</p>
-    <div class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[13px] text-ink-500">
-      <span><b class="text-ink-800">Screenshot</b> on every accepted listing</span>
-      <span><b class="text-ink-800">CSV export</b> with account logins</span>
-      <span><b class="text-ink-800">You own</b> every account permanently</span>
-    </div>
-  </div></div></div></section>
-<section class="py-16 md:py-20"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-3xl mx-auto"><h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">Questions, answered straight</h2>
-    <div class="mt-8 space-y-3">
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">Are directory submissions still safe for SEO?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">Yes — when they're real. Google devalued mass junk-directory links over a decade ago, and we don't touch that tier. What remains — maps, registries, review platforms, niche catalogs — is legitimate business data that search engines and AI answer engines both corroborate from. Real directories, real accounts, real proof.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">Do I keep the listings forever?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">Yes. Every account is created under a dedicated email exported to you in the CSV — the listings are your property, not a rental. If you never buy from us again, everything stays live under your ownership.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">What if a directory rejects or drops my listing?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">Rejections are factored into the guarantee — they trigger resubmission or a substitute directory automatically. Verified links are rechecked weekly during monitoring; if a live listing drops, you're alerted and it gets re-queued.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">What does "verified live" mean exactly?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">The public profile URL exists and responds — not "submission accepted" or "pending review". We photograph each verified listing and store the live URL for weekly rechecks.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">How long does a run take?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">Submissions pace over 3–7 days (unnaturally fast submission bursts look like spam to directories). Verification trails review times — most plans hit their guaranteed count inside 3–5 weeks, well inside the 60-day guarantee window.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">Can I pick which directories you use?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">The catalog is published publicly — browse it at rankviper.com/directories/ before you pay. Runs submit to every directory that fits your business type and country; if specific platforms matter to you, mention it in the intake notes.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">Why not just use Fiverr?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">Fiverr gigs typically paste one description into low-quality directories and deliver a screenshot collage — no verification, no unique copy, no logins, no guarantee. You'd pay less and receive nothing durable. Our pricing is close; the deliverable isn't.</p></details>
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">What happens after I pay?<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">You land on a private order dashboard immediately. Within hours the kit is built and submissions begin — you watch each directory move from queued to submitted to verified, with screenshots appearing as proofs land.</p></details>
-    </div></div></div></section>
-<section class="py-16 md:py-20 bg-pine-50/50 border-t hairline"><div class="max-w-4xl mx-auto px-5">
-  <div class="max-w-3xl mx-auto text-center">
-    <h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">The run starts the moment you check out</h2>
-    <p class="mt-4 text-ink-500 text-[15.5px] leading-relaxed max-w-xl mx-auto">Listings you own, screenshots you can audit, a guarantee in writing — for less than most agencies charge to audit your citations.</p>
-    <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href="#offer" class="btn px-8 py-3.5 text-[15px]">Start now</a>
-      <a href="/pricing/" class="btn-ghost px-8 py-3.5 text-[15px]">Compare all plans</a>
-    </div>
-    <p class="mt-8 text-[13px] text-ink-400 italic max-w-xl mx-auto">P.S. — Every day your citations are missing, AI engines are learning to recommend someone else. The run starts the moment you check out; the clock on your guarantee starts the same day.</p>
+<section class="lp-sec"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center"><h2 class="lp-h2">Questions, answered straight</h2></div>
+  <div class="lp-narrow" style="margin-top:2.5rem;display:grid;gap:.9rem">
+    <details class="lp-faq"><summary>Are directory submissions still safe for SEO?<span class="x">+</span></summary><div class="a">Yes — when they're real. Google devalued mass junk-directory links over a decade ago, and we don't touch that tier. What remains — maps, registries, review platforms, niche catalogs — is legitimate business data that search engines and AI answer engines both corroborate from. Real directories, real accounts, real proof.</div></details>
+    <details class="lp-faq"><summary>Do I keep the listings forever?<span class="x">+</span></summary><div class="a">Yes. Every account is created under a dedicated email exported to you in the CSV — the listings are your property, not a rental. If you never buy from us again, everything stays live under your ownership.</div></details>
+    <details class="lp-faq"><summary>What if a directory rejects or drops my listing?<span class="x">+</span></summary><div class="a">Rejections are factored into the guarantee — they trigger resubmission or a substitute directory automatically. Verified links are rechecked weekly during monitoring; if a live listing drops, you're alerted and it gets re-queued.</div></details>
+    <details class="lp-faq"><summary>What does "verified live" mean exactly?<span class="x">+</span></summary><div class="a">The public profile URL exists and responds — not "submission accepted" or "pending review". We photograph each verified listing and store the live URL for weekly rechecks.</div></details>
+    <details class="lp-faq"><summary>How long does a run take?<span class="x">+</span></summary><div class="a">Submissions pace over 3–7 days (unnaturally fast submission bursts look like spam to directories). Verification trails review times — most plans hit their guaranteed count inside 3–5 weeks, well inside the 60-day guarantee window.</div></details>
+    <details class="lp-faq"><summary>Can I pick which directories you use?<span class="x">+</span></summary><div class="a">The catalog is published publicly — browse it at rankviper.com/directories/ before you pay. Runs submit to every directory that fits your business type and country; if specific platforms matter to you, mention it in the intake notes.</div></details>
+    <details class="lp-faq"><summary>Why not just use Fiverr?<span class="x">+</span></summary><div class="a">Fiverr gigs typically paste one description into low-quality directories and deliver a screenshot collage — no verification, no unique copy, no logins, no guarantee. You'd pay less and receive nothing durable. Our pricing is close; the deliverable isn't.</div></details>
+    <details class="lp-faq"><summary>What happens after I pay?<span class="x">+</span></summary><div class="a">You land on a private order dashboard immediately. Within hours the kit is built and submissions begin — you watch each directory move from queued to submitted to verified, with screenshots appearing as proofs land.</div></details>
   </div></div></section>
-<footer class="border-t hairline py-8">
-  <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4 text-[12px] text-ink-400">
-    <span>© 2026 RankViper — verified directory submissions & AI visibility</span>
-    <span class="flex gap-5"><a href="/privacy/" class="hover:text-ink-700">Privacy</a><a href="/terms/" class="hover:text-ink-700">Terms</a><a href="/refund/" class="hover:text-ink-700">Refunds</a><a href="/contact/" class="hover:text-ink-700">Contact</a></span>
+<section class="lp-sec lp-dark"><div class="lp-wrap">
+  <div class="lp-narrow" style="text-align:center">
+    <h2 class="lp-h2">The run starts the moment you check out</h2>
+    <p class="lp-lead" style="color:#c8d8cf;max-width:36rem;margin-left:auto;margin-right:auto">Listings you own, screenshots you can audit, a guarantee in writing — for less than most agencies charge to audit your citations.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem;margin-top:2rem">
+      <a href="#offer" class="lp-btn" style="width:auto;padding:1.05rem 2.6rem">Start now →</a>
+      <a href="/pricing/" class="lp-btn-o" style="border-color:#9fd4b8;color:#e8f2ec">Compare all plans</a>
+    </div>
+    <p style="margin-top:2.4rem;font-size:.85rem;color:#9fb8ab;font-style:italic;max-width:34rem;margin-left:auto;margin-right:auto;line-height:1.7">P.S. — Every week without a citation footprint is a week your competitors' one compounds. Starter begins at $47.99 — and the guarantee means the only thing at risk is staying invisible.</p>
+  </div></div></section>
+<div id="lpBar"><span style="font-size:.85rem;font-weight:600;color:var(--mut)" id="lpBarMsg">Verified listings, screenshot proof, 60-day guarantee</span><a href="#offer" class="lp-btn lp-btn-sm" style="width:auto">Get started →</a></div>
+
+<footer style="border-top:1px solid var(--line);padding:2rem 0;margin-top:0">
+  <div class="lp-wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;font-size:.78rem;color:var(--mut)">
+    <span>© 2026 RankViper — verified directory submissions &amp; AI visibility</span>
+    <span style="display:flex;gap:1.4rem"><a href="/privacy/" style="color:inherit">Privacy</a><a href="/terms/" style="color:inherit">Terms</a><a href="/refund/" style="color:inherit">Refunds</a><a href="/contact/" style="color:inherit">Contact</a></span>
   </div>
 </footer>
 <script>
@@ -266,19 +349,21 @@ async function lpGo(sku){
   else if(r?.dashboard)location.href=r.dashboard;
   else{btn.disabled=false;btn.textContent='Try again →';}
 }
-// plan picker — any [data-pick] button sets the SKU and scrolls to the form
 document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
   window._lpSku=b.dataset.pick;
   const btn=document.getElementById('lpBtn');if(btn&&b.dataset.label)btn.textContent=b.dataset.label;
   document.getElementById('offer')?.scrollIntoView({behavior:'smooth'});
 }));
-// live proof screenshots — real submission evidence pulled from the proof wall
+// live proof screenshots + live stats
 fetch('/api/proof-wall?n=4').then(r=>r.json()).then(d=>{
   const w=document.getElementById('lpProof');if(!w||!d.items?.length)return;
-  w.innerHTML=d.items.slice(0,4).map(p=>`<a href="/proof/" class="block"><img src="/${p.shot}" loading="lazy" alt="${p.directory} listing proof" class="w-full aspect-[4/3] object-cover rounded-lg border hairline"><div class="mt-1.5 text-[11px] text-ink-400 truncate">${p.directory}</div></a>`).join('');
+  w.innerHTML=d.items.slice(0,4).map(p=>`<a href="/proof/" class="lp-img block"><img src="/${p.shot}" loading="lazy" alt="${p.directory} listing proof" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.9rem;border:1px solid var(--line)"><div style="margin-top:.5rem;font-size:.75rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.directory}</div></a>`).join('');
 }).catch(()=>{});
 fetch('/api/public/stats').then(r=>r.json()).then(s=>{
   document.querySelectorAll('[data-stat]').forEach(el=>{const v=s[el.dataset.stat];if(v!=null)el.textContent=typeof v==='number'?v.toLocaleString():v});
 }).catch(()=>{});
+// sticky bottom CTA after hero
+const bar=document.getElementById('lpBar');
+addEventListener('scroll',()=>{const y=scrollY;bar.classList.toggle('on',y>700&&Math.abs(y-(document.getElementById('offer')?.getBoundingClientRect().top+y-innerHeight/2))>400)},{passive:true});
 </script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>

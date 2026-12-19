@@ -1,29 +1,110 @@
 // scripts/build-lp.mjs — paid-traffic landing pages under /lp/.
-// Long-form sales pages: stripped nav, one offer, noindex. Structure:
-// hero → problem agitation → mechanism → deliverables → comparison →
-// live proof → offer stack → guarantee → FAQ → final close → P.S.
+// Long-form sales pages with a dedicated LP design system (inline CSS —
+// independent of app.css). Structure: wide split hero → problem → mechanism →
+// deliverables → comparison → live proof → offer → dark guarantee → FAQ → close.
 import { writeFileSync, mkdirSync, readFileSync } from 'fs';
 import { head, LOGO } from './lib/shell.mjs';
 
-// ── shared chrome ─────────────────────────────────────────────────────────────
-function lp({ title, desc, slug, hero, body }) {
+// ── LP design system ──────────────────────────────────────────────────────────
+const LP_CSS = `
+:root{--pine:#0e4f38;--pine2:#14684a;--pineD:#0a3a2a;--paper:#faf8f3;--cream:#f4f0e6;--ink:#221f19;--mut:#6b6558;--line:#e8e2d4;--amber:#b45309}
+.lp-wrap{max-width:74rem;margin:0 auto;padding:0 1.5rem}
+.lp-narrow{max-width:46rem;margin:0 auto}
+.lp-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--pine)}
+.lp-eyebrow::before{content:'';width:1.6rem;height:2px;background:var(--pine)}
+.lp-h1{font-family:inherit;font-size:clamp(2.5rem,4.6vw,3.9rem);font-weight:600;line-height:1.06;letter-spacing:-.025em;color:var(--ink)}
+.lp-h1 em,.lp-h2 em{font-style:italic;color:var(--pine)}
+.lp-h2{font-size:clamp(1.85rem,3.2vw,2.6rem);font-weight:600;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.lp-h3{font-size:1.05rem;font-weight:700;color:var(--ink)}
+.lp-lead{font-size:1.075rem;line-height:1.75;color:var(--mut);margin-top:1.1rem}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;width:100%;
+  background:linear-gradient(135deg,var(--pine) 0%,var(--pine2) 100%);color:#fff;
+  font-weight:700;font-size:1rem;border:none;cursor:pointer;border-radius:999px;
+  padding:1.05rem 2rem;box-shadow:0 10px 28px -8px rgba(14,79,56,.55),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .15s,box-shadow .15s;text-decoration:none}
+.lp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(14,79,56,.6)}
+.lp-btn:active{transform:translateY(0)}
+.lp-btn:disabled{opacity:.7;cursor:wait;transform:none}
+.lp-btn-o{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1.5px solid var(--pine);
+  color:var(--pine);font-weight:700;font-size:1rem;border-radius:999px;padding:1rem 2rem;cursor:pointer;background:transparent;
+  transition:background .15s,transform .15s;text-decoration:none}
+.lp-btn-o:hover{background:rgba(14,79,56,.06);transform:translateY(-2px)}
+.lp-btn-sm{font-size:.85rem;padding:.7rem 1.6rem}
+.lp-input{width:100%;padding:.95rem 1.15rem;border:1.5px solid var(--line);border-radius:.8rem;
+  font-size:.95rem;background:#fff;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
+.lp-input:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(14,79,56,.12)}
+.lp-card{background:#fff;border:1px solid var(--line);border-radius:1.25rem;
+  box-shadow:0 6px 24px -10px rgba(30,25,15,.10)}
+.lp-chip{display:inline-flex;align-items:center;gap:.45rem;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:.45rem .95rem;font-size:.8rem;font-weight:600;color:var(--mut)}
+.lp-num{font-size:3.2rem;font-weight:600;color:var(--pine);opacity:.28;line-height:1;font-style:italic}
+.lp-check{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;background:rgba(14,79,56,.1);
+  display:inline-flex;align-items:center;justify-content:center;margin-top:.15rem}
+.lp-check svg{width:.8rem;height:.8rem}
+.lp-sec{padding:4.5rem 0}
+.lp-sec-alt{background:var(--cream)}
+.lp-dark{background:linear-gradient(160deg,var(--pineD),var(--pine));color:var(--paper)}
+.lp-dark .lp-h2{color:#fff}
+.lp-callout{border-left:4px solid var(--amber);background:#fef9ec;border-radius:0 1rem 1rem 0;padding:1.4rem 1.6rem;margin-top:2rem}
+.lp-callout-pine{border-left-color:var(--pine);background:rgba(14,79,56,.06)}
+.lp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem;min-width:680px}
+.lp-table th{padding:1rem 1.1rem;text-align:left;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--line)}
+.lp-table th.us{background:rgba(14,79,56,.08);color:var(--pine);border-top-left-radius:.9rem;border-top-right-radius:.9rem}
+.lp-table td{padding:1rem 1.1rem;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5;color:var(--mut)}
+.lp-table td.us{background:rgba(14,79,56,.05);color:var(--pineD);font-weight:600}
+.lp-table tr:last-child td.us{border-bottom-left-radius:.9rem;border-bottom-right-radius:.9rem}
+.lp-table tr:hover td{background:rgba(0,0,0,.015)}
+.lp-table tr:hover td.us{background:rgba(14,79,56,.07)}
+.lp-faq{border:1px solid var(--line);border-radius:1rem;background:#fff;overflow:hidden}
+.lp-faq summary{padding:1.15rem 1.4rem;font-weight:600;font-size:.98rem;color:var(--ink);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;list-style:none;gap:1rem}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary .x{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--cream);
+  display:inline-flex;align-items:center;justify-content:center;color:var(--pine);font-size:1.15rem;font-weight:400;transition:transform .2s}
+.lp-faq[open] summary .x{transform:rotate(45deg);background:var(--pine);color:#fff}
+.lp-faq .a{padding:0 1.4rem 1.3rem;font-size:.93rem;line-height:1.7;color:var(--mut)}
+.lp-stat-n{font-size:clamp(1.9rem,3vw,2.6rem);font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.lp-plan{position:relative;transition:transform .18s,box-shadow .18s}
+.lp-plan:hover{transform:translateY(-4px);box-shadow:0 18px 40px -14px rgba(30,25,15,.18)}
+.lp-plan.hot{border:2px solid var(--pine)}
+.lp-plan .tag{position:absolute;top:-.7rem;left:1.3rem;background:var(--pine);color:#fff;font-size:.68rem;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:.3rem .8rem}
+.lp-img{transition:transform .25s,box-shadow .25s}
+.lp-img:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 34px -10px rgba(30,25,15,.25)}
+/* sticky bottom CTA — appears after scrolling past the hero */
+#lpBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(250,248,243,.94);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s;display:flex;align-items:center;justify-content:center;gap:1rem;padding:.75rem 1rem}
+#lpBar.on{transform:none}
+html{scroll-behavior:smooth}
+@media (max-width:860px){.lp-sec{padding:3rem 0}.lp-split{grid-template-columns:1fr!important}.lp-hero-form{margin-top:2.2rem}}
+`;
+
+function lp({ title, desc, slug, heroL, heroForm, body }) {
   const html = head({
     title, desc, canonical: `https://rankviper.com/lp/${slug}/`,
-    extraHead: '<meta name="robots" content="noindex,nofollow">',
+    extraHead: `<meta name="robots" content="noindex,nofollow"><style>${LP_CSS}</style>`,
   }) + `
-<header class="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b hairline">
-  <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-[64px]">
-    <a href="/" class="flex items-center gap-2.5">${LOGO}
-      <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span></a>
-    <a href="#offer" class="btn px-5 py-2 text-sm">Get started</a>
+<header style="position:sticky;top:0;z-index:50;background:rgba(250,248,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)">
+  <nav class="lp-wrap" style="display:flex;align-items:center;justify-content:space-between;height:64px">
+    <a href="/" style="display:flex;align-items:center;gap:.6rem;text-decoration:none">${LOGO}
+      <span class="font-display" style="font-size:1.25rem;letter-spacing:-.01em;color:var(--ink)">Rank<em style="color:var(--pine)">Viper</em></span></a>
+    <a href="#offer" class="lp-btn lp-btn-sm" style="width:auto">Get started</a>
   </nav>
 </header>
-${hero}
+
+<section class="lp-sec-alt" style="padding:4.5rem 0 5rem">
+  <div class="lp-wrap lp-split" style="display:grid;grid-template-columns:1.15fr .85fr;gap:3.5rem;align-items:center">
+    <div>${heroL}</div>
+    <div class="lp-hero-form">${heroForm}</div>
+  </div>
+</section>
 ${body}
-<footer class="border-t hairline py-8">
-  <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4 text-[12px] text-ink-400">
-    <span>© ${new Date().getFullYear()} RankViper — verified directory submissions & AI visibility</span>
-    <span class="flex gap-5"><a href="/privacy/" class="hover:text-ink-700">Privacy</a><a href="/terms/" class="hover:text-ink-700">Terms</a><a href="/refund/" class="hover:text-ink-700">Refunds</a><a href="/contact/" class="hover:text-ink-700">Contact</a></span>
+<div id="lpBar"><span style="font-size:.85rem;font-weight:600;color:var(--mut)" id="lpBarMsg">Verified listings, screenshot proof, 60-day guarantee</span><a href="#offer" class="lp-btn lp-btn-sm" style="width:auto">Get started →</a></div>
+
+<footer style="border-top:1px solid var(--line);padding:2rem 0;margin-top:0">
+  <div class="lp-wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;font-size:.78rem;color:var(--mut)">
+    <span>© ${new Date().getFullYear()} RankViper — verified directory submissions &amp; AI visibility</span>
+    <span style="display:flex;gap:1.4rem"><a href="/privacy/" style="color:inherit">Privacy</a><a href="/terms/" style="color:inherit">Terms</a><a href="/refund/" style="color:inherit">Refunds</a><a href="/contact/" style="color:inherit">Contact</a></span>
   </div>
 </footer>
 <script>
@@ -41,20 +122,22 @@ async function lpGo(sku){
   else if(r?.dashboard)location.href=r.dashboard;
   else{btn.disabled=false;btn.textContent='Try again →';}
 }
-// plan picker — any [data-pick] button sets the SKU and scrolls to the form
 document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
   window._lpSku=b.dataset.pick;
   const btn=document.getElementById('lpBtn');if(btn&&b.dataset.label)btn.textContent=b.dataset.label;
   document.getElementById('offer')?.scrollIntoView({behavior:'smooth'});
 }));
-// live proof screenshots — real submission evidence pulled from the proof wall
+// live proof screenshots + live stats
 fetch('/api/proof-wall?n=4').then(r=>r.json()).then(d=>{
   const w=document.getElementById('lpProof');if(!w||!d.items?.length)return;
-  w.innerHTML=d.items.slice(0,4).map(p=>\`<a href="/proof/" class="block"><img src="/\${p.shot}" loading="lazy" alt="\${p.directory} listing proof" class="w-full aspect-[4/3] object-cover rounded-lg border hairline"><div class="mt-1.5 text-[11px] text-ink-400 truncate">\${p.directory}</div></a>\`).join('');
+  w.innerHTML=d.items.slice(0,4).map(p=>\`<a href="/proof/" class="lp-img block"><img src="/\${p.shot}" loading="lazy" alt="\${p.directory} listing proof" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.9rem;border:1px solid var(--line)"><div style="margin-top:.5rem;font-size:.75rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">\${p.directory}</div></a>\`).join('');
 }).catch(()=>{});
 fetch('/api/public/stats').then(r=>r.json()).then(s=>{
   document.querySelectorAll('[data-stat]').forEach(el=>{const v=s[el.dataset.stat];if(v!=null)el.textContent=typeof v==='number'?v.toLocaleString():v});
 }).catch(()=>{});
+// sticky bottom CTA after hero
+const bar=document.getElementById('lpBar');
+addEventListener('scroll',()=>{const y=scrollY;bar.classList.toggle('on',y>700&&Math.abs(y-(document.getElementById('offer')?.getBoundingClientRect().top+y-innerHeight/2))>400)},{passive:true});
 </script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>`;
   mkdirSync(`web/lp/${slug}`, { recursive: true });
@@ -62,126 +145,124 @@ fetch('/api/public/stats').then(r=>r.json()).then(s=>{
   console.log(`built /lp/${slug}/`);
 }
 
-// ── shared section builders ───────────────────────────────────────────────────
-const CHK = '<svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#0e4f38" opacity=".12"/><path d="M5 8l2 2 4-4" stroke="#0e4f38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// ── shared blocks ─────────────────────────────────────────────────────────────
+const CHK = `<span class="lp-check"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-6.5" stroke="#0e4f38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 
-const sec = (inner, cls = 'py-16 md:py-20') => `<section class="${cls}">${inner}</section>`;
-const wrap = inner => `<div class="max-w-4xl mx-auto px-5">${inner}</div>`;
-const h2 = t => `<h2 class="font-display text-[28px] md:text-4xl tracking-tight leading-[1.15]">${t}</h2>`;
-const lead = t => `<p class="mt-4 text-ink-500 text-[16px] leading-relaxed">${t}</p>`;
+const wrap = inner => `<div class="lp-wrap">${inner}</div>`;
+const sec = (inner, cls = 'lp-sec') => `<section class="${cls}">${inner}</section>`;
+const h2 = t => `<h2 class="lp-h2">${t}</h2>`;
+const lead = t => `<p class="lp-lead">${t}</p>`;
 
-const statsBar = `
-<div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-2xl mx-auto text-center">
-  ${[['directories', 'verified directories'], ['screenshots', 'proof screenshots'], ['verified', 'listings verified live'], ['verified_week', 'verified this week']].map(([k, l]) => `
-  <div><div class="font-display text-2xl md:text-3xl" data-stat="${k}">—</div><div class="text-[11px] uppercase tracking-wider text-ink-400 mt-1">${l}</div></div>`).join('')}
+const formCard = (btn, sub, sku = 'growth', heading = 'Start your run') => `
+<div class="lp-card" id="offer" style="padding:1.8rem;position:relative">
+  <div style="font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pine)">${heading}</div>
+  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="lp-input" style="margin-top:.9rem">
+  <input id="lpEmail" type="email" required placeholder="you@company.com" class="lp-input" style="margin-top:.7rem">
+  <button id="lpBtn" onclick="lpGo('${sku}')" class="lp-btn" style="margin-top:1rem">${btn}</button>
+  <div style="margin-top:.8rem;text-align:center;font-size:.72rem;color:var(--mut);line-height:1.5">${sub}</div>
+  <div style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line);display:flex;justify-content:center;gap:1.1rem;font-size:.7rem;color:var(--mut)">
+    <span>✓ Stripe secure</span><span>✓ Instant dashboard</span><span>✓ Written guarantee</span>
+  </div>
 </div>`;
 
-const steps = (a, b, c) => sec(wrap(`
-  <div class="grid md:grid-cols-3 gap-8">${[a, b, c].map(([n, t, d]) => `
-    <div class="relative"><div class="num">${n}</div>
-      <div class="mt-4 font-display text-lg">${t}</div>
-      <div class="mt-2 text-[14px] text-ink-500 leading-relaxed">${d}</div></div>`).join('')}
-  </div>`), 'py-14 bg-paper-50');
+const heroL = (eyebrow, h1, sub, chips = []) => `
+  <span class="lp-eyebrow">${eyebrow}</span>
+  <h1 class="lp-h1" style="margin-top:1.1rem">${h1}</h1>
+  <p class="lp-lead" style="max-width:34rem">${sub}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.6rem">${chips.map(c => `<span class="lp-chip">${c}</span>`).join('')}</div>`;
+
+const statsBar = sec(wrap(`
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;max-width:52rem;margin:0 auto;text-align:center">
+    ${[['directories', 'verified directories'], ['screenshots', 'proof screenshots'], ['verified', 'listings verified live'], ['verified_week', 'verified this week']].map(([k, l]) => `
+    <div><div class="lp-stat-n font-display" data-stat="${k}">—</div>
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-top:.4rem">${l}</div></div>`).join('')}
+  </div>`), 'lp-sec' + ' lp-sec-alt'.replace('lp-sec-alt', 'lp-sec-alt'));
+
+const steps = (intro, a, b, c) => sec(wrap(`
+  <div class="lp-narrow" style="text-align:center">${h2(intro)}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:3rem" class="lp-split">
+    ${[a, b, c].map(([n, t, d]) => `
+    <div><div class="lp-num font-display">${n}</div>
+      <div class="lp-h3" style="margin-top:1rem">${t}</div>
+      <div style="margin-top:.6rem;font-size:.92rem;color:var(--mut);line-height:1.7">${d}</div></div>`).join('')}
+  </div>`), 'lp-sec lp-sec-alt');
 
 const checklist = (title, items, note = '') => sec(wrap(`
-  <div class="max-w-2xl mx-auto">${h2(title)}
-    <div class="mt-8 space-y-3.5">${items.map(i => `<div class="flex gap-3">${CHK}<div class="text-[15px] leading-relaxed">${i}</div></div>`).join('')}</div>
-    ${note ? `<p class="mt-6 text-[13px] text-ink-400">${note}</p>` : ''}
+  <div class="lp-narrow">${h2(title)}
+    <div style="margin-top:2.2rem;display:grid;gap:1.1rem">${items.map(i => `
+      <div style="display:flex;gap:.9rem;align-items:flex-start">${CHK}<div style="font-size:.98rem;line-height:1.65">${i}</div></div>`).join('')}</div>
+    ${note ? `<p style="margin-top:1.8rem;font-size:.85rem;color:var(--mut)">${note}</p>` : ''}
   </div>`));
 
 const compare = rows => sec(wrap(`
-  <div class="overflow-x-auto"><table class="w-full text-[13.5px] min-w-[640px]">
-    <thead><tr class="text-left border-b hairline"><th class="py-3 pr-4 text-ink-400 font-semibold text-[11px] uppercase tracking-wider"></th>
-      <th class="py-3 pr-4 text-pine-700 font-semibold text-[11px] uppercase tracking-wider">RankViper</th>
-      <th class="py-3 pr-4 text-ink-400 font-semibold text-[11px] uppercase tracking-wider">SEO agencies</th>
-      <th class="py-3 text-ink-400 font-semibold text-[11px] uppercase tracking-wider">Fiverr gigs</th></tr></thead>
+  <div class="lp-narrow" style="text-align:center;margin-bottom:2.5rem">${h2('How it actually compares')}</div>
+  <div style="overflow-x:auto"><table class="lp-table">
+    <thead><tr><th></th><th class="us">RankViper</th><th>SEO agencies</th><th>Fiverr gigs</th></tr></thead>
     <tbody>${rows.map(([k, us, ag, fv]) => `
-      <tr class="border-b hairline"><td class="py-3.5 pr-4 font-semibold">${k}</td>
-        <td class="py-3.5 pr-4 text-pine-800">${us}</td><td class="py-3.5 pr-4 text-ink-500">${ag}</td><td class="py-3.5 text-ink-500">${fv}</td></tr>`).join('')}
+      <tr><td style="font-weight:700;color:var(--ink)">${k}</td><td class="us">${us}</td><td>${ag}</td><td>${fv}</td></tr>`).join('')}
     </tbody></table></div>`));
 
-const proofStrip = () => sec(wrap(`
-  <div class="text-center">${h2('Proof, not promises')}
-    <p class="mt-4 text-ink-500 text-[15px] max-w-xl mx-auto">Every accepted listing is photographed. These are real screenshots from real customer runs — pull any row and the evidence is there.</p>
-    <div id="lpProof" class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
-    <a href="/proof/" class="mt-5 inline-block text-[13px] text-pine-700 underline">browse the full public proof wall →</a>
-  </div>`), 'py-16 bg-paper-50');
+const proofStrip = (title = 'Proof, not promises', sub = 'Every accepted listing is photographed. Real screenshots from real customer runs — pull any row and the evidence is there.') => sec(wrap(`
+  <div style="text-align:center">${h2(title)}
+    <p class="lp-lead" style="max-width:36rem;margin-left:auto;margin-right:auto">${sub}</p>
+    <div id="lpProof" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:2.5rem" class="lp-split"></div>
+    <a href="/proof/" style="display:inline-block;margin-top:1.6rem;font-size:.85rem;color:var(--pine);font-weight:600">browse the full public proof wall →</a>
+  </div>`), 'lp-sec lp-sec-alt');
 
 const guarantee = () => sec(wrap(`
-  <div class="max-w-3xl mx-auto"><div class="card p-8 md:p-10 !border-pine-300 bg-gradient-to-br from-pine-50/70 to-paper text-center">
-    <div class="text-[11px] font-bold uppercase tracking-[.2em] text-pine-600">In writing, not implied</div>
-    <div class="mt-3 font-display text-2xl md:text-[32px] tracking-tight">The 60-day verified-listing guarantee</div>
-    <p class="mt-4 text-ink-500 text-[15px] leading-relaxed max-w-xl mx-auto">Every plan carries a published verified count — 15, 25, 40 or 60 live listings depending on tier. If your run lands short within 60 days we keep submitting at our expense until it lands, or refund the shortfall. The full terms are public on the <a href="/refund/" class="text-pine-700 underline">refund page</a>.</p>
-    <div class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[13px] text-ink-500">
-      <span><b class="text-ink-800">Screenshot</b> on every accepted listing</span>
-      <span><b class="text-ink-800">CSV export</b> with account logins</span>
-      <span><b class="text-ink-800">You own</b> every account permanently</span>
+  <div class="lp-narrow" style="text-align:center">
+    <div class="lp-eyebrow" style="color:#9fd4b8">In writing, not implied</div>
+    <h2 class="lp-h2" style="margin-top:1.2rem">The 60-day verified-listing guarantee</h2>
+    <p class="lp-lead" style="color:#c8d8cf">Every plan carries a published verified count — 15, 25, 40 or 60 live listings depending on tier. If your run lands short within 60 days, we keep submitting at our expense until it lands — or refund the shortfall. Full terms are public on the <a href="/refund/" style="color:#9fd4b8">refund page</a>.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-top:2rem">
+      ${['Screenshot on every accepted listing', 'CSV export with account logins', 'You own every account permanently'].map(t => `
+        <span style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:.55rem 1.1rem;font-size:.82rem">${t}</span>`).join('')}
     </div>
-  </div></div>`));
+  </div>`), 'lp-sec lp-dark');
 
 const faq = items => sec(wrap(`
-  <div class="max-w-3xl mx-auto">${h2('Questions, answered straight')}
-    <div class="mt-8 space-y-3">${items.map(([q2, a]) => `
-      <details class="card p-5"><summary class="font-semibold text-[15px] flex items-center justify-between cursor-pointer list-none">${q2}<span class="text-pine-600 text-xl leading-none">+</span></summary>
-        <p class="mt-3 text-[14px] text-ink-500 leading-relaxed">${a}</p></details>`).join('')}
-    </div></div>`));
+  <div class="lp-narrow" style="text-align:center">${h2('Questions, answered straight')}</div>
+  <div class="lp-narrow" style="margin-top:2.5rem;display:grid;gap:.9rem">${items.map(([q2, a]) => `
+    <details class="lp-faq"><summary>${q2}<span class="x">+</span></summary><div class="a">${a}</div></details>`).join('')}
+  </div>`));
 
-const finalCTA = (headline, sub) => sec(wrap(`
-  <div class="max-w-3xl mx-auto text-center">
+const finalCTA = (headline, sub, ps) => sec(wrap(`
+  <div class="lp-narrow" style="text-align:center">
     ${h2(headline)}
-    <p class="mt-4 text-ink-500 text-[15.5px] leading-relaxed max-w-xl mx-auto">${sub}</p>
-    <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href="#offer" class="btn px-8 py-3.5 text-[15px]">Start now</a>
-      <a href="/pricing/" class="btn-ghost px-8 py-3.5 text-[15px]">Compare all plans</a>
+    <p class="lp-lead" style="color:#c8d8cf;max-width:36rem;margin-left:auto;margin-right:auto">${sub}</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem;margin-top:2rem">
+      <a href="#offer" class="lp-btn" style="width:auto;padding:1.05rem 2.6rem">Start now →</a>
+      <a href="/pricing/" class="lp-btn-o" style="border-color:#9fd4b8;color:#e8f2ec">Compare all plans</a>
     </div>
-    <p class="mt-8 text-[13px] text-ink-400 italic max-w-xl mx-auto">P.S. — Every day your citations are missing, AI engines are learning to recommend someone else. The run starts the moment you check out; the clock on your guarantee starts the same day.</p>
-  </div>`), 'py-16 md:py-20 bg-pine-50/50 border-t hairline');
-
-const leadForm = (btn, sub = 'Secure Stripe checkout · instant dashboard · work starts same day', sku = 'growth') => `
-<div id="offer" class="card p-6 md:p-7 max-w-md mx-auto mt-8 shadow-lg">
-  <input id="lpUrl" type="url" required placeholder="https://yourwebsite.com" class="tin">
-  <input id="lpEmail" type="email" required placeholder="you@company.com" class="tin mt-3">
-  <button id="lpBtn" onclick="lpGo('${sku}')" class="btn w-full mt-4 py-3.5 text-[15px]">${btn}</button>
-  <div class="mt-3 text-center text-[11px] text-ink-400">${sub}</div>
-</div>`;
-
-const heroSec = (eyebrow, h1, sub, btn, sub2, sku) => sec(`
-  <div class="max-w-3xl mx-auto px-5 text-center">
-    <div class="label justify-center">${eyebrow}</div>
-    <h1 class="mt-5 font-display text-[38px] md:text-[54px] font-medium tracking-tight leading-[1.07]">${h1}</h1>
-    <p class="mt-5 text-ink-500 text-[16.5px] leading-relaxed max-w-xl mx-auto">${sub}</p>
-    ${leadForm(btn, sub2, sku)}
-  </div>
-  ${statsBar}`, 'pt-16 md:pt-24 pb-14 bg-gradient-to-b from-pine-50/60 to-paper');
+    <p style="margin-top:2.4rem;font-size:.85rem;color:#9fb8ab;font-style:italic;max-width:34rem;margin-left:auto;margin-right:auto;line-height:1.7">P.S. — ${ps}</p>
+  </div>`), 'lp-sec lp-dark');
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 1. /lp/ai-seo/ — Google Ads: "AI SEO", "ChatGPT ranking", "GEO" intent
+// 1. /lp/ai-seo/
 // ══════════════════════════════════════════════════════════════════════════════
 lp({
   slug: 'ai-seo',
   title: 'Get Your Business Named by ChatGPT, Perplexity & Gemini | RankViper',
   desc: 'Your customers ask AI engines who to buy from — and AI names businesses with strong citation footprints. RankViper builds the footprint, fixes the signals, and tracks the answers. Done for you, guaranteed in writing.',
-  hero: heroSec(
-    'The new front page of the internet',
-    'When customers ask ChatGPT who to buy from —<br><em class="text-pine-600">does it name you?</em>',
+  heroL: heroL('The new front page of the internet',
+    'When customers ask ChatGPT who to buy from —<br><em>does it name you?</em>',
     'Try it now. Open ChatGPT and ask "who\'s the best [your service] in [your city]?" If a competitor appears and you don\'t, that\'s not bad luck — it\'s a missing citation footprint, and it\'s costing you the fastest-growing channel in search.',
-    'Fix my AI visibility — $97.99 once',
-    'Growth plan · ~150 directories · guaranteed 40 verified live listings · 30-day AI tracking',
-    'growth'),
+    ['438 vetted directories', 'Screenshot proof per listing', '4 AI engines tracked', 'Written 60-day guarantee']),
+  heroForm: formCard('Fix my AI visibility — $97.99', 'Growth plan · ~150 directories · guaranteed 40 verified live listings · 30-day AI tracking', 'growth', 'Get started — one payment'),
   body: `
 ${sec(wrap(`
-  <div class="max-w-2xl mx-auto">
+  <div class="lp-narrow">
     ${h2('Search didn\'t die. It moved — and most businesses haven\'t noticed')}
     ${lead('ChatGPT alone handles over a billion queries a day. Perplexity, Gemini, Copilot and the AI box on Google itself now answer "who should I hire" directly — with two or three named businesses, not ten blue links.')}
     ${lead('Those names don\'t come from your keyword rankings. They come from <b>corroboration</b>: how consistently the internet\'s directories, registries and review platforms confirm your business exists, what it does, and who it serves.')}
-    <div class="mt-8 card p-6 bg-amber-50/60 !border-amber-200">
-      <div class="font-semibold text-[15px]">The uncomfortable part</div>
-      <p class="mt-2 text-[14px] text-ink-600 leading-relaxed">If AI engines can't corroborate you, they recommend whoever they can — usually the competitor with the messier website but the cleaner directory footprint. Visibility on AI answers is now won or lost off your website, and almost nobody sells the fix at small-business prices.</p>
+    <div class="lp-callout"><div class="lp-h3">The uncomfortable part</div>
+      <p style="margin-top:.5rem;font-size:.93rem;color:#7c5a1e;line-height:1.7">If AI engines can't corroborate you, they recommend whoever they can — usually the competitor with the messier website but the cleaner directory footprint. Visibility on AI answers is now won or lost off your website, and almost nobody sells the fix at small-business prices.</p>
     </div>
   </div>`))}
-${steps(
+${statsBar}
+${steps('How we make AI engines name you',
   ['1', 'We map the gap', 'Your business gets scraped, scored and run through live AI-answer checks across ChatGPT, Perplexity, Gemini and Grok — you see exactly which engines know you and which don\'t, before paying for anything.'],
-  ['2', 'We build the footprint', 'Verified submissions to the real 438-directory catalog with unique copy per listing, plus the entity signals (schema, knowledge-graph presence) engines corroborate from. Humans claim the tier-1 platforms on concierge plans.'],
+  ['2', 'We build the footprint', 'Verified submissions to the real 438-directory catalog with unique copy per listing, plus the entity signals engines corroborate from. Humans claim the tier-1 platforms on concierge plans.'],
   ['3', 'We measure the change', 'AI citation checks run at day 0 and day 30 against the same prompts. Your dashboard shows the actual engine answers — not a confidence score, the literal responses — so the delta is undeniable.'])}
 ${checklist('What a Growth run includes', [
   '<b>~150 verified directory submissions</b> — every platform in our catalog that fits your business, each with its own written description',
@@ -200,11 +281,11 @@ ${compare([
 ])}
 ${proofStrip()}
 ${sec(wrap(`
-  <div class="max-w-3xl mx-auto text-center">
+  <div class="lp-narrow" style="text-align:center">
     ${h2('One payment. Permanent assets.')}
     ${lead('Yext rents you listings that vanish when you cancel. Agencies bill monthly for work you can\'t audit. Our model is deliberately one-time: pay once, own every listing forever, keep the logins, keep the dashboard.')}
-    ${leadForm('Start my AI visibility run — $97.99', 'Secure Stripe checkout · work starts same day · 60-day guarantee', 'growth')}
-    <div class="mt-4 text-[12.5px] text-ink-400">Comparing tiers? <a href="/pricing/" class="text-pine-700 underline">All plans from $47.99</a> — or add AI monitoring for $17.99/mo.</div>
+    ${formCard('Start my AI visibility run — $97.99', 'Secure Stripe checkout · work starts same day · 60-day guarantee', 'growth', 'Begin — one payment')}
+    <div style="margin-top:1rem;font-size:.82rem;color:var(--mut)">Comparing tiers? <a href="/pricing/" style="color:var(--pine);font-weight:600">All plans from $47.99</a> — or add AI monitoring for $17.99/mo.</div>
   </div>`))}
 ${guarantee()}
 ${faq([
@@ -217,35 +298,35 @@ ${faq([
   ['What if listings get rejected?', 'Rejections are normal — some directories are picky. We resubmit or substitute platforms automatically until your guaranteed count lands. Rejected submissions never count toward the guarantee.'],
   ['Why is it so much cheaper than an agency?', 'Submissions are semi-automated with human verification — you pay for outcomes, not retainer hours and account-manager overhead. BrightLocal charges ~$3.20 per citation; Growth works out near $0.96 per guaranteed listing.'],
 ])}
-${finalCTA('Your competitors\' names are already in the answers', 'Every week the footprint gap widens — citations compound, and the business AI learns first is the one it keeps naming. The run starts today; the guarantee clock starts the same day.')}`,
+${finalCTA('Your competitors\' names are already in the answers',
+  'Every week the footprint gap widens — citations compound, and the business AI learns first is the one it keeps naming.',
+  'Every day your citations are missing, AI engines are learning to recommend someone else. The run starts the moment you check out; the clock on your guarantee starts the same day.')}`,
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 2. /lp/directory-submissions/ — buying-intent keywords
+// 2. /lp/directory-submissions/
 // ══════════════════════════════════════════════════════════════════════════════
 lp({
   slug: 'directory-submissions',
   title: 'Directory Submission Service — Verified, Photographed, Guaranteed | RankViper',
   desc: 'Hand-verified submissions to up to 150 real directories. Unique copy per listing, accounts you own with a CSV of logins, screenshot proof on every acceptance, and a guaranteed verified count — in writing.',
-  hero: heroSec(
-    'Done-for-you citation building',
-    '150 real directories.<br><em class="text-pine-600">Submitted. Verified. Photographed.</em>',
+  heroL: heroL('Done-for-you citation building',
+    '150 real directories.<br><em>Submitted. Verified. Photographed.</em>',
     'Not a spreadsheet of "submitted" links you can\'t check. Real accounts on real directories, unique descriptions per listing, and photographic proof of every accepted placement on a live dashboard you keep forever.',
-    'Start my submission run — $97.99',
-    'Growth · ~150 directories · guaranteed 40 verified live in 60 days — or we keep working free',
-    'growth'),
+    ['Unique copy per directory', 'CSV export with logins', 'Weekly live-link rechecks', 'Rejections auto-substituted']),
+  heroForm: formCard('Start my submission run — $97.99', 'Growth · ~150 directories · guaranteed 40 verified live in 60 days — or we keep working free', 'growth', 'Start your run'),
   body: `
 ${sec(wrap(`
-  <div class="max-w-2xl mx-auto">
+  <div class="lp-narrow">
     ${h2('The dirty secret of the submissions industry')}
     ${lead('Most "directory submission" services fall into two buckets: cheap gigs that paste one description into spun-up junk sites, and agencies that charge $15/citation for a spreadsheet you can\'t verify.')}
     ${lead('Both fail the same test: <b>show me the live listing.</b> We built RankViper around that test. Every directory in our 438-entry catalog was probed for a working submission path before it earned a row. Every accepted listing gets photographed. Every account login gets exported to you.')}
-    <div class="mt-8 card p-6 bg-amber-50/60 !border-amber-200">
-      <div class="font-semibold text-[15px]">"Submitted" is not a deliverable</div>
-      <p class="mt-2 text-[14px] text-ink-600 leading-relaxed">A submission that never gets reviewed, gets rejected, or lands on a directory nobody indexes produces nothing. That\'s why our guarantees count <b>verified live listings</b> — public profile pages that respond — and why rejections automatically trigger substitutes.</p>
+    <div class="lp-callout"><div class="lp-h3">"Submitted" is not a deliverable</div>
+      <p style="margin-top:.5rem;font-size:.93rem;color:#7c5a1e;line-height:1.7">A submission that never gets reviewed, gets rejected, or lands on a directory nobody indexes produces nothing. That\'s why our guarantees count <b>verified live listings</b> — public profile pages that respond — and why rejections automatically trigger substitutes.</p>
     </div>
   </div>`))}
-${steps(
+${statsBar}
+${steps('What a run actually looks like',
   ['1', 'We build your kit', 'Your site is scraped once and turned into a structured business profile — name, NAP, descriptions at three lengths, categories, socials, founding year — the fields directories actually ask for. Gaps get flagged before the run, not discovered mid-way.'],
   ['2', 'We submit + shepherd', 'Paced submissions across your matched directories — real signups, CAPTCHAs solved, confirmation emails clicked, "already listed" cases flagged into a NAP-consistency worklist instead of silently skipped.'],
   ['3', 'You audit the proof', 'Live dashboard per order: every directory, its status, its account email, its screenshot. Weekly rechecks during monitoring. CSV export with logins — the "report with logins" BrightLocal charges $3.20/citation to produce.'])}
@@ -268,22 +349,21 @@ ${compare([
 ])}
 ${proofStrip()}
 ${sec(wrap(`
-  <div class="max-w-3xl mx-auto">
-    <div class="text-center">${h2('Pick your run')}</div>
-    <div class="mt-8 grid sm:grid-cols-3 gap-4 text-left">
-      ${[
-        ['Starter', '$47.99', 'up to 50 directories', 'guaranteed 15 verified', 'starter', 'Start Starter — $47.99'],
-        ['Growth', '$97.99', '~150 directories', 'guaranteed 40 verified · monitoring', 'growth', 'Start Growth — $97.99', true],
-        ['All-in-One', '$397', 'everything + concierge humans', 'tier-1 platforms + aggregators + fix kit', 'bundle', 'Start All-in-One — $397'],
-      ].map(([n, p, f1, f2, sku, label, hot]) => `
-      <div class="card p-5 ${hot ? '!border-pine-500 relative' : ''}">${hot ? '<span class="absolute -top-2.5 left-4 pill bg-pine-100 text-pine-700">most chosen</span>' : ''}
-        <div class="font-semibold">${n} — <span class="font-display">${p}</span></div>
-        <div class="text-[13px] text-ink-500 mt-1.5 leading-relaxed">${f1}<br>${f2}</div>
-        <button data-pick="${sku}" data-label="${label}" class="mt-4 ${hot ? 'btn' : 'btn-ghost'} w-full py-2.5 text-sm">Select ${n}</button>
-      </div>`).join('')}
-    </div>
-    ${leadForm('Start Growth — $97.99', 'Secure Stripe checkout · instant dashboard · work starts same day')}
-  </div>`))}
+  <div class="lp-narrow" style="text-align:center">${h2('Pick your run')}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.5rem" class="lp-split">
+    ${[
+      ['Starter', '$47.99', 'Up to 50 directories · guaranteed 15 verified live listings', 'starter', 'Start Starter — $47.99'],
+      ['Growth', '$97.99', '~150 directories · guaranteed 40 verified · 30-day monitoring', 'growth', 'Start Growth — $97.99', true],
+      ['All-in-One', '$397', 'Everything + human concierge on tier-1 + aggregators + on-page fix kit', 'bundle', 'Start All-in-One — $397'],
+    ].map(([n, p, f, sku, label, hot]) => `
+    <div class="lp-card lp-plan ${hot ? 'hot' : ''}" style="padding:1.7rem">${hot ? '<span class="tag">Most chosen</span>' : ''}
+      <div style="font-weight:700;font-size:1rem">${n}</div>
+      <div class="font-display" style="font-size:2.1rem;margin-top:.3rem;color:var(--ink)">${p}</div>
+      <div style="font-size:.85rem;color:var(--mut);margin-top:.7rem;line-height:1.6">${f}</div>
+      <button data-pick="${sku}" data-label="${label}" class="${hot ? 'lp-btn' : 'lp-btn-o'}" style="margin-top:1.2rem;font-size:.88rem;padding:.75rem 1rem">Select ${n}</button>
+    </div>`).join('')}
+  </div>
+  ${formCard('Start Growth — $97.99', 'Secure Stripe checkout · instant dashboard · work starts same day')}`))}
 ${guarantee()}
 ${faq([
   ['Are directory submissions still safe for SEO?', 'Yes — when they\'re real. Google devalued mass junk-directory links over a decade ago, and we don\'t touch that tier. What remains — maps, registries, review platforms, niche catalogs — is legitimate business data that search engines and AI answer engines both corroborate from. Real directories, real accounts, real proof.'],
@@ -295,31 +375,35 @@ ${faq([
   ['Why not just use Fiverr?', 'Fiverr gigs typically paste one description into low-quality directories and deliver a screenshot collage — no verification, no unique copy, no logins, no guarantee. You\'d pay less and receive nothing durable. Our pricing is close; the deliverable isn\'t.'],
   ['What happens after I pay?', 'You land on a private order dashboard immediately. Within hours the kit is built and submissions begin — you watch each directory move from queued to submitted to verified, with screenshots appearing as proofs land.'],
 ])}
-${finalCTA('The run starts the moment you check out', 'Listings you own, screenshots you can audit, a guarantee in writing — for less than most agencies charge to audit your citations.')}`,
+${finalCTA('The run starts the moment you check out',
+  'Listings you own, screenshots you can audit, a guarantee in writing — for less than most agencies charge to audit your citations.',
+  'Every week without a citation footprint is a week your competitors\' one compounds. Starter begins at $47.99 — and the guarantee means the only thing at risk is staying invisible.')}`,
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 3. /lp/free-listings/ — FB/IG cold traffic, free-offer lead magnet
+// 3. /lp/free-listings/
 // ══════════════════════════════════════════════════════════════════════════════
 lp({
   slug: 'free-listings',
   title: '5 Real Business Listings, Free — With Screenshot Proof | RankViper',
   desc: 'We submit your business to 5 real directories free — real accounts, unique copy, screenshot proof on a live dashboard. No card, no trial, no catch. The listings are yours permanently.',
-  hero: heroSec(
-    'Free — no card required',
-    '5 real listings for your business.<br><em class="text-pine-600">Free. Photographed. Yours to keep.</em>',
+  heroL: heroL('Free — no card required',
+    '5 real listings for your business.<br><em>Free. Photographed. Yours to keep.</em>',
     'We\'ll submit your business to five real directories — actual accounts, unique descriptions, confirmation emails clicked — and photograph every accepted listing on your private dashboard. The same pipeline paying customers get, at zero cost, so you can watch it work before deciding anything.',
-    'Claim my 5 free listings',
-    'Free forever · no card · no trial that converts · the accounts belong to you',
-    'free'),
+    ['No card ever asked', 'Same pipeline as paid plans', 'Live private dashboard', 'Yours permanently']),
+  heroForm: formCard('Claim my 5 free listings', 'Free forever · no card · no trial that converts · the accounts belong to you', 'free', 'Claim the free run'),
   body: `
 ${sec(wrap(`
-  <div class="max-w-2xl mx-auto">
+  <div class="lp-narrow">
     ${h2('"Free" usually means a trap. This one means a demo.')}
     ${lead('Here\'s the honest business model: nobody believes "verified submissions with screenshot proof" until they see it on <b>their own business</b>. So we put the product in your hands — five real submissions on the same pipeline, the same dashboard, the same proof as paid plans.')}
     ${lead('If five free listings convince you the other ~145 are worth $97.99, we both win. If not, you keep the listings, the logins and the dashboard — permanently, no card ever asked for.')}
+    <div class="lp-callout lp-callout-pine"><div class="lp-h3">Why we can afford to do this</div>
+      <p style="margin-top:.5rem;font-size:.93rem;color:var(--pineD);line-height:1.7">Submissions are semi-automated with human verification — the marginal cost of five directories is small. The expensive part of this industry is trust, and the cheapest way to earn it is to show you the product working on your business, not to promise.</p>
+    </div>
   </div>`))}
-${steps(
+${statsBar}
+${steps('Sixty seconds to a live run',
   ['1', 'Enter your site + email', 'We build your listing kit from your website — business name, description, categories, contact details — and queue the run immediately. Nothing else needed.'],
   ['2', 'Watch it happen live', 'Your private dashboard shows each directory in real time: queued → submitted → verified. Confirmation emails get clicked automatically; screenshots land as acceptances do.'],
   ['3', 'Keep all of it', 'The five listings, the accounts, the logins, the dashboard — yours forever. If you want the full run later, plans start at $47.99 and nothing you got free is taken away.'])}
@@ -332,17 +416,17 @@ ${checklist('What the free run actually gives you', [
   '<b>Zero payment details</b> — we literally cannot charge you; no card is ever collected for the free run',
 ])}
 ${sec(wrap(`
-  <div class="max-w-2xl mx-auto">
+  <div class="lp-narrow">
     ${h2('Why listings matter in the first place')}
     ${lead('When ChatGPT, Perplexity or Google\'s AI answers "who\'s the best [service] near me," they corroborate businesses across directories, registries and review platforms before naming them. Businesses with thin or inconsistent footprints don\'t get named — they get skipped for whoever has the cleaner one.')}
     ${lead('Your five free listings are the first real entries in that footprint. Most businesses have fewer than they think — run a search for your own business name right now and count what comes back.')}
-  </div>`))}
-${proofStrip()}
+  </div>`), 'lp-sec lp-sec-alt')}
+${proofStrip('Real submissions, real screenshots', 'This is what lands on your dashboard — the same photographic proof paying customers get, on your own business, free.')}
 ${sec(wrap(`
-  <div class="max-w-3xl mx-auto text-center">
+  <div class="lp-narrow" style="text-align:center">
     ${h2('Claim your five')}
     ${lead('Two fields, sixty seconds, and the run is live. You\'ll watch submissions land on your dashboard before you\'ve finished your coffee.')}
-    ${leadForm('Claim my 5 free listings', 'No card · no subscription · no expiry — listings stay yours', 'free')}
+    ${formCard('Claim my 5 free listings', 'No card · no subscription · no expiry — listings stay yours', 'free', 'Claim the free run')}
   </div>`))}
 ${faq([
   ['What\'s the actual catch?', 'There isn\'t one — it\'s a product demo, not a trial. Free runs are the same pipeline as paid runs, just capped at five directories. If it impresses you, plans start at $47.99. If it doesn\'t, you keep everything free forever.'],
@@ -352,35 +436,35 @@ ${faq([
   ['Is my email safe?', 'It sends you your dashboard link and a short results sequence — a few emails over a couple of weeks. Nothing sold, nothing shared, and deleting your data is one email away.'],
   ['What if I\'m already listed somewhere?', 'Then you\'ll see it flagged on the dashboard — which is useful information itself, since already-listed entries often carry stale or inconsistent NAP details worth fixing.'],
 ])}
-${finalCTA('Sixty seconds. Five listings. Zero dollars.', 'The worst case is five free citations and a working dashboard you keep forever. The best case is you\'ve found the service that fixes your entire citation footprint.')}`,
+${finalCTA('Sixty seconds. Five listings. Zero dollars.',
+  'The worst case is five free citations and a working dashboard you keep forever. The best case is you\'ve found the service that fixes your entire citation footprint.',
+  'If you\'re still hesitating on a free offer, run a search for your own business name first. Most owners are surprised by how thin their footprint actually is.')}`,
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 4. /lp/agency/ — white-label reseller pitch for agencies
+// 4. /lp/agency/
 // ══════════════════════════════════════════════════════════════════════════════
 lp({
   slug: 'agency',
   title: 'White-Label Citations + AI Visibility for Agencies | RankViper',
   desc: 'Resell verified directory runs and AI visibility tracking under your agency\'s brand. Unbranded client dashboards, scheduled neutral reports, portfolio view, and screenshot proof your clients will love — while we do the work invisibly.',
-  hero: heroSec(
-    'For agencies & consultants',
-    'Sell citation runs under<br><em class="text-pine-600">your brand. Not ours.</em>',
+  heroL: heroL('For agencies & consultants',
+    'Sell citation runs under<br><em>your brand. Not ours.</em>',
     'Your clients get clean, unbranded dashboards with live progress, screenshot proof and scheduled email reports. We do the submissions, verification and monitoring invisibly behind you. You set the price, keep the relationship, keep the margin.',
-    'Start reselling — $297/mo',
-    'Agency seat · white-label on every client order · portfolio view · cancel anytime',
-    'agency'),
+    ['Zero RankViper branding', 'Scheduled client reports', 'Portfolio view', 'Cancel anytime']),
+  heroForm: formCard('Start reselling — $297/mo', 'Agency seat · white-label on every client order · portfolio view · cancel anytime', 'agency', 'Agency seat'),
   body: `
 ${sec(wrap(`
-  <div class="max-w-2xl mx-auto">
+  <div class="lp-narrow">
     ${h2('The service your clients already pay for — without hiring the team')}
     ${lead('Citation building is the most-requested, least-loved deliverable in local SEO: tedious to fulfill, impossible to fake well, and the first thing clients scrutinize when they question their retainer.')}
     ${lead('RankViper is the fulfillment layer. You sell the package at your price — we submit, verify, photograph and monitor — your client sees a branded dashboard that looks like your own platform. Our name appears nowhere.')}
-    <div class="mt-8 card p-6 bg-pine-50/70 !border-pine-200">
-      <div class="font-semibold text-[15px]">The margin math</div>
-      <p class="mt-2 text-[14px] text-ink-600 leading-relaxed">Bill a client $400 for a citation package that costs you $97.99. Bundle monthly visibility reports into a $500/mo retainer that costs you $17.99 in monitoring. Two client runs a month and the Agency seat pays for itself — everything after is margin on work nobody on your team has to do.</p>
+    <div class="lp-callout lp-callout-pine"><div class="lp-h3">The margin math</div>
+      <p style="margin-top:.5rem;font-size:.93rem;color:var(--pineD);line-height:1.7">Bill a client $400 for a citation package that costs you $97.99. Bundle monthly visibility reports into a $500/mo retainer that costs you $17.99 in monitoring. Two client runs a month and the Agency seat pays for itself — everything after is margin on work nobody on your team has to do.</p>
     </div>
   </div>`))}
-${steps(
+${statsBar}
+${steps('How the reseller flow works',
   ['1', 'Take the Agency seat', '$297/mo (or $2,970/yr — two months free). The seat unlocks white-label on every order under your account plus the portfolio view of all client runs.'],
   ['2', 'Order runs per client', 'Buy any public plan per client — Starter through All-in-One — at our public prices. White-label activates automatically; nothing extra to configure per order.'],
   ['3', 'Forward + bill', 'Send your client the neutral dashboard link, or schedule the branded monthly report straight to their inbox. You bill at your price; the relationship and the margin stay entirely yours.'])}
@@ -393,17 +477,13 @@ ${checklist('What white-label actually covers', [
   '<b>Portfolio view</b> — all client orders in one list with live status; no spreadsheet tracking',
   '<b>Margin protection</b> — we never brand, never contact your clients, never appear in anything they see',
 ])}
+${proofStrip('Proof your clients will actually check', 'The retention killer in agency work is unverifiable deliverables. When every listing carries a screenshot and a live URL, your client audits the work themselves — and stops asking.')}
 ${sec(wrap(`
-  <div class="text-center">${h2('Proof your clients will actually check')}
-    <p class="mt-4 text-ink-500 text-[15px] max-w-xl mx-auto">The retention killer in agency work is unverifiable deliverables. When every listing carries a screenshot and a live URL, your client audits the work themselves — and stops asking.</p>
-    <div id="lpProof" class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
-  </div>`), 'py-16 bg-paper-50')}
-${sec(wrap(`
-  <div class="max-w-3xl mx-auto text-center">
+  <div class="lp-narrow" style="text-align:center">
     ${h2('Start with one client run')}
     ${lead('Take the seat, run one client through a Growth order, forward the dashboard. If the client reaction isn\'t "this is the clearest report you\'ve ever sent me," cancel the seat and keep the listings anyway.')}
-    ${leadForm('Start reselling — $297/mo', 'Stripe checkout · white-label activates on your first order · cancel anytime', 'agency')}
-    <div class="mt-4 text-[12.5px] text-ink-400">Annual option: <b>$2,970/yr</b> — two months free, selectable at checkout.</div>
+    ${formCard('Start reselling — $297/mo', 'Stripe checkout · white-label activates on your first order · cancel anytime', 'agency', 'Agency seat')}
+    <div style="margin-top:1rem;font-size:.82rem;color:var(--mut)">Annual option: <b>$2,970/yr</b> — two months free, selectable at checkout.</div>
   </div>`))}
 ${guarantee()}
 ${faq([
@@ -415,7 +495,9 @@ ${faq([
   ['Can I mark up the plans?', 'That\'s the entire model. Buy Growth at $97.99, sell the citation package at $400. Bundle monitoring at your price. We\'re your cost of goods — the retail price is your business.'],
   ['Do you handle the "already listed" problem?', 'Yes — when a submission hits an existing listing, a NAP-consistency task is queued to check the existing entry against your client\'s correct details and request corrections. Agencies bill hours for exactly this.'],
 ])}
-${finalCTA('Your next client report could look like this tomorrow', 'One seat, one client run, one forwarded dashboard — that\'s the whole pitch test. If the proof doesn\'t sell it for you, nothing on this page will.')}`,
+${finalCTA('Your next client report could look like this tomorrow',
+  'One seat, one client run, one forwarded dashboard — that\'s the whole pitch test. If the proof doesn\'t sell it for you, nothing on this page will.',
+  'The agencies that win retainers in 2026 are the ones whose deliverables clients can verify themselves. That\'s exactly what your clients will see.')}`,
 });
 
 // robots.txt — LPs are paid-traffic pages, keep them out of organic index
