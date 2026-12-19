@@ -136,7 +136,7 @@
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>if(window.fetch)document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}
  if(s.verified){const v=document.getElementById('statVerified');if(v)v.textContent=s.verified.toLocaleString();const w=document.getElementById('statWeek');if(w&&s.verified_week)w.textContent=s.verified_week.toLocaleString();const sh=document.getElementById('statShots');if(sh&&s.screenshots)sh.textContent=s.screenshots.toLocaleString();}}).catch(()=>{})</script>
 

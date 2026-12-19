@@ -242,6 +242,30 @@ window.expand = async pid => {
             ${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" class="text-blue-500">proof</a>` : ''}
           </div>`).join('')}
         </div>` : ''}
+        <div class="bg-white rounded-lg border border-stone-200 p-3 mb-2">
+          <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">On-page optimization — ops run</div>
+          ${d.onpage?.status === 'done' ? `
+            <div class="text-[11px] text-ink-600">done ${d.onpage.done_at ? new Date(d.onpage.done_at).toLocaleDateString() : ''} — score <b>${d.onpage.before?.score ?? '?'} → ${d.onpage.after?.score ?? '?'}</b> (${d.onpage.after?.grade || '—'}) · ${(d.onpage.improved||[]).length} checks improved${d.onpage.regressed?.length ? ` · <span class="text-amber-600">${d.onpage.regressed.length} regressed</span>` : ''}</div>` : ''}
+          ${d.onpage?.status === 'running' ? `
+            <div class="text-[11px] text-blue-700 mb-1">▶ running since ${new Date(d.onpage.started_at).toLocaleDateString()} — baseline ${d.onpage.before?.score}/100 (${d.onpage.before?.grade})</div>
+            ${d.onpage.instructions ? `<div class="text-[11px] text-ink-500 mb-1"><b>Instructions for Devin:</b> ${esc(d.onpage.instructions)}</div>` : ''}` : ''}
+          ${!d.onpage || d.onpage.status !== 'running' ? `
+            <input id="opIns-${pid}" class="inp w-full mt-1 text-[11px]" placeholder="instructions for Devin — what to fix/change (optional)">
+            <button onclick="onpageStart('${pid}')" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">▶ start on-page run</button>` : `
+            <input id="opNotes-${pid}" class="inp w-full mt-1 text-[11px]" placeholder="notes shown on the customer's report (optional)">
+            <button onclick="onpageDone('${pid}')" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">✓ done — re-audit + publish before/after</button>`}
+        </div>
+        ${d.csites?.length ? d.csites.map(cs => `
+          <div class="bg-white rounded-lg border border-stone-200 p-3 mb-2">
+            <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">Content autopilot — ${esc(cs.domain)}</div>
+            <div class="text-[11px] text-ink-500">${cs.status} · autopilot ${cs.autopilot?'on':'off'} · ${cs.published}/${cs.articles} articles published
+              · ${cs.ops_gate ? '<b class="text-brand-700">started by ops</b>' : '<span class="text-amber-600">waiting for ops start</span>'}</div>
+            ${cs.ops_brief ? `<div class="text-[11px] text-ink-500 mt-0.5"><b>brief:</b> ${esc(cs.ops_brief)}</div>` : ''}
+            ${cs.ops_gate
+              ? `<button onclick="apPause('${cs.id}','${pid}')" class="mt-1.5 rounded-full bg-stone-200 text-ink-700 text-[11px] font-bold px-3 py-1.5">⏸ pause articles</button>`
+              : `<input id="apBrief-${cs.id}" class="inp w-full mt-1 text-[11px]" placeholder="brief for the writer/Devin — tone, topics, links to include (optional)">
+                 <button onclick="apStart('${cs.id}','${pid}')" class="mt-1.5 rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">▶ start autopilot</button>`}
+          </div>`).join('') : ''}
         <div class="max-h-72 overflow-auto bg-white rounded-lg border border-stone-200 p-2">
           ${d.submissions.map(s => `
             <div class="flex items-center gap-2 py-1 border-b border-stone-100 text-[11px]">
@@ -327,6 +351,33 @@ window.subRetry = async (id, pid) => {
   expand(pid);
 };
 
+window.onpageStart = async pid => {
+  const instructions = document.getElementById('opIns-' + pid)?.value.trim() || '';
+  const btn = event.target; btn.disabled = true; btn.textContent = 'auditing before-state…';
+  const r = await fetch(`/api/ops/onpage/${pid}/start`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ instructions }) }).then(r=>r.json());
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = '▶ start on-page run'; return; }
+  document.getElementById('exp-'+pid).classList.add('hidden'); expand(pid);
+};
+window.onpageDone = async pid => {
+  const notes = document.getElementById('opNotes-' + pid)?.value.trim() || '';
+  if (!confirm('Mark the on-page run done? This re-audits the live site and publishes the before/after report to the customer.')) return;
+  const btn = event.target; btn.disabled = true; btn.textContent = 're-auditing…';
+  const r = await fetch(`/api/ops/onpage/${pid}/done`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ notes }) }).then(r=>r.json());
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = '✓ done — re-audit + publish before/after'; return; }
+  document.getElementById('exp-'+pid).classList.add('hidden'); expand(pid);
+};
+window.apStart = async (siteId, pid) => {
+  const brief = document.getElementById('apBrief-' + siteId)?.value.trim() || '';
+  const r = await fetch(`/api/ops/autopilot/${siteId}/start`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ brief }) }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  document.getElementById('exp-'+pid).classList.add('hidden'); expand(pid);
+};
+window.apPause = async (siteId, pid) => {
+  if (!confirm('Pause article generation for this site?')) return;
+  const r = await fetch(`/api/ops/autopilot/${siteId}/pause`, { method:'POST', headers: H() }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  document.getElementById('exp-'+pid).classList.add('hidden'); expand(pid);
+};
 window.gpPublish = async (pid, task, btn) => {
   btn.disabled = true; btn.textContent = 'publishing…';
   const r = await fetch(`/api/ops/guestpost/${pid}/${task}`, { method: 'POST', headers: H() }).then(r=>r.json()).catch(()=>null);

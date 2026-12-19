@@ -330,6 +330,19 @@ export async function orderStatus(publicId) {
      FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) AND visible ORDER BY id`, [publicId]);
   const counts = {};
   for (const s of submissions) counts[s.status] = (counts[s.status] || 0) + 1;
+  // progress numbers the customer CAN see before we push individual links:
+  // how many submissions are underway vs planned — names/links stay hidden
+  // until a row is verified + pushed from the admin side
+  const pipe = await one(
+    `SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE status NOT IN ('queued','paused','failed','dropped'))::int AS submitted,
+            count(*) FILTER (WHERE status IN ('live','link_posted','already-listed'))::int AS live
+       FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)`, [publicId]);
+  const pipeline = {
+    planned: Math.max(pipe?.total || 0, order.directories_count || 0),
+    submitted: pipe?.submitted || 0,
+    live: pipe?.live || 0,
+  };
   const alerts = await q(
     `SELECT level, message, created_at FROM alerts WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY created_at DESC LIMIT 20`, [publicId]);
   const geo = await q(
@@ -364,5 +377,10 @@ export async function orderStatus(publicId) {
   const fixes = await q(
     `SELECT step, label, action, status, detail, applied_at, verified_at FROM fix_runs
      WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY step`, [publicId]).catch(() => []);
-  return { order, submissions, counts, alerts, geo, guarantee, guard, concierge, fixes };
+  // admin-gated on-page run — customer sees progress + the finished
+  // before/after report (score, grade, per-check improvements)
+  const onp = await one(
+    `SELECT s.onpage FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [publicId]);
+  const onpage = onp?.onpage && onp.onpage.status && onp.onpage.status !== 'idle' ? onp.onpage : null;
+  return { order, submissions, counts, pipeline, alerts, geo, guarantee, guard, concierge, fixes, onpage };
 }

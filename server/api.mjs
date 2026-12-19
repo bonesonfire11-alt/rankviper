@@ -1614,6 +1614,98 @@ app.post('/api/ops/guestpost/:publicId/:task', async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+// ── admin-gated on-page optimization ──────────────────────────────────────
+// Ops starts a run (snapshots a fresh "before" audit + stores instructions
+// for the fixer/Devin), then marks it done (re-audits → "after" report).
+// The customer dashboard shows progress and the finished before/after report.
+const onpageStart = async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const site = await one(
+    `SELECT s.id, s.url, s.onpage FROM sites s JOIN orders o ON o.site_id=s.id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!site) return bad(res, 404, 'order not found');
+  const { auditSite } = await import('./onpage.mjs');
+  const before = await auditSite(site.url).catch(e => ({ error: e.message }));
+  if (before.error) return bad(res, 502, `before-audit failed: ${before.error}`);
+  const onpage = {
+    status: 'running',
+    instructions: String(req.body?.instructions || '').slice(0, 2000),
+    started_at: new Date().toISOString(),
+    before: { score: before.score, grade: before.grade, summary: before.summary, checks: (before.checks || []).map(c => ({ label: c.label, group: c.group, status: c.status, detail: c.detail })) },
+  };
+  await q(`UPDATE sites SET onpage=$2::jsonb WHERE id=$1`, [site.id, JSON.stringify(onpage)]);
+  res.json({ ok: true, score: before.score, grade: before.grade });
+};
+app.post('/api/ops/onpage/:publicId/start', onpageStart);
+
+app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const site = await one(
+    `SELECT s.id, s.url, s.onpage FROM sites s JOIN orders o ON o.site_id=s.id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!site?.onpage || site.onpage.status !== 'running')
+    return bad(res, 400, 'no on-page run in progress — press start first');
+  const { auditSite } = await import('./onpage.mjs');
+  const after = await auditSite(site.url).catch(e => ({ error: e.message }));
+  if (after.error) return bad(res, 502, `after-audit failed: ${after.error}`);
+  const beforeChecks = new Map((site.onpage.before?.checks || []).map(c => [c.label, c]));
+  const improved = [], regressed = [];
+  for (const c of after.checks || []) {
+    const b = beforeChecks.get(c.label);
+    if (!b) continue;
+    const rank = { fail: 0, warn: 1, pass: 2 };
+    if (rank[c.status] > rank[b.status]) improved.push({ label: c.label, group: c.group, from: b.status, to: c.status });
+    else if (rank[c.status] < rank[b.status]) regressed.push({ label: c.label, group: c.group, from: b.status, to: c.status });
+  }
+  const onpage = {
+    ...site.onpage,
+    status: 'done',
+    done_at: new Date().toISOString(),
+    notes: String(req.body?.notes || '').slice(0, 1000),
+    after: { score: after.score, grade: after.grade, summary: after.summary, checks: (after.checks || []).map(c => ({ label: c.label, group: c.group, status: c.status, detail: c.detail })) },
+    improved, regressed,
+  };
+  await q(`UPDATE sites SET onpage=$2::jsonb, audit=$3::jsonb WHERE id=$1`,
+    [site.id, JSON.stringify(onpage), JSON.stringify(after)]);
+  await q(`INSERT INTO alerts (order_id, level, message) VALUES
+    ((SELECT id FROM orders WHERE site_id=$1 LIMIT 1),'info',$2)`, [site.id,
+    `On-page optimization complete — score ${site.onpage.before?.score ?? '?'} → ${after.score} (${after.grade}).`]).catch(() => {});
+  res.json({ ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length });
+});
+
+// pending on-page runs — Devin reads this to know which sites need fixes
+app.get('/api/ops/onpage-queue', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const rows = await q(
+    `SELECT s.id AS site_id, s.url, s.onpage, o.public_id, c.email
+       FROM sites s JOIN orders o ON o.site_id=s.id JOIN customers c ON c.id=o.customer_id
+      WHERE s.onpage->>'status' = 'running' ORDER BY (s.onpage->>'started_at')`);
+  res.json({ jobs: rows.map(r => ({ publicId: r.public_id, url: r.url, email: r.email, instructions: r.onpage.instructions, started_at: r.onpage.started_at, before: r.onpage.before })) });
+});
+
+// ── admin-gated content autopilot ─────────────────────────────────────────
+// Articles only generate after ops presses start — with an optional brief
+// that flows into the writer/agent prompts for every article on the site.
+app.post('/api/ops/autopilot/:siteId/start', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const brief = String(req.body?.brief || '').slice(0, 2000);
+  const site = await one(
+    `UPDATE content_sites SET ops_gate=true, ops_brief=$2 WHERE id=$1 RETURNING id, domain, status`, [req.params.siteId, brief || null]);
+  if (!site) return bad(res, 404, 'site not found');
+  // nothing planned yet → kick keyword research so the calendar fills
+  const planned = await one(`SELECT count(*)::int AS n FROM content_articles WHERE site_id=$1 AND status='planned'`, [site.id]);
+  if (!planned?.n) {
+    const { planKeywords } = await import('./contentengine.mjs');
+    planKeywords(site.id).catch(e => console.error('[ops] autopilot plan:', e.message));
+  }
+  res.json({ ok: true, domain: site.domain, status: site.status });
+});
+app.post('/api/ops/autopilot/:siteId/pause', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const site = await one(`UPDATE content_sites SET ops_gate=false WHERE id=$1 RETURNING domain`, [req.params.siteId]);
+  res.json(site ? { ok: true, domain: site.domain } : bad(res, 404, 'site not found'));
+});
+
 // content-pilot entitlement — article work (research/write/autopilot) only
 // runs for customers with a paid content SKU; a shared-connection site row
 // alone doesn't unlock it
@@ -1769,7 +1861,7 @@ app.post('/api/admin/submission/:id/retry', async (req, res) => {
 app.get('/api/admin/order/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, c.email, s.url, s.kit, s.country
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.created_at, o.customer_id, c.email, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'not found');
@@ -1777,9 +1869,16 @@ app.get('/api/admin/order/:publicId', async (req, res) => {
     `SELECT id, dir_name, domain, status, note, shot_path, final_url, check_url, updated_at, visible
        FROM submissions WHERE order_id=$1 ORDER BY id`, [order.id]);
   const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
+  // this customer's content sites on the order's domain — autopilot gate controls
+  const dom = (order.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+  const csites = await q(
+    `SELECT id, domain, status, autopilot, ops_gate, ops_brief, review_mode,
+            (SELECT count(*)::int FROM content_articles a WHERE a.site_id=content_sites.id) AS articles,
+            (SELECT count(*)::int FROM content_articles a WHERE a.site_id=content_sites.id AND a.status='published') AS published
+       FROM content_sites WHERE customer_id=$1 AND domain=$2 ORDER BY created_at`, [order.customer_id, dom]).catch(() => []);
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
   delete order.kit;
-  res.json({ order, submissions, concierge, kit: {
+  res.json({ order, submissions, concierge, onpage: order.onpage || null, csites, kit: {
     name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
     contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials, categories: kit.categories || kit.segments,
   }});

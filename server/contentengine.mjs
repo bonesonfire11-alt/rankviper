@@ -92,6 +92,7 @@ export async function writeArticle(site, article) {
 
 BUSINESS: ${biz} (${site.domain}) — ${kit.descriptions?.short || site.niche || ''}
 INTENT: ${meta.intent || 'informational'}
+${site.ops_brief ? `EDITOR'S BRIEF (the client/ops team asked for this — follow it closely): ${String(site.ops_brief).slice(0, 800)}` : ''}
 ${research ? `RESEARCH BRIEF (use it — match what ranks, cite real sources):\n${research.brief.slice(0, 2500)}\n\nSOURCES you may cite: ${research.citations.slice(0, 6).join(', ')}` : ''}
 
 STRICT FORMAT — this is for AI answer engines AND Google:
@@ -254,7 +255,8 @@ export async function queueAgentArticle(site, article) {
   await ensureFixSchema();
   const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
   const meta = typeof article.meta === 'string' ? JSON.parse(article.meta) : (article.meta || {});
-  const prompt = articleJobPrompt(site, article, kit.name || site.domain, meta);
+  const prompt = articleJobPrompt(site, article, kit.name || site.domain, meta)
+    + (site.ops_brief ? `\n\nEDITOR'S BRIEF FROM CLIENT/OPS — follow this closely:\n${String(site.ops_brief).slice(0, 800)}` : '');
   await q(`INSERT INTO fix_jobs (order_id, kind, ref_id, label, prompt) VALUES (NULL,'article',$1::text,$2,$3)`,
     [String(article.id), `${site.domain}: ${article.keyword}`, prompt]);
   await q(`UPDATE content_articles SET status='agent' WHERE id=$1`, [article.id]);
@@ -455,14 +457,14 @@ async function publishTo(site, article, written) {
 // ---------- the daily worker pass ----------
 export async function runDueArticles() {
   const due = await q(
-    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.platform, s.access_enc, s.static_dir, s.static_base, s.id AS sid
+    `SELECT a.*, s.domain, s.niche, s.kit, s.wp_url, s.wp_user, s.wp_app_password, s.webhook_url, s.review_mode, s.platform, s.access_enc, s.static_dir, s.static_base, s.ops_brief, s.id AS sid
      FROM content_articles a JOIN content_sites s ON s.id = a.site_id
-     WHERE a.status='planned' AND a.scheduled_for <= CURRENT_DATE AND s.status='active' AND s.autopilot
+     WHERE a.status='planned' AND a.scheduled_for <= CURRENT_DATE AND s.status='active' AND s.autopilot AND s.ops_gate
      ORDER BY a.scheduled_for LIMIT 3`);
   const { decData } = await import('./siteaccess.mjs');
   const results = [];
   for (const row of due) {
-    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform, static_dir: row.static_dir, static_base: row.static_base };
+    const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform, static_dir: row.static_dir, static_base: row.static_base, ops_brief: row.ops_brief };
     try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
     // Devin lane: queue the article for the fix runner instead of spending
     // per-call LLM credits — the operator's Devin subscription writes it.

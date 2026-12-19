@@ -194,5 +194,10 @@ export async function initSchema() {
     -- ops flags: auto_push, push_digest_at — single-row key/value
     CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text);
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS sub_canceled boolean;
+    -- admin-gated on-page runs: {status,instructions,before,after,...} on the site row
+    ALTER TABLE sites ADD COLUMN IF NOT EXISTS onpage jsonb;
+    -- autopilot is ops-gated: articles only generate after admin presses start
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS ops_gate boolean NOT NULL DEFAULT false;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS ops_brief text;
   `);
 }

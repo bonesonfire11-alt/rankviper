@@ -157,7 +157,7 @@ window.saveInfoModal = async () => {
 async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
   if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
-  const { order, submissions, counts, alerts, geo, guarantee } = r;
+  const { order, submissions, counts, pipeline, alerts, geo, guarantee } = r;
   LAST_ORDER = order;
   // agency whitelabel — reseller forwards this link; no RankViper branding
   if (order.whitelabel && !document.body.dataset.wl) {
@@ -196,13 +196,18 @@ async function tick() {
     </div>` : ''}`;
   const done = submissions.filter(s=>s.status!=='queued').length;
   document.getElementById('bar').style.width = submissions.length ? Math.round(done/submissions.length*100)+'%' : '0%';
-  // nothing pushed yet → show honest "in progress", never a 0/0 or failures
+  // customer sees PROGRESS NUMBERS only — individual platform names/links
+  // stay hidden until our team verifies and publishes each one
   const unit = order.sku === 'guestposts' ? 'placements' : order.sku === 'autopilot' || order.sku === 'autopilotpro' ? 'deliverables' : 'listings';
-  document.getElementById('stats').textContent = submissions.length
-    ? `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ')
-    : ['queued','running','scheduled','paused'].includes(order.status)
-      ? `work in progress — verified ${unit} appear here as they publish`
-      : `${unit} appear here as they publish`;
+  const pl = pipeline || {};
+  document.getElementById('stats').textContent = pl.planned
+    ? `${pl.submitted}/${pl.planned} submitted · ${pl.live} verified live` +
+      (submissions.length ? ` — published below: ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ') : ` — verified links appear here as our team publishes them`)
+    : submissions.length
+      ? `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ')
+      : ['queued','running','scheduled','paused'].includes(order.status)
+        ? `work in progress — verified ${unit} appear here as they publish`
+        : `${unit} appear here as they publish`;
 
   const paidParam = new URLSearchParams(location.search).get('paid');
   const payHtml = (order.status === 'pending_payment' || order.status === 'expired') ? `
@@ -463,6 +468,41 @@ async function tick() {
             <span class="pill ${f.resolved?'bg-brand-500 text-white':f.auto==='applied'?'bg-brand-100 text-brand-800':f.auto==='agent'?'bg-blue-100 text-blue-800':f.status==='fail'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800'} self-start">${f.resolved?'fixed ✓':f.auto?LANE[f.auto]:f.status}</span>
           </div>`).join('')}
         </div>` : '';
+  // on-page optimization — admin-gated: "running" shows an honest progress
+  // note; "done" publishes the before → after report with per-check detail
+  const onp = r.onpage;
+  const onpageHtml = onp ? (() => {
+    const ring = (s, g, label) => `<div class="text-center"><div class="grade-ring rounded-full w-20 h-20 p-1.5 mx-auto" style="--p:${s||0}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="text-2xl font-black font-display ${s>=85?'text-brand-600':s>=50?'text-amber-500':'text-red-500'}">${s ?? '—'}</div><div class="text-[8px] text-ink-400 font-bold">${g||''}</div></div></div><div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mt-1.5">${label}</div></div>`;
+    if (onp.status === 'running') return `
+      <div class="card p-5 mt-4">
+        <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse flex-shrink-0"></span>
+          <div class="font-bold text-sm">On-page optimization in progress</div></div>
+        <div class="text-xs text-ink-500 mt-1.5">Our team is working through your fix plan on the live site — the full before/after report publishes here when it's done. Baseline: <b>${onp.before?.score ?? '—'}/100 · grade ${onp.before?.grade || '—'}</b>.</div>
+      </div>`;
+    if (onp.status === 'done' && onp.after) {
+      const b = onp.before || {}, af = onp.after;
+      const delta = (af.score ?? 0) - (b.score ?? 0);
+      const list = (onp.improved || []);
+      return `
+      <div class="card p-6 mt-4">
+        <div class="text-xs text-ink-400 uppercase tracking-wider font-bold mb-4">On-page optimization — before → after <span class="normal-case font-normal text-ink-500">(re-audited live on completion${onp.done_at ? ' · ' + new Date(onp.done_at).toLocaleDateString() : ''})</span></div>
+        <div class="flex flex-wrap items-center gap-6">
+          ${ring(b.score, 'GRADE ' + (b.grade||'—'), 'before')}
+          <div class="text-2xl font-black ${delta>0?'text-brand-600':'text-ink-400'}">${delta>0?'+':''}${delta}</div>
+          ${ring(af.score, 'GRADE ' + (af.grade||'—'), 'after')}
+          <div class="flex-1 min-w-[220px] text-xs text-ink-500">
+            <div><b>${list.length}</b> checks improved${onp.regressed?.length ? ` · <span class="text-amber-600">${onp.regressed.length} regressed</span>` : ''}</div>
+            ${onp.notes ? `<div class="mt-1 text-ink-600"><b>Team notes:</b> ${onp.notes}</div>` : ''}
+          </div>
+        </div>
+        ${list.length ? `<div class="mt-4 pt-3 border-t border-stone-100">
+          <div class="text-[10px] font-bold text-brand-700 uppercase tracking-wider mb-2">What improved</div>
+          <div class="grid sm:grid-cols-2 gap-x-6">${list.map(c=>`<div class="text-xs py-1 border-b border-stone-100 flex justify-between gap-3"><span>${c.label}</span><span class="text-ink-400 whitespace-nowrap">${c.from} → <b class="text-brand-700">${c.to}</b></span></div>`).join('')}</div>
+        </div>` : ''}
+      </div>`;
+    }
+    return '';
+  })() : '';
   if (order.sku === 'guestposts') {
     // placements live in the PR Placements card — no submission table at all
     document.getElementById('subsTableWrap').classList.add('hidden');
@@ -492,7 +532,7 @@ async function tick() {
       </div>` : '';
     document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + guardHtml
       + (order.sku === 'siteguard' ? citationCardHtml : '');
-    document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + fixPlanHtml;
+    document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + onpageHtml + fixPlanHtml;
     document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
       <tr class="border-b border-stone-100">
         <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[11px] text-ink-400">${c.group.replace('-',' ')} · ${c.points}pts</div></td>
@@ -503,9 +543,9 @@ async function tick() {
     return;
   }
   // 'full' package: audit summary above the stat cards, fix plan below
-  if (hasAudit) {
+  if (hasAudit || onpageHtml) {
     document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + document.getElementById('extra').innerHTML;
-    document.getElementById('alerts').innerHTML += fixPlanHtml;
+    document.getElementById('alerts').innerHTML += onpageHtml + fixPlanHtml;
   }
 
   document.getElementById('rows').innerHTML = submissions.length ? submissions.map(s => `
