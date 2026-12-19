@@ -865,43 +865,55 @@ app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.htm
 // --- content engine: customer autopilot sites
 import { planKeywords, runDueArticles, writeArticle, publishWordPress, publishWebhook } from './contentengine.mjs';
 
-// platform fingerprinting — probe a domain and guess its CMS so the connect
-// flow can preselect the right publisher instead of assuming WordPress
+// platform fingerprinting — probe a domain and guess its CMS so connect flows
+// can preselect the right publisher instead of assuming WordPress
+async function detectPlatform(domain) {
+  const r = await fetch(`https://${domain}/`, {
+    redirect: 'follow', signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RankViper/1.0; +https://rankviper.com)' },
+  });
+  const html = (await r.text()).slice(0, 400000);
+  const low = html.toLowerCase();
+  const powered = `${r.headers.get('x-powered-by') || ''} ${r.headers.get('server') || ''}`.toLowerCase();
+  const tests = [
+    [/wp-content|wp-includes|\/wp-json|name=["']generator["'][^>]*wordpress/i, 'wordpress', 'WordPress detected — connect with an application password'],
+    [/cdn\.shopify|myshopify\.com|shopify\.theme|x-shopid/i.test(low) || /shopify/i.test(powered), 'shopify', 'Shopify detected — connect with an Admin API token'],
+    [/\/media\/jui\/|com_content|name=["']generator["'][^>]*joomla/i, 'joomla', 'Joomla detected — connect with an API token'],
+    [/wix\.com|x-wix-|wixstatic/i.test(low) || /wix/i.test(powered), 'wix', 'Wix detected — no direct API; use webhook (Zapier/Make) or manual'],
+    [/squarespace|sqsp/i.test(low) || /squarespace/i.test(powered), 'squarespace', 'Squarespace detected — no direct API; use webhook or manual'],
+    [/webflow\.io|data-wf-|webflow\.js/i, 'webflow', 'Webflow detected — use webhook (Zapier/Make) or manual'],
+    [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'Next.js code site — connect its GitHub repo and Devin edits the code directly'],
+    [/gatsby|__gatsby/i.test(low), 'gatsby', 'Gatsby code site — connect its GitHub repo'],
+    [/framer\.com|framerusercontent/i.test(low), 'framer', 'Framer detected — use webhook or manual'],
+    [/weebly/i.test(low), 'weebly', 'Weebly detected — use webhook or manual'],
+    [/astro\.build|data-astro/i.test(low), 'astro', 'Astro code site — connect its GitHub repo'],
+    [/hugo/i.test(low) && /generator/i.test(low), 'hugo', 'Hugo site — connect its GitHub repo'],
+  ];
+  for (const [t, plat, hint] of tests) {
+    const hit = typeof t === 'boolean' ? t : t.test(low) || t.test(powered);
+    if (hit) return { domain, platform: plat, hint, confident: true };
+  }
+  return { domain, platform: 'unknown', hint: 'Couldn\'t identify the CMS — pick manually or use webhook/manual', confident: false };
+}
+
 app.get('/api/content/detect-platform', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   const raw = String(req.query.domain || '').trim();
   if (!raw) return bad(res, 400, 'domain required');
   const domain = raw.replace(/^https?:\/\//i, '').replace(/^www\./, '').replace(/\/.*$/, '');
-  try {
-    const r = await fetch(`https://${domain}/`, {
-      redirect: 'follow', signal: AbortSignal.timeout(12000),
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RankViper/1.0; +https://rankviper.com)' },
-    });
-    const html = (await r.text()).slice(0, 400000);
-    const low = html.toLowerCase();
-    const hdrs = Object.fromEntries([...r.headers.entries()].map(([k, v]) => [k.toLowerCase(), v]));
-    const powered = `${hdrs['x-powered-by'] || ''} ${hdrs['server'] || ''}`.toLowerCase();
-    const tests = [
-      [/wp-content|wp-includes|\/wp-json|name=["']generator["'][^>]*wordpress/i, 'wordpress', 'WordPress detected — connect with an application password'],
-      [/cdn\.shopify|myshopify\.com|shopify\.theme|x-shopid/i.test(low) || /shopify/i.test(powered), 'shopify', 'Shopify detected — connect with an Admin API token'],
-      [/\/media\/jui\/|com_content|name=["']generator["'][^>]*joomla/i, 'joomla', 'Joomla detected — connect with an API token'],
-      [/wix\.com|x-wix-|wixstatic/i.test(low) || /wix/i.test(powered), 'wix', 'Wix detected — no direct API; use webhook (Zapier/Make) or manual'],
-      [/squarespace|sqsp/i.test(low) || /squarespace/i.test(powered), 'squarespace', 'Squarespace detected — no direct API; use webhook or manual'],
-      [/webflow\.io|data-wf-|webflow\.js/i, 'webflow', 'Webflow detected — use webhook (Zapier/Make) or manual'],
-      [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'Next.js detected — no CMS API; use webhook or manual export'],
-      [/gatsby/i.test(low), 'gatsby', 'Gatsby detected — use webhook or manual'],
-      [/framer\.com|framerusercontent/i.test(low), 'framer', 'Framer detected — use webhook or manual'],
-      [/weebly/i.test(low), 'weebly', 'Weebly detected — use webhook or manual'],
-    ];
-    for (const [t, plat, hint] of tests) {
-      const hit = typeof t === 'boolean' ? t : t.test(low) || t.test(powered);
-      if (hit) return res.json({ domain, platform: plat, hint, confident: true });
-    }
-    return res.json({ domain, platform: 'unknown', hint: 'Couldn\'t identify the CMS — pick manually or use webhook/manual', confident: false });
-  } catch (e) {
-    return res.json({ domain, platform: 'unknown', hint: `Couldn't reach the site (${e.message.slice(0, 60)}) — pick manually`, confident: false });
-  }
+  try { res.json(await detectPlatform(domain)); }
+  catch (e) { res.json({ domain, platform: 'unknown', hint: `Couldn't reach the site (${e.message.slice(0, 60)}) — pick manually`, confident: false }); }
+});
+
+// order-scoped detection — public dashboards have no session; the order id is
+// the capability, and we only probe the site's own domain (no SSRF surface)
+app.get('/api/orders/:publicId/detect-platform', async (req, res) => {
+  const o = await one(`SELECT s.url FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!o) return bad(res, 404, 'not found');
+  const domain = o.url.replace(/^https?:\/\//i, '').replace(/^www\./, '').replace(/\/.*$/, '');
+  try { res.json(await detectPlatform(domain)); }
+  catch (e) { res.json({ domain, platform: 'unknown', hint: `Couldn't reach the site — pick manually`, confident: false }); }
 });
 
 app.post('/api/content/sites', async (req, res) => {
@@ -918,7 +930,8 @@ app.post('/api/content/sites', async (req, res) => {
       return bad(res, 402, 'Content Autopilot is a paid plan — grab it at rankviper.com/#pricing, then connect your site here');
     }
     const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot,
-            platform = null, shop, accessToken, siteUrl, apiToken, catid } = req.body || {};
+            platform = null, shop, accessToken, siteUrl, apiToken, catid,
+            repo, token, branch, path } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
     // platform creds are AES-256-GCM encrypted at rest (siteaccess.mjs)
@@ -931,11 +944,17 @@ app.post('/api/content/sites', async (req, res) => {
     } else if (plat === 'joomla') {
       if (!siteUrl || !apiToken) return bad(res, 400, 'Joomla needs the site URL + API token');
       accessEnc = encData({ siteUrl, apiToken, catid: catid || '2' });
+    } else if (plat === 'github') {
+      if (!repo || !token) return bad(res, 400, 'GitHub needs owner/repo + a fine-grained token (Contents: write)');
+      accessEnc = encData({ repo, token, branch: branch || 'main', path: path || '' });
     }
     const rows = await q(
       `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
       [c.id, domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), niche || null, kit, wpUrl || null, wpUser || null, wpAppPassword || null, webhookUrl || null, !!autopilot, plat, accessEnc]);
+    // connection successful → start everything: keyword research runs now,
+    // due articles flow to the Devin lane on the next sweep
+    planKeywords(rows[0].id).catch(e => console.error('[content] auto-research:', e.message));
     res.json({ ok: true, id: rows[0].id });
   } catch (e) { bad(res, 400, e.message); }
 });

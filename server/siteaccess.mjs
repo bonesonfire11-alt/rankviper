@@ -52,6 +52,13 @@ export const ACCESS_FIELDS = {
     { key: 'apiToken', label: 'API token', ph: 'your Joomla API token', required: true,
       hint: 'Joomla admin → Users → Manage → your super user → Joomla API Token tab → copy token.' },
   ],
+  github: [
+    { key: 'repo', label: 'GitHub repository', ph: 'owner/repo-name', required: true },
+    { key: 'token', label: 'Fine-grained access token', ph: 'github_pat_…', required: true,
+      hint: 'GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write. Devin clones, edits, commits and pushes through it.' },
+    { key: 'branch', label: 'Branch (default main)', ph: 'main' },
+    { key: 'path', label: 'Site root in repo (if not /)', ph: 'e.g. website/ — leave blank if root' },
+  ],
   ftp: [
     { key: 'host', label: 'FTP/SFTP host', ph: 'ftp.yoursite.com', required: true },
     { key: 'port', label: 'Port', ph: '21 or 22' },

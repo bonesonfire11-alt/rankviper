@@ -72,6 +72,20 @@ function runDevin(prompt, dir) {
   });
 }
 
+// github-connected jobs: prompt carries "GIT: clone=<url> branch=<b>" — the
+// runner clones the customer's repo into the scratch dir so the agent edits,
+// commits and pushes against the real codebase
+function gitSpec(prompt) {
+  const m = /GIT:\s*clone=(\S+)\s+branch=(\S+)/.exec(prompt || '');
+  return m ? { url: m[1], branch: m[2] } : null;
+}
+function cloneRepo(spec, dir) {
+  return new Promise(resolve => {
+    execFile('git', ['clone', '--depth', '1', '--branch', spec.branch, spec.url, dir],
+      { timeout: 180000 }, err => resolve(!err));
+  });
+}
+
 async function tick() {
   const job = await claimJob();
   if (!job) return;
@@ -79,6 +93,14 @@ async function tick() {
   fs.mkdirSync(dir, { recursive: true });
   console.log(`[fixrunner] job ${job.id} (${job.kind || 'fix'}): ${job.label}`);
   fs.writeFileSync(path.join(dir, 'PROMPT.txt'), job.prompt);
+  const spec = gitSpec(job.prompt);
+  if (spec) {
+    fs.rmSync(dir, { recursive: true, force: true }); // clone needs an empty/absent dir
+    const cloned = await cloneRepo(spec, dir);
+    if (!cloned) { await report(job.id, false, 'git clone failed — check repo + token + branch', null); return; }
+    fs.writeFileSync(path.join(dir, 'PROMPT.txt'), job.prompt);
+    console.log(`[fixrunner] job ${job.id}: cloned ${spec.url.replace(/\/\/.*@/, '//***@')} @${spec.branch}`);
+  }
   const { ok, result } = await runDevin(job.prompt, dir);
   const payload = readPayload(dir);
   console.log(`[fixrunner] job ${job.id} → ${ok ? 'done' : 'failed'}: ${result.slice(0, 160)}${payload ? ' [+payload]' : ''}`);

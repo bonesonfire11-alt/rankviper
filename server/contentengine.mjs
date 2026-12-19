@@ -137,6 +137,28 @@ function withSchema(out, biz, domain) {
 // article — uses the operator's Devin subscription instead of per-call LLM
 // credits. Devin saves article.json in its work dir; the runner posts it back.
 function articleJobPrompt(site, article, biz, meta) {
+  // repo-connected sites: the runner pre-clones — the agent writes the article
+  // INTO the repo as a publishable file, commits + pushes, and still writes
+  // article.json at the scratch root so we can record it
+  if (site.platform === 'github' && site.creds?.repo) {
+    const { repo, token, branch, path } = site.creds;
+    const blogDir = `${(path || '').replace(/\/+$/, '') ? path.replace(/\/+$/, '') + '/' : ''}content/blog`;
+    return `You are a professional SEO content writer working inside a cloned git repository.
+
+REPO: ${repo} (cloned in your working directory)
+GIT: clone=https://x-access-token:${token}@github.com/${repo}.git branch=${branch || 'main'}
+TASK: Write a complete, publication-ready article for the keyword "${article.keyword}" for ${biz} (${site.domain}) — ${site.niche || ''}.
+
+DELIVERY (both required):
+A) Create the article as a markdown file at ${blogDir}/<slug>.md inside the repo — YAML frontmatter (title, description, date: ${new Date().toISOString().slice(0, 10)}, slug), then the article body in markdown (1500–1800 words, answer-first opening, 5–8 descriptive H2 sections, FAQ at the end, no AI tells like "delve" or "furthermore").
+B) Write article.json at the REPOSITORY ROOT (outside any git-tracked concern is fine — it can be committed or left uncommitted) containing exactly:
+{"title":"≤60 chars","metaDescription":"140–155 chars","slug":"url-slug","answerFirst":"2–3 sentence opening answer","faq":[{"q":"...","a":"..."}],"html":"<p>…</p>"}
+(html = the same article body as HTML: <p>,<h2>,<h3>,<ul>/<ol>,<strong> only.)
+
+QUALITY: current-year facts, original phrasing, every claim specific, one natural mention of ${biz}, meta + schema-worthy FAQ.
+When done: git add -A && git commit -m "content: ${article.keyword}" && git push origin ${branch || 'main'}.
+Reply with one line: word count + file path written.`;
+  }
   return `You are a professional SEO content writer producing an article indistinguishable from expert human writing.
 
 TASK: Write a complete, publication-ready article for the keyword "${article.keyword}", then quality-check and revise it, then save the FINAL version as article.json in this directory.
@@ -347,6 +369,12 @@ async function publishTo(site, article, written) {
   if (plat === 'joomla') return publishJoomla(site, article, written);
   if (plat === 'webhook' && site.webhook_url) return publishWebhook(site, article, written);
   if (plat === 'static') return publishStatic(site, article, written);
+  if (plat === 'github') {
+    // the agent already committed + pushed the file into the repo — record
+    // the expected live URL (static_base or domain + /blog/slug)
+    const base = (site.static_base || `https://${site.domain}/blog`).replace(/\/+$/, '');
+    return { postId: null, link: `${base}/${written.slug}/`, status: site.review_mode === 'draft' ? 'draft' : 'publish' };
+  }
   // manual / nothing connected → park as draft for the customer to post
   return { postId: null, link: null, status: 'draft' };
 }
@@ -364,8 +392,10 @@ export async function runDueArticles() {
     const site = { id: row.sid, domain: row.domain, niche: row.niche, kit: row.kit, wp_url: row.wp_url, wp_user: row.wp_user, wp_app_password: row.wp_app_password, webhook_url: row.webhook_url, review_mode: row.review_mode, platform: row.platform, static_dir: row.static_dir, static_base: row.static_base };
     try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
     // Devin lane: queue the article for the fix runner instead of spending
-    // per-call LLM credits — the operator's Devin subscription writes it
-    if (process.env.ARTICLES_VIA_DEVIN === '1') {
+    // per-call LLM credits — the operator's Devin subscription writes it.
+    // github-connected sites ALWAYS use the agent lane: only the agent can
+    // clone/commit/push — there's no API to post to.
+    if (process.env.ARTICLES_VIA_DEVIN === '1' || row.platform === 'github') {
       await queueAgentArticle(site, row).catch(e => {
         q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`, [row.id, e.message.slice(0, 300)]);
       });

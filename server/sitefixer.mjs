@@ -231,6 +231,28 @@ function agentPrompt(check, order, access) {
   const credLines = access?.fields
     ? Object.entries(access.fields).map(([k, v]) => `${k}: ${v}`).join('\n')
     : '';
+  // github-connected sites: the fix runner clones the repo for the agent and
+  // the agent commits + pushes its own change — real access to the whole site
+  if (platform === 'github' && access?.fields?.repo) {
+    const { repo, token, branch, path } = access.fields;
+    return `You are applying one on-page SEO fix to a live customer website.
+
+SITE: ${order.url}
+PLATFORM: github (code repository — Next.js/Astro/Hugo/static)
+GIT: clone=https://x-access-token:${token}@github.com/${repo}.git branch=${branch || 'main'}
+REPO PATH: ${path || '/'}
+
+The repository is already cloned in your working directory. Find the page/component that renders ${order.url} and fix:
+
+FIX ITEM: ${check.label} (${check.group})
+Why it matters: ${check.fix}
+
+Rules:
+- Make the smallest safe change that makes the check pass. Do not redesign.
+- Never delete content. Never change pricing/contact info. Never touch checkout or forms.
+- When done: git add -A && git commit -m "fix(seo): ${check.label.toLowerCase()}" && git push origin ${branch || 'main'}
+- Reply with a one-line summary of exactly what you changed and where.`;
+  }
   return `You are applying one on-page SEO fix to a live customer website.
 
 SITE: ${order.url}
