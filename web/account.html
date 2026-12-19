@@ -208,7 +208,9 @@ async function renderContent() {
             <option value="wordpress">WordPress</option>
             <option value="shopify">Shopify</option>
             <option value="joomla">Joomla 4+</option>
+            <option value="ghost">Ghost</option>
             <option value="github">GitHub repo — code sites (Next.js/Astro/etc)</option>
+            <option value="ftp">FTP/SFTP — PHP, Drupal, Magento, custom HTML</option>
             <option value="webhook">Other — webhook / Zapier</option>
             <option value="manual">Manual — articles to dashboard</option>
           </select>
@@ -223,8 +225,10 @@ async function renderContent() {
   d.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(detectPlat, 900); });
 }
 
-const NATIVE = new Set(['wordpress', 'shopify', 'joomla']);
-const CODE_PLAT = new Set(['nextjs', 'gatsby', 'astro', 'hugo']); // → github repo connect
+const NATIVE = new Set(['wordpress', 'shopify', 'joomla', 'ghost']);
+// detected access lane → connect form: api→native platform, git→github,
+// ftp→ftp creds, hosted→no write API (webhook/manual)
+const ACCESS_MAP = { git: 'github', ftp: 'ftp', hosted: 'webhook' };
 let DETECTED = null;
 async function detectPlat(force) {
   const d = $('ns-domain')?.value.trim();
@@ -237,11 +241,11 @@ async function detectPlat(force) {
   if (NATIVE.has(r.platform)) {
     $('ns-platform').value = r.platform; platFields();
     hint.innerHTML = `<b style="color:#136545">✓ ${esc(r.hint)}</b>`;
-  } else if (CODE_PLAT.has(r.platform)) {
-    $('ns-platform').value = 'github'; platFields();
-    hint.innerHTML = `<b style="color:#136545">✓ ${esc(r.hint)} — paste the repo + token below</b>`;
+  } else if (ACCESS_MAP[r.access]) {
+    $('ns-platform').value = ACCESS_MAP[r.access]; platFields();
+    hint.innerHTML = `<b style="color:#136545">✓ ${esc(r.hint)}</b>`;
   } else {
-    $('ns-platform').value = r.platform === 'unknown' ? '' : 'webhook'; platFields();
+    $('ns-platform').value = r.platform === 'unknown' ? '' : 'manual'; platFields();
     hint.innerHTML = `<b style="color:#b57614">${esc(r.hint)}</b>`;
   }
 }
@@ -252,6 +256,10 @@ const PLAT_FIELDS = {
     hint: 'Shopify admin → Settings → Apps → Develop apps → scopes: write_content + read_content → copy the token.' },
   joomla: { fields: [['ns-jurl','Joomla site URL — https://yoursite.com'],['ns-jtoken','Joomla API token'],['ns-jcat','Category ID (default 2)']],
     hint: 'Joomla 4+: Users → your super user → Joomla API Token tab → copy.' },
+  ghost: { fields: [['ns-gurl','Ghost site URL — https://yourblog.com'],['ns-gkey','Admin API key — id:secret']],
+    hint: 'Ghost admin → Settings → Integrations → Add custom integration → copy the Admin API Key. Devin publishes articles straight to Ghost.' },
+  ftp: { fields: [['ns-fhost','FTP/SFTP host — ftp.yoursite.com'],['ns-fport','Port (21 or 22)'],['ns-fuser','Username'],['ns-fpass','Password'],['ns-fwebroot','Site root path — /public_html']],
+    hint: 'cPanel → FTP Accounts (or your host’s panel) — create an FTP user for RankViper. Devin downloads, edits and re-uploads files directly.' },
   github: { fields: [['ns-repo','GitHub repository — owner/repo-name'],['ns-token','Fine-grained token — github_pat_…'],['ns-branch','Branch (default main)'],['ns-path','Site root in repo (optional)']],
     hint: 'Devin clones your repo, applies on-page fixes and commits articles directly — GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write.' },
   webhook: { fields: [['ns-webhook','Webhook URL — your endpoint or Zapier/Make hook']],
@@ -272,6 +280,8 @@ async function addSite() {
   if (p === 'wordpress') Object.assign(body, { wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass') });
   if (p === 'shopify') Object.assign(body, { shop: v('ns-shop'), accessToken: v('ns-shoptoken') });
   if (p === 'joomla') Object.assign(body, { siteUrl: v('ns-jurl'), apiToken: v('ns-jtoken'), catid: v('ns-jcat') });
+  if (p === 'ghost') Object.assign(body, { siteUrl: v('ns-gurl'), adminKey: v('ns-gkey') });
+  if (p === 'ftp') Object.assign(body, { host: v('ns-fhost'), port: v('ns-fport'), user: v('ns-fuser'), password: v('ns-fpass'), webroot: v('ns-fwebroot') });
   if (p === 'github') Object.assign(body, { repo: v('ns-repo'), token: v('ns-token'), branch: v('ns-branch'), path: v('ns-path') });
   if (p === 'webhook') body.webhookUrl = v('ns-webhook');
   await api('/api/content/sites', body);

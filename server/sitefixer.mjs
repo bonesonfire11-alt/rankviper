@@ -231,6 +231,32 @@ function agentPrompt(check, order, access) {
   const credLines = access?.fields
     ? Object.entries(access.fields).map(([k, v]) => `${k}: ${v}`).join('\n')
     : '';
+  // ftp-connected sites: the agent talks to the FTP/SFTP server itself —
+  // download the file that renders the page, edit, upload back, verify live
+  if (platform === 'ftp' && access?.fields?.host) {
+    const f = access.fields;
+    const proto = (f.port === '22' || /sftp/i.test(f.host)) ? 'sftp' : 'ftp';
+    return `You are applying one on-page SEO fix to a live customer website via direct file access.
+
+SITE: ${order.url}
+PLATFORM: php/static via ${proto.toUpperCase()}
+${credLines ? `ACCESS:\n${credLines}\n` : ''}
+Use curl or lftp to work with files, e.g.:
+  lftp -u "${f.user || 'USER'},${f.password || 'PASS'}" -e "cd ${f.webroot || '/'}; get target.html -o target.html; bye" ${f.host}
+  lftp -u "${f.user || 'USER'},${f.password || 'PASS'}" -e "cd ${f.webroot || '/'}; put target.html; bye" ${f.host}
+(or curl --ftp-ssl / sftp via lftp's sftp:// prefix when port is 22)
+
+FIX ITEM: ${check.label} (${check.group})
+Why it matters: ${check.fix}
+
+Rules:
+- Locate the file(s) serving the homepage first — index.html/index.php/header.php/footer.php, theme files. List the webroot before guessing paths.
+- Back up every file before editing (file.ext.rankviper-backup on the server).
+- Make the smallest safe change that makes the check pass. Do not redesign.
+- Never delete content. Never change pricing/contact info. Never touch checkout or forms.
+- After uploading, fetch ${order.url} and confirm the fix is present in the served HTML.
+- Reply with a one-line summary of exactly what you changed and where.`;
+  }
   // github-connected sites: the fix runner clones the repo for the agent and
   // the agent commits + pushes its own change — real access to the whole site
   if (platform === 'github' && access?.fields?.repo) {

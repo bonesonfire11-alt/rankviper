@@ -866,7 +866,8 @@ app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.htm
 import { planKeywords, runDueArticles, writeArticle, publishWordPress, publishWebhook } from './contentengine.mjs';
 
 // platform fingerprinting — probe a domain and guess its CMS so connect flows
-// can preselect the right publisher instead of assuming WordPress
+// can preselect the right access lane. `access` = how Devin reaches the site:
+// api (CMS REST), git (repo), ftp (file access), hosted (no write API).
 async function detectPlatform(domain) {
   const r = await fetch(`https://${domain}/`, {
     redirect: 'follow', signal: AbortSignal.timeout(12000),
@@ -874,26 +875,51 @@ async function detectPlatform(domain) {
   });
   const html = (await r.text()).slice(0, 400000);
   const low = html.toLowerCase();
-  const powered = `${r.headers.get('x-powered-by') || ''} ${r.headers.get('server') || ''}`.toLowerCase();
+  const powered = `${r.headers.get('x-powered-by') || ''} ${r.headers.get('server') || ''} ${r.headers.get('x-generator') || ''}`.toLowerCase();
+  // order matters — check CMS fingerprints before generic builder/PHP signals
   const tests = [
-    [/wp-content|wp-includes|\/wp-json|name=["']generator["'][^>]*wordpress/i, 'wordpress', 'WordPress detected — connect with an application password'],
-    [/cdn\.shopify|myshopify\.com|shopify\.theme|x-shopid/i.test(low) || /shopify/i.test(powered), 'shopify', 'Shopify detected — connect with an Admin API token'],
-    [/\/media\/jui\/|com_content|name=["']generator["'][^>]*joomla/i, 'joomla', 'Joomla detected — connect with an API token'],
-    [/wix\.com|x-wix-|wixstatic/i.test(low) || /wix/i.test(powered), 'wix', 'Wix detected — no direct API; use webhook (Zapier/Make) or manual'],
-    [/squarespace|sqsp/i.test(low) || /squarespace/i.test(powered), 'squarespace', 'Squarespace detected — no direct API; use webhook or manual'],
-    [/webflow\.io|data-wf-|webflow\.js/i, 'webflow', 'Webflow detected — use webhook (Zapier/Make) or manual'],
-    [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'Next.js code site — connect its GitHub repo and Devin edits the code directly'],
-    [/gatsby|__gatsby/i.test(low), 'gatsby', 'Gatsby code site — connect its GitHub repo'],
-    [/framer\.com|framerusercontent/i.test(low), 'framer', 'Framer detected — use webhook or manual'],
-    [/weebly/i.test(low), 'weebly', 'Weebly detected — use webhook or manual'],
-    [/astro\.build|data-astro/i.test(low), 'astro', 'Astro code site — connect its GitHub repo'],
-    [/hugo/i.test(low) && /generator/i.test(low), 'hugo', 'Hugo site — connect its GitHub repo'],
+    // ── native CMS APIs ──
+    [/wp-content|wp-includes|\/wp-json|name=["']generator["'][^>]*wordpress/i, 'wordpress', 'api', 'WordPress detected — connect with an application password'],
+    [/cdn\.shopify|myshopify\.com|shopify\.theme|x-shopid/i.test(low) || /shopify/i.test(powered), 'shopify', 'api', 'Shopify detected — connect with an Admin API token'],
+    [/\/media\/jui\/|com_content|name=["']generator["'][^>]*joomla/i, 'joomla', 'api', 'Joomla detected — connect with an API token'],
+    [/ghost\.io|\/ghost\/api|content\/ghost/i.test(low) || /ghost/i.test(powered), 'ghost', 'api', 'Ghost detected — connect with an Admin API key'],
+    // ── PHP CMSs / e-commerce — file access via FTP/SFTP ──
+    [/name=["']generator["'][^>]*drupal|drupalsettings|drupal\.settings|\/sites\/default\/files/i.test(low) || /drupal/i.test(powered), 'drupal', 'ftp', 'Drupal detected — connect via FTP/SFTP for file-level access'],
+    [/data-mage-init|magento_|\/static\/frontend\/|varien\//i.test(low) || /magento/i.test(powered), 'magento', 'ftp', 'Magento detected — connect via FTP/SFTP for file-level access'],
+    [/prestashop|content\/modules\/|\/themes\/default-bootstrap/i, 'prestashop', 'ftp', 'PrestaShop detected — connect via FTP/SFTP'],
+    [/route=common|catalog\/view\/theme|index\.php\?route/i, 'opencart', 'ftp', 'OpenCart detected — connect via FTP/SFTP'],
+    [/typo3|typo3conf/i.test(low) || /typo3/i.test(powered), 'typo3', 'ftp', 'TYPO3 detected — connect via FTP/SFTP'],
+    [/modx|assets\/components/i.test(low) && /modx/i.test(low), 'modx', 'ftp', 'MODX detected — connect via FTP/SFTP'],
+    [/textpattern/i.test(low), 'textpattern', 'ftp', 'Textpattern detected — connect via FTP/SFTP'],
+    // ── code frameworks → repo access ──
+    [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'git', 'Next.js detected — connect its git repo and Devin edits the code directly'],
+    [/__nuxt|_nuxt\//i.test(low), 'nuxt', 'git', 'Nuxt/Vue site — connect its git repo'],
+    [/gatsby|__gatsby/i.test(low), 'gatsby', 'git', 'Gatsby detected — connect its git repo'],
+    [/data-astro|astro\.build/i.test(low), 'astro', 'git', 'Astro detected — connect its git repo'],
+    [/generator["'][^>]*hugo/i.test(low), 'hugo', 'git', 'Hugo site — connect its git repo'],
+    [/jekyll/i.test(low) && /generator/i.test(low), 'jekyll', 'git', 'Jekyll site — connect its git repo'],
+    // ── hosted builders — no write access, be honest ──
+    [/wix\.com|x-wix-|wixstatic|_wix_browser_sess/i.test(low) || /wix/i.test(powered), 'wix', 'hosted', 'Wix detected — no write API; connect an admin login for guided fixes or use webhook'],
+    [/squarespace|sqsp|static1\.squarespace/i.test(low) || /squarespace/i.test(powered), 'squarespace', 'hosted', 'Squarespace detected — no write API; guided fixes or webhook'],
+    [/webflow\.io|data-wf-|webflow\.js|webflow\.com/i.test(low), 'webflow', 'hosted', 'Webflow detected — webhook (Zapier/Make) or manual'],
+    [/weebly\.com|wsite-/i.test(low), 'weebly', 'hosted', 'Weebly detected — guided fixes or webhook'],
+    [/framer\.com|framerusercontent|framer\.site/i.test(low), 'framer', 'hosted', 'Framer detected — webhook or manual'],
+    [/godaddysites|godaddy\.com\/websites/i.test(low) || /duda/i.test(low), 'builder', 'hosted', 'Hosted builder detected — guided fixes or webhook'],
+    [/bigcommerce|cdn\d*\.bigcommerce/i.test(low), 'bigcommerce', 'hosted', 'BigCommerce detected — webhook or manual'],
+    [/hubspot|hs-sites|hs-scripts/i.test(low), 'hubspot', 'hosted', 'HubSpot CMS detected — webhook or manual'],
+    [/blogger\.com|blogspot/i.test(low), 'blogger', 'hosted', 'Blogger detected — guided fixes or manual'],
+    [/jimdo/i.test(low), 'jimdo', 'hosted', 'Jimdo detected — guided fixes or manual'],
+    [/carrd\.co|carrd/i.test(low), 'carrd', 'hosted', 'Carrd detected — manual (single-page builder)'],
+    // ── generic PHP / static — FTP is the universal lane ──
+    [/php/i.test(powered), 'php-custom', 'ftp', 'Custom PHP site — connect via FTP/SFTP and Devin edits files directly'],
   ];
-  for (const [t, plat, hint] of tests) {
+  for (const [t, plat, access, hint] of tests) {
     const hit = typeof t === 'boolean' ? t : t.test(low) || t.test(powered);
-    if (hit) return { domain, platform: plat, hint, confident: true };
+    if (hit) return { domain, platform: plat, access, hint, confident: true };
   }
-  return { domain, platform: 'unknown', hint: 'Couldn\'t identify the CMS — pick manually or use webhook/manual', confident: false };
+  // no fingerprint → probably hand-built static HTML; FTP is still the lane
+  if (html.length > 200) return { domain, platform: 'static-html', access: 'ftp', hint: 'No CMS detected — looks like a static/custom site; FTP/SFTP gives Devin file access', confident: false };
+  return { domain, platform: 'unknown', access: null, hint: 'Couldn\'t identify the platform — pick manually', confident: false };
 }
 
 app.get('/api/content/detect-platform', async (req, res) => {
@@ -931,7 +957,7 @@ app.post('/api/content/sites', async (req, res) => {
     }
     const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot,
             platform = null, shop, accessToken, siteUrl, apiToken, catid,
-            repo, token, branch, path } = req.body || {};
+            repo, token, branch, path, host, port, user, password, webroot, adminKey } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
     // platform creds are AES-256-GCM encrypted at rest (siteaccess.mjs)
@@ -947,6 +973,12 @@ app.post('/api/content/sites', async (req, res) => {
     } else if (plat === 'github') {
       if (!repo || !token) return bad(res, 400, 'GitHub needs owner/repo + a fine-grained token (Contents: write)');
       accessEnc = encData({ repo, token, branch: branch || 'main', path: path || '' });
+    } else if (plat === 'ftp') {
+      if (!host || !user || !password) return bad(res, 400, 'FTP/SFTP needs host + username + password');
+      accessEnc = encData({ host, port: port || '21', user, password, webroot: webroot || '/' });
+    } else if (plat === 'ghost') {
+      if (!siteUrl || !adminKey) return bad(res, 400, 'Ghost needs the site URL + an Admin API key');
+      accessEnc = encData({ siteUrl, adminKey });
     }
     const rows = await q(
       `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc)

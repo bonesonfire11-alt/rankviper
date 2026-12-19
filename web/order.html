@@ -407,13 +407,23 @@ tick();
     wordpress: [['siteUrl','WordPress site URL','https://yoursite.com',1],['username','WP username','admin',1],['appPassword','Application password','xxxx xxxx xxxx xxxx xxxx xxxx',1,'WP admin → Users → Profile → Application Passwords — create one named "RankViper"']],
     shopify: [['shop','Store domain (.myshopify.com)','yourstore.myshopify.com',1],['accessToken','Admin API access token','shpat_…',1,'Shopify admin → Settings → Apps → Develop apps → create app with content/pages/products/themes scopes → install → copy Admin API access token']],
     joomla: [['siteUrl','Joomla site URL','https://yoursite.com',1],['apiToken','API token','your Joomla API token',1,'Joomla admin → your super user → Joomla API Token tab']],
+    ghost: [['siteUrl','Ghost site URL','https://yourblog.com',1],['adminKey','Admin API key','id:secret',1,'Ghost admin → Settings → Integrations → Add custom integration → Admin API Key']],
     github: [['repo','GitHub repository','owner/repo-name',1,'Devin clones, edits, commits and pushes through this token'],['token','Fine-grained access token','github_pat_…',1,'GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write'],['branch','Branch','main',0],['path','Site root in repo','/ or website/',0]],
     ftp: [['host','FTP/SFTP host','ftp.yoursite.com',1],['port','Port','21 or 22',0],['user','Username','ftp user',1],['password','Password','ftp password',1],['webroot','Site root path (if known)','/public_html',0]],
     other: [['adminUrl','Admin/login URL','https://yoursite.com/admin',1],['username','Login username/email','you@site.com',1],['password','Password','admin password',1],['notes','Platform + notes','e.g. Wix site, custom Laravel app…',0]],
   };
-  const NAMES = { wordpress:'WordPress', shopify:'Shopify', joomla:'Joomla', github:'GitHub repo — code sites (Next.js/Astro/etc)', ftp:'HTML / PHP / FTP', other:'Other CMS / manual' };
-  // platform → FIELDSET key mapping for auto-detected results
-  const PLAT_MAP = { wordpress:'wordpress', shopify:'shopify', joomla:'joomla', nextjs:'github', gatsby:'github', astro:'github', hugo:'github' };
+  const NAMES = { wordpress:'WordPress', shopify:'Shopify', joomla:'Joomla 4+', ghost:'Ghost', github:'GitHub repo — code sites (Next.js/Astro/etc)', ftp:'FTP/SFTP — PHP, Drupal, Magento, custom HTML', other:'Other CMS / manual' };
+  // detected platform → fieldset. Detection also returns d.access
+  // (api/git/ftp/hosted) — key off that first, name second.
+  const PLAT_MAP = {
+    wordpress:'wordpress', shopify:'shopify', joomla:'joomla', ghost:'ghost',
+    nextjs:'github', nuxt:'github', gatsby:'github', astro:'github', hugo:'github', jekyll:'github',
+    drupal:'ftp', magento:'ftp', prestashop:'ftp', opencart:'ftp', typo3:'ftp', modx:'ftp', textpattern:'ftp',
+    'php-custom':'ftp', 'static-html':'ftp',
+    wix:'other', squarespace:'other', webflow:'other', weebly:'other', framer:'other', builder:'other',
+    bigcommerce:'other', hubspot:'other', blogger:'other', jimdo:'other', carrd:'other',
+  };
+  const ACCESS_MAP = { git:'github', ftp:'ftp', hosted:'other' };
   const card = document.createElement('div');
   card.className = 'card p-5 mt-4 !border-brand-200 !bg-brand-50/40';
   card.id = 'accessCard';
@@ -459,7 +469,7 @@ tick();
   render();
   // auto-detect the site's platform once — preselect the right connect fields
   if (!acc.connected) fetch(`/api/orders/${pid}/detect-platform`).then(r=>r.json()).then(d => {
-    const map = PLAT_MAP[d.platform];
+    const map = PLAT_MAP[d.platform] || ACCESS_MAP[d.access];
     if (!map) return;
     const sel = card.querySelector('#accPlatform');
     if (sel && !acc.connected) { sel.value = map; sel.dispatchEvent(new Event('change')); }

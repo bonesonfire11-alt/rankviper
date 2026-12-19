@@ -59,6 +59,11 @@ export const ACCESS_FIELDS = {
     { key: 'branch', label: 'Branch (default main)', ph: 'main' },
     { key: 'path', label: 'Site root in repo (if not /)', ph: 'e.g. website/ — leave blank if root' },
   ],
+  ghost: [
+    { key: 'siteUrl', label: 'Ghost site URL', ph: 'https://yourblog.com', required: true },
+    { key: 'adminKey', label: 'Admin API key', ph: 'id:secret', required: true,
+      hint: 'Ghost admin → Settings → Integrations → Add custom integration → copy the Admin API Key.' },
+  ],
   ftp: [
     { key: 'host', label: 'FTP/SFTP host', ph: 'ftp.yoursite.com', required: true },
     { key: 'port', label: 'Port', ph: '21 or 22' },

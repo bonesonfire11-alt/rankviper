@@ -137,6 +137,45 @@ function withSchema(out, biz, domain) {
 // article — uses the operator's Devin subscription instead of per-call LLM
 // credits. Devin saves article.json in its work dir; the runner posts it back.
 function articleJobPrompt(site, article, biz, meta) {
+  // ghost sites: the agent posts through the Ghost Admin API directly
+  if (site.platform === 'ghost' && site.creds?.adminKey) {
+    return `You are a professional SEO content writer with Ghost Admin API access.
+
+SITE: ${site.creds.siteUrl} — ${biz} (${site.niche || ''})
+GHOST ADMIN API KEY (id:secret): ${site.creds.adminKey}
+
+TASK: Write a complete article for the keyword "${article.keyword}", then publish it.
+
+DELIVERY (both required):
+A) POST it to Ghost Admin API at ${site.creds.siteUrl}/ghost/api/admin/posts/ — mint a short-lived HS256 JWT from the admin key (id = key id, secret = hex-decoded), send {"posts":[{"title":..., "html":..., "status":"published", "meta_title":..., "meta_description":...}]}. Verify it appears at ${site.creds.siteUrl}.
+B) Write article.json in the working directory containing exactly:
+{"title":"≤60 chars","metaDescription":"140–155 chars","slug":"url-slug","answerFirst":"2–3 sentence opening answer","faq":[{"q":"...","a":"..."}],"html":"<p>…</p>"}
+
+QUALITY: 1500–1800 words, answer-first opening, 5–8 descriptive H2s, FAQ at the end, current-year facts, original phrasing, no AI tells, one natural mention of ${biz}.
+Reply with one line: word count + post URL.`;
+  }
+  // ftp-connected sites: the agent uploads the finished HTML itself via lftp
+  if (site.platform === 'ftp' && site.creds?.host) {
+    const f = site.creds;
+    const blogDir = `${(f.webroot || '').replace(/\/+$/, '') || ''}/blog`;
+    return `You are a professional SEO content writer with direct file access to the customer's website.
+
+SITE: ${site.domain} — ${biz} (${site.niche || ''})
+FTP ACCESS: host=${f.host} port=${f.port || '21'} user=${f.user} password=${f.password} webroot=${f.webroot || '/'}
+
+TASK: Write a complete, publication-ready article for the keyword "${article.keyword}", then publish it to the site.
+
+DELIVERY (both required):
+A) Create the article as a complete HTML page at local path article-page.html — a standalone <html> page styled plainly (title, meta description tag, semantic article body: 1500–1800 words, answer-first opening, 5–8 descriptive H2s, FAQ at the end, no AI tells like "delve" or "furthermore"). Then upload it via lftp:
+   mkdir -p equivalent: lftp -u "${f.user},${f.password}" -e "mkdir -f ${blogDir}; put article-page.html -o ${blogDir}/<slug>/index.html; bye" ${f.host}
+   (if the server is SFTP/port 22 use lftp's sftp:// scheme: sftp://${f.host})
+B) Write article.json in the working directory containing exactly:
+{"title":"≤60 chars","metaDescription":"140–155 chars","slug":"url-slug","answerFirst":"2–3 sentence opening answer","faq":[{"q":"...","a":"..."}],"html":"<p>…</p>"}
+(html = body only: <p>,<h2>,<h3>,<ul>/<ol>,<strong>,<a> — same article body as the uploaded page.)
+
+QUALITY: current-year facts, original phrasing, every claim specific, one natural mention of ${biz}.
+Reply with one line: word count + uploaded path.`;
+  }
   // repo-connected sites: the runner pre-clones — the agent writes the article
   // INTO the repo as a publishable file, commits + pushes, and still writes
   // article.json at the scratch root so we can record it
@@ -369,9 +408,9 @@ async function publishTo(site, article, written) {
   if (plat === 'joomla') return publishJoomla(site, article, written);
   if (plat === 'webhook' && site.webhook_url) return publishWebhook(site, article, written);
   if (plat === 'static') return publishStatic(site, article, written);
-  if (plat === 'github') {
-    // the agent already committed + pushed the file into the repo — record
-    // the expected live URL (static_base or domain + /blog/slug)
+  if (plat === 'github' || plat === 'ftp' || plat === 'ghost') {
+    // the agent already pushed (git), uploaded (lftp) or posted (Ghost Admin
+    // API) the content — record the expected live URL
     const base = (site.static_base || `https://${site.domain}/blog`).replace(/\/+$/, '');
     return { postId: null, link: `${base}/${written.slug}/`, status: site.review_mode === 'draft' ? 'draft' : 'publish' };
   }
@@ -393,9 +432,9 @@ export async function runDueArticles() {
     try { site.creds = row.access_enc ? decData(row.access_enc) : null; } catch { site.creds = null; }
     // Devin lane: queue the article for the fix runner instead of spending
     // per-call LLM credits — the operator's Devin subscription writes it.
-    // github-connected sites ALWAYS use the agent lane: only the agent can
-    // clone/commit/push — there's no API to post to.
-    if (process.env.ARTICLES_VIA_DEVIN === '1' || row.platform === 'github') {
+    // github/ftp-connected sites ALWAYS use the agent lane: only the agent
+    // can clone/commit/push or upload — there's no API to post to.
+    if (process.env.ARTICLES_VIA_DEVIN === '1' || ['github', 'ftp', 'ghost'].includes(row.platform)) {
       await queueAgentArticle(site, row).catch(e => {
         q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`, [row.id, e.message.slice(0, 300)]);
       });
