@@ -289,9 +289,9 @@ window.expand = async pid => {
         <div class="bg-white rounded-lg border border-stone-200 p-3 mb-2">
           <div class="text-[10px] font-bold text-ink-400 uppercase tracking-wider mb-1.5">On-page optimization — ops run</div>
           ${d.onpage?.status === 'done' ? `
-            <div class="text-[11px] text-ink-600">done ${d.onpage.done_at ? new Date(d.onpage.done_at).toLocaleDateString() : ''} — score <b>${d.onpage.before?.score ?? '?'} → ${d.onpage.after?.score ?? '?'}</b> (${d.onpage.after?.grade || '—'}) · ${(d.onpage.improved||[]).length} checks improved${d.onpage.regressed?.length ? ` · <span class="text-amber-600">${d.onpage.regressed.length} regressed</span>` : ''}</div>` : ''}
+            <div class="text-[11px] text-ink-600">done ${d.onpage.done_at ? new Date(d.onpage.done_at).toLocaleDateString() : ''} — score <b>${d.onpage.before?.score ?? '?'} → ${d.onpage.after?.score ?? '?'}</b> ${(d.onpage.improved||[]).length} checks improved${d.onpage.regressed?.length ? ` · <span class="text-amber-600">${d.onpage.regressed.length} regressed</span>` : ''}</div>` : ''}
           ${d.onpage?.status === 'running' ? `
-            <div class="text-[11px] text-blue-700 mb-1">▶ running since ${new Date(d.onpage.started_at).toLocaleDateString()} — baseline ${d.onpage.before?.score}/100 (${d.onpage.before?.grade})</div>
+            <div class="text-[11px] text-blue-700 mb-1">▶ running since ${new Date(d.onpage.started_at).toLocaleDateString()} — baseline ${d.onpage.before?.score}/100</div>
             ${d.onpage.instructions ? `<div class="text-[11px] text-ink-500 mb-1"><b>Instructions for Devin:</b> ${esc(d.onpage.instructions)}</div>` : ''}` : ''}
           ${!d.onpage || d.onpage.status !== 'running' ? `
             <input id="opIns-${pid}" class="inp w-full mt-1 text-[11px]" placeholder="instructions for Devin — what to fix/change (optional)">

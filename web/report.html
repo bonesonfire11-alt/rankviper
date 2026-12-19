@@ -53,7 +53,7 @@ window.choose = () => location.href = '/#pricing';
       <div class="card p-6">
         <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">On-page — scored /100</div>
         <div class="flex items-center gap-5">
-          <div class="grade-ring rounded-full w-24 h-24 p-1.5 flex-shrink-0" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${c}">${a.score}</div><div class="text-[9px] text-ink-400 font-bold">GRADE ${a.grade}</div></div></div>
+          <div class="grade-ring rounded-full w-24 h-24 p-1.5 flex-shrink-0" style="--p:${a.score}%"><div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center"><div class="font-display text-3xl ${c}">${a.score}</div><div class="text-[9px] text-ink-400 font-bold">/100</div></div></div>
           <div class="text-sm text-ink-500 space-y-1">
             <div><span class="text-pine-600 font-bold">${a.summary?.pass||0}</span> passed</div>
             <div><span class="text-amber-600 font-bold">${a.summary?.warn||0}</span> warnings</div>

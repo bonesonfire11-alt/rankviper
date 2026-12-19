@@ -101,11 +101,15 @@ export async function auditSite(inputUrl) {
       }
     } catch {}
     const alt = domain.startsWith('www.') ? domain.slice(4) : `www.${domain}`;
+    // no sitemap → sample the site's own internal links instead
+    const sampleUrls = out.sitemapLoc.length ? out.sitemapLoc.slice(0, 8)
+      : (typeof internal !== 'undefined' ? internal : []).filter(h => h.startsWith('/')).slice(0, 6)
+          .map(h => finalUrl.origin + h);
     const probes = await Promise.allSettled([
       fetch(`http://${domain}/`, { redirect: 'follow', signal: AbortSignal.timeout(8000) }),
       fetch(`${finalUrl.origin}/rv-nonexistent-${Math.random().toString(36).slice(2, 8)}`, { signal: AbortSignal.timeout(8000) }),
       fetch(`${finalUrl.protocol}//${alt}/`, { redirect: 'follow', signal: AbortSignal.timeout(8000) }),
-      ...out.sitemapLoc.slice(0, 3).map(u => fetch(u, { signal: AbortSignal.timeout(8000) })),
+      ...sampleUrls.map(u => fetch(u, { signal: AbortSignal.timeout(8000) })),
     ]);
     const [rdr, nf, altRes, ...pages] = probes;
     if (rdr.status === 'fulfilled') out.httpsRedirect = /^https:/.test(rdr.value.url);
@@ -115,10 +119,19 @@ export async function auditSite(inputUrl) {
       if (p.status !== 'fulfilled' || !p.value.ok) { out.pages.push({ status: p.status === 'fulfilled' ? p.value.status : 0 }); continue; }
       const body = await p.value.text();
       const t = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+      const words = (body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').match(/\S+/g) || []).length;
+      const im = body.match(/<img\b[^>]*>/gi) || [];
       out.pages.push({
         status: p.value.status, title: t || null,
         metaDesc: /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(body),
+        metaDescText: (body.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i) || [])[1]?.trim() || null,
         h1: (body.match(/<h1[\s>]/gi) || []).length,
+        canonical: /<link[^>]+rel=["']canonical["']/i.test(body),
+        noindex: /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(body),
+        ogTags: (body.match(/<meta[^>]+property=["']og:/gi) || []).length,
+        schema: /<script[^>]+type=["']application\/ld\+json/i.test(body),
+        words, thin: words < 150,
+        altPct: im.length ? Math.round(im.filter(t2 => /\salt=["'][^"']+/.test(t2)).length / im.length * 100) : null,
       });
       if (t) out.titles.push(t);
     }
@@ -429,17 +442,54 @@ export async function auditSite(inputUrl) {
         `${unique}/${aux.titles.length} sampled titles unique`,
         'Duplicate titles collapse pages into one entity — give every indexable page its own title.');
     }
-    if (aux.pages.length) {
-      const noDesc = aux.pages.filter(p => p.status === 200 && !p.metaDesc).length;
-      add('content', 'Meta descriptions (interior pages)', 4, noDesc === 0 ? 'pass' : 'fail',
-        `${noDesc}/${aux.pages.length} sampled pages missing one`,
+    // ── site-wide sampling: the homepage is rarely the problem — interior
+    // pages are. These checks carry real weight so a pretty homepage over a
+    // broken site can't fake the score.
+    const live = aux.pages.filter(p => p.status === 200);
+    if (live.length) {
+      const n = live.length;
+      const missing = k => live.filter(p => !p[k]).length;
+      const noTitle = live.filter(p => !p.title).length;
+      add('site-wide', 'Titles on interior pages', 5, noTitle === 0 ? 'pass' : 'fail',
+        `${noTitle}/${n} sampled pages missing a <title>`,
+        'A page with no title ranks on nothing — every indexable page needs a unique <title>.');
+      const noDesc = missing('metaDesc');
+      add('site-wide', 'Meta descriptions (interior pages)', 5, noDesc === 0 ? 'pass' : 'fail',
+        `${noDesc}/${n} sampled pages missing one`,
         'Every indexable page needs its own meta description — Google writes a worse one when you don\'t.');
-      const noH1 = aux.pages.filter(p => p.status === 200 && !p.h1).length;
-      add('content', 'H1 on interior pages', 3, noH1 === 0 ? 'pass' : 'fail',
-        `${noH1}/${aux.pages.length} sampled pages missing one`,
+      const dupDesc = n - new Set(live.map(p => p.metaDescText).filter(Boolean)).size;
+      if (dupDesc) add('site-wide', 'Duplicate meta descriptions', 3, 'fail',
+        `${dupDesc} sampled pages share one description`,
+        'Duplicate meta descriptions merge pages in Google\'s eyes — write a unique one per page.');
+      const noH1 = missing('h1');
+      add('site-wide', 'H1 on interior pages', 4, noH1 === 0 ? 'pass' : 'fail',
+        `${noH1}/${n} sampled pages missing one`,
         'Each page needs exactly one H1 — it\'s the primary relevance signal for that URL.');
+      const noCan = missing('canonical');
+      add('site-wide', 'Canonical tags (interior pages)', 3, noCan === 0 ? 'pass' : 'warn',
+        `${noCan}/${n} sampled pages missing one`,
+        'Canonical on every page prevents ?utm, trailing-slash and parameter URLs from splitting rankings.');
+      const noidx = live.filter(p => p.noindex).length;
+      if (noidx) add('site-wide', 'Accidental noindex (interior pages)', 5, 'fail',
+        `${noidx}/${n} sampled pages set noindex`,
+        'noindex on real pages removes them from Google entirely — remove the tag unless intentional.');
+      const thin = live.filter(p => p.thin).length;
+      add('site-wide', 'Thin content (interior pages)', 4, thin === 0 ? 'pass' : thin / n <= 0.3 ? 'warn' : 'fail',
+        `${thin}/${n} sampled pages under ~150 words`,
+        'Near-empty pages drag the whole site — expand or noindex them; Google judges the average, not the best page.');
+      const altPages = live.filter(p => p.altPct != null);
+      if (altPages.length) {
+        const weakAlt = altPages.filter(p => p.altPct < 70).length;
+        add('site-wide', 'Alt text coverage (interior pages)', 3, weakAlt === 0 ? 'pass' : 'warn',
+          `${weakAlt}/${altPages.length} sampled pages under 70% alt coverage`,
+          'Interior-page images need alt text too — image search + accessibility + entity signals site-wide.');
+      }
+      const noSchema = live.filter(p => !p.schema).length;
+      add('site-wide', 'Structured data (interior pages)', 3, noSchema === 0 ? 'pass' : noSchema / n <= 0.5 ? 'warn' : 'fail',
+        `${noSchema}/${n} sampled pages have no JSON-LD`,
+        'Article/Product/Breadcrumb schema on interior pages is what AI engines quote — homepage-only schema leaves most of the site invisible.');
       const dead = aux.pages.filter(p => !p.status || p.status >= 400).length;
-      if (dead) add('links', 'Sitemap lists dead URLs', 3, 'fail',
+      if (dead) add('site-wide', 'Sitemap lists dead URLs', 3, 'fail',
         `${dead}/${aux.pages.length} sampled sitemap URLs returned ${aux.pages.find(p => !p.status || p.status >= 400)?.status || 'timeout'}`,
         'Remove dead URLs from the sitemap — crawlers treat stale sitemaps as a quality signal.');
     }
