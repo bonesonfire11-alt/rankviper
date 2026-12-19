@@ -55,4 +55,6 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - `geo_checks.competitors` stores per-check rival mention counts (tested against the same engine answers — free).
 - SKUS with `guarantee` (starter 15/growth 40/offpage 25/full 40/bundle 60): guaranteeDue() in maintenance flags under-target orders at 60d.
 - Concierge checklists (offpage/bundle) = 10 tier-1 + 5 aggregator tasks; conciergeSweep tops up missing tasks every run (idempotent) and auto-adds `nap_check_*` tasks for submissions landed 'already-listed'. ratingSweep scrapes Trustpilot/Yelp ratings weekly from task proof_url → alerts on drops >0.3.
+- POST /api/orders/:publicId/retry-checkout re-mints a dead Stripe session for pending_payment/expired orders (incl monitor_addon line). seqmail 'recover' nudges expired orders at 1-7d.
+- Watchdog (scripts/watchdog.mjs) covers api/worker/fixrunner + cloudflared tunnel — external probe of rankviper.com restarts a wedged tunnel. start-services.bat (logon task) starts all four.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.

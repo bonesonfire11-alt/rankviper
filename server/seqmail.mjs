@@ -1,7 +1,7 @@
 // server/seqmail.mjs — post-purchase email sequence. Runs inside the worker
 // maintenance loop; order_emails PK (order_id,kind) makes every send idempotent.
 import { q } from './db.mjs';
-import { sendNextStepsEmail, sendProgressEmail, sendReportReadyEmail } from './mail.mjs';
+import { sendNextStepsEmail, sendProgressEmail, sendReportReadyEmail, sendCheckoutRecoveryEmail } from './mail.mjs';
 
 // windows in days-since-order-created — order is created at checkout, so
 // created_at ≈ paid time for our purposes.
@@ -34,6 +34,20 @@ export async function emailSweep() {
         sent++;
       } catch (e) { console.error(`[seq] ${r.public_id} ${st.kind}:`, e.message); }
     }
+  }
+  // abandoned-checkout recovery: one nudge, 1–7 days after the session
+  // expired. The dashboard's "Restart checkout" button mints a live session.
+  const lapsed = await q(
+    `SELECT o.id, o.public_id, o.sku, c.email FROM orders o JOIN customers c ON c.id=o.customer_id
+     WHERE o.status='expired'
+       AND o.created_at > now() - interval '7 days' AND o.created_at < now() - interval '1 day'
+       AND NOT EXISTS (SELECT 1 FROM order_emails e WHERE e.order_id=o.id AND e.kind='recover')`);
+  for (const r of lapsed) {
+    try {
+      await sendCheckoutRecoveryEmail({ email: r.email, publicId: r.public_id, sku: r.sku });
+      await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'recover') ON CONFLICT DO NOTHING`, [r.id]);
+      sent++;
+    } catch (e) { console.error(`[seq] ${r.public_id} recover:`, e.message); }
   }
   return sent;
 }

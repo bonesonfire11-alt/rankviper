@@ -165,6 +165,29 @@ async function stripeCheckout({ publicId, email, items }) {
   return j.url ? { url: j.url, id: j.id } : null;
 }
 
+// --- retry checkout: an expired Stripe session leaves a dead checkout_url.
+// Re-mint a fresh session for unpaid orders so "Finish payment" always works.
+app.post('/api/orders/:publicId/retry-checkout', async (req, res) => {
+  try {
+    if (freeLimited(req.headers['cf-connecting-ip'] || req.socket.remoteAddress, 20))
+      return bad(res, 429, 'too many attempts — try later');
+    const o = await one(
+      `SELECT o.public_id, o.sku, o.status, o.monitor_addon, c.email
+         FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`,
+      [req.params.publicId]);
+    if (!o || !SKUS[o.sku]) return bad(res, 404, 'order not found');
+    if (o.status !== 'pending_payment' && o.status !== 'expired')
+      return bad(res, 400, 'order already paid');
+    const items = [{ amountCents: SKUS[o.sku].priceCents, name: SKUS[o.sku].name, recurring: !!SKUS[o.sku].recurring }];
+    if (o.monitor_addon) items.push({ amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
+    const sess = await stripeCheckout({ publicId: o.public_id, email: o.email, items });
+    if (!sess) return bad(res, 502, 'could not create checkout session');
+    await q(`UPDATE orders SET checkout_url=$2, checkout_session_id=$3, status='pending_payment' WHERE public_id=$1`,
+      [o.publicId, sess.url, sess.id]);
+    res.json({ checkoutUrl: sess.url });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // --- free SEO tools: no accounts, light per-IP rate limit
 import { TOOLS } from './tools.mjs';
 const toolHits = new Map();

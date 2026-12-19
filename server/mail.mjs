@@ -80,6 +80,18 @@ export async function sendOrderEmail({ email, publicId, sku }) {
   });
 }
 
+export async function sendCheckoutRecoveryEmail({ email, publicId, sku }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `Your RankViper order ${publicId} is still reserved`,
+    html: layout(`Your <b>${sku.toUpperCase()}</b> order is waiting`, `
+      <p style="font-size:14px;color:#3a463f">Your checkout session expired before payment completed — nothing was charged. The order is still held for you and a fresh checkout takes under a minute:</p>
+      ${dashBtn('Finish checkout', dash)}
+      <p style="font-size:12px;color:#98a29a">Open your dashboard and hit "Restart checkout" — Stripe issues a new link instantly. If this wasn't you, just ignore this email; the reservation expires on its own.</p>`),
+  });
+}
+
 // --- post-purchase sequence (worker sweep sends these on day 1/3/30) ---
 const dashBtn = (label, url) =>
   `<a href="${url}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">${label}</a>`;
