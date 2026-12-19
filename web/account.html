@@ -84,22 +84,26 @@
       <div class="flex gap-2 items-center flex-wrap" id="prodChips"></div>
     </div>
 
-    <!-- ── module: directory submissions ── -->
+    <!-- ── ONE site connection — powers every product card ── -->
     <section class="mt-8">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Submission runs</div>
-      <div id="orders" class="space-y-2"></div>
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Site connection</div>
+      <div id="connSec"></div>
     </section>
 
-    <!-- ── module: content autopilot ── -->
-    <section class="mt-8">
-      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Content autopilot</div>
+    <!-- ── product cards — unlocked by what you paid for ── -->
+    <section class="mt-6 grid sm:grid-cols-2 gap-4" id="cardsGrid">
+      <div id="cardSubs"></div>
+      <div id="cardCite"></div>
+      <div id="cardOnpage"></div>
+      <div id="cardContent"></div>
+      <div id="cardMonitor"></div>
+      <div id="cardGuard"></div>
+    </section>
+
+    <!-- ── content pilot manager (unlocked customers) ── -->
+    <section class="mt-8 hidden" id="contentSec">
+      <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-3">Content Pilot — articles &amp; sites</div>
       <div id="contentMod"></div>
-    </section>
-
-    <!-- ── module: monitor + site guard ── -->
-    <section class="mt-8 grid sm:grid-cols-2 gap-4" id="careMods">
-      <div id="monitorMod"></div>
-      <div id="guardMod"></div>
     </section>
 
     <!-- ── module: agency portfolio (agency only) ── -->
@@ -200,49 +204,87 @@ async function renderContent() {
         <button class="ghost" style="color:#b3343a" onclick="disconnectSite('${s.id}')">disconnect</button>
       </div>
     </div>`).join('');
-  $('contentMod').innerHTML = rows + `
-    <div class="card p-5 mt-3"><b class="text-sm">Add a site</b>
-      <div class="grid sm:grid-cols-2 gap-3 mt-3">
-        <input id="ns-domain" class="inp" placeholder="domain — yoursite.com" onblur="detectPlat()">
-        <input id="ns-niche" class="inp" placeholder="niche — e.g. pet supplies">
-        <div class="sm:col-span-2 flex gap-2 items-center">
-          <select id="ns-platform" class="inp" onchange="platFields()" style="flex:1">
-            <option value="">— platform (auto-detected) —</option>
-            <option value="wordpress">WordPress</option>
-            <option value="shopify">Shopify</option>
-            <option value="joomla">Joomla 4+</option>
-            <option value="ghost">Ghost</option>
-            <option value="github">GitHub repo — code sites (Next.js/Astro/etc)</option>
-            <option value="ftp">FTP/SFTP — PHP, Drupal, Magento, custom HTML</option>
-            <option value="other">Admin panel login — any CMS / backend</option>
-            <option value="webhook">Other — webhook / Zapier</option>
-            <option value="manual">Manual — articles to dashboard</option>
-          </select>
-          <button class="ghost" onclick="detectPlat(true)" style="white-space:nowrap">detect</button>
+  $('contentMod').innerHTML = rows || '<div class="card p-5 text-sm text-ink-400">Connect your site above — articles land here once the connection is live.</div>';
+}
+
+// ── shared site connection — ONE connect powers every card ──────────────────
+async function renderConn() {
+  const { connection: c } = await api('/api/account/connection');
+  if (c) {
+    const stale = c.access_status === 'stale';
+    $('connSec').innerHTML = `<div class="card p-5" ${stale ? 'style="border-color:#f0c86e;background:#fffcf3"' : ''}>
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <b class="text-sm">${stale ? '⚠' : '✓'} ${esc(c.domain)}</b>
+          <span class="pill ${stale ? 'bg-amber-100 text-amber-800' : 'bg-pine-50 text-pine-700'} ml-2">${stale ? 'needs reconnect' : 'connected'}</span>
+          <div class="text-[12px] text-ink-500 mt-1.5">via <b>${esc(c.platform)}</b>${c.ordersLinked ? ` · linked to ${c.ordersLinked} order${c.ordersLinked > 1 ? 's' : ''}` : ''} · powers On-Page SEO fixes + Content Pilot</div>
+          ${stale ? '<div class="text-[12px] text-amber-700 mt-1">Your credentials stopped working — reconnect below to keep fixes + articles flowing.</div>' : ''}
         </div>
-        <div id="platf" class="sm:col-span-2 grid sm:grid-cols-2 gap-3"></div>
-      </div>
-      <p id="platHint" class="text-[12px] text-ink-400 mt-2"></p>
-      <details class="mt-2 text-[12px] text-ink-600 border border-stone-200 rounded-lg bg-stone-50">
-        <summary class="px-3 py-2 cursor-pointer font-semibold text-ink-700 select-none">Need help? How to get your credentials</summary>
-        <div class="px-3 pb-3 pt-1 space-y-2 leading-relaxed">
-          <div><b>WordPress</b> — WP admin → Users → your profile → Application Passwords → name it "RankViper" → copy.</div>
-          <div><b>Shopify</b> — Admin → Settings → Apps → Develop apps → create app → content/pages scopes → Install → Admin API token.</div>
-          <div><b>Ghost</b> — Admin → Settings → Integrations → Add custom integration → Admin API Key (id:secret).</div>
-          <div><b>FTP/SFTP</b> — cPanel → FTP Accounts → host + user + password; port 21 or 22. Webroot usually <code>/public_html</code>.</div>
-          <div><b>GitHub</b> — Settings → Developer settings → Fine-grained tokens → your repo → Contents: Read and write.</div>
-          <div><b>Can't connect?</b> — pick <b>"Admin panel login"</b>: your backend URL + login, and RankViper works inside it directly.</div>
-          <div class="pt-1 border-t border-stone-200">Still stuck? Use the <b>chat bubble</b> (bottom-right) — a real person will walk you through it.</div>
+        <div class="flex gap-2">
+          ${stale ? '<button class="ghost" onclick="reconnectConn()">reconnect</button>' : ''}
+          <button class="ghost" style="color:#b3343a" onclick="disconnectConn()">disconnect</button>
         </div>
-      </details>
-      <div id="platMsg" class="text-[13px] mt-2"></div>
-      <button class="btn px-5 py-2 text-sm mt-2" onclick="addSite()">Connect site</button>
-      <div id="platFallback" class="mt-3 hidden text-[12px] text-ink-500 border-t border-stone-200 pt-3">
-        Still can't connect? Pick <b>"Admin panel login"</b> above and paste your site's backend URL + username + password — RankViper will log in directly and work from there.
       </div>
+      <div id="connForm" class="hidden mt-4 border-t border-line pt-4"></div>
+    </div>`;
+    return;
+  }
+  $('connSec').innerHTML = `<div class="card p-5">
+    <b class="text-sm">Connect your website</b>
+    <p class="text-[12.5px] text-ink-500 mt-1 leading-relaxed">One secure connection gives RankViper's engineer access to apply your on-page fixes and publish articles — it powers every card below. Detect your platform, authorize, done.</p>
+    <div id="connForm" class="mt-4"></div>
+  </div>`;
+  mountConnForm();
+}
+function reconnectConn() { const f = $('connForm'); f.classList.remove('hidden'); mountConnForm(); }
+function mountConnForm() {
+  $('connForm').innerHTML = `
+    <div class="grid sm:grid-cols-2 gap-3">
+      <input id="ns-domain" class="inp" placeholder="domain — yoursite.com" onblur="detectPlat()">
+      <input id="ns-niche" class="inp" placeholder="niche — e.g. pet supplies">
+      <div class="sm:col-span-2 flex gap-2 items-center">
+        <select id="ns-platform" class="inp" onchange="platFields()" style="flex:1">
+          <option value="">— platform (auto-detected) —</option>
+          <option value="wordpress">WordPress</option>
+          <option value="shopify">Shopify</option>
+          <option value="joomla">Joomla 4+</option>
+          <option value="ghost">Ghost</option>
+          <option value="github">GitHub repo — code sites (Next.js/Astro/etc)</option>
+          <option value="ftp">FTP/SFTP — PHP, Drupal, Magento, custom HTML</option>
+          <option value="other">Admin panel login — any CMS / backend</option>
+          <option value="webhook">Other — webhook / Zapier</option>
+          <option value="manual">Manual — articles to dashboard</option>
+        </select>
+        <button class="ghost" onclick="detectPlat(true)" style="white-space:nowrap">detect</button>
+      </div>
+      <div id="platf" class="sm:col-span-2 grid sm:grid-cols-2 gap-3"></div>
+    </div>
+    <p id="platHint" class="text-[12px] text-ink-400 mt-2"></p>
+    <details class="mt-2 text-[12px] text-ink-600 border border-stone-200 rounded-lg bg-stone-50">
+      <summary class="px-3 py-2 cursor-pointer font-semibold text-ink-700 select-none">Need help? How to get your credentials</summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 leading-relaxed">
+        <div><b>WordPress</b> — WP admin → Users → your profile → Application Passwords → name it "RankViper" → copy.</div>
+        <div><b>Shopify</b> — Admin → Settings → Apps → Develop apps → create app → content/pages scopes → Install → Admin API token.</div>
+        <div><b>Ghost</b> — Admin → Settings → Integrations → Add custom integration → Admin API Key (id:secret).</div>
+        <div><b>FTP/SFTP</b> — cPanel → FTP Accounts → host + user + password; port 21 or 22. Webroot usually <code>/public_html</code>.</div>
+        <div><b>GitHub</b> — Settings → Developer settings → Fine-grained tokens → your repo → Contents: Read and write.</div>
+        <div><b>Can't connect?</b> — pick <b>"Admin panel login"</b>: your backend URL + login, and RankViper works inside it directly.</div>
+        <div class="pt-1 border-t border-stone-200">Still stuck? Use the <b>chat bubble</b> (bottom-right) — a real person will walk you through it.</div>
+      </div>
+    </details>
+    <div id="platMsg" class="text-[13px] mt-2"></div>
+    <button class="btn px-5 py-2 text-sm mt-2" onclick="addSite()">Connect site</button>
+    <div id="platFallback" class="mt-3 hidden text-[12px] text-ink-500 border-t border-stone-200 pt-3">
+      Still can't connect? Pick <b>"Admin panel login"</b> above and paste your site's backend URL + username + password — RankViper will log in directly and work from there.
     </div>`;
   const d = $('ns-domain'); let dt;
   d.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(detectPlat, 900); });
+}
+async function disconnectConn() {
+  if (!confirm('Disconnect this site? Credentials are permanently deleted everywhere — fixes and article publishing stop.')) return;
+  const { connection } = await api('/api/account/connection');
+  await api('/api/account/disconnect', { domain: connection?.domain });
+  location.reload();
 }
 
 const NATIVE = new Set(['wordpress', 'shopify', 'joomla', 'ghost']);
@@ -308,7 +350,7 @@ async function addSite() {
   if (p === 'other') Object.assign(body, { adminUrl: v('ns-aurl'), username: v('ns-auser'), password: v('ns-apass'), notes: v('ns-anotes') });
   if (p === 'webhook') body.webhookUrl = v('ns-webhook');
   // manual lane needs no consent modal — nothing gets accessed
-  const postSite = () => fetch('/api/content/sites', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r=>r.json()).catch(() => ({ error:'network error — retry' }));
+  const postSite = () => fetch(p === 'manual' ? '/api/content/sites' : '/api/account/connect', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r=>r.json()).catch(() => ({ error:'network error — retry' }));
   if (p === 'manual') { const r = await postSite(); if (!r?.error) renderContent(); else platErr(r); return; }
   // authorization screen — explicit consent before any credential is sent
   const platName = $('ns-platform').selectedOptions[0]?.textContent || p;
@@ -335,9 +377,15 @@ async function addSite() {
     const btn = ov.querySelector('#authYes');
     btn.disabled = true; btn.textContent = 'Connecting — verifying credentials…';
     const r = await postSite();
-    ov.remove();
-    if (r?.error) return platErr(r);
-    renderContent();
+    if (r?.error) { ov.remove(); return platErr(r); }
+    // connected — show verified state, then reload so every card unlocks
+    ov.querySelector('.bg-white').innerHTML = `<div class="text-center py-6">
+      <div class="text-3xl">✓</div>
+      <div class="font-bold mt-2">Website connected</div>
+      <div class="text-sm text-ink-500 mt-1">${esc(r.detail || 'credentials verified')}${r.ordersLinked ? ` · linked to ${r.ordersLinked} order${r.ordersLinked > 1 ? 's' : ''}` : ''}</div>
+      <div class="text-xs text-ink-400 mt-3">starting keyword research + on-page fixes…</div>
+    </div>`;
+    setTimeout(() => location.reload(), 2200);
   };
 }
 function platErr(r) {
@@ -472,31 +520,72 @@ async function viewArticle(aid) {
   if (!chips.length) chips.push('Free tier');
   $('prodChips').innerHTML = chips.map(c => `<span class="prodchip">${c}</span>`).join('');
 
-  // ── orders (always visible) ──
-  $('orders').innerHTML = me.orders.length ? me.orders.map(o => `
-    <a href="/o/${o.public_id}" class="card p-4 flex items-center justify-between gap-3 hover:border-pine-200 transition block">
-      <div><b class="text-sm">${o.site_name || o.site_url}</b>
-        <div class="text-[11px] text-ink-400">${SKU_NAME[o.sku] || o.sku.toUpperCase()} · ${new Date(o.created_at).toLocaleDateString()} · ${o.live_count} live</div></div>
-      <span class="pill ${PILL[o.status]||'bg-stone-100 text-ink-500'}">${o.status.replace('_',' ')}</span>
-    </a>`).join('')
-    : lockCard('Directory submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
+  // ── shared connection + product cards ──
+  await renderConn().catch(() => {});
+  const { connection: conn } = await api('/api/account/connection').catch(() => ({}));
+  const cards = await api('/api/account/cards').catch(() => ({}));
+  const host = u => { try { return new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch { return u; } };
+  const bar = (done, total) => total ? `<div class="vis-bar"><div class="vis-fill" style="width:${Math.min(100, Math.round(done / total * 100))}%;background:#136545"></div></div>` : '';
+  const needConn = `<div class="text-[12px] bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5 mt-2 leading-relaxed">⚠ Connect your site above — this can't start until the connection is verified.</div>`;
+  const card = (icon, name, blurb, rows, extra = '') =>
+    `<div class="card mod p-5"><b class="text-sm">${icon ? icon + ' ' : ''}${name}</b><p class="text-[12px] text-ink-500 mt-1 leading-relaxed">${blurb}</p>${extra}${rows || ''}</div>`;
+  const oRow = (o, right) => `<a href="/o/${o.pid}" class="block border-t border-line/60 pt-2.5 mt-2.5 hover:text-pine-700">
+    <div class="flex items-center justify-between text-[12.5px]"><span class="font-semibold truncate">${esc(host(o.url) || o.url)} · ${SKU_NAME[o.sku] || o.sku}</span><span class="text-ink-400 shrink-0 ml-2">${right}</span></div>${o.progress ? bar(o.progress.done, o.progress.total) : ''}</a>`;
 
-  // ── content autopilot: enabled vs locked ──
+  // Directory Submissions
+  $('cardSubs').innerHTML = cards.submissions?.length
+    ? card('', 'Directory Submissions', 'Verified listings going live on real directories — screenshot-proofed.',
+        cards.submissions.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
+    : lockCard('Directory Submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
+
+  // Citations & Mentions (concierge)
+  $('cardCite').innerHTML = cards.citations?.length
+    ? card('', 'Citations & Mentions', 'High-DA placements worked by hand — the links that actually move authority.',
+        cards.citations.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
+    : lockCard('Citations & Mentions', 'High-DA/PA placements worked by hand — authority links directories can\'t reach.', 'from $137.99', 'See Off-page', '/#pricing');
+
+  // On-Page SEO Fixes — needs connection
+  $('cardOnpage').innerHTML = cards.onpage?.length
+    ? card('', 'On-Page SEO Fixes', 'Your audit fix-plan applied directly on your site by RankViper.',
+        cards.onpage.map(o => `<a href="/o/${o.pid}" class="block border-t border-line/60 pt-2.5 mt-2.5 hover:text-pine-700">
+          <div class="flex items-center justify-between text-[12.5px]"><span class="font-semibold truncate">${esc(host(o.url) || o.url)}</span>
+          <span class="text-ink-400 shrink-0 ml-2">${o.fixes.done}/${o.fixes.total || o.planned || 0} applied${o.openJobs ? ` · ${o.openJobs} working` : ''}</span></div>${bar(o.fixes.done, o.fixes.total || o.planned)}</a>`).join(''),
+        conn ? '' : needConn)
+    : lockCard('On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
+
+  // Content Pilot — needs connection
   if (ent.content || ent.has_sites) {
+    const st = SITES[0] || (await api('/api/content/sites').catch(() => ({}))).sites?.[0];
+    $('cardContent').innerHTML = card('', 'Content Pilot', 'Researched articles planned, written + published on schedule — built for Google and AI answers.',
+      st ? `<div class="border-t border-line/60 pt-2.5 mt-2.5 text-[12.5px]"><span class="font-semibold">${esc(st.domain)}</span>
+        <div class="text-ink-400 text-[11.5px] mt-0.5">${st.stats?.published || 0} published · ${st.stats?.planned || 0} planned · autopilot ${st.autopilot ? 'on' : 'off'}</div>
+        ${bar(st.stats?.published || 0, (st.stats?.published || 0) + (st.stats?.planned || 0))}</div>` : '',
+      (conn ? `<a class="ghost !py-1.5 inline-block mt-3" onclick="document.getElementById('contentSec').scrollIntoView({behavior:'smooth'});return false" href="#contentSec">open manager ↓</a>` : needConn));
+    $('contentSec').classList.remove('hidden');
     await renderContent().catch(() => { $('contentMod').innerHTML = '<div class="card p-5 text-sm text-ink-400">content service unavailable — refresh in a moment</div>'; });
   } else {
-    $('contentMod').innerHTML = lockCard('Content Autopilot',
+    $('cardContent').innerHTML = lockCard('Content Pilot',
       'Researched, answer-first articles planned, written and published to your site on schedule — built for Google AND AI answers.',
       '$77.99/mo', 'See the plan', '/#pricing');
   }
 
-  // ── monitor + site guard ──
-  $('monitorMod').innerHTML = ent.monitor
-    ? `<div class="card mod p-5"><b class="text-sm">✓ Listing Monitor</b><p class="text-[12.5px] text-ink-500 mt-1">Live links rechecked weekly — drops trigger re-queues and alerts automatically.</p></div>`
+  // Listing Monitor
+  $('cardMonitor').innerHTML = ent.monitor
+    ? card('', 'Listing Monitor', 'Every live link re-verified weekly — drops re-queue and alert automatically.',
+        cards.monitor && cards.monitor.live_count != null
+          ? `<div class="mt-2 text-[12.5px]"><b class="text-pine-700">${cards.monitor.live_count} live</b> · <span class="${cards.monitor.gone_count ? 'text-red-600' : 'text-ink-400'}">${cards.monitor.gone_count || 0} dropped</span>
+             <div class="text-[11px] text-ink-400 mt-1">${cards.monitor.checked_at ? 'last checked ' + new Date(cards.monitor.checked_at).toLocaleDateString() : 'weekly checks scheduled'}</div></div>`
+          : `<div class="mt-2 text-[12.5px] text-ink-400">Weekly re-checks scheduled — counts appear after the first pass.</div>`)
     : lockCard('Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically.', '$17.99/mo', 'Add Monitor', '/#pricing');
-  $('guardMod').innerHTML = ent.guard
-    ? `<div class="card mod p-5"><b class="text-sm">✓ Site Guard</b><p class="text-[12.5px] text-ink-500 mt-1">Weekly crawl + AI visibility scoring on your site — scores and issues appear inside each content site above.</p></div>`
-    : lockCard('Site Guard', 'Weekly site-health crawl + AI visibility score tracking — catch decay before rankings do.', '$27.99/mo', 'Add Site Guard', '/#pricing');
+
+  // Site Guard
+  $('cardGuard').innerHTML = ent.guard
+    ? card('', 'Site Guard', 'Weekly site-health crawl + AI visibility scoring — catch decay before rankings do.',
+        cards.siteguard?.score != null
+          ? `<div class="mt-2"><b class="text-lg">${cards.siteguard.score}/100</b> <span class="text-[11px] text-ink-400">site score · ${cards.siteguard.pages_checked || 0} pages · ${new Date(cards.siteguard.checked_at).toLocaleDateString()}</span>
+             ${bar(cards.siteguard.score, 100)}</div>`
+          : `<div class="mt-2 text-[12.5px] text-ink-400">First weekly crawl scheduled — scores appear after it runs.</div>`)
+    : lockCard('Site Guard', 'Weekly site-health crawl + AI visibility score tracking.', '$27.99/mo', 'Add Site Guard', '/#pricing');
 
   // ── agency portfolio ──
   if (ent.agency) {

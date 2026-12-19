@@ -442,10 +442,17 @@ app.post('/api/precheck', async (req, res) => {
     const { url, country = 'us', segments = [] } = req.body || {};
     if (!url || !OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right');
     if (freeLimited(req.ip, 30)) return bad(res, 429, 'daily limit reached');
-    const { gaps } = await precheckUrl(url, country, segments);
+    const { kit, gaps } = await precheckUrl(url, country, segments);
     const fields = [...new Set([...(gaps.hard || []), ...(gaps.soft || [])])]
       .map(f => ({ key: f, required: (gaps.hard || []).includes(f), ...(FIELD_META[f] || { label: f.replace(/_/g, ' '), ph: '' }) }));
-    res.json({ fields, complete: fields.length === 0 });
+    // how many real directories actually fit this site + each plan —
+    // buyer sees the number BEFORE paying, matched to detected niche
+    const detected = segments.length ? segments : (kit.categories || kit.segments || []);
+    const { matchDirs } = await import('./plans.mjs');
+    const matches = {};
+    for (const sku of ['starter', 'growth', 'offpage', 'full', 'bundle'])
+      matches[sku] = matchDirs({ country, segments: detected, sku }).length;
+    res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null });
   } catch (e) { bad(res, 502, `couldn't scan that site — ${e.message}`); }
 });
 
@@ -1026,6 +1033,156 @@ app.get('/api/content/sites', async (req, res) => {
     s.stats = await one(`SELECT count(*) FILTER (WHERE status='planned') planned, count(*) FILTER (WHERE status='published') published, count(*) FILTER (WHERE status='draft') drafts, count(*) FILTER (WHERE status='failed') failed FROM content_articles WHERE site_id=$1`, [s.id]);
   }
   res.json({ sites });
+});
+
+// ——— shared site connection ————————————————————————————————————————
+// ONE connect on the account dashboard powers every module: autopilot
+// articles (content_sites row) AND on-page fixes (site_access per order).
+app.get('/api/account/connection', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const site = await one(
+    `SELECT id, domain, platform, access_status, autopilot, consent_at, created_at
+     FROM content_sites WHERE customer_id=$1 AND access_enc IS NOT NULL
+     ORDER BY created_at DESC LIMIT 1`, [c.id]);
+  // count fix-plan orders that also received the fan-out connection
+  const linked = site ? await one(
+    `SELECT count(*)::int AS n FROM site_access sa JOIN orders o ON o.id=sa.order_id
+     WHERE o.customer_id=$1 AND sa.status='connected'`, [c.id]) : { n: 0 };
+  res.json({ connection: site ? { ...site, ordersLinked: linked.n } : null });
+});
+
+app.post('/api/account/connect', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  try {
+    const { domain, platform, consent } = req.body || {};
+    const f = req.body?.fields || req.body || {};
+    if (!domain) return bad(res, 400, 'domain required');
+    const dom = domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+    const plat = platform || 'other';
+    if (!consent) return bad(res, 400, 'consent required — authorize access before connecting');
+    // verify credentials against the real platform before saving —
+    // same field-name mapping the order/content connect lanes use
+    const { encData, testAccess, saveAccess } = await import('./siteaccess.mjs');
+    const TEST_FIELDS = {
+      wordpress: { siteUrl: f.wpUrl || f.siteUrl, username: f.wpUser || f.username, appPassword: f.wpAppPassword || f.appPassword },
+      shopify: { shop: f.shop, accessToken: f.accessToken },
+      joomla: { siteUrl: f.siteUrl, apiToken: f.apiToken },
+      github: { repo: f.repo, token: f.token, branch: f.branch, path: f.path },
+      ftp: { host: f.host, port: f.port, user: f.user, password: f.password, webroot: f.webroot },
+      ghost: { siteUrl: f.siteUrl, adminKey: f.adminKey },
+      other: { adminUrl: f.adminUrl, username: f.username, password: f.password, notes: f.notes },
+    };
+    const test = plat === 'webhook'
+      ? await testAccess('other', { adminUrl: f.webhookUrl })
+      : await testAccess(plat, TEST_FIELDS[plat] || f);
+    if (!test.ok) return bad(res, 400, test.reason || 'connection failed', { reason: test.reason, fix: test.fix });
+    const accessEnc = encData(TEST_FIELDS[plat] || f);
+    // 1) autopilot lane — upsert the content_sites row for this domain
+    const existing = await one(`SELECT id FROM content_sites WHERE customer_id=$1 AND domain=$2`, [c.id, dom]);
+    const site = existing
+      ? await one(`UPDATE content_sites SET platform=$2, access_enc=$3, autopilot=true,
+                    consent_at=now(), access_status='connected', status='active'
+                    WHERE id=$1 RETURNING id`, [existing.id, plat, accessEnc])
+      : await one(`INSERT INTO content_sites(customer_id, domain, platform, access_enc, autopilot, review_mode, consent_at, access_status)
+                    VALUES ($1,$2,$3,$4,true,'publish',now(),'connected') RETURNING id`,
+                    [c.id, dom, plat, accessEnc]);
+    // connection successful → start everything: keyword research now
+    planKeywords(site.id).catch(e => console.error('[content] auto-research:', e.message));
+    // 2) on-page lane — fan the same creds out to every paid fix-plan
+    // order on this domain so "one connection" covers all cards
+    const fixOrders = await q(
+      `SELECT o.id, o.public_id, s.url FROM orders o JOIN sites s ON s.id=o.site_id
+       WHERE o.customer_id=$1 AND o.paid AND o.sku IN ('auditfix','full','bundle')`, [c.id]);
+    let ordersLinked = 0;
+    for (const o of fixOrders) {
+      const odom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+      if (odom !== dom) continue;
+      await saveAccess(o.id, plat, TEST_FIELDS[plat] || f, true).catch(() => {});
+      ordersLinked++;
+      import('./sitefixer.mjs').then(m => m.applyAutoFixes(o.public_id)).catch(() => {});
+    }
+    res.json({ ok: true, verified: true, detail: test.detail, domain: dom, platform: plat, ordersLinked });
+  } catch (e) { bad(res, 400, e.message); }
+});
+
+// one disconnect clears every lane — content creds + order creds
+app.post('/api/account/disconnect', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const { domain } = req.body || {};
+  await q(
+    `UPDATE content_sites SET platform='manual', access_enc=NULL, wp_url=NULL, wp_user=NULL,
+     wp_app_password=NULL, webhook_url=NULL, autopilot=false, consent_at=NULL, access_status='connected'
+     WHERE customer_id=$1 AND domain=$2`, [c.id, domain]);
+  const { revokeAccess } = await import('./siteaccess.mjs');
+  const ords = await q(
+    `SELECT o.id FROM orders o JOIN sites s ON s.id=o.site_id
+     WHERE o.customer_id=$1 AND s.url ILIKE $2`, [c.id, '%' + domain + '%']);
+  for (const o of ords) await revokeAccess(o.id).catch(() => {});
+  res.json({ ok: true });
+});
+
+// one-shot summary that powers the dashboard's product cards
+app.get('/api/account/cards', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const paid = await q(
+    `SELECT o.id, o.public_id, o.sku, o.status, s.url, s.audit FROM orders o JOIN sites s ON s.id=o.site_id
+     WHERE o.customer_id=$1 AND o.paid ORDER BY o.created_at DESC`, [c.id]);
+  const progress = async (o) => {
+    const t = await one(
+      `SELECT count(*) FILTER (WHERE status IN ('done','live'))::int done, count(*)::int total
+       FROM submissions WHERE order_id=$1`, [o.id]);
+    return t.total ? t : null;
+  };
+  const citeProgress = async (o) => {
+    const t = await one(
+      `SELECT count(*) FILTER (WHERE status='done')::int done, count(*)::int total
+       FROM concierge_tasks WHERE order_id=$1`, [o.id]);
+    return t.total ? t : null;
+  };
+  const cards = { submissions: [], citations: [], onpage: [], content: null, monitor: null, siteguard: null };
+  for (const o of paid) {
+    const card = { pid: o.public_id, sku: o.sku, url: o.url, status: o.status };
+    if (['starter', 'growth', 'volume', 'full', 'bundle', 'pro'].includes(o.sku)) {
+      card.progress = await progress(o);
+      cards.submissions.push(card);
+    }
+    if (['offpage', 'autopilotpro', 'bundle', 'pro'].includes(o.sku)) {
+      card.progress = await citeProgress(o);
+      cards.citations.push(card);
+    }
+    if (['auditfix', 'full', 'bundle'].includes(o.sku)) {
+      const fx = await one(
+        `SELECT count(*) FILTER (WHERE status='applied')::int done, count(*)::int total
+         FROM fix_runs WHERE order_id=$1`, [o.id]);
+      const jobs = await one(
+        `SELECT count(*) FILTER (WHERE status IN ('queued','running'))::int open, count(*)::int total
+         FROM fix_jobs WHERE order_id=$1`, [o.id]);
+      const plan = { n: Array.isArray(o.audit?.fixPlan) ? o.audit.fixPlan.length : 0 };
+      if (fx.total || jobs.total || plan.n) cards.onpage.push({ ...card, fixes: fx, openJobs: jobs.open, planned: plan.n });
+    }
+    if (['monitor', 'monitor_addon'].includes(o.sku)) {
+      cards.monitor = await one(
+        `SELECT count(*) FILTER (WHERE status='live')::int live_count,
+                count(*) FILTER (WHERE status='dropped')::int gone_count,
+                max(COALESCE(live_at, updated_at)) checked_at
+         FROM submissions WHERE order_id=$1`, [o.id]) || { status: 'scheduled' };
+      cards.monitor.url = o.url;
+    }
+    if (o.sku === 'siteguard') {
+      const dom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+      cards.siteguard = await one(
+        `SELECT sc.score, sc.run_at AS checked_at, sc.pages_checked FROM siteguard_checks sc
+         JOIN content_sites cs ON cs.id=sc.site_id
+         WHERE cs.domain=$1 ORDER BY sc.run_at DESC LIMIT 1`, [dom]) || { status: 'scheduled' };
+      cards.siteguard.url = o.url;
+    }
+    if (o.sku === 'autopilot') cards.content = { pid: o.public_id, url: o.url };
+  }
+  res.json(cards);
 });
 
 // disconnect a site — creds deleted, autopilot off, article history kept
