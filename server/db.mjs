@@ -74,6 +74,9 @@ export async function initSchema() {
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS monitor_addon boolean NOT NULL DEFAULT false;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS whitelabel boolean NOT NULL DEFAULT false;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS checkout_session_id text;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_customer text;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_subscription text;
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS run_after timestamptz;
     ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash text;
 
@@ -148,6 +151,7 @@ export async function initSchema() {
     CREATE INDEX IF NOT EXISTS content_articles_site_idx ON content_articles(site_id);
     CREATE INDEX IF NOT EXISTS content_articles_due_idx ON content_articles(status, scheduled_for);
     ALTER TABLE content_articles ADD COLUMN IF NOT EXISTS refreshed_at timestamptz;
+    ALTER TABLE content_articles ADD COLUMN IF NOT EXISTS link text;
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'wordpress';
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS access_enc text;
 

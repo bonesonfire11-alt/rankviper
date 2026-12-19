@@ -80,6 +80,11 @@ export async function writeArticle(site, article) {
   const biz = kit.name || site.domain;
   const research = await researchPass(article.keyword, biz);
   const meta = typeof article.meta === 'string' ? JSON.parse(article.meta) : (article.meta || {});
+  // internal linking: feed this site's already-published articles so the
+  // writer can weave real same-site links — topical authority, not orphan posts
+  const siblings = site.id
+    ? await q(`SELECT title, link FROM content_articles WHERE site_id=$1 AND status='published' AND link IS NOT NULL AND id<>$2 ORDER BY published_at DESC LIMIT 6`, [site.id, article.id]).catch(() => [])
+    : [];
 
   const res = await askText(`Write a complete SEO article in HTML for the keyword "${article.keyword}".
 
@@ -93,7 +98,7 @@ STRICT FORMAT — this is for AI answer engines AND Google:
 3. One section must naturally reference ${biz} where genuinely relevant — no hard selling.
 4. End with an FAQ section: 4-6 questions as <h3>, each answered in 2-4 declarative sentences.
 5. Output HTML body only (no <html>/<head>): <p>, <h2>, <h3>, <ul>/<ol>, <strong>, <a href> for citations.
-6. Also return metadata.
+6. Also return metadata.${siblings.length ? `\n8. INTERNAL LINKS — where genuinely relevant, link to these existing articles on the same site (use the exact URLs, natural anchor text, 1-3 links): ${siblings.map(s => `${s.title} — ${s.link}`).join(' | ')}` : ''}
 7. Human voice, plagiarism-free: original phrasing and examples only, varied sentence lengths, contractions where natural, address "you". Banned AI tells: "delve", "furthermore", "it's important to note", "in today's fast-paced world", "navigate the landscape". Current year is ${new Date().getFullYear()}.
 
 Return JSON only:
@@ -191,10 +196,10 @@ export async function applyAgentArticle(articleId, payloadText) {
   out = withSchema(out, kit.name || site.domain, site.domain);
   const pub = await publishTo(site, article, out);
   const isLive = pub.status === 'publish';
-  await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now(), error=NULL WHERE id=$8`,
+  await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, link=$9, published_at=now(), error=NULL WHERE id=$8`,
     [isLive ? 'published' : 'draft', out.title, out.slug, out.html,
      JSON.stringify({ metaDescription: out.metaDescription, answerFirst: out.answerFirst, via: 'agent' }),
-     JSON.stringify(out.schemaJson), pub.postId, articleId]);
+     JSON.stringify(out.schemaJson), pub.postId, articleId, pub.link]);
   if (isLive && pub.link) {
     const inowKey = process.env.INDEXNOW_KEY;
     if (inowKey) await pingIndexNow(site.domain, [pub.link], inowKey).catch(() => {});
@@ -338,8 +343,8 @@ export async function runDueArticles() {
       const written = await writeArticle(site, row);
       const pub = await publishTo(site, row, written);
       const isLive = pub.status === 'publish';
-      await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now(), error=NULL WHERE id=$8`,
-        [isLive ? 'published' : 'draft', written.title, written.slug, written.html, JSON.stringify({ metaDescription: written.metaDescription, answerFirst: written.answerFirst, citations: written.researchCitations }), JSON.stringify(written.schemaJson), pub.postId, row.id]);
+      await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, link=$9, published_at=now(), error=NULL WHERE id=$8`,
+        [isLive ? 'published' : 'draft', written.title, written.slug, written.html, JSON.stringify({ metaDescription: written.metaDescription, answerFirst: written.answerFirst, citations: written.researchCitations }), JSON.stringify(written.schemaJson), pub.postId, row.id, pub.link]);
       if (isLive && pub.link) {
         const inowKey = process.env.INDEXNOW_KEY;
         if (inowKey) await pingIndexNow(site.domain, [pub.link], inowKey).catch(() => {});

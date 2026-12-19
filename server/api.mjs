@@ -60,12 +60,44 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
     const evt = JSON.parse(body.toString('utf8'));
     if (evt.type === 'checkout.session.completed') {
       const publicId = evt.data?.object?.metadata?.publicId;
-      if (publicId) await markPaid(publicId);
+      if (publicId) {
+        await markPaid(publicId);
+        // persist Stripe ids so the customer can self-serve billing later
+        const sess = evt.data?.object || {};
+        if (sess.customer || sess.subscription || sess.id)
+          await q(`UPDATE orders SET checkout_session_id=COALESCE($2, checkout_session_id),
+                   stripe_customer=COALESCE($3, stripe_customer),
+                   stripe_subscription=COALESCE($4, stripe_subscription)
+                   WHERE public_id=$1`,
+            [publicId, sess.id || null, sess.customer || null, sess.subscription || null]).catch(() => {});
+      }
     } else if (evt.type === 'checkout.session.expired') {
       // abandoned checkout — mark it so stale pending_payment orders don't
       // linger as phantom rows in dashboards and admin counts
       const publicId = evt.data?.object?.metadata?.publicId;
       if (publicId) await q(`UPDATE orders SET status='expired' WHERE public_id=$1 AND NOT paid AND status='pending_payment'`, [publicId]);
+    } else if (evt.type === 'invoice.paid') {
+      // subscription renewal — extend the site's monitor window by a month.
+      // Without this a paying Monitor customer silently loses coverage.
+      const sub = evt.data?.object?.subscription;
+      if (sub) {
+        const o = await one(`SELECT id, site_id FROM orders WHERE stripe_subscription=$1`, [sub]);
+        if (o) await q(`UPDATE sites SET monitor_until = GREATEST(COALESCE(monitor_until, now()), now()) + interval '1 month' WHERE id=$1`, [o.site_id]).catch(() => {});
+      }
+    } else if (evt.type === 'invoice.payment_failed') {
+      const sub = evt.data?.object?.subscription;
+      if (sub) {
+        const o = await one(`SELECT id FROM orders WHERE stripe_subscription=$1`, [sub]);
+        if (o) await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,'warn','Subscription payment failed — update your card via the billing link or monitoring lapses.')`, [o.id]).catch(() => {});
+      }
+    } else if (evt.type === 'customer.subscription.deleted') {
+      // cancelled: let monitor_until lapse naturally; stop autopilot now so
+      // a cancelled content plan doesn't keep publishing for free
+      const sub = evt.data?.object?.id;
+      if (sub) {
+        const o = await one(`SELECT o.id, c.id AS cust_id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.stripe_subscription=$1`, [sub]);
+        if (o) await q(`UPDATE content_sites SET autopilot=false WHERE customer_id=$1`, [o.cust_id]).catch(() => {});
+      }
     }
     res.json({ received: true });
   } catch (e) { bad(res, 400, e.message); }
@@ -82,7 +114,19 @@ const bad = (res, code, msg) => res.status(code).json({ error: msg });
 const OK_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,200}\.[^\s@.]{2,}$/;
 const OK_URL = u => { try { const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`); return /\./.test(x.hostname) && x.hostname.length > 3; } catch { return false; } };
 
-// Stripe Checkout Session via REST (no sdk). Returns session.url or null.
+// Stripe REST helper (no sdk)
+async function stripeApi(path, opts = {}) {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  const r = await fetch(`https://api.stripe.com/v1${path}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', ...(opts.headers || {}) },
+    signal: AbortSignal.timeout(15000),
+  });
+  return r.json().catch(() => null);
+}
+
+// Stripe Checkout Session via REST (no sdk). Returns {url,id} or null.
 // items: [{ amountCents, name, recurring }] — a subscription-mode session can
 // carry one-time + recurring line items in a single combined payment (that is
 // how the Monitor add-on is billed: plan once, Monitor monthly).
@@ -110,7 +154,7 @@ async function stripeCheckout({ publicId, email, items }) {
     body,
   });
   const j = await r.json().catch(() => ({}));
-  return j.url || null;
+  return j.url ? { url: j.url, id: j.id } : null;
 }
 
 // --- free SEO tools: no accounts, light per-IP rate limit
@@ -312,8 +356,11 @@ app.post('/api/orders', async (req, res) => {
       // env-provided checkout URLs can't combine line items — when one is set,
       // the add-on is skipped rather than silently unbilled
       if (addMonitor && !order.checkout_url) items.push({ amountCents: SKUS.monitor.priceCents, name: SKUS.monitor.name, recurring: true });
-      checkoutUrl = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
-      if (checkoutUrl) await q(`UPDATE orders SET checkout_url=$2 WHERE public_id=$1`, [order.public_id, checkoutUrl]).catch(() => {});
+      const sess = await stripeCheckout({ publicId: order.public_id, email, items }).catch(() => null);
+      if (sess) {
+        checkoutUrl = sess.url;
+        await q(`UPDATE orders SET checkout_url=$2, checkout_session_id=$3 WHERE public_id=$1`, [order.public_id, sess.url, sess.id]).catch(() => {});
+      }
     }
     sendOrderEmail({ email, publicId: order.public_id, sku }).catch(() => {});
     res.json({
@@ -333,6 +380,22 @@ app.get('/api/orders/:publicId', async (req, res) => {
   const data = await orderStatus(req.params.publicId);
   if (!data) return bad(res, 404, 'order not found');
   res.json(data);
+});
+
+// --- self-serve billing: Stripe customer portal for subscription orders
+// (Monitor add-on, Content Autopilot). The dashboard link is the auth —
+// publicId is unguessable, same model as the rest of /o/ endpoints.
+app.post('/api/orders/:publicId/billing-portal', async (req, res) => {
+  try {
+    const o = await one(`SELECT stripe_customer FROM orders WHERE public_id=$1`, [req.params.publicId]);
+    if (!o?.stripe_customer) return bad(res, 404, 'no subscription on this order');
+    const sess = await stripeApi('/billing_portal/sessions', {
+      method: 'POST',
+      body: new URLSearchParams({ customer: o.stripe_customer, return_url: `${BASE()}/o/${req.params.publicId}` }),
+    });
+    if (!sess?.url) return bad(res, 502, 'billing portal unavailable — email us to cancel');
+    res.json({ url: sess.url });
+  } catch (e) { bad(res, 500, e.message); }
 });
 
 // --- recover dashboard links: email every order for this address
