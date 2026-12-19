@@ -58,6 +58,12 @@
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <input id="wbPid" class="inp w-44" placeholder="order public_id">
       <button id="wbLoad" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Load order</button>
+      <span id="wbAgent" class="hidden items-center gap-1 ml-1 text-xs">
+        <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 hover:bg-brand-800" title="agent starts submitting now">▶ start agent</button>
+        <button onclick="wbAct('pause')" class="rounded-full bg-stone-200 text-ink-600 font-bold px-3 py-1.5 hover:bg-stone-300" title="pause the automated agent">❚❚ pause</button>
+        <button onclick="wbAct('resume')" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 hover:bg-brand-50" title="resume a paused order">resume</button>
+        <button onclick="wbAct('retry')" class="rounded-full border border-orange-400 text-orange-600 font-bold px-3 py-1.5 hover:bg-orange-50" title="requeue all failed submissions">↻ retry failed</button>
+      </span>
       <span id="wbInfo" class="text-xs text-ink-400"></span>
     </div>
     <div id="wbKit" class="hidden mt-3"></div>
@@ -69,6 +75,7 @@
       <input id="wbSearch" class="inp flex-1 min-w-32" placeholder="search name/domain…">
       <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
       <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
+      <button id="wbPushAll" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 text-xs hover:bg-brand-800" title="every completed/submitted listing becomes visible on the customer's dashboard">push all verified → customer</button>
       <span id="wbCount" class="text-ink-400 ml-auto"></span>
     </div>
     <div id="wbTargets" class="mt-3 max-h-[28rem] overflow-auto"></div>
@@ -233,6 +240,7 @@ window.expand = async pid => {
             <div class="flex items-center gap-2 py-1 border-b border-stone-100 text-[11px]">
               <span class="w-36 truncate font-medium" title="${esc(s.dir_name)}">${esc(s.dir_name)}</span>
               <span class="w-28 ${s.status==='live'?'text-brand-600 font-bold':['failed','blocked','dropped'].includes(s.status)?'text-red-500':'text-ink-500'}">${lbl(s.status)}</span>
+              <button onclick="subVisible(${s.id}, ${!s.visible}, '${pid}')" class="pill ${s.visible ? 'bg-brand-100 text-brand-700' : 'bg-stone-200 text-ink-500'}" title="${s.visible ? 'shown to customer — click to hide' : 'hidden — click to push to customer'}">${s.visible ? 'shown' : 'push→'}</button>
               <span class="flex-1 text-ink-400 truncate" title="${esc(s.note||'')}">${esc(s.note||'')}</span>
               ${s.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold" title="live listing">link</a>` : ''}
               ${s.shot_path ? `<a href="/${esc(s.shot_path)}" target="_blank" class="text-blue-500">shot</a>` : ''}
@@ -294,6 +302,14 @@ window.subEdit = (id, pid, dir, status) => {
     tr.classList.add('hidden');
     expand(pid);
   };
+};
+
+window.subVisible = async (id, visible, pid) => {
+  const r = await fetch(`/api/admin/submission/${id}/visible`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ visible }) }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  const tr = document.getElementById('exp-' + pid);
+  tr.classList.add('hidden');
+  expand(pid);
 };
 
 window.subRetry = async (id, pid) => {
@@ -492,8 +508,17 @@ async function loadWorkbench(pid) {
     </div>`;
   document.getElementById('wbKit').classList.remove('hidden');
   document.getElementById('wbBar').classList.remove('hidden');
+  document.getElementById('wbAgent').classList.remove('hidden');
+  document.getElementById('wbAgent').classList.add('flex');
   renderTargets();
 }
+
+window.wbAct = async action => {
+  if (!WB) return;
+  const r = await fetch(`/api/admin/${action}/${WB.order.public_id}`, { method:'POST', headers: H() }).then(r=>r.json());
+  document.getElementById('wbInfo').innerHTML += ` <span class="text-brand-700 font-semibold">${action}: ${r.ok !== false ? 'ok' : r.error || 'done'}</span>`;
+  setTimeout(() => loadWorkbench(WB.order.public_id), 800);
+};
 
 function nicheMatch(t) {
   if (!t.niches?.length || !WB) return false;
@@ -510,10 +535,14 @@ function renderTargets() {
   list = [...list].sort((a,b) => (nicheMatch(b)-nicheMatch(a)) || (b.da-a.da));
   const done = WB.targets.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status)).length;
   const live = WB.targets.filter(t => t.sub?.status === 'live').length;
-  document.getElementById('wbCount').textContent = `${live} live · ${done} worked · ${WB.targets.length} targets`;
+  const pushed = WB.targets.filter(t => t.sub?.visible).length;
+  document.getElementById('wbCount').textContent = `${live} live · ${done} worked · ${pushed} pushed to customer · ${WB.targets.length} targets`;
   document.getElementById('wbTargets').innerHTML = list.map(t => {
     const s = t.sub;
     const statusCls = !s ? 'text-ink-300' : s.status==='live' ? 'text-brand-600 font-bold' : ['failed','blocked','skipped'].includes(s.status) ? 'text-red-400' : 'text-amber-600';
+    const pushBtn = !s ? '' : s.visible
+      ? `<button onclick="wbPush(${s.id},false)" class="pill bg-brand-100 text-brand-700 hover:bg-stone-200" title="visible on customer dashboard — click to hide">shown ✓</button>`
+      : `<button onclick="wbPush(${s.id},true)" class="pill bg-stone-200 text-ink-500 hover:bg-brand-100 hover:text-brand-700" title="hidden from customer — click to push">push →</button>`;
     return `<div class="flex items-center gap-2 py-1.5 border-b border-stone-100 text-[11px]">
       <input type="checkbox" class="wbCk" data-d="${t.domain}" ${s && DONE_STATUSES.includes(s.status) ? 'disabled' : ''}>
       <span class="w-9 text-center font-bold ${t.da>=80?'text-brand-700':t.da>=60?'text-ink-600':'text-ink-400'}" title="domain authority">${t.da}</span>
@@ -521,6 +550,7 @@ function renderTargets() {
       <span class="pill ${TYPE_COLOR[t.type]||'bg-stone-200 text-ink-500'}">${t.type}</span>
       ${nicheMatch(t) ? '<span class="pill bg-violet-100 text-violet-700">match</span>' : ''}
       <span class="w-24 ${statusCls}">${s ? lbl(s.status) : '—'}</span>
+      ${pushBtn}
       <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
       <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
       <button onclick="wbRecord('${t.domain}','live',true)" class="text-brand-700 font-bold hover:underline px-1" title="live — paste the listing URL">live…</button>
@@ -529,6 +559,14 @@ function renderTargets() {
     </div>`;
   }).join('') || '<div class="text-ink-400 py-4">no targets match</div>';
 }
+
+window.wbPush = async (id, visible) => {
+  const r = await fetch(`/api/admin/submission/${id}/visible`, {
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ visible }),
+  }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  await loadWorkbench(WB.order.public_id);
+};
 
 window.wbRecord = async (domain, status, askUrl) => {
   if (!WB) return;
@@ -566,6 +604,14 @@ document.getElementById('wbQueueSel').onclick = async () => {
     method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains }),
   }).then(r=>r.json());
   alert(`queued ${r.queued} of ${r.total} for the agent`);
+  await loadWorkbench(WB.order.public_id);
+};
+document.getElementById('wbPushAll').onclick = async () => {
+  if (!WB) return;
+  const r = await fetch(`/api/admin/manual/${WB.order.public_id}/push`, {
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ mode:'verified' }),
+  }).then(r=>r.json());
+  alert(`pushed ${r.pushed} listings to the customer dashboard`);
   await loadWorkbench(WB.order.public_id);
 };
 document.getElementById('wbQueueAll').onclick = async () => {

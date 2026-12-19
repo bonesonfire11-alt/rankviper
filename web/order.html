@@ -196,8 +196,12 @@ async function tick() {
     </div>` : ''}`;
   const done = submissions.filter(s=>s.status!=='queued').length;
   document.getElementById('bar').style.width = submissions.length ? Math.round(done/submissions.length*100)+'%' : '0%';
-  document.getElementById('stats').textContent =
-    `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ');
+  // nothing pushed yet → show honest "in progress", never a 0/0 or failures
+  document.getElementById('stats').textContent = submissions.length
+    ? `${done}/${submissions.length} processed — ` + Object.entries(counts).map(([k,v])=>`${lbl(k)}: ${v}`).join(' · ')
+    : ['queued','running','scheduled','paused'].includes(order.status)
+      ? 'work in progress — verified listings appear here as they publish'
+      : 'listings appear here as they publish';
 
   const paidParam = new URLSearchParams(location.search).get('paid');
   const payHtml = (order.status === 'pending_payment' || order.status === 'expired') ? `
@@ -480,7 +484,7 @@ async function tick() {
     document.getElementById('alerts').innerHTML += fixPlanHtml;
   }
 
-  document.getElementById('rows').innerHTML = submissions.map(s => `
+  document.getElementById('rows').innerHTML = submissions.length ? submissions.map(s => `
     <tr class="border-b border-stone-100 hover:bg-cream-50 transition-colors">
       <td class="py-2.5 px-5 font-medium">${s.dir_name}<div class="text-[11px] text-ink-400 font-normal">${s.domain||''}</div></td>
       <td class="pr-3"><span class="pill ${PILL[s.status]||'bg-stone-100'}">${lbl(s.status)}</span>${s.dofollow?'<span class="pill bg-teal-100 text-teal-800 ml-1">dofollow</span>':''}</td>
@@ -488,7 +492,10 @@ async function tick() {
         ${s.check_url?`<div><a href="${s.check_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">visit live listing →</a></div>`:''}
         ${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
       <td class="pr-5">${s.shot_path ? `<a href="${proofUrl(s.shot_path)}" target="_blank"><img src="${proofUrl(s.shot_path)}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
-    </tr>`).join('');
+    </tr>`).join('') : `<tr><td colspan="4" class="py-8 px-5 text-center">
+      <div class="text-sm font-semibold text-ink-600">Our team is working through your directories</div>
+      <div class="text-xs text-ink-400 mt-1">listings appear here the moment they're verified — nothing else</div>
+    </td></tr>`;
   // ask once for missing details — auto-open the modal on first load,
   // only when the scrape left gaps and the order is actually running
   const stillMissing = [...new Set([...(order.kit_gaps?.hard||[]),(order.kit_gaps?.soft||[])])].filter(k=>INFO_FIELDS.some(f=>f[0]===k));

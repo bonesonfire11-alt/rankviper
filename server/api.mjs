@@ -563,7 +563,7 @@ app.get('/api/orders/:publicId/submissions.csv', async (req, res) => {
     if (!o.paid) return bad(res, 402, 'payment required');
     const rows = await q(
       `SELECT dir_name, domain, status, account_email, final_url, check_url, dofollow, live_at, last_checked, note, updated_at
-       FROM submissions WHERE order_id=$1 ORDER BY dir_name`, [o.id]);
+       FROM submissions WHERE order_id=$1 AND visible ORDER BY dir_name`, [o.id]);
     const escCsv = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const csv = ['directory,domain,status,account_email,listing_url,verified_url,dofollow,live_at,last_checked,note']
       .concat(rows.map(r => [r.dir_name, r.domain, r.status, r.account_email, r.final_url, r.check_url,
@@ -1167,7 +1167,7 @@ app.get('/api/account/cards', async (req, res) => {
   const progress = async (o) => {
     const t = await one(
       `SELECT count(*) FILTER (WHERE status IN ('done','live'))::int done, count(*)::int total
-       FROM submissions WHERE order_id=$1`, [o.id]);
+       FROM submissions WHERE order_id=$1 AND visible`, [o.id]);
     return t.total ? t : null;
   };
   const citeProgress = async (o) => {
@@ -1204,7 +1204,7 @@ app.get('/api/account/cards', async (req, res) => {
         `SELECT count(*) FILTER (WHERE status='live')::int live_count,
                 count(*) FILTER (WHERE status='dropped')::int gone_count,
                 max(last_checked) AS checked_at
-         FROM submissions WHERE order_id=$1`, [o.id]) || { status: 'scheduled' };
+         FROM submissions WHERE order_id=$1 AND visible`, [o.id]) || { status: 'scheduled' };
       cards.monitor.url = o.url;
       cards.monitor.pid = o.public_id;
     }
@@ -1746,7 +1746,7 @@ app.get('/api/admin/order/:publicId', async (req, res) => {
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'not found');
   const submissions = await q(
-    `SELECT id, dir_name, domain, status, note, shot_path, final_url, check_url, updated_at
+    `SELECT id, dir_name, domain, status, note, shot_path, final_url, check_url, updated_at, visible
        FROM submissions WHERE order_id=$1 ORDER BY id`, [order.id]);
   const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
@@ -1769,7 +1769,7 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
   const subs = await q(
-    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant
+    `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible
        FROM submissions WHERE order_id=$1`, [order.id]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
@@ -1810,6 +1810,38 @@ app.post('/api/admin/manual/:publicId/record', async (req, res) => {
     [order.id, dirName, domain.toLowerCase().replace(/^www\./, '').slice(0, 200), status,
      note || null, liveUrl || null, checkUrl || liveUrl || null, proofUrl || null, JSON.stringify({ manual: true })]);
   res.json({ ok: true, sub: row });
+});
+
+// push gate: what reaches the customer dashboard. single toggle + bulk push.
+app.post('/api/admin/submission/:id/visible', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const row = await one(`UPDATE submissions SET visible=$2, updated_at=now() WHERE id=$1 RETURNING id, visible`,
+    [req.params.id, !!req.body?.visible]);
+  if (!row) return bad(res, 404, 'submission not found');
+  res.json({ ok: true, visible: row.visible });
+});
+
+app.post('/api/admin/manual/:publicId/push', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const domains = Array.isArray(req.body?.domains) ? req.body.domains : null;
+  const mode = req.body?.mode; // 'verified' = every showable status
+  let r;
+  if (mode === 'verified') {
+    r = await q(
+      `UPDATE submissions SET visible=true, updated_at=now()
+        WHERE order_id=$1 AND status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
+        RETURNING id`, [order.id]);
+  } else if (domains?.length) {
+    r = await q(
+      `UPDATE submissions SET visible=true, updated_at=now()
+        WHERE order_id=$1 AND domain = ANY($2)
+        RETURNING id`, [order.id, domains]);
+  } else if (mode === 'unpush-all') {
+    r = await q(`UPDATE submissions SET visible=false, updated_at=now() WHERE order_id=$1 RETURNING id`, [order.id]);
+  } else return bad(res, 400, 'mode=verified|unpush-all or domains[] required');
+  res.json({ ok: true, pushed: r.length });
 });
 
 // queue curated targets for the automated agent — the "50-100 automatic" lane

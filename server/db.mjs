@@ -64,6 +64,14 @@ export async function initSchema() {
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS check_url text;
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS live_at timestamptz;
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS last_checked timestamptz;
+    -- ops-curated visibility: rows only reach the customer dashboard once pushed.
+    -- backfill runs exactly once, when the column is first created
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='submissions' AND column_name='visible') THEN
+        ALTER TABLE submissions ADD COLUMN visible boolean NOT NULL DEFAULT false;
+        UPDATE submissions SET visible=true WHERE status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed');
+      END IF;
+    END $$;
     ALTER TABLE sites ADD COLUMN IF NOT EXISTS audit jsonb;
     ALTER TABLE sites ADD COLUMN IF NOT EXISTS monitor_until timestamptz;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS audit_report jsonb;

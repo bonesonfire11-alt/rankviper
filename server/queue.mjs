@@ -299,9 +299,11 @@ export async function orderStatus(publicId) {
     const co = await one(`SELECT checkout_url FROM orders WHERE public_id=$1`, [publicId]);
     order.checkout_url = co?.checkout_url || null;
   }
+  // customers only see rows ops has pushed — in-flight work stays hidden,
+  // failures never surface; the dashboard reads as "in progress" until pushed
   const submissions = await q(
     `SELECT dir_name, domain, status, note, shot_path, final_url, check_url, dofollow, live_at, variant, account_email, updated_at
-     FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY id`, [publicId]);
+     FROM submissions WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) AND visible ORDER BY id`, [publicId]);
   const counts = {};
   for (const s of submissions) counts[s.status] = (counts[s.status] || 0) + 1;
   const alerts = await q(
