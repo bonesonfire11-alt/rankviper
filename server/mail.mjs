@@ -37,7 +37,7 @@ export async function sendReportEmail({ email, url, lid, score, grade, auth, iss
     html: layout(`Your site scored <b style="color:#0e4f38">${score}/100</b> (grade ${grade})`, `
       <p style="font-size:14px;color:#3a463f">Off-page authority estimate: <b>${auth ?? '—'}/100</b> · ${issues} items need attention.</p>
       <a href="${report}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">View your full report</a>
-      <p style="font-size:13px;color:#67726a">Your fixes are listed inside — unlock them + we verify each fix ($99.99), get listed on top-authority directories ($149.99), or both ($199.99).</p>`),
+      <p style="font-size:13px;color:#67726a">Your fixes are listed inside — Starter gets you 50 verified listings ($47.99), Complete fixes the on-page issues too ($197 one-time).</p>`),
   });
 }
 
@@ -127,7 +127,7 @@ export async function sendNurture3Email({ email, url, publicId }) {
       <p style="font-size:14px;color:#3a463f">Final note on your audit. Two one-time plans, guaranteed verified-listing counts:</p>
       <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
         <li><b>Starter — $47.99</b>: 50 directories, 15 verified guaranteed, 30-day monitoring</li>
-        <li><b>Complete — $197</b>: ~130 directories, big platforms claimed by hand, on-page fixes applied, a year of monitoring, 60 verified guaranteed</li>
+        <li><b>Complete — $197</b>: ~80–130 directories, big platforms claimed by hand, on-page fixes applied, a year of monitoring, 60 verified guaranteed</li>
       </ul>
       ${dashBtn('Pick up where I left off', dash)}
       <p style="font-size:12px;color:#98a29a">This is the last email about this audit — no further nudges. Your dashboard link stays live either way.</p>`),
@@ -161,7 +161,7 @@ export async function sendNextStepsEmail({ email, publicId }) {
         <li><b>Submissions land over days, not minutes</b> — directories review at their own pace; your dashboard tracks each one live.</li>
         <li><b>Every accepted listing gets a screenshot</b> — click any row to see the proof.</li>
         <li><b>If a directory needs info</b> the order pauses and asks on your dashboard — answering it there resumes the run automatically.</li>
-        <li><b>Links flip to "live"</b> as they publish — we recheck every few hours for your whole monitoring window.</li>
+        <li><b>Links flip to "live"</b> as they publish — we re-verify on a rolling schedule for your whole monitoring window.</li>
       </ul>
       ${dashBtn('Watch it live', dash)}`),
   });

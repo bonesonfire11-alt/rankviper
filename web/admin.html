@@ -560,7 +560,7 @@ function renderTargets() {
       <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
       <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
       <button onclick="wbRecord('${t.domain}','live',true)" class="text-brand-700 font-bold hover:underline px-1" title="live — paste the listing URL">live…</button>
-      <button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>
+      ${t.type === 'guestpost' ? '<span class="text-stone-300 px-1" title="guest posts need human outreach — work this one by hand">manual</span>' : `<button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>`}
       <button onclick="wbRecord('${t.domain}','skipped')" class="text-stone-400 hover:underline px-1" title="won't do this one">✕</button>
     </div>`;
   }).join('') || '<div class="text-ink-400 py-4">no targets match</div>';
@@ -635,7 +635,7 @@ document.getElementById('wbPushAll').onclick = async () => {
 };
 document.getElementById('wbQueueAll').onclick = async () => {
   if (!WB) return;
-  const untried = WB.targets.filter(t => !t.sub || !DONE_STATUSES.includes(t.sub.status)).map(t => t.domain);
+  const untried = WB.targets.filter(t => t.type !== 'guestpost' && (!t.sub || !DONE_STATUSES.includes(t.sub.status))).map(t => t.domain);
   if (!untried.length) return alert('everything already worked');
   if (!confirm(`Queue ${untried.length} untried targets for the automated agent?`)) return;
   const r = await fetch(`/api/admin/manual/${WB.order.public_id}/queue`, {
