@@ -40,6 +40,27 @@
   .modal .close{float:right;cursor:pointer;color:#67726a;font-size:20px}
   .article-body{background:#f7f4ec;border-radius:8px;padding:18px;margin-top:14px;font-size:14px;line-height:1.7}
   pre{background:#072c1f;color:#d8ebe0;border-radius:6px;padding:12px;font-size:12px;overflow-x:auto}
+  /* ── branded product cards ── */
+  .pcard{background:#fffefb;border:1px solid #e8e2d5;border-radius:1.15rem;padding:1.2rem 1.3rem;position:relative;transition:box-shadow .22s ease,transform .22s ease,border-color .22s}
+  .pcard:hover{box-shadow:0 12px 32px -14px rgba(14,79,56,.22);transform:translateY(-2px);border-color:#d6cfbc}
+  .pc-head{display:flex;align-items:center;gap:.7rem}
+  .pic{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0e4f38,#187a54);color:#e7f3ec;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .pic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pc-blurb{font-size:12px;color:#67726a;margin-top:.65rem;line-height:1.55}
+  .pcard .stat-pill{font-size:10px;font-weight:700;padding:3px 9px;border-radius:9999px;letter-spacing:.04em}
+  .pcard.locked{background:linear-gradient(180deg,#f6f3ea,#f8f5ed);border-style:dashed}
+  .pcard.locked .pc-in{opacity:.55;filter:grayscale(.5)}
+  .pcard.locked .pic{background:linear-gradient(135deg,#a39d8d,#8b8577)}
+  .pcard .lockbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 -1.3rem -1.2rem;margin-top:.9rem;background:rgba(238,234,222,.75);border-top:1px dashed #ddd6c5;border-radius:0 0 1.15rem 1.15rem;padding:.65rem 1.3rem}
+  .orow{display:block;border-top:1px solid #efeae0;padding-top:.65rem;margin-top:.65rem}
+  .orow:hover .orow-name{color:#0e4f38}
+  /* ── connection card states ── */
+  .conncard{background:linear-gradient(135deg,#fffefb 60%,#f2f8f4);border:1px solid #e8e2d5;border-radius:1.15rem;padding:1.3rem 1.4rem;position:relative;overflow:hidden}
+  .conncard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0e4f38,#3aa87e)}
+  .conncard.on::before{background:linear-gradient(90deg,#136545,#3aa87e)}
+  .conncard.stale{background:#fffcf3;border-color:#f0c86e}
+  .conncard.stale::before{background:linear-gradient(90deg,#b57614,#e0a83c)}
+  .sec-label{font-size:10px;font-weight:700;color:#a39d8d;text-transform:uppercase;letter-spacing:.18em}
 </style>
 </head>
 <body>
@@ -180,12 +201,21 @@ async function api(path, body) {
   return j;
 }
 
-// ── locked module card ─────────────────────────────────────────────────────
-const lockCard = (name, blurb, price, cta, href) => `
-  <div class="card mod locked p-5">
-    <div class="mod-body"><b class="text-sm">${name}</b><p class="text-[12.5px] text-ink-500 mt-1 leading-relaxed">${blurb}</p></div>
-    <div class="lockbar"><span class="text-[12px] font-semibold text-ink-500">🔒 not on your plan — ${price}</span>
-      <a href="${href}" class="ghost !py-1.5">${cta}</a></div>
+// ── product card helpers ───────────────────────────────────────────────────
+const ICON = {
+  subs: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.3-7-11a7 7 0 1 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  cite: '<svg viewBox="0 0 24 24"><path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.6-1.6a4 4 0 0 1 5.6 5.6L16.6 12"/><path d="M13 17.5l-1.6 1.6a4 4 0 0 1-5.6-5.6L7.4 12"/></svg>',
+  onpage: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.6 4.6 0 0 0-6.1 6L3 18l3 3 5.7-5.6a4.6 4.6 0 0 0 6-6.1L14 13l-3-3 3.7-3.7z"/></svg>',
+  content: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  guard: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.8-3.4 7.8-8 9-4.6-1.2-8-4.2-8-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>',
+};
+const lockCard = (icon, name, blurb, price, cta, href) => `
+  <div class="pcard locked">
+    <div class="pc-in"><div class="pc-head"><span class="pic">${icon}</span><b class="text-sm">${name}</b></div>
+    <p class="pc-blurb">${blurb}</p></div>
+    <div class="lockbar"><span class="text-[11.5px] font-semibold text-ink-500">not on your plan — ${price}</span>
+      <a href="${href}" class="ghost !py-1.5 !text-[12px]">${cta}</a></div>
   </div>`;
 
 // ── content autopilot module (embedded management) ──────────────────────────
@@ -212,13 +242,16 @@ async function renderConn() {
   const { connection: c } = await api('/api/account/connection');
   if (c) {
     const stale = c.access_status === 'stale';
-    $('connSec').innerHTML = `<div class="card p-5" ${stale ? 'style="border-color:#f0c86e;background:#fffcf3"' : ''}>
+    $('connSec').innerHTML = `<div class="conncard ${stale ? 'stale' : 'on'}">
       <div class="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <b class="text-sm">${stale ? '⚠' : '✓'} ${esc(c.domain)}</b>
-          <span class="pill ${stale ? 'bg-amber-100 text-amber-800' : 'bg-pine-50 text-pine-700'} ml-2">${stale ? 'needs reconnect' : 'connected'}</span>
-          <div class="text-[12px] text-ink-500 mt-1.5">via <b>${esc(c.platform)}</b>${c.ordersLinked ? ` · linked to ${c.ordersLinked} order${c.ordersLinked > 1 ? 's' : ''}` : ''} · powers On-Page SEO fixes + Content Pilot</div>
-          ${stale ? '<div class="text-[12px] text-amber-700 mt-1">Your credentials stopped working — reconnect below to keep fixes + articles flowing.</div>' : ''}
+        <div class="flex items-start gap-3">
+          <span class="pic" style="margin-top:1px">${ICON.onpage}</span>
+          <div>
+            <b class="text-sm">${esc(c.domain)}</b>
+            <span class="stat-pill ${stale ? 'bg-amber-100 text-amber-800' : 'bg-pine-50 text-pine-700'} ml-2">${stale ? 'needs reconnect' : '● connected'}</span>
+            <div class="text-[12px] text-ink-500 mt-1">via <b>${esc(c.platform)}</b>${c.ordersLinked ? ` · linked to ${c.ordersLinked} order${c.ordersLinked > 1 ? 's' : ''}` : ''} · powers On-Page SEO fixes + Content Pilot</div>
+            ${stale ? '<div class="text-[12px] text-amber-700 mt-1 font-semibold">Your credentials stopped working — reconnect to keep fixes + articles flowing.</div>' : ''}
+          </div>
         </div>
         <div class="flex gap-2">
           ${stale ? '<button class="ghost" onclick="reconnectConn()">reconnect</button>' : ''}
@@ -229,9 +262,9 @@ async function renderConn() {
     </div>`;
     return;
   }
-  $('connSec').innerHTML = `<div class="card p-5">
-    <b class="text-sm">Connect your website</b>
-    <p class="text-[12.5px] text-ink-500 mt-1 leading-relaxed">One secure connection gives RankViper's engineer access to apply your on-page fixes and publish articles — it powers every card below. Detect your platform, authorize, done.</p>
+  $('connSec').innerHTML = `<div class="conncard">
+    <div class="pc-head"><span class="pic">${ICON.onpage}</span><b class="text-sm">Connect your website</b></div>
+    <p class="pc-blurb">One secure connection gives RankViper's engineer access to apply your on-page fixes and publish articles — it powers every card below. Detect your platform, authorize, done.</p>
     <div id="connForm" class="mt-4"></div>
   </div>`;
   mountConnForm();
@@ -528,64 +561,64 @@ async function viewArticle(aid) {
   const bar = (done, total) => total ? `<div class="vis-bar"><div class="vis-fill" style="width:${Math.min(100, Math.round(done / total * 100))}%;background:#136545"></div></div>` : '';
   const needConn = `<div class="text-[12px] bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5 mt-2 leading-relaxed">⚠ Connect your site above — this can't start until the connection is verified.</div>`;
   const card = (icon, name, blurb, rows, extra = '') =>
-    `<div class="card mod p-5"><b class="text-sm">${icon ? icon + ' ' : ''}${name}</b><p class="text-[12px] text-ink-500 mt-1 leading-relaxed">${blurb}</p>${extra}${rows || ''}</div>`;
-  const oRow = (o, right) => `<a href="/o/${o.pid}" class="block border-t border-line/60 pt-2.5 mt-2.5 hover:text-pine-700">
-    <div class="flex items-center justify-between text-[12.5px]"><span class="font-semibold truncate">${esc(host(o.url) || o.url)} · ${SKU_NAME[o.sku] || o.sku}</span><span class="text-ink-400 shrink-0 ml-2">${right}</span></div>${o.progress ? bar(o.progress.done, o.progress.total) : ''}</a>`;
+    `<div class="pcard"><div class="pc-head"><span class="pic">${icon}</span><b class="text-sm">${name}</b></div><p class="pc-blurb">${blurb}</p>${extra}${rows || ''}</div>`;
+  const oRow = (o, right) => `<a href="/o/${o.pid}" class="orow group">
+    <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate transition-colors">${esc(host(o.url) || o.url)} · ${SKU_NAME[o.sku] || o.sku}</span><span class="text-ink-400 shrink-0 ml-2">${right}</span></div>${o.progress ? bar(o.progress.done, o.progress.total) : ''}</a>`;
 
   // Directory Submissions
   $('cardSubs').innerHTML = cards.submissions?.length
-    ? card('', 'Directory Submissions', 'Verified listings going live on real directories — screenshot-proofed.',
+    ? card(ICON.subs, 'Directory Submissions', 'Verified listings going live on real directories — screenshot-proofed.',
         cards.submissions.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
-    : lockCard('Directory Submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
+    : lockCard(ICON.subs, 'Directory Submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
 
   // Citations & Mentions (concierge)
   $('cardCite').innerHTML = cards.citations?.length
-    ? card('', 'Citations & Mentions', 'High-DA placements worked by hand — the links that actually move authority.',
+    ? card(ICON.cite, 'Citations & Mentions', 'High-DA placements worked by hand — the links that actually move authority.',
         cards.citations.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
-    : lockCard('Citations & Mentions', 'High-DA/PA placements worked by hand — authority links directories can\'t reach.', 'from $137.99', 'See Off-page', '/#pricing');
+    : lockCard(ICON.cite, 'Citations & Mentions', 'High-DA/PA placements worked by hand — authority links directories can\'t reach.', 'from $137.99', 'See Off-page', '/#pricing');
 
   // On-Page SEO Fixes — needs connection
   $('cardOnpage').innerHTML = cards.onpage?.length
-    ? card('', 'On-Page SEO Fixes', 'Your audit fix-plan applied directly on your site by RankViper.',
-        cards.onpage.map(o => `<a href="/o/${o.pid}" class="block border-t border-line/60 pt-2.5 mt-2.5 hover:text-pine-700">
-          <div class="flex items-center justify-between text-[12.5px]"><span class="font-semibold truncate">${esc(host(o.url) || o.url)}</span>
+    ? card(ICON.onpage, 'On-Page SEO Fixes', 'Your audit fix-plan applied directly on your site by RankViper.',
+        cards.onpage.map(o => `<a href="/o/${o.pid}" class="orow group">
+          <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate transition-colors">${esc(host(o.url) || o.url)}</span>
           <span class="text-ink-400 shrink-0 ml-2">${o.fixes.done}/${o.fixes.total || o.planned || 0} applied${o.openJobs ? ` · ${o.openJobs} working` : ''}</span></div>${bar(o.fixes.done, o.fixes.total || o.planned)}</a>`).join(''),
         conn ? '' : needConn)
-    : lockCard('On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
+    : lockCard(ICON.onpage, 'On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
 
   // Content Pilot — needs connection + the paid plan
   if (ent.content) {
     const st = SITES[0] || (await api('/api/content/sites').catch(() => ({}))).sites?.[0];
-    $('cardContent').innerHTML = card('', 'Content Pilot', 'Researched articles planned, written + published on schedule — built for Google and AI answers.',
-      st ? `<div class="border-t border-line/60 pt-2.5 mt-2.5 text-[12.5px]"><span class="font-semibold">${esc(st.domain)}</span>
+    $('cardContent').innerHTML = card(ICON.content, 'Content Pilot', 'Researched articles planned, written + published on schedule — built for Google and AI answers.',
+      st ? `<div class="orow text-[12.5px]"><span class="font-semibold">${esc(st.domain)}</span>
         <div class="text-ink-400 text-[11.5px] mt-0.5">${st.stats?.published || 0} published · ${st.stats?.planned || 0} planned · autopilot ${st.autopilot ? 'on' : 'off'}</div>
         ${bar(st.stats?.published || 0, (st.stats?.published || 0) + (st.stats?.planned || 0))}</div>` : '',
       (conn ? `<a class="ghost !py-1.5 inline-block mt-3" onclick="document.getElementById('contentSec').scrollIntoView({behavior:'smooth'});return false" href="#contentSec">open manager ↓</a>` : needConn));
     $('contentSec').classList.remove('hidden');
     await renderContent().catch(() => { $('contentMod').innerHTML = '<div class="card p-5 text-sm text-ink-400">content service unavailable — refresh in a moment</div>'; });
   } else {
-    $('cardContent').innerHTML = lockCard('Content Pilot',
+    $('cardContent').innerHTML = lockCard(ICON.content, 'Content Pilot',
       'Researched, answer-first articles planned, written and published to your site on schedule — built for Google AND AI answers.',
       '$77.99/mo', 'See the plan', '/#pricing');
   }
 
   // Listing Monitor
   $('cardMonitor').innerHTML = ent.monitor
-    ? card('', 'Listing Monitor', 'Every live link re-verified weekly — drops re-queue and alert automatically.',
+    ? card(ICON.monitor, 'Listing Monitor', 'Every live link re-verified weekly — drops re-queue and alert automatically.',
         cards.monitor && cards.monitor.live_count != null
           ? `<div class="mt-2 text-[12.5px]"><b class="text-pine-700">${cards.monitor.live_count} live</b> · <span class="${cards.monitor.gone_count ? 'text-red-600' : 'text-ink-400'}">${cards.monitor.gone_count || 0} dropped</span>
              <div class="text-[11px] text-ink-400 mt-1">${cards.monitor.checked_at ? 'last checked ' + new Date(cards.monitor.checked_at).toLocaleDateString() : 'weekly checks scheduled'}</div></div>`
           : `<div class="mt-2 text-[12.5px] text-ink-400">Weekly re-checks scheduled — counts appear after the first pass.</div>`)
-    : lockCard('Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically.', '$17.99/mo', 'Add Monitor', '/#pricing');
+    : lockCard(ICON.monitor, 'Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically.', '$17.99/mo', 'Add Monitor', '/#pricing');
 
   // Site Guard
   $('cardGuard').innerHTML = ent.guard
-    ? card('', 'Site Guard', 'Weekly site-health crawl + AI visibility scoring — catch decay before rankings do.',
+    ? card(ICON.guard, 'Site Guard', 'Weekly site-health crawl + AI visibility scoring — catch decay before rankings do.',
         cards.siteguard?.score != null
           ? `<div class="mt-2"><b class="text-lg">${cards.siteguard.score}/100</b> <span class="text-[11px] text-ink-400">site score · ${cards.siteguard.pages_checked || 0} pages · ${new Date(cards.siteguard.checked_at).toLocaleDateString()}</span>
              ${bar(cards.siteguard.score, 100)}</div>`
           : `<div class="mt-2 text-[12.5px] text-ink-400">First weekly crawl scheduled — scores appear after it runs.</div>`)
-    : lockCard('Site Guard', 'Weekly site-health crawl + AI visibility score tracking.', '$27.99/mo', 'Add Site Guard', '/#pricing');
+    : lockCard(ICON.guard, 'Site Guard', 'Weekly site-health crawl + AI visibility score tracking.', '$27.99/mo', 'Add Site Guard', '/#pricing');
 
   // ── agency portfolio ──
   if (ent.agency) {
@@ -600,7 +633,7 @@ async function viewArticle(aid) {
   }
 
   // ── referral (paid customers) ──
-  $('refMod').innerHTML = '<div class="card mod p-5"><b class="text-sm">Referral code</b><p class="text-[12.5px] text-ink-400 mt-1" id="refOut">…</p></div>';
+  $('refMod').innerHTML = `<div class="pcard"><div class="pc-head"><span class="pic">${ICON.cite}</span><b class="text-sm">Referral code</b></div><p class="pc-blurb" id="refOut">…</p></div>`;
   const paidOrder = me.orders.find(o => !['free'].includes(o.sku) && o.status !== 'pending_payment');
   if (ent.paid && paidOrder) {
     fetch(`/api/orders/${paidOrder.public_id}/referral`).then(r=>r.json()).then(d => {
@@ -614,11 +647,11 @@ async function viewArticle(aid) {
 
   // ── billing ──
   $('billingMod').innerHTML = ent.stripe
-    ? `<div class="card mod p-5"><b class="text-sm">Billing</b>
-         <div class="mt-2 space-y-2">${me.orders.filter(o => o.status !== 'expired' && o.sku !== 'free').map(o => `
+    ? `<div class="pcard"><div class="pc-head"><span class="pic">${ICON.guard}</span><b class="text-sm">Billing</b></div>
+         <div class="mt-2.5 space-y-2">${me.orders.filter(o => o.status !== 'expired' && o.sku !== 'free').map(o => `
            <div class="flex items-center justify-between text-[12.5px]"><span>${SKU_NAME[o.sku]||o.sku}</span>
              <button class="ghost !py-1" onclick="billPortal('${o.public_id}')">manage</button></div>`).join('')}</div></div>`
-    : `<div class="card mod p-5"><b class="text-sm">Billing</b><p class="text-[12.5px] text-ink-400 mt-1">No paid plans yet — receipts, subscriptions and payment methods appear here after your first order.</p></div>`;
+    : `<div class="pcard"><div class="pc-head"><span class="pic">${ICON.guard}</span><b class="text-sm">Billing</b></div><p class="pc-blurb">No paid plans yet — receipts, subscriptions and payment methods appear here after your first order.</p></div>`;
 
   // ── free reports ──
   $('reports').innerHTML = me.reports.length ? me.reports.map(r => `

@@ -155,8 +155,17 @@ export async function testAccess(platform, f) {
           return { ok: false, reason: 'Token can read the repo but cannot push', fix: 'Recreate the fine-grained token with Contents: Read and write permission for ' + f.repo + '.' };
         return { ok: true, detail: `GitHub verified — ${f.repo}${j.default_branch ? ' (default branch: ' + j.default_branch + ')' : ''}` };
       }
-      if (r.status === 401) return { ok: false, reason: 'GitHub rejected the token', fix: 'Create a fresh fine-grained token: GitHub → Settings → Developer settings → Fine-grained tokens → select ' + f.repo.split('/')[1] + ' → Contents: Read and write.' };
-      if (r.status === 404) return { ok: false, reason: 'Repository ' + f.repo + ' not found (or token has no access)', fix: 'Check owner/repo spelling, and that the fine-grained token is scoped to this exact repository.' };
+      if (r.status === 401) return { ok: false, reason: 'GitHub rejected the token', fix: 'Create a fresh fine-grained token: GitHub → Settings → Developer settings → Fine-grained tokens → select ' + f.repo.split('/')[1] + ' → Contents: Read and write. The token must be created on an account that can see the repo.' };
+      if (r.status === 404) {
+        // distinguish "repo name wrong" from "private repo, token scoped wrong" —
+        // probe without auth; 200 means it exists and the token can't see it
+        const pub = await fetch(`https://api.github.com/repos/${f.repo}`, {
+          headers: { 'User-Agent': 'RankViper', Accept: 'application/vnd.github+json' },
+          signal: AbortSignal.timeout(T) }).catch(() => null);
+        if (pub?.status === 200)
+          return { ok: false, reason: `Repository ${f.repo} exists but your token can't see it`, fix: 'The token was likely created on the wrong GitHub account or scoped to a different repo. Create the fine-grained token on the account that OWNS ' + f.repo + ' (Settings → Developer settings → Fine-grained tokens → Repository access → only ' + f.repo + ' → Contents: Read and write).' };
+        return { ok: false, reason: `Repository ${f.repo} not found — check the name, or it's private`, fix: 'Format is owner/repo-name exactly as in your GitHub URL (e.g. mycompany/my-site). If the repo is private, the token must be created on an account with access — GitHub hides private repos it can\'t see, which shows up as "not found".' };
+      }
       return { ok: false, reason: `GitHub returned HTTP ${r.status}`, fix: 'Rate limited or GitHub is down — try again in a minute.' };
     }
     if (platform === 'ftp') {
