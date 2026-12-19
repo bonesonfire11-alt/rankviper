@@ -2306,7 +2306,7 @@ const manualTargets = () => loadJSON('manual-targets.json', []);
 app.get('/api/admin/manual/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.customer_id AS cust_id, o.ops_notes, o.pace_per_day, c.email, s.url, s.kit, s.country, s.onpage
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.directories_count, o.customer_id AS cust_id, o.ops_notes, o.pace_per_day, c.email, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
@@ -2314,7 +2314,17 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
     `SELECT id, dir_name, domain, status, note, final_url, check_url, updated_at, variant, visible, run_after
        FROM submissions WHERE order_id=$1`, [order.id]);
   const byDomain = new Map(subs.map(s => [s.domain, s]));
-  const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
+  // plan-scoped workset: the sold count split ~30/30/40 across listings /
+  // directories / blog posts, highest DA picked first. Non-primary rows stay
+  // available under "more targets" when the top picks don't land enough.
+  const BUCKET_OF = { citation:'listings', profile:'listings', directory:'directories', startup:'directories', niche:'directories', guestpost:'blog' };
+  const QUOTA = { listings: 0.3, directories: 0.3, blog: 0.4 };
+  const plan = order.directories_count || 50;
+  const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null, bucket: BUCKET_OF[t.type] || 'directories' }));
+  for (const [b, frac] of Object.entries(QUOTA)) {
+    const picked = targets.filter(t => t.bucket === b).sort((a, z) => z.da - a.da).slice(0, Math.round(plan * frac));
+    picked.forEach(t => { t.primary = true; });
+  }
   const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
   // content autopilot: the customer's sites + article inventory for this order
   const csites = await q(

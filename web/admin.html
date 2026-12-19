@@ -114,6 +114,8 @@
 
       <!-- off-page work view: the directory list + auto/manual submission controls -->
       <div id="wbvOff" class="hidden">
+      <!-- plan scope — what this order bought, split across the lanes -->
+      <div id="wbPlanBar" class="mt-4"></div>
       <!-- the two buttons that matter -->
       <div class="mt-4 flex flex-wrap items-center gap-2.5">
         <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-6 py-2.5 text-sm hover:bg-brand-800" title="agent starts working every queued site now">▶ Start automatic submissions</button>
@@ -140,7 +142,7 @@
         </select>
         <input id="wbSearch" class="inp flex-1 min-w-32" placeholder="search name/domain…">
         <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
-        <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
+        <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all picks → agent</button>
         <button id="wbDevin" class="rounded-full border border-teal-500 text-teal-700 font-bold px-3 py-1.5 text-xs hover:bg-teal-50" title="send every unworked self-serve target (PRLog, HubPages, Dev.to…) to the devin lane — it signs up, posts, and records the live URL itself">self-serve → devin</button>
         <span id="wbCount" class="text-ink-400 ml-auto"></span>
       </div>
@@ -796,7 +798,7 @@ function renderWbCards() {
     }
     const live = WB.targets.filter(t => t.sub?.status === 'live').length;
     const worked = WB.targets.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status)).length;
-    return `${live} live · ${worked}/${WB.targets.length} worked`;
+    return `${live} live · ${worked}/${planCount()} worked`;
   };
   document.getElementById('wbCards').innerHTML = `
     <div class="grid ${cards.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-1 max-w-md'} gap-3">
@@ -1008,6 +1010,38 @@ function nicheMatch(t) {
   return t.niches.some(n => cats.includes(n));
 }
 
+// plan-scoped target groups — the sold count split across the three lanes,
+// top DA picked first server-side. Anything with a sub row also surfaces in
+// its group so worked history stays visible; the rest sit under "more".
+const WB_GROUPS = [
+  { k:'listings',    label:'Business listings',     desc:'citation + profile pages — GBP, Bing, Yelp…' },
+  { k:'directories', label:'Directory submissions', desc:'general + niche + startup directories' },
+  { k:'blog',        label:'Blog & guest posts',    desc:'self-publish platforms + editorial pitches' },
+];
+const planCount = () => WB?.order?.directories_count || 50;
+
+function targetRow(t) {
+  const s = t.sub;
+  const statusCls = !s ? 'text-ink-300' : s.status==='live' ? 'text-brand-600 font-bold' : ['failed','blocked','skipped'].includes(s.status) ? 'text-red-400' : 'text-amber-600';
+  const pushBtn = !s ? '' : s.visible
+    ? `<button onclick="wbPush(${s.id},false)" class="pill bg-brand-100 text-brand-700 hover:bg-stone-200" title="visible on customer dashboard — click to hide">shown ✓</button>`
+    : `<button onclick="wbPush(${s.id},true)" class="pill bg-stone-200 text-ink-500 hover:bg-brand-100 hover:text-brand-700" title="hidden from customer — click to push">push →</button>`;
+  return `<div class="flex items-center gap-2 py-1.5 border-b border-stone-100 text-[11px]">
+    <input type="checkbox" class="wbCk" data-d="${t.domain}" ${s && DONE_STATUSES.includes(s.status) ? 'disabled' : ''}>
+    <span class="w-9 text-center font-bold ${t.da>=80?'text-brand-700':t.da>=60?'text-ink-600':'text-ink-400'}" title="domain authority">${t.da}</span>
+    <a href="${esc(t.submit)}" target="_blank" class="w-44 truncate font-semibold text-ink-800 hover:text-brand-700" title="${esc(t.note||'')} — open submission page">${esc(t.name)} ↗</a>
+    <span class="pill ${TYPE_COLOR[t.type]||'bg-stone-200 text-ink-500'}">${t.type}</span>
+    ${nicheMatch(t) ? '<span class="pill bg-violet-100 text-violet-700">match</span>' : ''}
+    <span class="w-24 ${statusCls}">${s ? lbl(s.status) : '—'}${s?.status==='queued' && s.run_after && new Date(s.run_after) > Date.now() ? `<span class="block text-[9px] font-normal text-ink-400">→ ${new Date(s.run_after).toLocaleDateString('en',{month:'short',day:'numeric'})}</span>` : ''}</span>
+    ${pushBtn}
+    <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
+    <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
+    <button onclick="wbRecord('${t.domain}','live',true)" class="text-brand-700 font-bold hover:underline px-1" title="live — paste the listing URL">live…</button>
+    ${t.type === 'guestpost' ? (t.self ? '<span class="text-brand-700 px-1 font-semibold" title="self-publish — sign up and post directly, guaranteed placement">self-pub</span>' : '<span class="text-stone-300 px-1" title="editorial pitch — acceptance not guaranteed">pitch</span>') : `<button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>`}
+    <button onclick="wbRecord('${t.domain}','skipped')" class="text-stone-400 hover:underline px-1" title="won't do this one">✕</button>
+  </div>`;
+}
+
 function renderTargets() {
   if (!WB) return;
   const type = document.getElementById('wbType').value;
@@ -1018,29 +1052,49 @@ function renderTargets() {
   const done = WB.targets.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status)).length;
   const live = WB.targets.filter(t => t.sub?.status === 'live').length;
   const pushed = WB.targets.filter(t => t.sub?.visible).length;
-  document.getElementById('wbCount').textContent = `${live} live · ${done} worked · ${pushed} pushed to customer · ${WB.targets.length} targets`;
-  document.getElementById('wbTargets').innerHTML = list.map(t => {
-    const s = t.sub;
-    const statusCls = !s ? 'text-ink-300' : s.status==='live' ? 'text-brand-600 font-bold' : ['failed','blocked','skipped'].includes(s.status) ? 'text-red-400' : 'text-amber-600';
-    const pushBtn = !s ? '' : s.visible
-      ? `<button onclick="wbPush(${s.id},false)" class="pill bg-brand-100 text-brand-700 hover:bg-stone-200" title="visible on customer dashboard — click to hide">shown ✓</button>`
-      : `<button onclick="wbPush(${s.id},true)" class="pill bg-stone-200 text-ink-500 hover:bg-brand-100 hover:text-brand-700" title="hidden from customer — click to push">push →</button>`;
-    return `<div class="flex items-center gap-2 py-1.5 border-b border-stone-100 text-[11px]">
-      <input type="checkbox" class="wbCk" data-d="${t.domain}" ${s && DONE_STATUSES.includes(s.status) ? 'disabled' : ''}>
-      <span class="w-9 text-center font-bold ${t.da>=80?'text-brand-700':t.da>=60?'text-ink-600':'text-ink-400'}" title="domain authority">${t.da}</span>
-      <a href="${esc(t.submit)}" target="_blank" class="w-44 truncate font-semibold text-ink-800 hover:text-brand-700" title="${esc(t.note||'')} — open submission page">${esc(t.name)} ↗</a>
-      <span class="pill ${TYPE_COLOR[t.type]||'bg-stone-200 text-ink-500'}">${t.type}</span>
-      ${nicheMatch(t) ? '<span class="pill bg-violet-100 text-violet-700">match</span>' : ''}
-      <span class="w-24 ${statusCls}">${s ? lbl(s.status) : '—'}${s?.status==='queued' && s.run_after && new Date(s.run_after) > Date.now() ? `<span class="block text-[9px] font-normal text-ink-400">→ ${new Date(s.run_after).toLocaleDateString('en',{month:'short',day:'numeric'})}</span>` : ''}</span>
-      ${pushBtn}
-      <span class="flex-1 text-ink-400 truncate" title="${esc(s?.note||t.note||'')}">${s?.final_url ? `<a href="${esc(s.final_url)}" target="_blank" class="text-brand-600 font-semibold">live link ↗</a>` : esc(s?.note || t.note || '')}</span>
-      <button onclick="wbRecord('${t.domain}','submitted')" class="text-sky-700 hover:underline px-1" title="form sent, awaiting moderation">submitted</button>
-      <button onclick="wbRecord('${t.domain}','live',true)" class="text-brand-700 font-bold hover:underline px-1" title="live — paste the listing URL">live…</button>
-      ${t.type === 'guestpost' ? (t.self ? '<span class="text-brand-700 px-1 font-semibold" title="self-publish — sign up and post directly, guaranteed placement">self-pub</span>' : '<span class="text-stone-300 px-1" title="editorial pitch — acceptance not guaranteed">pitch</span>') : `<button onclick="wbQueue('${t.domain}')" class="text-orange-500 hover:underline px-1" title="send to the automated agent">↻ agent</button>`}
-      <button onclick="wbRecord('${t.domain}','skipped')" class="text-stone-400 hover:underline px-1" title="won't do this one">✕</button>
+  document.getElementById('wbCount').textContent = `${live} live · ${done}/${planCount()} worked · ${pushed} pushed`;
+  // plan-scope strip — what the order bought, how the picks split
+  const quotas = WB_GROUPS.map(g => WB.targets.filter(t => t.bucket === g.k && t.primary).length);
+  document.getElementById('wbPlanBar').innerHTML = `
+    <div class="bg-brand-50/60 border border-brand-200 rounded-lg px-3 py-2 flex items-center gap-3 flex-wrap text-[11px]">
+      <span class="font-bold text-brand-800">plan: ${planCount()} submissions</span>
+      <span class="text-ink-500">${quotas[0]} business listings · ${quotas[1]} directories · ${quotas[2]} blog posts — highest-DA picks shown below</span>
+      <span class="ml-auto text-ink-400">${WB.targets.filter(t => !t.primary).length} more in reserve</span>
     </div>`;
-  }).join('') || '<div class="text-ink-400 py-4">no targets match</div>';
+  const parts = [];
+  for (const g of WB_GROUPS) {
+    const rows = list.filter(t => t.bucket === g.k && (t.primary || t.sub));
+    const quota = WB.targets.filter(t => t.bucket === g.k && t.primary).length;
+    const gdone = rows.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status)).length;
+    if (!rows.length && (type || q)) continue;
+    parts.push(`<div class="mt-4 mb-1 flex items-center gap-2 flex-wrap">
+      <span class="text-[10px] font-bold text-ink-700 uppercase tracking-wider">${g.label}</span>
+      <span class="text-[10px] text-ink-400">${g.desc}</span>
+      <span class="ml-auto text-[10px] font-semibold text-brand-700">${gdone}/${quota} done</span>
+      <button onclick="wbQueueGroup('${g.k}')" class="text-[10px] text-orange-600 hover:underline" title="queue every untried pick in this group for the agent">↻ queue group</button>
+    </div>`);
+    parts.push(rows.map(targetRow).join('') || '<div class="text-ink-300 text-[11px] py-2">no targets in this group</div>');
+  }
+  const extra = list.filter(t => !t.primary && !t.sub);
+  if (extra.length) parts.push(`<details class="mt-4">
+    <summary class="text-[10px] font-bold text-ink-400 uppercase tracking-wider cursor-pointer">more targets (${extra.length}) — pull from here if the top picks don't land enough links</summary>
+    <div class="mt-1">${extra.map(targetRow).join('')}</div>
+  </details>`);
+  document.getElementById('wbTargets').innerHTML = parts.join('') || '<div class="text-ink-400 py-4">no targets match</div>';
 }
+
+// queue a whole group's untried top picks — paced if a pace is set
+window.wbQueueGroup = async bucket => {
+  if (!WB) return;
+  const doms = WB.targets.filter(t => t.bucket === bucket && t.primary && (!t.sub || !DONE_STATUSES.includes(t.sub.status))).map(t => t.domain);
+  if (!doms.length) return alert('nothing untried in this group');
+  const perDay = +document.getElementById('wbPace').value || null;
+  const r = await fetch(`/api/admin/manual/${WB.order.public_id}/queue`, {
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains: doms, perDay }),
+  }).then(r=>r.json());
+  alert(`queued ${r.queued} of ${r.total} for the agent${perDay ? ` — paced ${perDay}/day` : ''}`);
+  await loadWorkbench(WB.order.public_id);
+};
 
 window.wbPush = async (id, visible) => {
   const r = await fetch(`/api/admin/submission/${id}/visible`, {
@@ -1115,8 +1169,8 @@ document.getElementById('wbPushAll').onclick = async () => {
 };
 document.getElementById('wbQueueAll').onclick = async () => {
   if (!WB) return;
-  const untried = WB.targets.filter(t => t.type !== 'guestpost' && (!t.sub || !DONE_STATUSES.includes(t.sub.status))).map(t => t.domain);
-  if (!untried.length) return alert('everything already worked');
+  const untried = WB.targets.filter(t => t.primary && t.type !== 'guestpost' && (!t.sub || !DONE_STATUSES.includes(t.sub.status))).map(t => t.domain);
+  if (!untried.length) return alert('all plan picks already worked — pull more from the "more targets" group');
   const perDay = +document.getElementById('wbPace').value || null;
   if (!confirm(`Queue ${untried.length} untried targets for the automated agent${perDay ? `, paced ${perDay}/day over ${Math.ceil(untried.length/perDay)} days` : ''}?`)) return;
   const r = await fetch(`/api/admin/manual/${WB.order.public_id}/queue`, {
