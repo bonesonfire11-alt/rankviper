@@ -1496,6 +1496,35 @@ app.post('/api/ops/fix/job/:id/done', async (req, res) => {
     }
     return res.json({ ok: true });
   }
+  // self-serve manual targets: OUTPUT.json carries {status,live_url,note} —
+  // upsert it as a submission; the recheck pass verifies + screenshots it
+  if (job.kind === 'manual-sub' && job.ref_id) {
+    const [publicId, domain] = job.ref_id.split('|');
+    if (ok && payload) {
+      try {
+        const p = JSON.parse(payload);
+        const ALLOWED = ['live', 'link_posted', 'submitted', 'pending_review', 'awaiting-email', 'already-listed', 'needs-manual', 'blocked', 'failed'];
+        const st = ALLOWED.includes(p.status) ? p.status : 'submitted';
+        const t = manualTargets().find(x => x.domain === domain);
+        // same deterministic creds the agent used — lets the confirm pass
+        // pick this row up when status is awaiting-email
+        const k = await one(`SELECT s.kit FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`, [publicId]);
+        const kit = typeof k?.kit === 'string' ? JSON.parse(k.kit) : (k?.kit || {});
+        const { credsFor } = await import('../src/state.mjs');
+        const out = await recordSubmission(publicId, {
+          domain, name: t?.name || domain, status: st,
+          liveUrl: p.live_url || null, note: p.note || result || null,
+          variant: { manual: true, agent: 'devin' },
+          accountEmail: credsFor(`order-${publicId}`, t?.name || domain, kit).signupEmail,
+        });
+        await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`,
+          [job.id, out.ok ? `recorded ${st}${p.live_url ? ' → ' + p.live_url : ''}` : String(out.error).slice(0, 200)]);
+      } catch (e) {
+        await q(`UPDATE fix_jobs SET status='failed', result=$2 WHERE id=$1`, [job.id, 'payload parse: ' + e.message.slice(0, 200)]);
+      }
+    }
+    return res.json({ ok: true });
+  }
   // on-page ops jobs: the agent already worked the site — re-audit, diff and
   // publish the before→after report without anyone pressing "done"
   if (job.kind === 'onpage' && job.ref_id) {
@@ -1850,7 +1879,8 @@ app.get('/api/ops/pending', async (req, res) => {
     `SELECT count(*)::int AS n FROM content_sites cs JOIN customers c ON c.id=cs.customer_id
        JOIN orders o ON o.customer_id=c.id AND o.paid AND o.sku IN ('autopilot','autopilotpro')
       WHERE cs.autopilot AND NOT cs.ops_gate AND cs.status='active'`).catch(() => ({}));
-  res.json({ push: push?.n || 0, onpage: onp?.n || 0, autopilot: ap?.n || 0 });
+  const dj = await one(`SELECT count(*)::int AS n FROM fix_jobs WHERE status='queued'`).catch(() => ({}));
+  res.json({ push: push?.n || 0, onpage: onp?.n || 0, autopilot: ap?.n || 0, devin: dj?.n || 0 });
 });
 
 // pending on-page runs — Devin reads this to know which sites need fixes
@@ -2091,19 +2121,15 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
   });
 });
 
-// record hand-done work: upsert a submissions row on the order (variant.manual=true)
-app.post('/api/admin/manual/:publicId/record', async (req, res) => {
-  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
-  const { domain, name, status, liveUrl, note, proofUrl, checkUrl } = req.body || {};
-  if (!domain || !status) return bad(res, 400, 'domain + status required');
-  const ALLOWED = ['live', 'link_posted', 'pending_review', 'submitted', 'needs-manual', 'blocked', 'failed', 'skipped'];
-  if (!ALLOWED.includes(status)) return bad(res, 400, `status must be one of ${ALLOWED.join(', ')}`);
-  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [req.params.publicId]);
-  if (!order) return bad(res, 404, 'order not found');
+// record a submission outcome on an order — shared by the manual-record
+// endpoint and the devin-lane manual-sub job callback
+async function recordSubmission(publicId, { domain, name, status, liveUrl, note, proofUrl, checkUrl, variant, accountEmail } = {}) {
+  const order = await one(`SELECT id FROM orders WHERE public_id=$1`, [publicId]);
+  if (!order) return { error: 'order not found', code: 404 };
   const dirName = (name || domain).slice(0, 200);
   const row = await one(
-    `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, live_at, updated_at, visible)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb, CASE WHEN $4='live' THEN now() ELSE NULL END, now(),
+    `INSERT INTO submissions (order_id, dir_name, domain, status, note, final_url, check_url, shot_path, variant, account_email, live_at, updated_at, visible)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10, CASE WHEN $4='live' THEN now() ELSE NULL END, now(),
                (SELECT value FROM settings WHERE key='auto_push') = '1'
                AND $4 = ANY('{live,link_posted,pending_review,submitted,email-confirmed,already-listed}'::text[]))
        ON CONFLICT (order_id, dir_name) DO UPDATE
@@ -2112,6 +2138,7 @@ app.post('/api/admin/manual/:publicId/record', async (req, res) => {
              final_url=COALESCE(EXCLUDED.final_url, submissions.final_url),
              check_url=COALESCE(EXCLUDED.check_url, submissions.check_url),
              shot_path=COALESCE(EXCLUDED.shot_path, submissions.shot_path),
+             account_email=COALESCE(EXCLUDED.account_email, submissions.account_email),
              variant=EXCLUDED.variant,
              live_at=CASE WHEN EXCLUDED.status='live' THEN COALESCE(submissions.live_at, now()) ELSE submissions.live_at END,
              visible = CASE WHEN (SELECT value FROM settings WHERE key='auto_push') = '1'
@@ -2120,8 +2147,95 @@ app.post('/api/admin/manual/:publicId/record', async (req, res) => {
              updated_at=now()
        RETURNING id, dir_name, status`,
     [order.id, dirName, domain.toLowerCase().replace(/^www\./, '').slice(0, 200), status,
-     note || null, liveUrl || null, checkUrl || liveUrl || null, proofUrl || null, JSON.stringify({ manual: true })]);
-  res.json({ ok: true, sub: row });
+     note || null, liveUrl || null, checkUrl || liveUrl || null, proofUrl || null, JSON.stringify(variant || { manual: true }),
+     accountEmail || null]);
+  return { ok: true, sub: row };
+}
+
+// record hand-done work: upsert a submissions row on the order (variant.manual=true)
+app.post('/api/admin/manual/:publicId/record', async (req, res) => {
+  if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
+  const { domain, name, status, liveUrl, note, proofUrl, checkUrl } = req.body || {};
+  if (!domain || !status) return bad(res, 400, 'domain + status required');
+  const ALLOWED = ['live', 'link_posted', 'pending_review', 'submitted', 'needs-manual', 'blocked', 'failed', 'skipped'];
+  if (!ALLOWED.includes(status)) return bad(res, 400, `status must be one of ${ALLOWED.join(', ')}`);
+  const out = await recordSubmission(req.params.publicId, { domain, name, status, liveUrl, note, proofUrl, checkUrl });
+  if (out.error) return bad(res, out.code, out.error);
+  res.json(out);
+});
+
+// ── self-serve manual targets → devin lane ──────────────────────────────
+// Queue the curated self-serve platforms (PRLog, HubPages, Dev.to…) as
+// fix_jobs; the fixrunner's devin session does the signup + posting itself.
+// OUTPUT.json {status,live_url,note} is upserted as a submission and the
+// normal recheck pass verifies + screenshots the live page afterwards.
+function manualSubPrompt(order, kit, t, creds) {
+  const decode = s => (s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const c = kit.contact || {};
+  const d = kit.descriptions || {};
+  const isPost = t.type === 'guestpost' || /post|article|press|blog|publish/i.test(t.note || '');
+  const biz = [
+    `business name: ${decode(kit.name)}`, `website: ${order.url || ''}`,
+    `tagline: ${decode(kit.tagline)}`, `short description: ${decode(d.short).slice(0, 200)}`,
+    `long description: ${decode(d.long || d.medium).slice(0, 500)}`,
+    `categories: ${(kit.categories || kit.segments || []).join(', ')}`,
+    `contact: ${c.firstName || ''} ${c.lastName || ''} · ${c.phoneDisplay || c.phone || ''} · ${c.city || ''}, ${c.countryName || c.country || ''}`,
+    `social profiles: ${(kit.socials || []).join(', ')}`,
+  ].filter(l => !/:\s*$/.test(l)).join('\n');
+  const task = isPost
+    ? `TASK — self-publish a post on ${t.name} (${t.submit_url || 'https://' + t.domain}):
+- Create a free account if needed, then publish a genuinely useful article (~600-900 words) relevant to the business niche — answer-first opening, practical advice, one natural link to the website. No hard selling.
+- Title it like a real blog post, not an ad. After publishing, capture the live post URL.
+- ${t.note ? `Platform note: ${t.note}` : ''}`
+    : `TASK — get the business listed on ${t.name} (${t.submit_url || 'https://' + t.domain}):
+- Find the free submit/add-listing flow, create an account if required, fill every field with the business data, submit.
+- Choose FREE options only. If email verification is required, report status "awaiting-email" — a separate pass handles the inbox.
+- ${t.note ? `Platform note: ${t.note}` : ''}`;
+  return `You are submitting a real customer's business to ${t.name}. Use your browser to do the whole flow yourself — sign up, verify, fill forms, submit.
+
+${biz}
+
+ACCOUNT CREDENTIALS (deterministic — reuse exactly; if the email is taken, SIGN IN with the same email + password):
+account email: ${creds.signupEmail}
+account password: ${creds.password}
+username: ${creds.username}   (if taken: ${creds.usernameAlt})
+
+${task}
+
+HARD RULES:
+- Never pay, never enter card details, never pick a paid/premium/featured plan.
+- Never invent contact facts (phone, address, names) — if a required field has no data, report status "blocked" and name the missing field.
+- Only claim a status the page actually confirms — quote evidence in the note.
+
+When finished, write OUTPUT.json in this directory:
+{"status":"live|link_posted|submitted|pending_review|awaiting-email|already-listed|blocked|failed","live_url":"<the public post/listing URL if one exists>","note":"one line — what you did + page evidence"}`;
+}
+
+// queue unworked self-serve manual targets for the devin lane
+app.post('/api/ops/manual-run/:publicId', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const order = await one(
+    `SELECT o.id, o.public_id, s.url, s.kit FROM orders o JOIN sites s ON s.id=o.site_id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
+  const worked = new Set(
+    (await q(`SELECT domain FROM submissions WHERE order_id=$1 AND status NOT IN ('failed','dead','skipped')`, [order.id])).map(r => r.domain));
+  const queued = new Set(
+    (await q(`SELECT ref_id FROM fix_jobs WHERE kind='manual-sub' AND status IN ('queued','claimed')`, [])).map(r => r.ref_id));
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const { credsFor } = await import('../src/state.mjs');
+  const limit = Math.min(Math.max(+(req.body?.limit || 5), 1), 20);
+  const targets = manualTargets().filter(t => t.self && !worked.has(t.domain) && !queued.has(`${order.public_id}|${t.domain}`));
+  let n = 0;
+  for (const t of targets.slice(0, limit)) {
+    const creds = credsFor(`order-${order.public_id}`, t.name, kit);
+    await q(`INSERT INTO fix_jobs (order_id, step, label, prompt, kind, ref_id) VALUES ($1,NULL,$2,$3,'manual-sub',$4)`,
+      [order.id, `${t.name} — self-serve`, manualSubPrompt(order, kit, t, creds), `${order.public_id}|${t.domain}`]);
+    n++;
+  }
+  res.json({ ok: true, queued: n, pending: targets.length - n, selfServeTotal: manualTargets().filter(t => t.self).length });
 });
 
 // push gate: what reaches the customer dashboard. single toggle + bulk push.

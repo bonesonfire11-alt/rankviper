@@ -101,6 +101,7 @@
       <input id="wbSearch" class="inp flex-1 min-w-32" placeholder="search name/domain…">
       <button id="wbQueueSel" class="rounded-full border border-brand-600 text-brand-700 font-bold px-3 py-1.5 text-xs hover:bg-brand-50">queue checked → agent</button>
       <button id="wbQueueAll" class="rounded-full border border-stone-400 text-ink-600 font-bold px-3 py-1.5 text-xs hover:bg-stone-50">queue all untried → agent</button>
+      <button id="wbDevin" class="rounded-full border border-teal-500 text-teal-700 font-bold px-3 py-1.5 text-xs hover:bg-teal-50" title="send every unworked self-serve target (PRLog, HubPages, Dev.to…) to the devin lane — it signs up, posts, and records the live URL itself">self-serve → devin</button>
       <button id="wbPushAll" class="rounded-full bg-brand-700 text-white font-bold px-3 py-1.5 text-xs hover:bg-brand-800" title="every completed/submitted listing becomes visible on the customer's dashboard">push all verified → customer</button>
       <label class="flex items-center gap-1.5 text-xs text-ink-500 cursor-pointer shrink-0" title="when ON, every verified/submitted row goes straight to the customer dashboard — no manual push. turn OFF to curate by hand.">
         <input type="checkbox" id="wbAutoPush" class="accent-brand-700"> auto-push
@@ -216,7 +217,7 @@ const keyEl = document.getElementById('key');
 keyEl.value = localStorage.dlkey || '';
 const H = () => ({ 'x-admin-key': localStorage.dlkey });
 const LABEL = { queued:'queued', running:'submitting', submitted:'link submitted', 'awaiting-email':'awaiting email',
-  'email-confirmed':'link posted', link_posted:'link posted', pending_review:'live url awaits', live:'live',
+  'email-confirmed':'account verified', link_posted:'link posted', pending_review:'live url awaits', live:'verified live',
   dropped:'dropped', needs_info:'needs buyer info', failed:'failed', blocked:'blocked', 'paid-wall':'paid-only',
   'no-form':'no form', unclear:'verifying', 'error-shown':'retry needed', 'no-submit-found':'no submit page',
   'needs-manual':'manual', 'already-listed':'already listed', done:'done', scheduled:'scheduled', pending_payment:'awaiting payment', expired:'checkout expired', paused:'paused', dead:'defunct dir' };
@@ -233,11 +234,11 @@ async function pendBadge() {
   const p = await fetch('/api/ops/pending', { headers: H() }).then(r=>r.json()).catch(()=>null);
   const el = document.getElementById('pendBadge');
   if (!p || !el) return;
-  const n = (p.push||0)+(p.onpage||0)+(p.autopilot||0);
+  const n = (p.push||0)+(p.onpage||0)+(p.autopilot||0)+(p.devin||0);
   if (!n) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
   el.textContent = `${n} pending`;
-  el.title = [p.push&&`${p.push} orders to push`, p.onpage&&`${p.onpage} on-page running`, p.autopilot&&`${p.autopilot} autopilot waiting`].filter(Boolean).join(' · ');
+  el.title = [p.push&&`${p.push} orders to push`, p.onpage&&`${p.onpage} on-page running`, p.autopilot&&`${p.autopilot} autopilot waiting`, p.devin&&`${p.devin} devin jobs queued`].filter(Boolean).join(' · ');
   el.onclick = () => document.getElementById('wbPid')?.scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('gateBtn').onclick = async () => {
@@ -845,6 +846,16 @@ document.getElementById('wbQueueAll').onclick = async () => {
     method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ domains: untried }),
   }).then(r=>r.json());
   alert(`queued ${r.queued} of ${r.total} for the agent`);
+  await loadWorkbench(WB.order.public_id);
+};
+document.getElementById('wbDevin').onclick = async () => {
+  if (!WB) return;
+  if (!confirm('Send all unworked self-serve targets to the devin lane? It signs up, submits/posts, and records the live URL — the recheck pass verifies + screenshots it.')) return;
+  const r = await fetch(`/api/ops/manual-run/${WB.order.public_id}`, {
+    method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ limit: 10 }),
+  }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  alert(`queued ${r.queued} self-serve targets for devin — ${r.pending} more pending (${r.selfServeTotal} self-serve total)`);
   await loadWorkbench(WB.order.public_id);
 };
 

@@ -474,7 +474,14 @@ export async function runDirectory(context, dir, kit, siteId, runDir, opts) {
     if (['submitted', 'awaiting-email', 'email-confirmed', 'pending_review', 'link_posted', 'live', 'already-listed'].includes(entry.status) && lastExecuted.length >= 2) {
       savePlaybook(dir.domain, lastExecuted);
     }
-    entry.shot = await shot(page, runDir, 'after-submit', dir.name);
+    // proof shots attach only to real outcomes — a screenshot of an unclear or
+    // error page is not evidence. failure states still get a shot on disk for
+    // forensics, but it never lands on the submission's shot_path.
+    if (['submitted','pending_review','already-listed','email-confirmed','awaiting-email','link_posted','live'].includes(entry.status)) {
+      entry.shot = await shot(page, runDir, 'after-submit', dir.name);
+    } else {
+      await shot(page, runDir, 'debug', dir.name);
+    }
   } catch (e) {
     const msg = String(e.message || e);
     // unreachable domain — DNS dead, refused, timed out: terminal, not retryable
