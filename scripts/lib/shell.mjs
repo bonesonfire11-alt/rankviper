@@ -64,6 +64,18 @@ ${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
   @keyframes sp{to{transform:rotate(360deg)}}
   details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
   details[open] .fp{transform:rotate(45deg)}.fp{transition:.2s;color:#0e4f38}
+  /* nav collapse — plain media queries baked into every page, so the nav works
+     even if the compiled stylesheet fails to load. Desktop from 961px up. */
+  .nv-links{display:none}.nv-menu{display:none}
+  .nv-btn{display:inline-flex;align-items:center;justify-content:center}
+  @media (min-width:961px){
+    .nv-links{display:flex}
+    .nv-btn{display:none}
+    .nv-menu{display:none !important}
+  }
+  @media (max-width:960px){
+    .nv-menu.open{display:block}
+  }
   /* forms */
   .tin{background:#fffefb;border:1px solid #e8e2d5;color:#161d19;border-radius:10px;padding:12px 14px;font:inherit;width:100%;font-size:14px}
   .tin:focus{outline:none;border-color:#136545;box-shadow:0 0 0 3px #d8ebe0}
@@ -104,7 +116,7 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
       ${LOGO}
       <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
+    <div class="nv-links items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
@@ -137,10 +149,10 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
     <div class="flex items-center gap-3">
       <a href="/account" id="accountLink" class="btn-ghost px-5 py-2 text-sm hidden sm:inline-flex">Sign in</a>
       <a href="${ctaHref}" class="btn px-5 py-2.5 text-sm">${ctaText}</a>
-      <button id="menuBtn" class="lg:hidden btn-ghost px-3.5 py-2 text-sm" aria-label="menu">☰</button>
+      <button id="menuBtn" class="nv-btn btn-ghost px-3.5 py-2 text-sm" aria-label="menu" aria-controls="mobileMenu" aria-expanded="false">☰</button>
     </div>
   </nav>
-  <div id="mobileMenu" class="hidden lg:hidden border-t hairline bg-paper px-5 py-4 text-[14px] font-medium text-ink-700">
+  <div id="mobileMenu" class="nv-menu hidden border-t hairline bg-paper px-5 py-4 text-[14px] font-medium text-ink-700">
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:4px 0">Services</div>
     <a href="/on-page-seo/" class="block py-2">On-page SEO</a>
     <a href="/off-page-seo/" class="block py-2">Off-page SEO</a>
@@ -154,8 +166,8 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
-<script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>`;
 }
 

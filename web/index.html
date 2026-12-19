@@ -54,6 +54,16 @@
   .spin{width:40px;height:40px;border:4px solid #d8ebe0;border-top-color:#0e4f38;border-radius:50%;animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .shake{animation:shk .35s}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .nv-links{display:none}.nv-menu{display:none}
+  .nv-btn{display:inline-flex;align-items:center;justify-content:center}
+  @media (min-width:961px){
+    .nv-links{display:flex}
+    .nv-btn{display:none}
+    .nv-menu{display:none !important}
+  }
+  @media (max-width:960px){
+    .nv-menu.open{display:block}
+  }
   .navdrop{position:relative}
   .navdrop .panel{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;transition:.2s;background:#fffefb;border:1px solid #e8e2d5;border-radius:14px;box-shadow:0 24px 50px -20px rgba(14,79,56,.22);padding:10px;min-width:280px;z-index:60;text-align:left}
   .navdrop:hover .panel,.navdrop:focus-within .panel{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(4px)}
@@ -71,7 +81,7 @@
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/><path d="M13 22 L16 26 L19 22" stroke="#faf8f3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="font-display text-xl tracking-tight">Rank<em class="text-pine-600">Viper</em></span>
     </a>
-    <div class="hidden lg:flex items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
+    <div class="nv-links items-center gap-5 xl:gap-7 text-[13.5px] font-medium text-ink-500 whitespace-nowrap">
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
@@ -104,10 +114,10 @@
     <div class="flex items-center gap-3">
       <a href="/account" id="accountLink" class="btn-ghost px-5 py-2 text-sm hidden sm:inline-flex">Sign in</a>
       <a href="#pricing" class="btn px-5 py-2.5 text-sm">Start a run</a>
-      <button id="menuBtn" class="lg:hidden btn-ghost px-3.5 py-2 text-sm" aria-label="menu">☰</button>
+      <button id="menuBtn" class="nv-btn btn-ghost px-3.5 py-2 text-sm" aria-label="menu" aria-controls="mobileMenu" aria-expanded="false">☰</button>
     </div>
   </nav>
-  <div id="mobileMenu" class="hidden lg:hidden border-t hairline bg-paper px-5 py-4 text-[14px] font-medium text-ink-700">
+  <div id="mobileMenu" class="nv-menu hidden border-t hairline bg-paper px-5 py-4 text-[14px] font-medium text-ink-700">
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:4px 0">Services</div>
     <a href="/on-page-seo/" class="block py-2">On-page SEO</a>
     <a href="/off-page-seo/" class="block py-2">Off-page SEO</a>
@@ -121,8 +131,8 @@
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
-<script>document.getElementById("menuBtn")?.addEventListener("click",()=>document.getElementById("mobileMenu")?.classList.toggle("hidden"))</script>
-<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<1024&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>fetch('/api/public/stats').then(r=>r.json()).then(s=>{if(s.directories){const d=document.getElementById('statDirs');if(d)d.textContent=s.directories;const p=document.getElementById('statPacks');if(p)p.textContent=s.countryPacks;}
  if(s.verified){const v=document.getElementById('statVerified');if(v)v.textContent=s.verified.toLocaleString();const w=document.getElementById('statWeek');if(w&&s.verified_week)w.textContent=s.verified_week.toLocaleString();const sh=document.getElementById('statShots');if(sh&&s.screenshots)sh.textContent=s.screenshots.toLocaleString();}}).catch(()=>{})</script>
 
