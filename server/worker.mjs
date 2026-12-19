@@ -135,6 +135,7 @@ async function maintenance() {
   if (gp) console.log(`[maint] guest posts auto-published: ${gp}`);
   const pd = await pushDigestSweep().catch(e => (console.error('[maint] push-digest:', e.message), 0));
   if (pd) console.log(`[maint] push digest: ${pd} orders have verified work waiting`);
+  await catalogSweep().catch(e => console.error('[maint] catalog:', e.message));
   if (rat) console.log(`[maint] ratings refreshed: ${rat}`);
   if (con) console.log(`[maint] concierge checklists created: ${con}`);
   // post-purchase email sequence (day 1/3/30 — idempotent via order_emails PK)
@@ -151,6 +152,38 @@ async function maintenance() {
     `UPDATE orders SET status='queued' WHERE status='running' AND finished_at IS NULL
        AND COALESCE(started_at, now()) < now() - interval '30 minutes' RETURNING public_id`).catch(() => []);
   if (orphan.length) console.log(`[maint] recovered orphaned orders: ${orphan.map(o => o.public_id).join(', ')}`);
+}
+
+// weekly: re-probe the whole catalog for alive+free so "310 verified" stays
+// honest. Runs as a child process (≈290 HTTP probes) so the worker isn't
+// blocked; emails ops only when the dead/paid list changes.
+async function catalogSweep() {
+  const last = await one(`SELECT value FROM settings WHERE key='catalog_sweep_at'`).catch(() => null);
+  if (last?.value && Date.now() - Date.parse(last.value) < 7 * 86400e3) return;
+  await q(`INSERT INTO settings (key, value) VALUES ('catalog_sweep_at', $1)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [new Date().toISOString()]).catch(() => {});
+  const { spawn } = await import('child_process');
+  const { readFileSync } = await import('fs');
+  const child = spawn(process.execPath, ['scripts/verify-targets.mjs'], { stdio: 'ignore' });
+  child.on('exit', async () => {
+    try {
+      const H = JSON.parse(readFileSync('data/target-health.json', 'utf8')).targets || {};
+      const bad = Object.entries(H).filter(([, h]) => h.lane === 'dead' || h.lane === 'paid' || h.free === false)
+        .map(([d, h]) => `${d} (${h.lane || (h.free === false ? 'paid' : '?')})`);
+      const prev = (await one(`SELECT value FROM settings WHERE key='catalog_bad'`).catch(() => null))?.value || '';
+      if (bad.join(',') !== prev) {
+        await q(`INSERT INTO settings (key, value) VALUES ('catalog_bad', $1)
+           ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [bad.join(',')]).catch(() => {});
+        const { sendOps } = await import('./mail.mjs');
+        await sendOps({
+          subject: `RankViper — catalog re-check: ${bad.length} targets flagged dead/paid`,
+          html: `<p style="font-size:14px;color:#3a463f">Weekly catalog sweep flagged <b>${bad.length}</b> targets as dead or paywalled — they no longer count toward the "free verified" total. Remove or fix them in manual-targets.json, then regenerate /directories/.</p>
+            <p style="font-size:13px;color:#67726a;font-family:monospace">${bad.join('<br>') || 'none'}</p>`,
+        });
+      }
+      console.log(`[maint] catalog sweep done — ${bad.length} flagged`);
+    } catch (e) { console.error('[maint] catalog post-check:', e.message); }
+  });
 }
 
 // weekly AI visibility score for every active content site

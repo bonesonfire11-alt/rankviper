@@ -203,18 +203,38 @@ export async function pushDigestSweep() {
       WHERE o.paid AND NOT s.visible
         AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
       GROUP BY o.public_id, s2.url ORDER BY n DESC`);
-  if (!rows.length) return 0;
+  // on-page runs left mid-flight, and entitled autopilot sites never started
+  const onp = await q(
+    `SELECT o.public_id, s2.url AS site, s2.onpage->>'started_at' AS started
+       FROM sites s2 JOIN orders o ON o.site_id=s2.id
+      WHERE o.paid AND s2.onpage->>'status'='running'`).catch(() => []);
+  const aps = await q(
+    `SELECT cs.domain, c.email, o.public_id
+       FROM content_sites cs JOIN customers c ON c.id=cs.customer_id
+       JOIN orders o ON o.customer_id=c.id AND o.paid AND o.sku IN ('autopilot','autopilotpro')
+      WHERE cs.autopilot AND NOT cs.ops_gate AND cs.status='active'`).catch(() => []);
+  if (!rows.length && !onp.length && !aps.length) return 0;
   const last = await one(`SELECT value FROM settings WHERE key='push_digest_at'`).catch(() => null);
   if (last?.value && Date.now() - Date.parse(last.value) < 20 * 3600e3) return 0;
   await q(`INSERT INTO settings (key, value) VALUES ('push_digest_at', $1)
        ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [new Date().toISOString()]).catch(() => {});
   const { sendOps } = await import('./mail.mjs');
   const total = rows.reduce((a, r) => a + r.n, 0);
+  const parts = [`RankViper — ops digest`];
+  if (total) parts.push(`${total} listings waiting to push`);
+  if (onp.length) parts.push(`${onp.length} on-page run(s) in flight`);
+  if (aps.length) parts.push(`${aps.length} autopilot site(s) not started`);
   await sendOps({
-    subject: `RankViper — ${total} verified listings waiting to push (${rows.length} orders)`,
-    html: `<p style="font-size:14px;color:#3a463f">Verified submissions are done but still hidden from customers. Push them from the admin workbench:</p>
+    subject: `${parts[0]} — ${parts.slice(1).join(', ')}`,
+    html: `${rows.length ? `<p style="font-size:14px;color:#3a463f">Verified submissions are done but still hidden from customers. Push them from the admin workbench:</p>
       <table style="font-size:13px;border-collapse:collapse">${rows.map(r =>
-        `<tr><td style="padding:4px 14px 4px 0"><a href="https://rankviper.com/admin">${r.public_id}</a></td><td style="padding:4px 14px 4px 0;color:#67726a">${r.site}</td><td style="padding:4px 0"><b>${r.n}</b> ready</td></tr>`).join('')}</table>`,
+        `<tr><td style="padding:4px 14px 4px 0"><a href="https://rankviper.com/admin">${r.public_id}</a></td><td style="padding:4px 14px 4px 0;color:#67726a">${r.site}</td><td style="padding:4px 0"><b>${r.n}</b> ready</td></tr>`).join('')}</table>` : ''}
+      ${onp.length ? `<p style="font-size:14px;color:#3a463f;margin-top:14px">On-page runs started but never marked done (customers see "in progress" until you press done):</p>
+      <table style="font-size:13px;border-collapse:collapse">${onp.map(r =>
+        `<tr><td style="padding:4px 14px 4px 0"><a href="https://rankviper.com/admin">${r.public_id}</a></td><td style="padding:4px 14px 4px 0;color:#67726a">${r.site}</td><td style="padding:4px 0">since ${String(r.started||'').slice(0,10)}</td></tr>`).join('')}</table>` : ''}
+      ${aps.length ? `<p style="font-size:14px;color:#3a463f;margin-top:14px">Paid autopilot sites waiting for you to press start (articles won't generate until then):</p>
+      <table style="font-size:13px;border-collapse:collapse">${aps.map(r =>
+        `<tr><td style="padding:4px 14px 4px 0"><a href="https://rankviper.com/admin">${r.public_id}</a></td><td style="padding:4px 14px 4px 0;color:#67726a">${r.domain}</td><td style="padding:4px 0">${r.email}</td></tr>`).join('')}</table>` : ''}`,
   });
-  return rows.length;
+  return rows.length + onp.length + aps.length;
 }

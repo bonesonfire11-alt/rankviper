@@ -1043,7 +1043,7 @@ $('previewBtn').onclick = async () => {
       ${p.counts?`
       <div class="mt-5 pt-5 border-t hairline">
         <div class="text-[10px] font-bold text-ink-400 uppercase tracking-[.15em] mb-2">Your directory match</div>
-        <div class="flex flex-wrap gap-1.5">${(p.sample||[]).map(d=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">${d.name}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,(p.counts.bundle||p.counts.growth||0)-(p.sample||[]).length)} more</span></div>
+        <div class="flex flex-wrap gap-1.5">${(p.sample||[]).map(d=>`<span class="pill bg-pine-50 text-pine-700 border border-pine-100">${d.name}${d.da?` <span class="text-pine-500/70 font-normal">DA ~${d.da}</span>`:''}</span>`).join('')}<span class="pill bg-stone-100 text-ink-500">+${Math.max(0,(p.counts.bundle||p.counts.growth||0)-(p.sample||[]).length)} more</span></div>
         <div class="mt-2 text-[11px] text-ink-400">Free: ${p.counts.free||0} · Starter: ${p.counts.starter||0} · Complete: ${p.counts.bundle||p.counts.growth||0} · big platforms by hand: ${p.counts.offpage||0}</div>
       </div>`:''}
 

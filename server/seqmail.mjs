@@ -2,7 +2,7 @@
 // maintenance loop; order_emails PK (order_id,kind) makes every send idempotent.
 import { q } from './db.mjs';
 import { sendNextStepsEmail, sendProgressEmail, sendReportReadyEmail, sendCheckoutRecoveryEmail,
-  sendNurture1Email, sendNurture2Email, sendNurture3Email } from './mail.mjs';
+  sendNurture1Email, sendNurture2Email, sendNurture3Email, sendReviewAskEmail } from './mail.mjs';
 
 // windows in days-since-order-created — order is created at checkout, so
 // created_at ≈ paid time for our purposes.
@@ -11,6 +11,11 @@ const STAGES = [
     send: r => sendNextStepsEmail({ email: r.email, publicId: r.public_id }) },
   { kind: 'd3',  min: 3,  max: 5,
     send: r => sendProgressEmail({ email: r.email, publicId: r.public_id, live: r.live, total: r.total }) },
+  // review ask — only once the customer has proof to react to (live>0);
+  // 'when' skips silently rather than recording the kind, so a zero-live
+  // order can still qualify later inside the window.
+  { kind: 'review', min: 12, max: 45, when: r => r.live > 0,
+    send: r => sendReviewAskEmail({ email: r.email, publicId: r.public_id, live: r.live }) },
   { kind: 'd30', min: 30, max: 32,
     send: r => sendReportReadyEmail({ email: r.email, publicId: r.public_id, live: r.live }) },
 ];
@@ -30,6 +35,7 @@ export async function emailSweep() {
       [st.min, st.max, st.kind]);
     for (const r of rows) {
       try {
+        if (st.when && !st.when(r)) continue;
         await st.send(r);
         await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [r.id, st.kind]);
         sent++;

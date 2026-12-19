@@ -195,6 +195,19 @@ export async function sendReportReadyEmail({ email, publicId, live }) {
   });
 }
 
+export async function sendReviewAskEmail({ email, publicId, live }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: 'One line of feedback — how did your listings go?',
+    html: layout(`Quick ask`, `
+      <p style="font-size:14px;color:#3a463f">You've got <b>${live}</b> verified live listings with screenshot proof on your dashboard. If that was worth it, could you reply with one honest sentence about the experience?</p>
+      <p style="font-size:14px;color:#3a463f">We're a small team — real words from real customers are what let us show up honestly next to companies with 1,000+ reviews. One line is plenty, and it helps the next business owner deciding whether this is real.</p>
+      ${dashBtn('See your listings', dash)}
+      <p style="font-size:13px;color:#67726a">Just hit reply — your note may be quoted on rankviper.com (first name + business only, and only with your ok).</p>`),
+  });
+}
+
 export async function sendReconnectEmail({ email, publicId, platform, reason, domain }) {
   const dash = publicId ? `${BASE()}/o/${publicId}` : `${BASE()}/account`;
   return send({

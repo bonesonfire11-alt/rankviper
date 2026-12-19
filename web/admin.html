@@ -40,7 +40,8 @@
   <div class="flex items-center justify-between">
     <h1 class="text-2xl font-display font-bold flex items-center gap-2">
       <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 3 L27 12 L16 29 L5 12 Z" fill="#0e4f38"/><circle cx="12" cy="11.5" r="1.8" fill="#faf8f3"/><circle cx="20" cy="11.5" r="1.8" fill="#faf8f3"/></svg>
-      Rank<span class="text-brand-700 italic">Viper</span> <span class="text-sm font-normal text-ink-400">· admin</span></h1>
+      Rank<span class="text-brand-700 italic">Viper</span> <span class="text-sm font-normal text-ink-400">· admin</span>
+      <span id="pendBadge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800 cursor-pointer" title="pending work — click to scroll to workbench"></span></h1>
     <button onclick="logout()" class="text-xs text-ink-400 hover:text-red-600 font-semibold">sign out</button>
   </div>
 
@@ -197,6 +198,17 @@ async function checkAuth() {
   if (!localStorage.dlkey) return false;
   const r = await fetch('/api/admin/stats', { headers: H() }).then(r=>r.json());
   return !r.error && r;
+}
+async function pendBadge() {
+  const p = await fetch('/api/ops/pending', { headers: H() }).then(r=>r.json()).catch(()=>null);
+  const el = document.getElementById('pendBadge');
+  if (!p || !el) return;
+  const n = (p.push||0)+(p.onpage||0)+(p.autopilot||0);
+  if (!n) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.textContent = `${n} pending`;
+  el.title = [p.push&&`${p.push} orders to push`, p.onpage&&`${p.onpage} on-page running`, p.autopilot&&`${p.autopilot} autopilot waiting`].filter(Boolean).join(' · ');
+  el.onclick = () => document.getElementById('wbPid')?.scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('gateBtn').onclick = async () => {
   localStorage.dlkey = keyEl.value.trim();
@@ -712,6 +724,8 @@ function loadAll() { loadStats(); loadOrders(); loadTraffic(); loadGuarantee(); 
 function boot() {
   document.getElementById('reload').onclick = loadAll;
   setInterval(loadAll, 15000);
+  setInterval(pendBadge, 30000);
+  pendBadge();
   loadAll();
 }
 // auto-skip gate if a stored key is valid

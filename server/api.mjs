@@ -339,7 +339,7 @@ app.post('/api/preview', async (req, res) => {
     const { info, kit } = await kitFromUrl(url, { country, segments });
     const counts = {};
     for (const sku of Object.keys(SKUS)) counts[sku] = matchDirs({ country, segments, sku }).length;
-    const sample = matchDirs({ country, segments, sku: 'growth' }).slice(0, 12).map(d => ({ name: d.name, tier: d.tier }));
+    const sample = matchDirs({ country, segments, sku: 'growth' }).slice(0, 12).map(d => ({ name: d.name, tier: d.tier, da: d.da || null }));
     const variants = sample.slice(0, 4).map(d => ({ dir: d.name, ...spunVariant(kit, d.name) }));
     res.json({
       site: { name: info.name, url: info.url, description: info.description },
@@ -1676,6 +1676,20 @@ app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
     ((SELECT id FROM orders WHERE site_id=$1 LIMIT 1),'info',$2)`, [site.id,
     `On-page optimization complete — score ${site.onpage.before?.score ?? '?'} → ${after.score} (${after.grade}).`]).catch(() => {});
   res.json({ ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length });
+});
+
+// single pending-work counter for the admin top bar badge
+app.get('/api/ops/pending', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const push = await one(
+    `SELECT count(DISTINCT s.order_id)::int AS n FROM submissions s
+       WHERE NOT s.visible AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')`).catch(() => ({}));
+  const onp = await one(`SELECT count(*)::int AS n FROM sites WHERE onpage->>'status'='running'`).catch(() => ({}));
+  const ap = await one(
+    `SELECT count(*)::int AS n FROM content_sites cs JOIN customers c ON c.id=cs.customer_id
+       JOIN orders o ON o.customer_id=c.id AND o.paid AND o.sku IN ('autopilot','autopilotpro')
+      WHERE cs.autopilot AND NOT cs.ops_gate AND cs.status='active'`).catch(() => ({}));
+  res.json({ push: push?.n || 0, onpage: onp?.n || 0, autopilot: ap?.n || 0 });
 });
 
 // pending on-page runs — Devin reads this to know which sites need fixes
