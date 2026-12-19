@@ -164,6 +164,7 @@ export async function initSchema() {
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'wordpress';
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS access_enc text;
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS consent_at timestamptz;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS access_status text NOT NULL DEFAULT 'connected';
 
     CREATE TABLE IF NOT EXISTS visibility_checks (
       id bigserial PRIMARY KEY,
@@ -172,5 +173,14 @@ export async function initSchema() {
       probe_answer text, citations jsonb,
       created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS visibility_site_idx ON visibility_checks(site_id);
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id bigserial PRIMARY KEY,
+      thread text NOT NULL,                -- 'o:<publicId>' order dash, 'c:<customerId>' account
+      sender text NOT NULL,                -- 'customer' | 'ops'
+      body text NOT NULL,
+      read_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS chat_thread_idx ON chat_messages(thread, created_at);
   `);
 }

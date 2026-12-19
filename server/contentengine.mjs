@@ -293,6 +293,20 @@ export async function applyAgentArticle(articleId, payloadText) {
 export async function failAgentArticle(articleId, error) {
   await q(`UPDATE content_articles SET status='failed', error=$2 WHERE id=$1`,
     [articleId, String(error || 'agent job failed').slice(0, 300)]);
+  // credential-looking failure → flag the site connection stale + notify
+  const { looksLikeAuthFailure } = await import('./siteaccess.mjs');
+  if (!looksLikeAuthFailure(error)) return;
+  const site = await one(
+    `SELECT s.id, s.domain, s.platform, s.access_status, c.email FROM content_articles a
+     JOIN content_sites s ON s.id=a.site_id LEFT JOIN customers c ON c.id=s.customer_id
+     WHERE a.id=$1`, [articleId]);
+  if (!site || site.access_status === 'stale') return;
+  await q(`UPDATE content_sites SET access_status='stale' WHERE id=$1`, [site.id]);
+  if (site.email) {
+    const { sendReconnectEmail } = await import('./mail.mjs');
+    await sendReconnectEmail({ email: site.email, publicId: null, platform: site.platform, reason: String(error).slice(0, 200), domain: site.domain })
+      .catch(e => console.error('[mail] reconnect:', e.message));
+  }
 }
 
 // ---------- WordPress publishing ----------

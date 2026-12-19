@@ -191,7 +191,8 @@ async function renderContent() {
   const rows = SITES.map(s => `
     <div class="card p-4 flex items-center justify-between gap-3 flex-wrap">
       <div><b class="text-sm">${esc(s.domain)}</b>
-        <div class="text-[11px] text-ink-400">${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot?' · autopilot on':''}</div></div>
+        <div class="text-[11px] text-ink-400">${s.platform||'manual'} · ${s.stats?.published||0} published · ${s.stats?.planned||0} planned${s.autopilot?' · autopilot on':''}</div>
+        ${s.access_status==='stale'?`<div class="text-[11px] text-amber-700 font-semibold mt-1">⚠ connection broken — reconnect: credentials are being rejected</div>`:''}</div>
       <div class="flex gap-2">
         <button class="ghost" onclick="openSite('${s.id}')">manage</button>
         <button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot?'pause':'start'}</button>
@@ -221,10 +222,22 @@ async function renderContent() {
         <div id="platf" class="sm:col-span-2 grid sm:grid-cols-2 gap-3"></div>
       </div>
       <p id="platHint" class="text-[12px] text-ink-400 mt-2"></p>
+      <details class="mt-2 text-[12px] text-ink-600 border border-stone-200 rounded-lg bg-stone-50">
+        <summary class="px-3 py-2 cursor-pointer font-semibold text-ink-700 select-none">Need help? How to get your credentials</summary>
+        <div class="px-3 pb-3 pt-1 space-y-2 leading-relaxed">
+          <div><b>WordPress</b> — WP admin → Users → your profile → Application Passwords → name it "RankViper" → copy.</div>
+          <div><b>Shopify</b> — Admin → Settings → Apps → Develop apps → create app → content/pages scopes → Install → Admin API token.</div>
+          <div><b>Ghost</b> — Admin → Settings → Integrations → Add custom integration → Admin API Key (id:secret).</div>
+          <div><b>FTP/SFTP</b> — cPanel → FTP Accounts → host + user + password; port 21 or 22. Webroot usually <code>/public_html</code>.</div>
+          <div><b>GitHub</b> — Settings → Developer settings → Fine-grained tokens → your repo → Contents: Read and write.</div>
+          <div><b>Can't connect?</b> — pick <b>"Admin panel login"</b>: your backend URL + login, and RankViper works inside it directly.</div>
+          <div class="pt-1 border-t border-stone-200">Still stuck? Use the <b>chat bubble</b> (bottom-right) — a real person will walk you through it.</div>
+        </div>
+      </details>
       <div id="platMsg" class="text-[13px] mt-2"></div>
       <button class="btn px-5 py-2 text-sm mt-2" onclick="addSite()">Connect site</button>
       <div id="platFallback" class="mt-3 hidden text-[12px] text-ink-500 border-t border-stone-200 pt-3">
-        Still can't connect? Pick <b>"Admin panel login"</b> above and paste your site's backend URL + username + password — Devin will log in directly and work from there.
+        Still can't connect? Pick <b>"Admin panel login"</b> above and paste your site's backend URL + username + password — RankViper will log in directly and work from there.
       </div>
     </div>`;
   const d = $('ns-domain'); let dt;
@@ -263,13 +276,13 @@ const PLAT_FIELDS = {
   joomla: { fields: [['ns-jurl','Joomla site URL — https://yoursite.com'],['ns-jtoken','Joomla API token'],['ns-jcat','Category ID (default 2)']],
     hint: 'Joomla 4+: Users → your super user → Joomla API Token tab → copy.' },
   ghost: { fields: [['ns-gurl','Ghost site URL — https://yourblog.com'],['ns-gkey','Admin API key — id:secret']],
-    hint: 'Ghost admin → Settings → Integrations → Add custom integration → copy the Admin API Key. Devin publishes articles straight to Ghost.' },
+    hint: 'Ghost admin → Settings → Integrations → Add custom integration → copy the Admin API Key. Articles publish straight to Ghost.' },
   ftp: { fields: [['ns-fhost','FTP/SFTP host — ftp.yoursite.com'],['ns-fport','Port (21 or 22)'],['ns-fuser','Username'],['ns-fpass','Password'],['ns-fwebroot','Site root path — /public_html']],
-    hint: 'cPanel → FTP Accounts (or your host’s panel) — create an FTP user for RankViper. Devin downloads, edits and re-uploads files directly.' },
+    hint: 'cPanel → FTP Accounts (or your host’s panel) — create an FTP user for RankViper. RankViper downloads, edits and re-uploads files directly.' },
   github: { fields: [['ns-repo','GitHub repository — owner/repo-name'],['ns-token','Fine-grained token — github_pat_…'],['ns-branch','Branch (default main)'],['ns-path','Site root in repo (optional)']],
-    hint: 'Devin clones your repo, applies on-page fixes and commits articles directly — GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write.' },
+    hint: 'RankViper clones your repo, applies on-page fixes and commits articles directly — GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write.' },
   other: { fields: [['ns-aurl','Admin login URL — https://yoursite.com/admin'],['ns-auser','Username / email'],['ns-apass','Password'],['ns-anotes','Platform + notes (optional)']],
-    hint: 'Any CMS or custom backend — Devin logs into your admin panel directly to publish and fix. Stored encrypted, deleted on disconnect.' },
+    hint: 'Any CMS or custom backend — RankViper engineers log into your admin panel directly to publish and fix. Stored encrypted, deleted on disconnect.' },
   webhook: { fields: [['ns-webhook','Webhook URL — your endpoint or Zapier/Make hook']],
     hint: 'We POST title, html, slug, metaDescription and schema — works with Zapier, Make, or an endpoint on your site.' },
   manual: { fields: [], hint: 'Finished articles wait in your dashboard — copy them into your CMS.' },
@@ -302,7 +315,7 @@ async function addSite() {
   ov.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
   ov.innerHTML = `<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
     <div class="text-lg font-bold">Authorize site access</div>
-    <div class="text-sm text-ink-600 mt-2 leading-relaxed">You're giving RankViper's engineer (Devin) permission to access <b>${esc(body.domain)}</b> via <b>${esc(platName)}</b> and to:</div>
+    <div class="text-sm text-ink-600 mt-2 leading-relaxed">You're giving RankViper's engineer permission to access <b>${esc(body.domain)}</b> via <b>${esc(platName)}</b> and to:</div>
     <ul class="text-sm text-ink-600 mt-2 space-y-1.5 list-none pl-0">
       <li>✓ Publish SEO articles to your site</li>
       <li>✓ Apply the on-page fixes covered by your plan</li>
@@ -443,6 +456,7 @@ async function viewArticle(aid) {
     return;
   }
   $('dashBox').classList.remove('hidden');
+  if (window.RVChat && me.customer?.id) RVChat.init('c:' + me.customer.id);
   const ent = me.entitlements || {};
   $('meEmail').textContent = me.customer.email;
   $('navRight').innerHTML = `<span class="text-ink-400">${me.customer.email}</span><button onclick="logout()" class="pill bg-stone-100 text-ink-500 border border-line !py-1.5 !px-3">Sign out</button>`;
@@ -530,5 +544,6 @@ window.billPortal = async (pid) => {
   if (r.url) location.href = r.url; else alert(r.error || 'billing unavailable');
 };
 </script>
+<script src="/assets/chat.js"></script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script></body>
 </html>

@@ -105,6 +105,25 @@
     <pre id="importOut" class="mt-3 text-xs text-ink-500 whitespace-pre-wrap max-h-48 overflow-auto"></pre>
   </section>
 
+  <!-- live chat console -->
+  <section class="mt-6 card p-5">
+    <div class="flex justify-between items-center">
+      <h2 class="font-bold">Live chat <span id="chatUnread" class="text-[11px] font-semibold text-red-600"></span></h2>
+      <button id="chatReload" class="text-xs text-brand-600 font-semibold">↻ refresh</button>
+    </div>
+    <div class="mt-3 grid md:grid-cols-[240px_1fr] gap-4">
+      <div id="chatThreads" class="space-y-1 text-xs max-h-80 overflow-auto"></div>
+      <div>
+        <div id="chatInfo" class="text-[11px] text-ink-400 mb-2">pick a thread</div>
+        <div id="chatMsgs" class="space-y-2 text-xs max-h-64 overflow-auto border border-stone-100 rounded-lg p-3 bg-stone-50"></div>
+        <div class="flex gap-2 mt-2">
+          <input id="chatReply" class="inp flex-1" placeholder="reply to customer…">
+          <button id="chatSend" class="rounded-full bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-1.5 text-xs transition">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- orders -->
   <section class="mt-6 card p-5">
     <div class="flex justify-between items-center">
@@ -379,7 +398,45 @@ document.getElementById('importBtn').onclick = async () => {
   loadAll();
 };
 
-function loadAll() { loadStats(); loadOrders(); loadTraffic(); loadGuarantee(); }
+// ——— live chat console ———
+let chatSel = null;
+async function loadChat() {
+  const { threads } = await fetch('/api/ops/chat', { headers: H() }).then(r=>r.json()).catch(() => ({ threads: [] }));
+  const box = document.getElementById('chatThreads');
+  const unread = (threads||[]).reduce((n,t) => n + t.unread, 0);
+  document.getElementById('chatUnread').textContent = unread ? `(${unread} unread)` : '';
+  box.innerHTML = (threads||[]).map(t =>
+    `<div onclick="openChat('${t.thread}')" class="p-2 rounded-lg cursor-pointer border ${chatSel===t.thread?'border-brand-400 bg-brand-50':'border-stone-100 hover:bg-stone-50'}">
+      <div class="flex justify-between"><b>${t.thread}</b>${t.unread?`<span class="bg-red-500 text-white rounded-full px-1.5 text-[10px]">${t.unread}</span>`:''}</div>
+      <div class="text-ink-400 truncate">${t.last_sender==='ops'?'you: ':''}${(t.last_msg||'').slice(0,60)}</div>
+      <div class="text-[10px] text-ink-300">${new Date(t.last_at).toLocaleString()}</div>
+    </div>`).join('') || '<div class="text-ink-400">no chats yet</div>';
+}
+window.openChat = async t => {
+  chatSel = t; loadChat();
+  const [msgs, info] = await Promise.all([
+    fetch('/api/ops/chat/' + encodeURIComponent(t), { headers: H() }).then(r=>r.json()),
+    fetch('/api/ops/chat/' + encodeURIComponent(t) + '/info', { headers: H() }).then(r=>r.json()).catch(() => ({})),
+  ]);
+  const i = info.info;
+  document.getElementById('chatInfo').innerHTML = i ? `<b>${i.email||''}</b> ${i.url?`· <a class="text-brand-600" href="${i.url}" target="_blank">${i.url}</a>`:''} ${i.sku?`· ${i.sku}`:''} ${i.public_id?`· <a class="text-brand-600" href="/o/${i.public_id}" target="_blank">dash</a>`:''}` : t;
+  const box = document.getElementById('chatMsgs');
+  box.innerHTML = (msgs.messages||[]).map(m =>
+    `<div class="${m.sender==='ops'?'text-right':''}"><div class="inline-block max-w-[85%] text-left px-2.5 py-1.5 rounded-lg ${m.sender==='ops'?'bg-brand-700 text-white':'bg-white border border-stone-200'}">${m.body.replace(/</g,'&lt;')}</div><div class="text-[10px] text-ink-300 mt-0.5">${new Date(m.created_at).toLocaleString()}</div></div>`).join('');
+  box.scrollTop = box.scrollHeight;
+};
+document.getElementById('chatSend').onclick = async () => {
+  const inp = document.getElementById('chatReply');
+  const body = inp.value.trim(); if (!body || !chatSel) return;
+  inp.value = '';
+  await fetch('/api/ops/chat/' + encodeURIComponent(chatSel), { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ body }) });
+  openChat(chatSel);
+};
+document.getElementById('chatReply').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('chatSend').click(); });
+document.getElementById('chatReload').onclick = loadChat;
+setInterval(() => { loadChat(); if (chatSel) openChat(chatSel); }, 10000);
+
+function loadAll() { loadStats(); loadOrders(); loadTraffic(); loadGuarantee(); loadChat(); }
 function boot() {
   document.getElementById('reload').onclick = loadAll;
   setInterval(loadAll, 15000);

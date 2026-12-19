@@ -338,6 +338,8 @@ export async function applyAutoFixes(publicId) {
         else {
           results.failed.push({ step: check.step, label: check.label, detail: e.message });
           await run(order.id, check.step, check.label, 'wp-rest', 'failed', e.message);
+          const { looksLikeAuthFailure, flagStaleAccess } = await import('./siteaccess.mjs');
+          if (looksLikeAuthFailure(e.message)) flagStaleAccess(order.id, e.message).catch(() => {});
           continue;
         }
       }

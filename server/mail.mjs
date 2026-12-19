@@ -190,3 +190,16 @@ export async function sendReportReadyEmail({ email, publicId, live }) {
       <p style="font-size:12px;color:#98a29a">Reply to this email to add either — or grab them from your dashboard.</p>`),
   });
 }
+
+export async function sendReconnectEmail({ email, publicId, platform, reason, domain }) {
+  const dash = publicId ? `${BASE()}/o/${publicId}` : `${BASE()}/account`;
+  return send({
+    to: email,
+    subject: 'Action needed — your site connection stopped working',
+    html: layout('We lost access to your site', `
+      <p style="font-size:14px;color:#3a463f">The ${platform || 'site'} credentials you connected${domain ? ` for ${domain}` : ''} are no longer being accepted${reason ? ` (<i style="color:#98a29a">${String(reason).slice(0, 140)}</i>)` : ''} — so automated work is paused.</p>
+      <p style="font-size:14px;color:#3a463f">This usually means a password changed or a token expired. Reconnect takes a minute:</p>
+      <a href="${dash}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">Reconnect my site</a>
+      <p style="font-size:12px;color:#98a29a">On your dashboard, click "update access" under the connect card and paste fresh credentials. If the new details fail too, reply here and we'll help.</p>`),
+  });
+}

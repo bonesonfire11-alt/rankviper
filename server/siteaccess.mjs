@@ -57,7 +57,7 @@ export const ACCESS_FIELDS = {
   github: [
     { key: 'repo', label: 'GitHub repository', ph: 'owner/repo-name', required: true },
     { key: 'token', label: 'Fine-grained access token', ph: 'github_pat_…', required: true,
-      hint: 'GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write. Devin clones, edits, commits and pushes through it.' },
+      hint: 'GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → Contents: Read and write. RankViper clones, edits, commits and pushes through it.' },
     { key: 'branch', label: 'Branch (default main)', ph: 'main' },
     { key: 'path', label: 'Site root in repo (if not /)', ph: 'e.g. website/ — leave blank if root' },
   ],
@@ -184,17 +184,38 @@ export async function testAccess(platform, f) {
         s.connect(port, f.host);
       });
       if (reply.ok) return { ok: true, detail: reply.msg + (f.webroot ? ` — will work in ${f.webroot}` : '') };
-      return { ok: false, reason: reply.msg, fix: port === 21 ? 'Check host/port (21 = FTP, 22 = SFTP — pick 22 if your host uses SFTP). In cPanel → FTP Accounts, confirm the user exists.' : 'For SFTP, Devin connects at job time — if port ' + port + ' is right, check the username/password with your host.' };
+      return { ok: false, reason: reply.msg, fix: port === 21 ? 'Check host/port (21 = FTP, 22 = SFTP — pick 22 if your host uses SFTP). In cPanel → FTP Accounts, confirm the user exists.' : 'For SFTP, RankViper connects at job time — if port ' + port + ' is right, check the username/password with your host.' };
     }
     if (platform === 'other') {
       if (!/^https?:\/\//.test(f.adminUrl || '')) return { ok: false, reason: 'Admin URL must start with https://', fix: 'Paste the full admin login URL including https://' };
       const r = await fetch(f.adminUrl, { redirect: 'manual', signal: AbortSignal.timeout(T) }).catch(e => ({ status: 0, _err: e.message }));
       if (r.status === 0) return { ok: false, reason: 'Could not reach ' + f.adminUrl + ' — ' + (r._err || 'unreachable'), fix: 'Check the URL is correct and the admin panel is publicly reachable (no IP allow-list blocking us).' };
-      return { ok: true, detail: `Admin panel reachable (HTTP ${r.status}) — Devin will use it to log in and work` };
+      return { ok: true, detail: `Admin panel reachable (HTTP ${r.status}) — RankViper will use it to log in and work` };
     }
     return { ok: true, detail: 'saved' };
   } catch (e) {
     return { ok: false, reason: e.message.slice(0, 200), fix: 'Check the details and try again — if it keeps failing, use the admin-login option at the bottom.' };
+  }
+}
+
+// looks-like-broken-credentials — job errors matching this flip the
+// connection to 'stale' and email the customer once
+const AUTH_RE = /\b401\b|\b403\b|\b530\b|unauthoriz|forbidden|authentication fail|auth fail|login fail|invalid (token|password|credential|api key)|token expired|permission denied/i;
+
+export const looksLikeAuthFailure = s => AUTH_RE.test(String(s || ''));
+
+// flip a connection to 'stale' + notify the customer (once — the status
+// change itself is the re-send guard; reconnecting resets it)
+export async function flagStaleAccess(orderId, reason) {
+  await ensureAccessSchema();
+  const row = await one(`SELECT platform, status FROM site_access WHERE order_id=$1`, [orderId]);
+  if (!row || row.status === 'stale') return;
+  const r = await q(`UPDATE site_access SET status='stale', updated_at=now() WHERE order_id=$1 AND status<>'stale'`, [orderId]);
+  if (!r.rowCount) return;
+  const order = await one(`SELECT public_id, email, site_url FROM orders WHERE id=$1`, [orderId]);
+  if (order?.email) {
+    const { sendReconnectEmail } = await import('./mail.mjs');
+    await sendReconnectEmail({ email: order.email, publicId: order.public_id, platform: row.platform, reason }).catch(e => console.error('[mail] reconnect:', e.message));
   }
 }
 

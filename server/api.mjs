@@ -802,7 +802,7 @@ app.get('/api/auth/me', async (req, res) => {
        EXISTS(SELECT 1 FROM content_sites WHERE customer_id=$1) AS has_sites,
        (SELECT is_agency FROM customers WHERE id=$1) AS agency`, [c.id]);
   res.json({
-    customer: { email: c.email },
+    customer: { id: c.id, email: c.email },
     entitlements: ent || {},
     orders: await customerOrders(c.id),
     reports: await customerReports(c.email),
@@ -892,7 +892,7 @@ async function detectPlatform(domain) {
     [/modx|assets\/components/i.test(low) && /modx/i.test(low), 'modx', 'ftp', 'MODX detected — connect via FTP/SFTP'],
     [/textpattern/i.test(low), 'textpattern', 'ftp', 'Textpattern detected — connect via FTP/SFTP'],
     // ── code frameworks → repo access ──
-    [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'git', 'Next.js detected — connect its git repo and Devin edits the code directly'],
+    [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'git', 'Next.js detected — connect its git repo — RankViper edits the code directly'],
     [/__nuxt|_nuxt\//i.test(low), 'nuxt', 'git', 'Nuxt/Vue site — connect its git repo'],
     [/gatsby|__gatsby/i.test(low), 'gatsby', 'git', 'Gatsby detected — connect its git repo'],
     [/data-astro|astro\.build/i.test(low), 'astro', 'git', 'Astro detected — connect its git repo'],
@@ -911,14 +911,14 @@ async function detectPlatform(domain) {
     [/jimdo/i.test(low), 'jimdo', 'hosted', 'Jimdo detected — guided fixes or manual'],
     [/carrd\.co|carrd/i.test(low), 'carrd', 'hosted', 'Carrd detected — manual (single-page builder)'],
     // ── generic PHP / static — FTP is the universal lane ──
-    [/php/i.test(powered), 'php-custom', 'ftp', 'Custom PHP site — connect via FTP/SFTP and Devin edits files directly'],
+    [/php/i.test(powered), 'php-custom', 'ftp', 'Custom PHP site — connect via FTP/SFTP — RankViper edits files directly'],
   ];
   for (const [t, plat, access, hint] of tests) {
     const hit = typeof t === 'boolean' ? t : t.test(low) || t.test(powered);
     if (hit) return { domain, platform: plat, access, hint, confident: true };
   }
   // no fingerprint → probably hand-built static HTML; FTP is still the lane
-  if (html.length > 200) return { domain, platform: 'static-html', access: 'ftp', hint: 'No CMS detected — looks like a static/custom site; FTP/SFTP gives Devin file access', confident: false };
+  if (html.length > 200) return { domain, platform: 'static-html', access: 'ftp', hint: 'No CMS detected — looks like a static/custom site; FTP/SFTP gives RankViper file access', confident: false };
   return { domain, platform: 'unknown', access: null, hint: 'Couldn\'t identify the platform — pick manually', confident: false };
 }
 
@@ -1021,7 +1021,7 @@ app.post('/api/content/sites', async (req, res) => {
 app.get('/api/content/sites', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
-  const sites = await q('SELECT id, domain, niche, wp_url, webhook_url, autopilot, status, created_at FROM content_sites WHERE customer_id=$1 ORDER BY created_at DESC', [c.id]);
+  const sites = await q('SELECT id, domain, niche, wp_url, webhook_url, autopilot, status, platform, access_status, created_at FROM content_sites WHERE customer_id=$1 ORDER BY created_at DESC', [c.id]);
   for (const s of sites) {
     s.stats = await one(`SELECT count(*) FILTER (WHERE status='planned') planned, count(*) FILTER (WHERE status='published') published, count(*) FILTER (WHERE status='draft') drafts, count(*) FILTER (WHERE status='failed') failed FROM content_articles WHERE site_id=$1`, [s.id]);
   }
@@ -1115,6 +1115,74 @@ app.post('/api/orders/:publicId/access', async (req, res) => {
     res.json({ ok: true, verified: true, detail: test.detail });
   } catch (e) { bad(res, 400, e.message); }
 });
+// ——— live support chat ————————————————————————————————————————————
+// thread 'o:<publicId>' = order dashboard (public like the dash itself);
+// thread 'c:<customerId>' = account page — session must match the id
+async function chatThreadFor(req) {
+  const t = String(req.query.thread || req.body?.thread || '');
+  if (t.startsWith('o:')) {
+    const pid = t.slice(2);
+    if (!/^[a-z0-9]{6,10}$/i.test(pid)) return null;
+    return (await one('SELECT id FROM orders WHERE public_id=$1', [pid])) ? t : null;
+  }
+  if (t.startsWith('c:')) {
+    const c = await sessionCustomer(req);
+    return c && t === 'c:' + c.id ? t : null;
+  }
+  return null;
+}
+app.get('/api/chat/messages', async (req, res) => {
+  const t = await chatThreadFor(req);
+  if (!t) return bad(res, 403, 'invalid thread');
+  const msgs = await q(`SELECT id, sender, body, created_at FROM chat_messages WHERE thread=$1 ORDER BY id LIMIT 200`, [t]);
+  res.json({ messages: msgs });
+});
+app.post('/api/chat/messages', async (req, res) => {
+  const t = await chatThreadFor(req);
+  if (!t) return bad(res, 403, 'invalid thread');
+  const body = String(req.body?.body || '').trim().slice(0, 2000);
+  if (!body) return bad(res, 400, 'empty message');
+  await q(`INSERT INTO chat_messages(thread, sender, body) VALUES ($1,'customer',$2)`, [t, body]);
+  res.json({ ok: true });
+});
+// ops console — list threads w/ unread customer counts, read + reply
+app.get('/api/ops/chat', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const threads = await q(
+    `SELECT thread, max(created_at) AS last_at,
+            count(*) FILTER (WHERE sender='customer' AND read_at IS NULL)::int AS unread,
+            (SELECT body FROM chat_messages m2 WHERE m2.thread=m.thread ORDER BY id DESC LIMIT 1) AS last_msg,
+            (SELECT sender FROM chat_messages m3 WHERE m3.thread=m.thread ORDER BY id DESC LIMIT 1) AS last_sender
+     FROM chat_messages m GROUP BY thread ORDER BY last_at DESC LIMIT 100`);
+  res.json({ threads });
+});
+app.get('/api/ops/chat/:thread', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const msgs = await q(`SELECT id, sender, body, created_at FROM chat_messages WHERE thread=$1 ORDER BY id LIMIT 500`, [req.params.thread]);
+  await q(`UPDATE chat_messages SET read_at=now() WHERE thread=$1 AND sender='customer' AND read_at IS NULL`, [req.params.thread]);
+  res.json({ messages: msgs });
+});
+app.post('/api/ops/chat/:thread', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const body = String(req.body?.body || '').trim().slice(0, 2000);
+  if (!body) return bad(res, 400, 'empty message');
+  await q(`INSERT INTO chat_messages(thread, sender, body) VALUES ($1,'ops',$2)`, [req.params.thread, body]);
+  res.json({ ok: true });
+});
+app.get('/api/ops/chat/:thread/info', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const t = req.params.thread;
+  if (t.startsWith('o:')) {
+    const o = await one(`SELECT public_id, email, url, sku, paid FROM orders WHERE public_id=$1`, [t.slice(2)]);
+    return res.json({ info: o });
+  }
+  if (t.startsWith('c:')) {
+    const c = await one(`SELECT email, created_at FROM customers WHERE id=$1`, [t.slice(2)]);
+    return res.json({ info: c });
+  }
+  res.json({ info: null });
+});
+
 // disconnect — deletes the stored credentials entirely
 app.delete('/api/orders/:publicId/access', async (req, res) => {
   const order = await one('SELECT id FROM orders WHERE public_id=$1', [req.params.publicId]);
@@ -1170,6 +1238,11 @@ app.post('/api/ops/fix/job/:id/done', async (req, res) => {
   if (!job) return bad(res, 404, 'job not found');
   await q(`UPDATE fix_jobs SET status=$2, result=$3, done_at=now() WHERE id=$1`,
     [job.id, ok ? 'done' : 'failed', String(result || '').slice(0, 2000)]);
+  // broken credentials → mark the connection stale + email the customer
+  if (!ok && job.order_id) {
+    const { looksLikeAuthFailure, flagStaleAccess } = await import('./siteaccess.mjs');
+    if (looksLikeAuthFailure(result)) flagStaleAccess(job.order_id, String(result).slice(0, 200)).catch(() => {});
+  }
   // article jobs: the payload is the article.json the agent wrote
   if (job.kind === 'article' && job.ref_id) {
     try {
