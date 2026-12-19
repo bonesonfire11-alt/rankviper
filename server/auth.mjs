@@ -106,7 +106,7 @@ export async function login({ email, password }) {
 
 export async function customerOrders(customerId) {
   return q(
-    `SELECT o.public_id, o.sku, o.status, o.amount_cents, o.directories_count, o.created_at,
+    `SELECT o.public_id, o.sku, o.status, o.amount_cents, o.directories_count, o.billing_interval, o.created_at,
             s.url AS site_url, s.name AS site_name,
             (SELECT count(*) FILTER (WHERE st.status='live') FROM submissions st WHERE st.order_id=o.id)::int AS live_count
      FROM orders o JOIN sites s ON s.id=o.site_id
