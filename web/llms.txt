@@ -12,7 +12,7 @@ RankViper gets businesses named by ChatGPT, Perplexity, Gemini and Copilot. The 
 - [Content Autopilot](https://rankviper.com/content-autopilot/): 20–30 researched, answer-first articles/mo published to WordPress, Shopify or Joomla — Article + FAQ schema, IndexNow ping
 - [AI visibility tracking](https://rankviper.com/visibility/): scheduled probes of what major AI assistants answer about your brand (weekly on Autopilot, monthly on monitored plans), with excerpts and trend line
 - [AI citation stats](https://rankviper.com/ai-stats/): live aggregate data from every AI citation check we've run — mention rates by engine, share-of-voice benchmarks
-- [The directory list](https://rankviper.com/directories/): the real 296-platform catalog we submit to, published with tiers — no padded counts
+- [The directory list](https://rankviper.com/directories/): the real 291-platform catalog we submit to, published with tiers — no padded counts
 - [Pricing](https://rankviper.com/pricing/): Starter $47.99 once; Complete $197 once; Content Autopilot $49.99/mo — monitoring + site health included in the plans
 
 ## How it works

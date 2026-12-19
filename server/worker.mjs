@@ -130,6 +130,9 @@ async function maintenance() {
   const { conciergeSweep, ratingSweep, pushDigestSweep } = await import('./concierge.mjs');
   const con = await conciergeSweep().catch(e => (console.error('[maint] concierge:', e.message), 0));
   const rat = await ratingSweep().catch(e => (console.error('[maint] ratings:', e.message), 0));
+  const { guestPostSweep } = await import('./guestpost.mjs');
+  const gp = await guestPostSweep().catch(e => (console.error('[maint] guestpost:', e.message), 0));
+  if (gp) console.log(`[maint] guest posts auto-published: ${gp}`);
   const pd = await pushDigestSweep().catch(e => (console.error('[maint] push-digest:', e.message), 0));
   if (pd) console.log(`[maint] push digest: ${pd} orders have verified work waiting`);
   if (rat) console.log(`[maint] ratings refreshed: ${rat}`);

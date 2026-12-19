@@ -238,6 +238,7 @@ window.expand = async pid => {
           ${d.concierge.map(t => `<div class="flex items-center gap-2 text-[11px] py-0.5">
             <button onclick="conciergeset('${pid}','${t.task}','${t.status==='done'?'todo':t.status==='todo'?'doing':t.status==='doing'?'done':'todo'}')" class="w-4 text-center font-bold ${t.status==='done'?'text-brand-600':t.status==='doing'?'text-blue-500':'text-stone-300'}" title="click to advance status">${t.status==='done'?'✓':t.status==='doing'?'◐':'○'}</button>
             <span class="flex-1 ${t.status==='done'?'line-through text-ink-400':''}">${esc(t.platform)}</span>
+            ${/^gp_/.test(t.task) && t.status !== 'done' ? `<button onclick="gpPublish('${pid}','${t.task}',this)" class="text-pink-600 font-semibold hover:underline" title="write + auto-publish now (telegraph/dev.to/hashnode)">publish →</button>` : ''}
             ${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" class="text-blue-500">proof</a>` : ''}
           </div>`).join('')}
         </div>` : ''}
@@ -321,6 +322,16 @@ window.subVisible = async (id, visible, pid) => {
 window.subRetry = async (id, pid) => {
   const r = await fetch(`/api/admin/submission/${id}/retry`, { method:'POST', headers: H() }).then(r=>r.json());
   if (r.error) return alert(r.error);
+  const tr = document.getElementById('exp-' + pid);
+  tr.classList.add('hidden');
+  expand(pid);
+};
+
+window.gpPublish = async (pid, task, btn) => {
+  btn.disabled = true; btn.textContent = 'publishing…';
+  const r = await fetch(`/api/ops/guestpost/${pid}/${task}`, { method: 'POST', headers: H() }).then(r=>r.json()).catch(()=>null);
+  if (r?.url) alert(`Published: ${r.url}`);
+  else alert(`Auto-publish failed: ${r?.error || 'unknown'} — work it by hand in the workbench`);
   const tr = document.getElementById('exp-' + pid);
   tr.classList.add('hidden');
   expand(pid);

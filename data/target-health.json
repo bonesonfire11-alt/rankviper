@@ -1,0 +1,2371 @@
+{
+  "checkedAt": "2026-12-19T17:03:19.114Z",
+  "targets": {
+    "superpages.com": {
+      "name": "Superpages",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "facebook.com": {
+      "name": "Facebook Shop",
+      "type": "niche",
+      "alive": false,
+      "code": 400,
+      "lane": "free",
+      "free": true
+    },
+    "yellowpages.com": {
+      "name": "Yellow Pages",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "lane": "dead",
+      "free": false
+    },
+    "yelp.com": {
+      "name": "Yelp for Business",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "instagram.com": {
+      "name": "Instagram Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "manta.com": {
+      "name": "Manta",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "bing.com": {
+      "name": "Bing Places",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "cylex.us.com": {
+      "name": "Cylex US",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "bbb.org": {
+      "name": "BBB",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "hotfrog.com": {
+      "name": "Hotfrog",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "chamberofcommerce.com": {
+      "name": "Chamber of Commerce",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "trustpilot.com": {
+      "name": "Trustpilot",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "lane": "dead",
+      "free": false
+    },
+    "linkedin.com": {
+      "name": "LinkedIn Company Page",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "x.com": {
+      "name": "X / Twitter Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "google.com": {
+      "name": "Google Business Profile",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "pinterest.com": {
+      "name": "Pinterest Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "merchantcircle.com": {
+      "name": "MerchantCircle",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "citysquares.com": {
+      "name": "CitySquares",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "brownbook.net": {
+      "name": "Brownbook",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "ezlocal.com": {
+      "name": "EZlocal",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "dexknows.com": {
+      "name": "DexKnows",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "citysearch.com": {
+      "name": "Citysearch",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "nextdoor.com": {
+      "name": "Nextdoor Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "apple.com": {
+      "name": "Apple Business Connect",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "showmelocal.com": {
+      "name": "ShowMeLocal",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "mapquest.com": {
+      "name": "MapQuest",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "openstreetmap.org": {
+      "name": "OpenStreetMap",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "here.com": {
+      "name": "HERE Map Creator",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "patch.com": {
+      "name": "Patch",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "sitejabber.com": {
+      "name": "Sitejabber",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "callupcontact.com": {
+      "name": "CallUpContact",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "tupalo.com": {
+      "name": "Tupalo",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "local.com": {
+      "name": "Local.com",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "foursquare.com": {
+      "name": "Foursquare for Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "storeboard.com": {
+      "name": "Storeboard",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "angi.com": {
+      "name": "Angi Business",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "enrollbusiness.com": {
+      "name": "EnrollBusiness",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "thumbtack.com": {
+      "name": "Thumbtack Pro",
+      "type": "niche",
+      "alive": true,
+      "code": 202,
+      "lane": "free",
+      "free": true
+    },
+    "company.com": {
+      "name": "Company.com",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "homeadvisor.com": {
+      "name": "HomeAdvisor Pro",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "avvo.com": {
+      "name": "Avvo",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "a-zbusinessfinder.com": {
+      "name": "A-Z Business Finder",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "findlaw.com": {
+      "name": "FindLaw",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "zipleaf.com": {
+      "name": "ZipLeaf",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "justia.com": {
+      "name": "Justia Lawyers",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "lawyers.com": {
+      "name": "Lawyers.com",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "tomtom.com": {
+      "name": "TomTom Places",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "nolo.com": {
+      "name": "Nolo",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "waze.com": {
+      "name": "Waze Ads",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "expressbusinessdirectory.com": {
+      "name": "Express Business Directory",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "healthgrades.com": {
+      "name": "Healthgrades",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "realtor.com": {
+      "name": "Realtor.com",
+      "type": "niche",
+      "alive": true,
+      "code": 429,
+      "lane": "free",
+      "free": true
+    },
+    "salesspider.com": {
+      "name": "SalesSpider",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "err": "TypeError: fetch failed",
+      "lane": "free",
+      "free": true
+    },
+    "porch.com": {
+      "name": "Porch",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "tripadvisor.com": {
+      "name": "TripAdvisor",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "vitals.com": {
+      "name": "Vitals",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "zocdoc.com": {
+      "name": "Zocdoc",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "houzz.com": {
+      "name": "Houzz Pro",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "ratebeer.com": {
+      "name": "RateBeer",
+      "type": "niche",
+      "alive": false,
+      "code": 0,
+      "lane": "dead",
+      "free": false
+    },
+    "untappd.com": {
+      "name": "Untappd",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "g2.com": {
+      "name": "G2",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "trulia.com": {
+      "name": "Trulia",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "producthunt.com": {
+      "name": "Product Hunt",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "crunchbase.com": {
+      "name": "Crunchbase",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "dealerrater.com": {
+      "name": "DealerRater",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "capterra.com": {
+      "name": "Capterra",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "sourceforge.net": {
+      "name": "SourceForge",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "getapp.com": {
+      "name": "GetApp",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "slashdot.org": {
+      "name": "Slashdot",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "trustradius.com": {
+      "name": "TrustRadius",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "wellfound.com": {
+      "name": "Wellfound (AngelList)",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "opentable.com": {
+      "name": "OpenTable",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "alternativeto.net": {
+      "name": "AlternativeTo",
+      "type": "startup",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "saashub.com": {
+      "name": "SaaSHub",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "zillow.com": {
+      "name": "Zillow Agent",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "weddingwire.com": {
+      "name": "WeddingWire",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "botw.org": {
+      "name": "Best of the Web",
+      "type": "directory",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": false
+    },
+    "theknot.com": {
+      "name": "The Knot",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "webwiki.com": {
+      "name": "Webwiki",
+      "type": "directory",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "entireweb.com": {
+      "name": "Entireweb",
+      "type": "directory",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "killerstartups.com": {
+      "name": "KillerStartups",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "launchingnext.com": {
+      "name": "Launching Next",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "betalist.com": {
+      "name": "BetaList",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": false
+    },
+    "jasminedirectory.com": {
+      "name": "Jasmine Directory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "startupbase.io": {
+      "name": "StartupBase",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "joeant.com": {
+      "name": "JoeAnt",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "betabound.com": {
+      "name": "BetaBound",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "linkcentre.com": {
+      "name": "LinkCentre",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "somuch.com": {
+      "name": "SoMuch",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "blogarama.com": {
+      "name": "Blogarama",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "medium.com": {
+      "name": "Medium Publication",
+      "type": "profile",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "ontoplist.com": {
+      "name": "OnTopList",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "highrankdirectory.com": {
+      "name": "HighRankDirectory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "freewebsubmission.com": {
+      "name": "FreeWebSubmission",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "hotvsnot.com": {
+      "name": "HotVsNot",
+      "type": "directory",
+      "alive": false,
+      "code": 0,
+      "err": "TypeError: fetch failed",
+      "lane": "free",
+      "free": true
+    },
+    "wordpress.com": {
+      "name": "WordPress.com Site",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "tumblr.com": {
+      "name": "Tumblr",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "wix.com": {
+      "name": "Wix Site",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "addme.com": {
+      "name": "AddMe",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "sitepromotiondirectory.com": {
+      "name": "SitePromotionDirectory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "behance.net": {
+      "name": "Behance",
+      "type": "profile",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "1abc.org": {
+      "name": "1Abc Directory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "akana.com": {
+      "name": "Akana",
+      "type": "directory",
+      "alive": false,
+      "code": 0,
+      "err": "TypeError: fetch failed",
+      "lane": "free",
+      "free": true
+    },
+    "avivadirectory.com": {
+      "name": "Aviva Directory",
+      "type": "directory",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "github.com": {
+      "name": "GitHub Org",
+      "type": "profile",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "vimeo.com": {
+      "name": "Vimeo",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "weebly.com": {
+      "name": "Weebly",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "blogger.com": {
+      "name": "Blogger",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "slideshare.net": {
+      "name": "SlideShare",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "quora.com": {
+      "name": "Quora Profile + Answers",
+      "type": "profile",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "about.me": {
+      "name": "About.me",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "flickr.com": {
+      "name": "Flickr",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "issuu.com": {
+      "name": "Issuu",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "reddit.com": {
+      "name": "Reddit Profile",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "hackernoon.com": {
+      "name": "HackerNoon",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "goodreads.com": {
+      "name": "Goodreads Author",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "sitepoint.com": {
+      "name": "SitePoint",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "disqus.com": {
+      "name": "Disqus",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "dev.to": {
+      "name": "Dev.to",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "alistapart.com": {
+      "name": "A List Apart",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "smashingmagazine.com": {
+      "name": "Smashing Magazine",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "marketingprofs.com": {
+      "name": "MarketingProfs",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "scoop.it": {
+      "name": "Scoop.it",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "cxl.com": {
+      "name": "CXL",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "business2community.com": {
+      "name": "Business 2 Community",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "cloudways.com": {
+      "name": "Cloudways",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "dribbble.com": {
+      "name": "Dribbble",
+      "type": "profile",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "campaignmonitor.com": {
+      "name": "Campaign Monitor",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "searchenginejournal.com": {
+      "name": "Search Engine Journal",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "copyblogger.com": {
+      "name": "Copyblogger",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "shoutmeloud.com": {
+      "name": "ShoutMeLoud",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "getresponse.com": {
+      "name": "GetResponse",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "mention.com": {
+      "name": "Mention Blog",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "venturebeat.com": {
+      "name": "VentureBeat Guest",
+      "type": "guestpost",
+      "alive": true,
+      "code": 429,
+      "lane": "pitch",
+      "free": true
+    },
+    "growthhackers.com": {
+      "name": "GrowthHackers",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "clutch.co": {
+      "name": "Clutch Blog",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "entrepreneur.com": {
+      "name": "Entrepreneur",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "dailyblogtips.com": {
+      "name": "DailyBlogTips",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "alltechbuzz.net": {
+      "name": "AllTechBuzz",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "gravatar.com": {
+      "name": "Gravatar",
+      "type": "profile",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "etsy.com": {
+      "name": "Etsy Seller",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "gomylocal.com": {
+      "name": "GoMyLocal",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "lane": "free",
+      "free": true
+    },
+    "techwyse.com": {
+      "name": "TechWyse",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "ebusinesspages.com": {
+      "name": "eBusinessPages",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "lane": "free",
+      "free": true
+    },
+    "socialmediatoday.com": {
+      "name": "Social Media Today",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "edutopia.org": {
+      "name": "Edutopia",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "amazon.com": {
+      "name": "Amazon Seller",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "shopperapproved.com": {
+      "name": "Shopper Approved",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "faire.com": {
+      "name": "Faire Wholesale",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "ebay.com": {
+      "name": "eBay Store",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "bringfido.com": {
+      "name": "BringFido",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "petsit.com": {
+      "name": "Pet Sitters International",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "salehoo.com": {
+      "name": "SaleHoo Directory",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "merchants.google.com": {
+      "name": "Google Merchant Center",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "petsitters.org": {
+      "name": "NAPPS",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "marketplace.walmart.com": {
+      "name": "Walmart Marketplace",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "kompass.com": {
+      "name": "Kompass",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "blogherald.com": {
+      "name": "Blog Herald",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "pitch",
+      "free": true
+    },
+    "rover.com": {
+      "name": "Rover Sitter",
+      "type": "niche",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "resellerratings.com": {
+      "name": "ResellerRatings",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "mindstick.com": {
+      "name": "MindStick Articles",
+      "type": "guestpost",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "seller-us.tiktok.com": {
+      "name": "TikTok Shop",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "petbusinessprofessors.com": {
+      "name": "Pet Business Professors",
+      "type": "niche",
+      "alive": false,
+      "code": 0,
+      "err": "TypeError: fetch failed",
+      "lane": "dead",
+      "free": false
+    },
+    "theresanaiforthat.com": {
+      "name": "There's An AI For That",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "wagwalking.com": {
+      "name": "Wag! Partner",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "toolify.ai": {
+      "name": "Toolify",
+      "type": "ai",
+      "alive": true,
+      "code": 403,
+      "lane": "paid",
+      "free": false
+    },
+    "retailmenot.com": {
+      "name": "RetailMeNot",
+      "type": "deals",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "wikidata.org": {
+      "name": "Wikidata",
+      "type": "webdir",
+      "alive": true,
+      "code": 429,
+      "lane": "free",
+      "free": true
+    },
+    "futurepedia.io": {
+      "name": "Futurepedia",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "socialmediaexaminer.com": {
+      "name": "Social Media Examiner",
+      "type": "guestpost",
+      "alive": true,
+      "code": 403,
+      "lane": "pitch",
+      "free": true
+    },
+    "indiamart.com": {
+      "name": "IndiaMART",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "business.apple.com": {
+      "name": "Apple Business Connect",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "freeindex.co.uk": {
+      "name": "FreeIndex",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "411.ca": {
+      "name": "411.ca",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "justdial.com": {
+      "name": "Justdial",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "petmd.com": {
+      "name": "PetMD Vet Directory",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "marketplace.akc.org": {
+      "name": "AKC Marketplace",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "yellowpages.ca": {
+      "name": "YellowPages.ca",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "gooddog.com": {
+      "name": "GoodDog",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "business.yelp.com": {
+      "name": "Yelp for Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "sulekha.com": {
+      "name": "Sulekha",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "bestcompany.com": {
+      "name": "BestCompany",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "care.com": {
+      "name": "Care.com Pet Care",
+      "type": "niche",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "trustburn.com": {
+      "name": "Trustburn",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "peerspot.com": {
+      "name": "PeerSpot",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "cybo.com": {
+      "name": "Cybo",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "trustedsite.com": {
+      "name": "TrustedSite",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "serchen.com": {
+      "name": "Serchen",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "business.nextdoor.com": {
+      "name": "Nextdoor Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "elocal.com": {
+      "name": "eLocal",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "featuredcustomers.com": {
+      "name": "FeaturedCustomers",
+      "type": "review",
+      "alive": true,
+      "code": 429,
+      "lane": "paid",
+      "free": false
+    },
+    "sortlist.com": {
+      "name": "Sortlist",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "softwaresuggest.com": {
+      "name": "SoftwareSuggest",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "designrush.com": {
+      "name": "DesignRush",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "themanifest.com": {
+      "name": "The Manifest",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "paid",
+      "free": false
+    },
+    "alignable.com": {
+      "name": "Alignable",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "agencyspotter.com": {
+      "name": "Agency Spotter",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "n49.com": {
+      "name": "n49",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "goodfirms.co": {
+      "name": "GoodFirms",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "paid",
+      "free": false
+    },
+    "topai.tools": {
+      "name": "TopAI.tools",
+      "type": "ai",
+      "alive": true,
+      "code": 403,
+      "lane": "paid",
+      "free": false
+    },
+    "mywot.com": {
+      "name": "MyWOT",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "financesonline.com": {
+      "name": "FinancesOnline",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "insidr.ai": {
+      "name": "Insidr.ai",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "ailoq.com": {
+      "name": "Ailoq",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "futuretools.io": {
+      "name": "FutureTools",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "opentools.ai": {
+      "name": "OpenTools",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "selectedfirms.co": {
+      "name": "SelectedFirms",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "aitoolboard.com": {
+      "name": "AI Tool Board",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "aitools.fyi": {
+      "name": "AI Tools FYI",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "dontpayfull.com": {
+      "name": "DontPayFull",
+      "type": "deals",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "mcpservers.org": {
+      "name": "MCP Servers",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "offers.com": {
+      "name": "Offers.com",
+      "type": "deals",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "aiagents.directory": {
+      "name": "AiAgents.Directory",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "couponchief.com": {
+      "name": "CouponChief",
+      "type": "deals",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "wordofmouth.com.au": {
+      "name": "Word of Mouth",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "192.com": {
+      "name": "192.com",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "tradeindia.com": {
+      "name": "TradeIndia",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "approvedbusiness.co.uk": {
+      "name": "Approved Business",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "hotfrog.co.uk": {
+      "name": "Hotfrog UK",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "hotfrog.com.au": {
+      "name": "Hotfrog AU",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "profilecanada.com": {
+      "name": "Profile Canada",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "hotfrog.ca": {
+      "name": "Hotfrog Canada",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "go4worldbusiness.com": {
+      "name": "Go4WorldBusiness",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "www.gelbeseiten.de": {
+      "name": "GoYellow",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "golocal.de": {
+      "name": "golocal",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "startup.info": {
+      "name": "Startup Info",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "tinylaunch.com": {
+      "name": "TinyLaunch",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "startupstash.com": {
+      "name": "Startup Stash",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "hubpages.com": {
+      "name": "HubPages",
+      "type": "guestpost",
+      "alive": false,
+      "code": 0,
+      "err": "TimeoutError: The operation was aborted due to timeout",
+      "lane": "free",
+      "free": true
+    },
+    "tradekey.com": {
+      "name": "TradeKey",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "lacartes.com": {
+      "name": "Lacartes",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "foundlocally.com": {
+      "name": "FoundLocally",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "bark.com": {
+      "name": "Bark",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "macraesbluebook.com": {
+      "name": "MacRAEs Blue Book",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "topdevelopers.co": {
+      "name": "TopDevelopers",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "provenexpert.com": {
+      "name": "ProvenExpert",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "askmap.net": {
+      "name": "Askmap",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "spotsaas.com": {
+      "name": "SpotSaaS",
+      "type": "catalog",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "startupbuffer.com": {
+      "name": "StartupBuffer",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "fyple.com": {
+      "name": "Fyple",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "alternative.me": {
+      "name": "Alternative.me",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "ventureradar.com": {
+      "name": "VentureRadar",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "toolhunter.io": {
+      "name": "Toolhunter",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "everydev.ai": {
+      "name": "EveryDev.ai",
+      "type": "ai",
+      "alive": true,
+      "code": 429,
+      "lane": "free",
+      "free": true
+    },
+    "crowdreviews.com": {
+      "name": "CrowdReviews",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "2findlocal.com": {
+      "name": "2findlocal",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "alltopstartups.com": {
+      "name": "AllTopStartups",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "dofollow.tools": {
+      "name": "Dofollow.Tools",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "huntscreens.com": {
+      "name": "HuntScreens",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "agentlaunch.co": {
+      "name": "AgentLaunch",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "buildvoyage.com": {
+      "name": "BuildVoyage",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "agencyvista.com": {
+      "name": "AgencyVista",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "launchvoid.com": {
+      "name": "LaunchVoid",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "submitmysaas.com": {
+      "name": "SubmitMySaas",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "automateo.app": {
+      "name": "Automateo",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "ainave.com": {
+      "name": "AINave",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "itfirms.co": {
+      "name": "ITFirms",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "bradsdeals.com": {
+      "name": "Brad's Deals",
+      "type": "deals",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "findoryx.com": {
+      "name": "Findoryx",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "viesearch.com": {
+      "name": "Viesearch",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "gimpsy.com": {
+      "name": "Gimpsy",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "abilogic.com": {
+      "name": "Abilogic",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "worldsiteindex.com": {
+      "name": "WorldSiteIndex",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "exactseek.com": {
+      "name": "ExactSeek",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "weboworld.com": {
+      "name": "Weboworld",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "activesearchresults.com": {
+      "name": "Active Search Results",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "aitoolscapital.com": {
+      "name": "AI Tools Capital",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "directoryworld.net": {
+      "name": "Directory World",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "marketinginternetdirectory.com": {
+      "name": "Marketing Internet Directory",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "licensesaas.com": {
+      "name": "LicenseSaaS",
+      "type": "ai",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "gainweb.org": {
+      "name": "GainWeb",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "prolinkdirectory.com": {
+      "name": "ProLinkDirectory",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "9sites.net": {
+      "name": "9Sites",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "aussieweb.com.au": {
+      "name": "AussieWeb",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "localbusinessguide.com.au": {
+      "name": "Local Business Guide",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "free",
+      "free": true
+    },
+    "bizify.co.uk": {
+      "name": "Bizify",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "grotal.com": {
+      "name": "Grotal",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "uksmallbusinessdirectory.co.uk": {
+      "name": "UK Small Business Directory",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "clickindia.com": {
+      "name": "ClickIndia",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "fundoodata.com": {
+      "name": "Fundoodata",
+      "type": "citation",
+      "alive": true,
+      "code": 403,
+      "lane": "paid",
+      "free": false
+    },
+    "thomasnet.com": {
+      "name": "ThomasNet",
+      "type": "catalog",
+      "alive": false,
+      "code": 0,
+      "err": "TimeoutError: The operation was aborted due to timeout",
+      "lane": "free",
+      "free": true
+    },
+    "directoryfire.com": {
+      "name": "DirectoryFire",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "exportersindia.com": {
+      "name": "ExportersIndia",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "directorycritic.com": {
+      "name": "Directory Critic",
+      "type": "webdir",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "indianyellowpages.com": {
+      "name": "IndianYellowPages",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "discoverourtown.com": {
+      "name": "DiscoverOurTown",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "bunity.com": {
+      "name": "Bunity",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "canadaone.com": {
+      "name": "CanadaOne",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "mylocalservices.co.uk": {
+      "name": "MyLocalServices",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "asklaila.com": {
+      "name": "AskLaila",
+      "type": "citation",
+      "alive": false,
+      "code": 0,
+      "lane": "free",
+      "free": true
+    },
+    "sideprojectors.com": {
+      "name": "SideProjectors",
+      "type": "startup",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "thewholesaler.co.uk": {
+      "name": "The Wholesaler",
+      "type": "catalog",
+      "alive": true,
+      "code": 200,
+      "lane": "paid",
+      "free": false
+    },
+    "kennstdueinen.de": {
+      "name": "KennstDuEinen",
+      "type": "review",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "localpages.com": {
+      "name": "LocalPages",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    },
+    "yasabe.com": {
+      "name": "YaSabe",
+      "type": "citation",
+      "alive": true,
+      "code": 200,
+      "lane": "free",
+      "free": true
+    }
+  }
+}

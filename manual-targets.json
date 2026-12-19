@@ -6,7 +6,11 @@
     "type": "citation",
     "da": 100,
     "how": "account",
-    "note": "The single most important local listing. Needs Google account; verify by postcard/phone."
+    "note": "The single most important local listing. Needs Google account; verify by postcard/phone.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Bing Places",
@@ -15,7 +19,11 @@
     "type": "citation",
     "da": 93,
     "how": "account",
-    "note": "Can import an existing Google listing — fast path."
+    "note": "Can import an existing Google listing — fast path.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Apple Business Connect",
@@ -24,7 +32,11 @@
     "type": "citation",
     "da": 99,
     "how": "account",
-    "note": "Feeds Apple Maps/Siri. Needs Apple ID."
+    "note": "Feeds Apple Maps/Siri. Needs Apple ID.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Yelp for Business",
@@ -33,7 +45,11 @@
     "type": "citation",
     "da": 93,
     "how": "account",
-    "note": "Free claim; moderation can take days."
+    "note": "Free claim; moderation can take days.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Facebook Page",
@@ -42,7 +58,11 @@
     "type": "citation",
     "da": 96,
     "how": "account",
-    "note": "Create a business page with NAP in About."
+    "note": "Create a business page with NAP in About.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "LinkedIn Company Page",
@@ -51,7 +71,11 @@
     "type": "citation",
     "da": 99,
     "how": "account",
-    "note": "Company page — counts as a citation + entity signal."
+    "note": "Company page — counts as a citation + entity signal.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Instagram Business",
@@ -60,7 +84,11 @@
     "type": "citation",
     "da": 93,
     "how": "account",
-    "note": "Convert to business account; address in bio/contact."
+    "note": "Convert to business account; address in bio/contact.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "X / Twitter Business",
@@ -69,7 +97,11 @@
     "type": "citation",
     "da": 94,
     "how": "account",
-    "note": "Profile with website + location."
+    "note": "Profile with website + location.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Pinterest Business",
@@ -78,7 +110,11 @@
     "type": "citation",
     "da": 94,
     "how": "account",
-    "note": "Claim website for a verified link."
+    "note": "Claim website for a verified link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "BBB",
@@ -87,16 +123,24 @@
     "type": "citation",
     "da": 91,
     "how": "form",
-    "note": "Free profile listing is possible without accreditation; high trust."
+    "note": "Free profile listing is possible without accreditation; high trust.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Yellow Pages",
     "domain": "yellowpages.com",
-    "submit": "https://adsolutions.yp.com",
+    "submit": "https://www.yellowpages.com/",
     "type": "citation",
     "da": 82,
     "how": "form",
-    "note": "Free listing via adsolutions portal."
+    "note": "Free claim — footer link for business owners (their ads arm is paid; do not buy).",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Superpages",
@@ -105,7 +149,11 @@
     "type": "citation",
     "da": 74,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Manta",
@@ -114,7 +162,11 @@
     "type": "citation",
     "da": 74,
     "how": "form",
-    "note": "US small-business directory; free claim."
+    "note": "US small-business directory; free claim.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Hotfrog",
@@ -123,7 +175,11 @@
     "type": "citation",
     "da": 72,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "MerchantCircle",
@@ -132,7 +188,11 @@
     "type": "citation",
     "da": 68,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Cylex US",
@@ -141,7 +201,11 @@
     "type": "citation",
     "da": 65,
     "how": "form",
-    "note": "International network; do the .us.com branch for US."
+    "note": "International network; do the .us.com branch for US.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Foursquare for Business",
@@ -150,7 +214,11 @@
     "type": "citation",
     "da": 91,
     "how": "account",
-    "note": "Powers downstream apps (Uber, etc.) — high leverage."
+    "note": "Powers downstream apps (Uber, etc.) — high leverage.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Nextdoor Business",
@@ -159,16 +227,24 @@
     "type": "citation",
     "da": 83,
     "how": "account",
-    "note": "Local neighborhood reach; free business page."
+    "note": "Local neighborhood reach; free business page.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Trustpilot",
     "domain": "trustpilot.com",
-    "submit": "https://business.b2b.trustpilot.com",
+    "submit": "https://business.trustpilot.com/signup",
     "type": "citation",
     "da": 92,
     "how": "account",
-    "note": "Free company profile — review authority."
+    "note": "Free company profile — review authority.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Sitejabber",
@@ -177,7 +253,11 @@
     "type": "citation",
     "da": 76,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Chamber of Commerce",
@@ -186,7 +266,11 @@
     "type": "citation",
     "da": 65,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Brownbook",
@@ -195,7 +279,11 @@
     "type": "citation",
     "da": 64,
     "how": "form",
-    "note": "Instant free listing, global."
+    "note": "Instant free listing, global.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "EZlocal",
@@ -204,7 +292,11 @@
     "type": "citation",
     "da": 58,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "ShowMeLocal",
@@ -213,7 +305,11 @@
     "type": "citation",
     "da": 57,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "CitySquares",
@@ -222,7 +318,11 @@
     "type": "citation",
     "da": 56,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Citysearch",
@@ -231,7 +331,11 @@
     "type": "citation",
     "da": 76,
     "how": "form",
-    "note": "Powered by other aggregators now — check listing flow."
+    "note": "Powered by other aggregators now — check listing flow.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "DexKnows",
@@ -240,7 +344,11 @@
     "type": "citation",
     "da": 70,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "MapQuest",
@@ -249,7 +357,11 @@
     "type": "citation",
     "da": 89,
     "how": "form",
-    "note": "Add via Yext feed or place suggestion."
+    "note": "Add via Yext feed or place suggestion.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HERE Map Creator",
@@ -258,7 +370,11 @@
     "type": "citation",
     "da": 86,
     "how": "account",
-    "note": "Feeds car GPS + many apps."
+    "note": "Feeds car GPS + many apps.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "TomTom Places",
@@ -267,7 +383,11 @@
     "type": "citation",
     "da": 81,
     "how": "form",
-    "note": "Map share reporter — add place."
+    "note": "Map share reporter — add place.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "OpenStreetMap",
@@ -276,7 +396,11 @@
     "type": "citation",
     "da": 89,
     "how": "account",
-    "note": "Add the business node directly on the map — feeds thousands of apps."
+    "note": "Add the business node directly on the map — feeds thousands of apps.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Waze Ads",
@@ -285,7 +409,11 @@
     "type": "citation",
     "da": 92,
     "how": "account",
-    "note": "Business pin; free map edit possible too."
+    "note": "Business pin; free map edit possible too.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Patch",
@@ -294,7 +422,11 @@
     "type": "citation",
     "da": 90,
     "how": "form",
-    "note": "Local news directory — post business to local patch."
+    "note": "Local news directory — post business to local patch.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Local.com",
@@ -303,7 +435,11 @@
     "type": "citation",
     "da": 66,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Tupalo",
@@ -312,7 +448,11 @@
     "type": "citation",
     "da": 58,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "CallUpContact",
@@ -321,7 +461,11 @@
     "type": "citation",
     "da": 48,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "A-Z Business Finder",
@@ -330,7 +474,11 @@
     "type": "citation",
     "da": 42,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "ZipLeaf",
@@ -339,7 +487,11 @@
     "type": "citation",
     "da": 45,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Express Business Directory",
@@ -348,7 +500,11 @@
     "type": "citation",
     "da": 44,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "GoMyLocal",
@@ -357,7 +513,11 @@
     "type": "citation",
     "da": 40,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SalesSpider",
@@ -366,7 +526,11 @@
     "type": "citation",
     "da": 50,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Storeboard",
@@ -375,7 +539,11 @@
     "type": "citation",
     "da": 46,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "EnrollBusiness",
@@ -384,7 +552,11 @@
     "type": "citation",
     "da": 44,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "eBusinessPages",
@@ -393,7 +565,11 @@
     "type": "citation",
     "da": 52,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Company.com",
@@ -402,7 +578,11 @@
     "type": "citation",
     "da": 55,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Angi Business",
@@ -416,7 +596,11 @@
       "contractor",
       "services"
     ],
-    "note": "Home services only — big lead-gen authority."
+    "note": "Home services only — big lead-gen authority.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Houzz Pro",
@@ -430,7 +614,11 @@
       "design",
       "contractor"
     ],
-    "note": "Home/design vertical."
+    "note": "Home/design vertical.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Thumbtack Pro",
@@ -444,7 +632,11 @@
       "home",
       "events"
     ],
-    "note": "Local services — free pro profile."
+    "note": "Local services — free pro profile.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Porch",
@@ -457,7 +649,11 @@
       "home",
       "contractor"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HomeAdvisor Pro",
@@ -470,7 +666,11 @@
       "home",
       "contractor"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Avvo",
@@ -483,7 +683,11 @@
       "legal",
       "attorney"
     ],
-    "note": "Lawyers only — very high trust."
+    "note": "Lawyers only — very high trust.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "FindLaw",
@@ -496,7 +700,11 @@
       "legal",
       "attorney"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Justia Lawyers",
@@ -509,7 +717,11 @@
       "legal",
       "attorney"
     ],
-    "note": "Free lawyer profile."
+    "note": "Free lawyer profile.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Lawyers.com",
@@ -522,7 +734,11 @@
       "legal",
       "attorney"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Nolo",
@@ -535,7 +751,11 @@
       "legal",
       "attorney"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Zillow Agent",
@@ -548,7 +768,11 @@
       "realestate",
       "agent"
     ],
-    "note": "Real estate only."
+    "note": "Real estate only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Realtor.com",
@@ -561,7 +785,11 @@
       "realestate",
       "agent"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Trulia",
@@ -574,7 +802,11 @@
       "realestate",
       "agent"
     ],
-    "note": "Claims via Zillow profile."
+    "note": "Claims via Zillow profile.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Healthgrades",
@@ -588,7 +820,11 @@
       "medical",
       "doctor"
     ],
-    "note": "Practitioners claim profiles."
+    "note": "Practitioners claim profiles.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Zocdoc",
@@ -602,7 +838,11 @@
       "medical",
       "doctor"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Vitals",
@@ -615,7 +855,11 @@
       "health",
       "medical"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "TripAdvisor",
@@ -630,7 +874,11 @@
       "travel",
       "hospitality"
     ],
-    "note": "Food/hospitality — free listing."
+    "note": "Food/hospitality — free listing.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "OpenTable",
@@ -643,7 +891,11 @@
       "restaurant",
       "food"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "WeddingWire",
@@ -657,7 +909,11 @@
       "wedding",
       "photography"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "The Knot",
@@ -671,7 +927,11 @@
       "wedding",
       "photography"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "DealerRater",
@@ -685,7 +945,11 @@
       "dealer",
       "car"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "RateBeer",
@@ -699,7 +963,11 @@
       "brewery",
       "bar"
     ],
-    "note": ""
+    "note": "",
+    "alive": false,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": false,
+    "lane": "dead"
   },
   {
     "name": "Untappd",
@@ -714,7 +982,11 @@
       "bar",
       "restaurant"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Product Hunt",
@@ -729,7 +1001,11 @@
       "app",
       "software"
     ],
-    "note": "Launch page — plan it, don't rush."
+    "note": "Launch page — plan it, don't rush.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Crunchbase",
@@ -738,7 +1014,11 @@
     "type": "startup",
     "da": 91,
     "how": "account",
-    "note": "Company profile — entity authority."
+    "note": "Company profile — entity authority.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "G2",
@@ -752,7 +1032,11 @@
       "software",
       "app"
     ],
-    "note": "Software products only."
+    "note": "Software products only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Capterra",
@@ -766,7 +1050,11 @@
       "software",
       "app"
     ],
-    "note": "Gartner network — software vendors."
+    "note": "Gartner network — software vendors.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "GetApp",
@@ -780,7 +1068,11 @@
       "software",
       "app"
     ],
-    "note": "Lists via Gartner vendor portal."
+    "note": "Lists via Gartner vendor portal.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SourceForge",
@@ -794,7 +1086,11 @@
       "dev",
       "opensource"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "AlternativeTo",
@@ -808,7 +1104,11 @@
       "software",
       "app"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SaaSHub",
@@ -822,7 +1122,11 @@
       "software",
       "app"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "TrustRadius",
@@ -835,7 +1139,11 @@
       "saas",
       "software"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Slashdot",
@@ -848,7 +1156,11 @@
       "software",
       "tech"
     ],
-    "note": "Software listing via Slashdot Media."
+    "note": "Software listing via Slashdot Media.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "BetaList",
@@ -862,7 +1174,11 @@
       "saas",
       "app"
     ],
-    "note": "Pre-launch/startups; paid expedite."
+    "note": "Pre-launch/startups; paid expedite.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": false,
+    "lane": "free"
   },
   {
     "name": "Wellfound (AngelList)",
@@ -875,7 +1191,11 @@
       "startup",
       "tech"
     ],
-    "note": "Company profile + jobs."
+    "note": "Company profile + jobs.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "KillerStartups",
@@ -888,7 +1208,11 @@
       "startup",
       "tech"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "StartupBase",
@@ -901,7 +1225,11 @@
       "startup",
       "saas"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Launching Next",
@@ -914,7 +1242,11 @@
       "startup",
       "app"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "BetaBound",
@@ -928,7 +1260,11 @@
       "saas",
       "tech"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Webwiki",
@@ -937,7 +1273,11 @@
     "type": "directory",
     "da": 60,
     "how": "form",
-    "note": "Instant site listing + review page."
+    "note": "Instant site listing + review page.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Best of the Web",
@@ -946,7 +1286,11 @@
     "type": "directory",
     "da": 65,
     "how": "form",
-    "note": "Oldest curated directory — paid review but strong."
+    "note": "Oldest curated directory — paid review but strong.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": false,
+    "lane": "free"
   },
   {
     "name": "JoeAnt",
@@ -955,7 +1299,11 @@
     "type": "directory",
     "da": 52,
     "how": "form",
-    "note": "Human-edited; volunteer editors."
+    "note": "Human-edited; volunteer editors.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Aviva Directory",
@@ -964,7 +1312,11 @@
     "type": "directory",
     "da": 48,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Jasmine Directory",
@@ -973,7 +1325,11 @@
     "type": "directory",
     "da": 58,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Blogarama",
@@ -986,7 +1342,11 @@
       "blog",
       "content"
     ],
-    "note": "Blog directory — good for content sites."
+    "note": "Blog directory — good for content sites.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Entireweb",
@@ -995,7 +1355,11 @@
     "type": "directory",
     "da": 52,
     "how": "form",
-    "note": "Search engine + directory; instant free submit."
+    "note": "Search engine + directory; instant free submit.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "LinkCentre",
@@ -1004,7 +1368,11 @@
     "type": "directory",
     "da": 50,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "OnTopList",
@@ -1017,7 +1385,11 @@
       "blog",
       "content"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HotVsNot",
@@ -1026,7 +1398,11 @@
     "type": "directory",
     "da": 40,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "AddMe",
@@ -1035,7 +1411,11 @@
     "type": "directory",
     "da": 54,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SitePromotionDirectory",
@@ -1044,7 +1424,11 @@
     "type": "directory",
     "da": 38,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SoMuch",
@@ -1053,7 +1437,11 @@
     "type": "directory",
     "da": 45,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "1Abc Directory",
@@ -1062,7 +1450,11 @@
     "type": "directory",
     "da": 42,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HighRankDirectory",
@@ -1071,7 +1463,11 @@
     "type": "directory",
     "da": 40,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "FreeWebSubmission",
@@ -1080,7 +1476,11 @@
     "type": "directory",
     "da": 44,
     "how": "form",
-    "note": "Search-engine submit tool + directory."
+    "note": "Search-engine submit tool + directory.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Akana",
@@ -1089,7 +1489,11 @@
     "type": "directory",
     "da": 42,
     "how": "form",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Medium Publication",
@@ -1099,7 +1503,11 @@
     "da": 95,
     "how": "account",
     "note": "Publish a branded intro post linking to the site.",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "WordPress.com Site",
@@ -1108,7 +1516,11 @@
     "type": "profile",
     "da": 93,
     "how": "account",
-    "note": "Web 2.0 — brand blog with links."
+    "note": "Web 2.0 — brand blog with links.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Blogger",
@@ -1117,7 +1529,11 @@
     "type": "profile",
     "da": 93,
     "how": "account",
-    "note": "Google-owned Web 2.0 blog."
+    "note": "Google-owned Web 2.0 blog.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Tumblr",
@@ -1126,7 +1542,11 @@
     "type": "profile",
     "da": 88,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Weebly",
@@ -1135,7 +1555,11 @@
     "type": "profile",
     "da": 92,
     "how": "account",
-    "note": "Free site/subdomain with link."
+    "note": "Free site/subdomain with link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Wix Site",
@@ -1144,7 +1568,11 @@
     "type": "profile",
     "da": 93,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "About.me",
@@ -1153,7 +1581,11 @@
     "type": "profile",
     "da": 87,
     "how": "account",
-    "note": "Personal/brand page with dofollow link."
+    "note": "Personal/brand page with dofollow link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Behance",
@@ -1167,7 +1599,11 @@
       "creative",
       "agency"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Dribbble",
@@ -1181,7 +1617,11 @@
       "creative",
       "agency"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "GitHub Org",
@@ -1195,7 +1635,11 @@
       "saas",
       "dev"
     ],
-    "note": "Org page with website link."
+    "note": "Org page with website link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Flickr",
@@ -1204,7 +1648,11 @@
     "type": "profile",
     "da": 91,
     "how": "account",
-    "note": "Photos with links back."
+    "note": "Photos with links back.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Vimeo",
@@ -1218,7 +1666,11 @@
       "creative",
       "media"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SlideShare",
@@ -1227,7 +1679,11 @@
     "type": "profile",
     "da": 94,
     "how": "account",
-    "note": "Upload a branded deck with links."
+    "note": "Upload a branded deck with links.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Issuu",
@@ -1236,7 +1692,11 @@
     "type": "profile",
     "da": 94,
     "how": "account",
-    "note": "Publish a branded PDF/flipbook."
+    "note": "Publish a branded PDF/flipbook.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Scoop.it",
@@ -1245,7 +1705,11 @@
     "type": "profile",
     "da": 85,
     "how": "account",
-    "note": "Content curation profile."
+    "note": "Content curation profile.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Quora Profile + Answers",
@@ -1254,7 +1718,11 @@
     "type": "profile",
     "da": 93,
     "how": "account",
-    "note": "Answer questions in niche with link."
+    "note": "Answer questions in niche with link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Reddit Profile",
@@ -1263,7 +1731,11 @@
     "type": "profile",
     "da": 97,
     "how": "account",
-    "note": "Profile link + relevant subs."
+    "note": "Profile link + relevant subs.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Disqus",
@@ -1272,7 +1744,11 @@
     "type": "profile",
     "da": 95,
     "how": "account",
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Gravatar",
@@ -1281,7 +1757,11 @@
     "type": "profile",
     "da": 94,
     "how": "account",
-    "note": "Globally recognized avatar + profile links."
+    "note": "Globally recognized avatar + profile links.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Goodreads Author",
@@ -1295,7 +1775,11 @@
       "author",
       "publishing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HubPages",
@@ -1305,7 +1789,11 @@
     "da": 90,
     "how": "account",
     "note": "Self-publish articles with dofollow links.",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Dev.to",
@@ -1320,7 +1808,11 @@
       "saas"
     ],
     "note": "Instant self-publish; dev audience.",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "HackerNoon",
@@ -1336,7 +1828,11 @@
       "saas"
     ],
     "note": "Editorial review ~24-48h.",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "GrowthHackers",
@@ -1351,7 +1847,11 @@
       "growth"
     ],
     "note": "",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Business 2 Community",
@@ -1364,7 +1864,11 @@
       "business",
       "marketing"
     ],
-    "note": "Editorial review 1-2 weeks."
+    "note": "Editorial review 1-2 weeks.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "SitePoint",
@@ -1378,7 +1882,11 @@
       "design",
       "web"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "A List Apart",
@@ -1392,7 +1900,11 @@
       "dev",
       "ux"
     ],
-    "note": "High editorial bar — real quality only."
+    "note": "High editorial bar — real quality only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Smashing Magazine",
@@ -1406,7 +1918,11 @@
       "dev",
       "ux"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Search Engine Journal",
@@ -1419,7 +1935,11 @@
       "seo",
       "marketing"
     ],
-    "note": "Contributor application — needs real expertise."
+    "note": "Contributor application — needs real expertise.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Copyblogger",
@@ -1433,7 +1953,11 @@
       "writing",
       "marketing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Social Media Examiner",
@@ -1446,7 +1970,11 @@
       "marketing",
       "social"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "MarketingProfs",
@@ -1459,7 +1987,11 @@
       "marketing",
       "b2b"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Mention Blog",
@@ -1473,7 +2005,11 @@
       "social",
       "pr"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "CXL",
@@ -1487,7 +2023,11 @@
       "cro",
       "analytics"
     ],
-    "note": "Long-form data-driven only."
+    "note": "Long-form data-driven only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Campaign Monitor",
@@ -1500,7 +2040,11 @@
       "email",
       "marketing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Cloudways",
@@ -1514,7 +2058,11 @@
       "dev",
       "wordpress"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "GetResponse",
@@ -1527,7 +2075,11 @@
       "email",
       "marketing"
     ],
-    "note": "1300+ words, original research required."
+    "note": "1300+ words, original research required.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "TechWyse",
@@ -1540,7 +2092,11 @@
       "marketing",
       "seo"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "ShoutMeLoud",
@@ -1554,7 +2110,11 @@
       "seo",
       "marketing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Blog Herald",
@@ -1567,7 +2127,11 @@
       "blogging",
       "content"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "DailyBlogTips",
@@ -1580,7 +2144,11 @@
       "blogging",
       "writing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "AllTechBuzz",
@@ -1593,7 +2161,11 @@
       "tech",
       "apps"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "VentureBeat Guest",
@@ -1607,7 +2179,11 @@
       "ai",
       "startup"
     ],
-    "note": "News-standard editorial — very hard."
+    "note": "News-standard editorial — very hard.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Clutch Blog",
@@ -1621,7 +2197,11 @@
       "agency",
       "marketing"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Entrepreneur",
@@ -1634,7 +2214,11 @@
       "business",
       "startup"
     ],
-    "note": "Contributor program — hard to land."
+    "note": "Contributor program — hard to land.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Social Media Today",
@@ -1648,7 +2232,11 @@
       "marketing"
     ],
     "note": "Community posts after signup.",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Edutopia",
@@ -1660,7 +2248,11 @@
     "niches": [
       "education"
     ],
-    "note": ""
+    "note": "",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "MindStick Articles",
@@ -1674,7 +2266,11 @@
       "dev"
     ],
     "note": "",
-    "self": true
+    "self": true,
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Google Merchant Center",
@@ -1690,7 +2286,11 @@
       "retail",
       "pet"
     ],
-    "note": "Free product feed → Google Shopping surfaces. Near-mandatory for any store."
+    "note": "Free product feed → Google Shopping surfaces. Near-mandatory for any store.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Etsy Seller",
@@ -1706,7 +2306,11 @@
       "pet",
       "handmade"
     ],
-    "note": "Storefront + seller profile links back to your shop."
+    "note": "Storefront + seller profile links back to your shop.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Amazon Seller",
@@ -1722,7 +2326,11 @@
       "pet",
       "retail"
     ],
-    "note": "Brand storefront page — strong entity signal. Needs verification docs."
+    "note": "Brand storefront page — strong entity signal. Needs verification docs.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "eBay Store",
@@ -1738,7 +2346,11 @@
       "pet",
       "retail"
     ],
-    "note": "Storefront with about page link."
+    "note": "Storefront with about page link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Walmart Marketplace",
@@ -1752,7 +2364,11 @@
       "store",
       "retail"
     ],
-    "note": "Application-gated — needs US business details."
+    "note": "Application-gated — needs US business details.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "TikTok Shop",
@@ -1768,7 +2384,11 @@
       "pet",
       "social"
     ],
-    "note": "Seller profile + product catalog — big discovery surface."
+    "note": "Seller profile + product catalog — big discovery surface.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Facebook Shop",
@@ -1783,7 +2403,11 @@
       "shop",
       "pet"
     ],
-    "note": "Shop tab on the business page + Marketplace surface."
+    "note": "Shop tab on the business page + Marketplace surface.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "ResellerRatings",
@@ -1798,7 +2422,11 @@
       "shop",
       "retail"
     ],
-    "note": "Merchant review profile — high trust signal for stores."
+    "note": "Merchant review profile — high trust signal for stores.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Shopper Approved",
@@ -1812,7 +2440,11 @@
       "store",
       "shop"
     ],
-    "note": "Google-syndicated store reviews; free trial tier."
+    "note": "Google-syndicated store reviews; free trial tier.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": false,
+    "lane": "paid"
   },
   {
     "name": "Faire Wholesale",
@@ -1828,7 +2460,11 @@
       "retail",
       "handmade"
     ],
-    "note": "Wholesale marketplace — strong for pet/lifestyle brands."
+    "note": "Wholesale marketplace — strong for pet/lifestyle brands.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "SaleHoo Directory",
@@ -1842,7 +2478,11 @@
       "store",
       "wholesale"
     ],
-    "note": "Supplier/store directory."
+    "note": "Supplier/store directory.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Kompass",
@@ -1857,7 +2497,11 @@
       "retail",
       "wholesale"
     ],
-    "note": "Global B2B company directory — free listing."
+    "note": "Global B2B company directory — free listing.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "BringFido",
@@ -1872,7 +2516,11 @@
       "travel",
       "local"
     ],
-    "note": "Pet-friendly directory — great for physical pet businesses/stores."
+    "note": "Pet-friendly directory — great for physical pet businesses/stores.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Pet Sitters International",
@@ -1886,7 +2534,11 @@
       "petsitter",
       "services"
     ],
-    "note": "Paid membership with directory listing — pet services only."
+    "note": "Paid membership with directory listing — pet services only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "NAPPS",
@@ -1900,7 +2552,11 @@
       "petsitter",
       "services"
     ],
-    "note": "National Assoc. of Professional Pet Sitters directory."
+    "note": "National Assoc. of Professional Pet Sitters directory.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Care.com Pet Care",
@@ -1915,7 +2571,11 @@
       "services",
       "care"
     ],
-    "note": "Caregiver/business profile for pet care services."
+    "note": "Caregiver/business profile for pet care services.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Wag! Partner",
@@ -1929,7 +2589,11 @@
       "dog",
       "services"
     ],
-    "note": "Dog walking/boarding platform — service providers only."
+    "note": "Dog walking/boarding platform — service providers only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Rover Sitter",
@@ -1944,7 +2608,11 @@
       "dog",
       "services"
     ],
-    "note": "Top pet-care marketplace — profile link."
+    "note": "Top pet-care marketplace — profile link.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "GoodDog",
@@ -1958,7 +2626,11 @@
       "breeder",
       "dog"
     ],
-    "note": "Breeders/verified programs only."
+    "note": "Breeders/verified programs only.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "AKC Marketplace",
@@ -1972,7 +2644,11 @@
       "breeder",
       "dog"
     ],
-    "note": "American Kennel Club marketplace — high trust in the niche."
+    "note": "American Kennel Club marketplace — high trust in the niche.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "PetMD Vet Directory",
@@ -1986,7 +2662,11 @@
       "vet",
       "clinic"
     ],
-    "note": "Vets/clinics only — skip for stores."
+    "note": "Vets/clinics only — skip for stores.",
+    "alive": true,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Pet Business Professors",
@@ -1999,6 +2679,10 @@
       "pet",
       "services"
     ],
-    "note": "Smaller but pet-specific."
+    "note": "Smaller but pet-specific.",
+    "alive": false,
+    "checkedAt": "2026-12-19T17:00:45.760Z",
+    "free": false,
+    "lane": "dead"
   }
 ]

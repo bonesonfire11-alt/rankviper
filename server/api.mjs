@@ -1599,6 +1599,21 @@ app.post('/api/ops/concierge/:publicId/:task', async (req, res) => {
   } catch (e) { bad(res, 404, e.message); }
 });
 
+// manually trigger the auto-publish lane for one gp_ task (write + publish now)
+app.post('/api/ops/guestpost/:publicId/:task', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const { publishGpTask, ensureGpSchema } = await import('./guestpost.mjs');
+    await ensureGpSchema();
+    const row = await one(
+      `SELECT t.task, o.id, o.public_id, o.kit, s.url
+         FROM concierge_tasks t JOIN orders o ON o.id=t.order_id JOIN sites s ON s.id=o.site_id
+        WHERE o.public_id=$1 AND t.task=$2`, [req.params.publicId, req.params.task]);
+    if (!row) return bad(res, 404, 'task not found');
+    res.json(await publishGpTask(row));
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 // content-pilot entitlement — article work (research/write/autopilot) only
 // runs for customers with a paid content SKU; a shared-connection site row
 // alone doesn't unlock it

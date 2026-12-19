@@ -10,7 +10,9 @@ const verified = JSON.parse(readFileSync('verified-directories.json', 'utf8'));
 const manual = JSON.parse(readFileSync('manual-targets.json', 'utf8'));
 
 const vd = new Set(verified.map(d => d.domain));
-const extras = manual.filter(t => !vd.has(t.domain));
+// only real, live, free-submission targets get listed — dead and paid-only
+// entries (flagged by scripts/verify-targets.mjs) are excluded by design.
+const extras = manual.filter(t => !vd.has(t.domain) && t.alive !== false && t.free !== false);
 const total = verified.length + extras.length;
 
 const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -44,7 +46,13 @@ const manualSections = MANUAL_GROUPS
       list.map(t => card(t.name, t.domain, `DA ${t.da || '—'}${t.niches?.length ? ' · ' + t.niches.join('/') : ''}`, t.type === 'guestpost' ? 'editorial' : ''))) : '';
   }).join('\n');
 
-const html = readFileSync(PAGE, 'utf8');
+let html = readFileSync(PAGE, 'utf8');
+// keep every headline count in sync with the real pool
+const hw = extras.length;
+html = html.replace(/The \d+ Directories We Submit To/g, `The ${total} Directories We Submit To`)
+  .replace(/\d+ real platforms across three tiers/g, `${total} real platforms across three tiers`)
+  .replace(/Our real set is <b>\d+ platforms<\/b> — \d+ probed by the submission agent plus \d+ hand-worked placements/,
+    `Our real set is <b>${total} platforms</b> — ${verified.length} probed by the submission agent plus ${hw} hand-worked placements`);
 const head = html.slice(0, html.indexOf('<div class="label mt-14">'));
 const tail = html.slice(html.indexOf('</section>'));
 
