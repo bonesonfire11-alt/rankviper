@@ -1496,6 +1496,17 @@ app.post('/api/ops/fix/job/:id/done', async (req, res) => {
     }
     return res.json({ ok: true });
   }
+  // on-page ops jobs: the agent already worked the site — re-audit, diff and
+  // publish the before→after report without anyone pressing "done"
+  if (job.kind === 'onpage' && job.ref_id) {
+    if (ok) {
+      const payloadNotes = (() => { try { return JSON.parse(payload || '{}').notes; } catch { return null; } })();
+      const out = await finishOnpageRun(job.ref_id, payloadNotes || result);
+      await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`,
+        [job.id, out.ok ? `score ${out.before} → ${out.after} (${out.grade}), ${out.improved} improved` : String(out.error).slice(0, 300)]);
+    }
+    return res.json({ ok: true });
+  }
   if (ok && job.order_id) {
     await q(`UPDATE fix_runs SET status='applied', detail=$3, applied_at=now() WHERE order_id=$1 AND step=$2`,
       [job.order_id, job.step, 'agent: ' + String(result || '').slice(0, 300)]);
@@ -1644,36 +1655,17 @@ app.post('/api/ops/guestpost/:publicId/:task', async (req, res) => {
 // Ops starts a run (snapshots a fresh "before" audit + stores instructions
 // for the fixer/Devin), then marks it done (re-audits → "after" report).
 // The customer dashboard shows progress and the finished before/after report.
-const onpageStart = async (req, res) => {
-  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+// after-audit + diff + publish — shared by the manual /done button and the
+// fixrunner reporting an onpage job back (kind='onpage')
+async function finishOnpageRun(publicId, notes) {
   const site = await one(
     `SELECT s.id, s.url, s.onpage FROM sites s JOIN orders o ON o.site_id=s.id
-      WHERE o.public_id=$1`, [req.params.publicId]);
-  if (!site) return bad(res, 404, 'order not found');
-  const { auditSite } = await import('./onpage.mjs');
-  const before = await auditSite(site.url).catch(e => ({ error: e.message }));
-  if (before.error) return bad(res, 502, `before-audit failed: ${before.error}`);
-  const onpage = {
-    status: 'running',
-    instructions: String(req.body?.instructions || '').slice(0, 2000),
-    started_at: new Date().toISOString(),
-    before: { score: before.score, grade: before.grade, summary: before.summary, checks: (before.checks || []).map(c => ({ label: c.label, group: c.group, status: c.status, detail: c.detail })) },
-  };
-  await q(`UPDATE sites SET onpage=$2::jsonb WHERE id=$1`, [site.id, JSON.stringify(onpage)]);
-  res.json({ ok: true, score: before.score, grade: before.grade });
-};
-app.post('/api/ops/onpage/:publicId/start', onpageStart);
-
-app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
-  if (!opsOk(req)) return bad(res, 403, 'ops key required');
-  const site = await one(
-    `SELECT s.id, s.url, s.onpage FROM sites s JOIN orders o ON o.site_id=s.id
-      WHERE o.public_id=$1`, [req.params.publicId]);
+      WHERE o.public_id=$1`, [publicId]);
   if (!site?.onpage || site.onpage.status !== 'running')
-    return bad(res, 400, 'no on-page run in progress — press start first');
+    return { error: 'no on-page run in progress — press start first', code: 400 };
   const { auditSite } = await import('./onpage.mjs');
   const after = await auditSite(site.url).catch(e => ({ error: e.message }));
-  if (after.error) return bad(res, 502, `after-audit failed: ${after.error}`);
+  if (after.error) return { error: `after-audit failed: ${after.error}`, code: 502 };
   const beforeChecks = new Map((site.onpage.before?.checks || []).map(c => [c.label, c]));
   const improved = [], regressed = [];
   for (const c of after.checks || []) {
@@ -1687,7 +1679,7 @@ app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
     ...site.onpage,
     status: 'done',
     done_at: new Date().toISOString(),
-    notes: String(req.body?.notes || '').slice(0, 1000),
+    notes: String(notes || '').slice(0, 1000),
     after: { score: after.score, grade: after.grade, summary: after.summary, checks: (after.checks || []).map(c => ({ label: c.label, group: c.group, status: c.status, detail: c.detail })) },
     improved, regressed,
   };
@@ -1696,7 +1688,80 @@ app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
   await q(`INSERT INTO alerts (order_id, level, message) VALUES
     ((SELECT id FROM orders WHERE site_id=$1 LIMIT 1),'info',$2)`, [site.id,
     `On-page optimization complete — score ${site.onpage.before?.score ?? '?'} → ${after.score} (${after.grade}).`]).catch(() => {});
-  res.json({ ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length });
+  return { ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length };
+}
+
+// devin-lane prompt for an on-page ops run — same credential format as
+// sitefixer.agentPrompt so the fixrunner can work any connected platform
+function onpageJobPrompt(site, access, instructions) {
+  const checks = site.onpage?.before?.checks || [];
+  const fails = checks.filter(c => c.status === 'fail').map(c => `- ${c.label} (${c.group})${c.detail ? ': ' + String(c.detail).slice(0, 120) : ''}`).join('\n') || '- none';
+  const warns = checks.filter(c => c.status === 'warn').map(c => `- ${c.label} (${c.group})`).join('\n') || '- none';
+  const credLines = access?.fields
+    ? Object.entries(access.fields).map(([k, v]) => `${k}: ${v}`).join('\n')
+    : '';
+  const gitSpec = access?.platform === 'github' && access.fields?.repo
+    ? `GIT: clone=https://x-access-token:${access.fields.token}@github.com/${access.fields.repo}.git branch=${access.fields.branch || 'main'}\nREPO PATH: ${access.fields.path || '/'}\n`
+    : '';
+  return `You are running an on-page SEO optimization pass on a live customer website.
+
+SITE: ${site.url}
+PLATFORM: ${access?.platform || 'unknown'}
+${gitSpec}${credLines ? `ACCESS:\n${credLines}\n` : ''}
+OPERATOR INSTRUCTIONS (highest priority — follow these exactly):
+${instructions || 'No special instructions — fix what the audit below flags.'}
+
+BEFORE-AUDIT — score ${site.onpage?.before?.score ?? '?'}/100 (${site.onpage?.before?.grade || '?'}):
+FAILING CHECKS:
+${fails}
+WARNINGS:
+${warns}
+
+Rules:
+- If the repository is already cloned in your working directory, find the page/component rendering ${site.url}; otherwise use the ACCESS credentials to reach the site.
+- Back up every file before editing (file.ext.rankviper-backup). Smallest safe diffs only — do not redesign.
+- Never delete content. Never change pricing/contact info. Never touch checkout or forms.
+- After each change, fetch the live page and confirm the fix is present in the served HTML.
+- If you have no access credentials above, do NOT attempt edits — instead write a prioritized fix plan.
+- When finished, write OUTPUT.json in this directory: {"notes": "one-paragraph summary of what you changed and where"}`;
+}
+
+const onpageStart = async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const site = await one(
+    `SELECT s.id, s.url, s.onpage, o.id AS order_id FROM sites s JOIN orders o ON o.site_id=s.id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!site) return bad(res, 404, 'order not found');
+  const { auditSite } = await import('./onpage.mjs');
+  const before = await auditSite(site.url).catch(e => ({ error: e.message }));
+  if (before.error) return bad(res, 502, `before-audit failed: ${before.error}`);
+  const onpage = {
+    status: 'running',
+    instructions: String(req.body?.instructions || '').slice(0, 2000),
+    started_at: new Date().toISOString(),
+    before: { score: before.score, grade: before.grade, summary: before.summary, checks: (before.checks || []).map(c => ({ label: c.label, group: c.group, status: c.status, detail: c.detail })) },
+  };
+  await q(`UPDATE sites SET onpage=$2::jsonb WHERE id=$1`, [site.id, JSON.stringify(onpage)]);
+  // hand the run to the devin lane — the fixrunner picks it up within ~30s,
+  // works the site, and its done-report re-audits + publishes automatically
+  site.onpage = onpage;
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  const { opsAccess } = await import('./siteaccess.mjs');
+  await ensureFixSchema();
+  const access = await opsAccess(site.order_id).catch(() => null);
+  await q(`UPDATE fix_jobs SET status='superseded', done_at=now()
+           WHERE order_id=$1 AND kind='onpage' AND status IN ('queued','claimed')`, [site.order_id]);
+  await q(`INSERT INTO fix_jobs (order_id, step, label, prompt, kind, ref_id) VALUES ($1,NULL,$2,$3,'onpage',$4)`,
+    [site.order_id, `on-page pass — ${site.url}`, onpageJobPrompt(site, access, onpage.instructions), req.params.publicId]);
+  res.json({ ok: true, score: before.score, grade: before.grade, queued: true });
+};
+app.post('/api/ops/onpage/:publicId/start', onpageStart);
+
+app.post('/api/ops/onpage/:publicId/done', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const out = await finishOnpageRun(req.params.publicId, req.body?.notes);
+  if (out.error) return bad(res, out.code, out.error);
+  res.json(out);
 });
 
 // push every showable submission at once — the common case is "push everything
