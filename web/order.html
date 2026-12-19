@@ -169,7 +169,7 @@ async function tick() {
   }
   const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'bundle'];
   const isContent = CONTENT_SKUS.includes(order.sku);
-  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements — guest posts' };
+  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete', guestposts:'PR Placements — guest posts', report:'Deep Audit Report — PDF', agreport:'Deep Audit Report — whitelabel' };
   document.getElementById('head').innerHTML = `
     <div class="oh-hero">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -252,7 +252,16 @@ async function tick() {
       <span class="w-9 text-right text-ink-500">${b.pct}%</span></div>`).join('')}
       <div class="text-[10px] text-ink-400">share of AI answers naming the brand (day ${latestGeo.day} check)</div></div>`;
   })() : '';
+  const isReportSku = ['report','agreport'].includes(order.sku);
+  const reportDlHtml = isReportSku && order.paid ? `
+    <div class="card p-6 !border-brand-300 text-center" style="background:#eef6f0">
+      <div class="text-xs text-brand-700 uppercase tracking-wider font-bold">Your report is ready</div>
+      <div class="font-display text-xl mt-1">${order.whitelabel ? 'Whitelabel deep audit — yours to resell' : 'Deep audit report — branded PDF'}</div>
+      <a href="/api/orders/${pid}/report.pdf" target="_blank" class="btn inline-block mt-4 px-8 py-3 text-sm">Download the full PDF ↓</a>
+      <div class="text-[11px] text-ink-400 mt-2">every check · page-by-page issues · off-page breakdown · prioritized fix plan</div>
+    </div>` : '';
   const citationCardHtml = `
+    ${reportDlHtml}
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check</div>
       <div class="text-[11px] text-ink-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
@@ -260,7 +269,7 @@ async function tick() {
         <a href="/api/orders/${pid}/outreach" target="_blank" class="text-brand-700 font-semibold">outreach pack →</a>
         <a href="/api/orders/${pid}/launchkit" target="_blank" class="text-brand-700 font-semibold">launch kit →</a>
         <a href="/api/orders/${pid}/ecopack" target="_blank" class="text-brand-700 font-semibold">profile pack →</a>
-        ${order.paid ? `<a href="/api/orders/${pid}/report.pdf" target="_blank" class="text-brand-700 font-semibold">PDF report ↓</a>` : ''}
+        ${order.paid && +order.amount_cents > 0 ? `<a href="/api/orders/${pid}/report.pdf" target="_blank" class="text-brand-700 font-semibold">PDF report ↓</a>` : ''}
       </div>
       <div class="text-sm mt-2 text-ink-700">${geoLine}</div>
       ${sovHtml}
@@ -421,7 +430,7 @@ async function tick() {
 
   // ── audit report (audit-only orders render it as the whole page; 'full' prepends it) ──
   const a = order.audit;
-  const auditOnly = ['audit','auditfix','siteguard'].includes(order.sku);
+  const auditOnly = ['audit','auditfix','siteguard','report','agreport'].includes(order.sku);
   const hasAudit = a && a.score !== undefined;
   const STATUS_ICON = { pass:'<span class="text-brand-600">✓</span>', warn:'<span class="text-amber-500">!</span>', fail:'<span class="text-red-500">✕</span>' };
   const scoreColor = a?.score >= 85 ? 'text-brand-600' : a?.score >= 50 ? 'text-amber-500' : 'text-red-500';
@@ -459,7 +468,7 @@ async function tick() {
   const fixTotal = a?.fixPlan?.length || 0;
   const fixPct = fixTotal ? Math.round(resolved / fixTotal * 100) : 0;
   const LANE = { applied:'applied by us', agent:'fixing (agent)', manual:'guided fix', failed:'retrying' };
-  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full','bundle','ecomonpage','ecombundle'].includes(order.sku)) ? `
+  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full','bundle','ecomonpage','ecombundle','report','agreport'].includes(order.sku)) ? `
         <div class="card p-5 mt-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>

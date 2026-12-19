@@ -524,7 +524,7 @@ async function openSite(id) {
   if (d.visibility?.length) {
     const v = d.visibility[0];
     const col = v.score >= 75 ? '#136545' : v.score >= 45 ? '#b57614' : '#a63a2b';
-    h += `<div class="card p-4 mt-3" style="background:#f7f4ec"><b>AI visibility: ${v.score}/100</b> <span class="text-ink-400 text-xs">— ${esc(v.grade)} · ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div></div>`;
+    h += `<div class="card p-4 mt-3" style="background:#f7f4ec"><b>AI visibility: ${v.score}/100</b> <span class="text-ink-400 text-xs">— ${new Date(v.created_at).toLocaleDateString()}</span><div class="vis-bar"><div class="vis-fill" style="width:${v.score}%;background:${col}"></div></div></div>`;
   }
   if (d.guard?.length) {
     const g = d.guard[0];

@@ -35,9 +35,22 @@
 const lid = location.pathname.split('/').pop();
 const $ = id => document.getElementById(id);
 const ICON = { pass:'<span class="text-pine-600 font-bold">✓</span>', warn:'<span class="text-amber-600 font-bold">!</span>', fail:'<span class="text-red-500 font-bold">✕</span>' };
-window.choose = () => location.href = '/#pricing';
+window.REPORT_URL = null;
+window.buyReport = async (sku, btn) => {
+  const email = prompt('Your email — the PDF + dashboard link go here:');
+  if (!email || !email.includes('@')) return;
+  const orig = btn?.innerHTML;
+  if (btn) { btn.disabled = true; btn.textContent = 'Building your report — ~60s…'; }
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: window.REPORT_URL, email, sku }) }).then(r => r.json());
+    if (r.error) { alert(r.error); if (btn) { btn.disabled = false; btn.innerHTML = orig; } return; }
+    location.href = r.checkoutUrl || r.dashboard;
+  } catch (e) { alert('Something went wrong — try again'); if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
+};
 (async () => {
   const r = await fetch(`/api/report/${lid}`).then(r=>r.json());
+  if (r.url) window.REPORT_URL = r.url;
   if (r.error) { $('report').innerHTML = `<div class="card p-8 text-center">Report not found — <a href="/" class="text-pine-700 font-semibold">run a fresh check →</a></div>`; return; }
   const a = r.audit, off = a.offpage;
   const c = a.score >= 85 ? 'text-pine-600' : a.score >= 50 ? 'text-amber-600' : 'text-red-500';
@@ -91,8 +104,8 @@ window.choose = () => location.href = '/#pricing';
       <h2 class="text-2xl font-medium tracking-tight">The full report — every issue, every page</h2>
       <p class="mt-2 text-sm text-ink-500 max-w-xl mx-auto">Page-by-page findings with the exact element, the fix, off-page authority breakdown and a prioritized plan — a PDF you can download or hand to a client.</p>
       <div class="mt-5 grid sm:grid-cols-2 gap-3 max-w-xl mx-auto">
-        <a href="/#pricing" class="btn py-3 px-4 text-sm">Full report — branded · <b>$14.99</b></a>
-        <a href="/#pricing" class="btn-ghost !bg-white py-3 px-4 text-sm !border-amber-300 !text-amber-700">Whitelabel (agency resell) · <b>$24.99</b></a>
+        <button onclick="buyReport('report', this)" class="btn py-3 px-4 text-sm">Full report — branded · <b>$14.99</b></button>
+        <button onclick="buyReport('agreport', this)" class="btn-ghost !bg-white py-3 px-4 text-sm !border-amber-300 !text-amber-700">Whitelabel (agency resell) · <b>$24.99</b></button>
       </div>
     </div>
 

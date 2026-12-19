@@ -118,10 +118,14 @@ export async function sendPaidEmail({ email, name, publicId, sku }) {
 
 export async function sendOrderEmail({ email, publicId, sku }) {
   const dash = `${BASE()}/o/${publicId}`;
+  const isReport = ['report', 'agreport'].includes(sku);
   return send({
     to: email,
-    subject: `RankViper order ${publicId} — your dashboard`,
-    html: layout(`Order <b>${publicId}</b> (${sku}) received`, `
+    subject: `RankViper order ${publicId} — ${isReport ? 'your report order' : 'your dashboard'}`,
+    html: layout(`Order <b>${publicId}</b> (${sku}) received`, isReport ? `
+      <p style="font-size:14px;color:#3a463f">Your full detailed audit is being generated — page-by-page issues, every fix, off-page breakdown. Once payment clears it lands on your dashboard as a downloadable PDF:</p>
+      <a href="${dash}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">My report dashboard</a>
+      <p style="font-size:12px;color:#98a29a">Keep this link — your PDF lives here permanently.</p>` : `
       <p style="font-size:14px;color:#3a463f">Your run starts shortly — watch every submission live, with screenshot proof, on your dashboard:</p>
       <a href="${dash}" style="display:inline-block;margin:14px 0;background:#0e4f38;color:#faf8f3;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14px">Open my dashboard</a>
       <p style="font-size:12px;color:#98a29a">Keep this link — it's your permanent record.</p>`),

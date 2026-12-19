@@ -208,7 +208,10 @@ export function renderReportHtml({ order, submissions, counts, geo, guard, white
 export async function orderPdf(publicId) {
   const data = await orderStatus(publicId);
   if (!data?.order) return null;
-  if (!data.order.paid) return { error: 'payment required' };
+  // a $0 order (free taste, free audit) auto-marks paid — the PDF is a paid
+  // deliverable, so require actual money: plan price or the report add-on
+  if (!data.order.paid || (!(data.order.amount_cents > 0) && !data.order.report_addon))
+    return { error: 'payment required' };
   const html = renderReportHtml({ ...data, whitelabel: !!data.order.whitelabel });
   const b = await browser();
   const ctx = await b.newContext();

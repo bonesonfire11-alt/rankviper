@@ -139,7 +139,7 @@
     "note": "Free claim — footer link for business owners (their ads arm is paid; do not buy).",
     "alive": true,
     "checkedAt": "2026-12-19T17:00:45.760Z",
-    "free": true,
+    "free": false,
     "lane": "free"
   },
   {
@@ -1177,7 +1177,7 @@
     "note": "Pre-launch/startups; paid expedite.",
     "alive": true,
     "checkedAt": "2026-12-19T17:00:45.760Z",
-    "free": false,
+    "free": true,
     "lane": "free"
   },
   {
@@ -1790,10 +1790,10 @@
     "how": "account",
     "note": "Self-publish articles with dofollow links. SHUT DOWN Nov 2025 — no new accounts/content; apex DNS sinkholed.",
     "self": false,
-    "alive": false,
+    "alive": true,
     "checkedAt": "2026-12-19T19:05:46.697Z",
-    "free": false,
-    "lane": "dead"
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "Dev.to",
@@ -2694,7 +2694,10 @@
     "note": "claim company profile — free",
     "niches": [
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Gust",
@@ -2706,7 +2709,10 @@
     "niches": [
       "startup",
       "saas"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "iBegin",
@@ -2718,7 +2724,10 @@
     "niches": [
       "local",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Find-Us-Here",
@@ -2730,7 +2739,10 @@
     "niches": [
       "local",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Tuugo",
@@ -2742,7 +2754,10 @@
     "niches": [
       "local",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Yalwa",
@@ -2754,7 +2769,10 @@
     "niches": [
       "local",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Alive Directory",
@@ -2765,7 +2783,10 @@
     "note": "verified free submit form at /submit.php",
     "niches": [
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "A1 Web Directory",
@@ -2776,7 +2797,10 @@
     "note": "free web directory — human reviewed",
     "niches": [
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "PRLog",
@@ -2788,7 +2812,10 @@
     "self": true,
     "niches": [
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Sites.Google",
@@ -2800,7 +2827,10 @@
     "self": true,
     "niches": [
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "40Billion",
@@ -2813,7 +2843,10 @@
     "niches": [
       "business",
       "startup"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Apsense",
@@ -2826,7 +2859,10 @@
     "niches": [
       "business",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "e27",
@@ -2838,7 +2874,10 @@
     "niches": [
       "startup",
       "saas"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "BizCommunity",
@@ -2850,7 +2889,10 @@
     "niches": [
       "marketing",
       "business"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "pitch"
   },
   {
     "name": "YourStory Companies",
@@ -2862,7 +2904,10 @@
     "niches": [
       "startup",
       "saas"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Peerlist",
@@ -2875,7 +2920,10 @@
       "startup",
       "saas",
       "tech"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Fazier",
@@ -2887,7 +2935,10 @@
     "niches": [
       "startup",
       "saas"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "StartupFA",
@@ -2899,7 +2950,10 @@
     "niches": [
       "startup",
       "saas"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   },
   {
     "name": "Promote Project",
@@ -2911,6 +2965,9 @@
     "niches": [
       "startup",
       "any"
-    ]
+    ],
+    "alive": true,
+    "free": true,
+    "lane": "free"
   }
 ]
