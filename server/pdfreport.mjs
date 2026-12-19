@@ -36,6 +36,74 @@ function checksTable(checks) {
   return `<table><thead><tr><th></th><th>Check</th><th>Found</th><th>Recommended fix</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+// element-level issues — the RankMath-style "exactly where" table the
+// deep report sells: which page, which element, what to fix
+function issuesTable(issues) {
+  if (!issues?.length) return '';
+  const SEVC = { fail: '#a32d2d', warn: '#b3541e' };
+  const rows = issues.slice(0, 300).map(i => `<tr>
+    <td class="st-${i.sev}">${i.sev === 'fail' ? '✗' : '!'}</td>
+    <td>${esc(i.check)}</td>
+    <td class="mut">${i.page ? esc(String(i.page).replace(/^https?:\/\//, '').slice(0, 70)) : '—'}</td>
+    <td class="mut">${esc(i.element || '').slice(0, 70)}</td>
+    <td class="fix">${esc(i.fix || '').slice(0, 90)}</td>
+  </tr>`).join('');
+  return `<h2>Issue detail — every finding, with its location (${issues.length})</h2>
+    <table><thead><tr><th></th><th>Finding</th><th>Page</th><th>Element</th><th>Fix</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// sampled interior pages — the page-wise matrix: does every page carry the basics?
+function pagesTable(pages) {
+  if (!pages?.length) return '';
+  const yn = v => v ? '<span class="st-pass">✓</span>' : '<span class="st-fail">✗</span>';
+  const rows = pages.map(p => {
+    const probs = [];
+    if (p.status !== 200) probs.push(`HTTP ${p.status || 'timeout'}`);
+    if (!p.title) probs.push('no title');
+    if (!p.metaDesc) probs.push('no meta');
+    if (!p.h1) probs.push('no H1');
+    if (p.noindex) probs.push('noindex');
+    if (!p.canonical) probs.push('no canonical');
+    if (p.thin) probs.push('thin');
+    if (!p.schema) probs.push('no schema');
+    return `<tr>
+      <td class="mut" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc((p.url || '').replace(/^https?:\/\//, '').slice(0, 75))}</td>
+      <td>${p.status || '—'}</td>
+      <td class="mut">${esc((p.title || '').slice(0, 45)) || '—'}</td>
+      <td>${p.words != null ? p.words : '—'}</td>
+      <td>${probs.length ? `<span class="st-fail">${esc(probs.join(', '))}</span>` : '<span class="st-pass">clean</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `<h2>Page-by-page audit — sampled ${pages.length} interior pages</h2>
+    <table><thead><tr><th>Page</th><th>HTTP</th><th>Title</th><th>Words</th><th>Problems</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function offpageSection(off) {
+  if (!off) return '';
+  const auth = off.authority || {};
+  const list = (items, cls) => (items || []).map(n => `<span class="pill ${cls}">${esc(n)}</span>`).join(' ');
+  return `<h2>Off-page — authority &amp; citation footprint</h2>
+    <div class="score-row">
+      <div class="stat"><b>${auth.score ?? '—'}<small style="font-size:12px">/100</small></b><span>authority</span></div>
+      <div class="stat"><b>${off.age?.years ?? '—'}<small style="font-size:12px">y</small></b><span>domain age</span></div>
+      <div class="stat"><b>${off.mentions?.count ?? 0}</b><span>sites mention you</span></div>
+      <div class="stat"><b>${off.crawledPages ?? '—'}</b><span>indexed pages</span></div>
+    </div>
+    ${off.alreadyListed?.length ? `<p style="font-size:11px"><b style="color:#0e4f38">Already listed:</b> ${list(off.alreadyListed, 'p-pine')}</p>` : ''}
+    ${off.missingDirectories?.length ? `<p style="font-size:11px"><b style="color:#b3541e">Missing from high-authority platforms:</b> ${list(off.missingDirectories.slice(0, 12), 'p-amber')}${off.missingDirectories.length > 12 ? ` +${off.missingDirectories.length - 12} more` : ''}</p>` : ''}
+    ${off.mentions?.samples?.length ? `<p style="font-size:11px"><b>Mentions found:</b> ${off.mentions.samples.slice(0, 8).map(m => esc(m.host)).join(' · ')}</p>` : ''}`;
+}
+
+function fixPlanTable(fixPlan) {
+  if (!fixPlan?.length) return '';
+  const rows = fixPlan.slice(0, 40).map(s => `<tr>
+    <td class="mut">${s.step}</td>
+    <td>${esc(s.label)}<div class="mut">${esc(s.group)} · ${esc(s.impact)}</div></td>
+    <td class="fix">${esc(s.fix || '').slice(0, 160)}</td></tr>`).join('');
+  return `<h2>Prioritized fix plan — ${fixPlan.length} items, ordered by impact</h2>
+    <table><thead><tr><th>#</th><th>Issue</th><th>How to fix</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function submissionsTable(subs) {
   if (!subs?.length) return '';
   const rows = subs.map(s => `<tr>
@@ -96,19 +164,29 @@ export function renderReportHtml({ order, submissions, counts, geo, guard, white
     .st-pass { color: #0e4f38; font-weight: 700; } .st-warn { color: #b3541e; font-weight: 700; } .st-fail { color: #a32d2d; font-weight: 700; }
     a { color: #0e4f38; text-decoration: none; }
     .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e3ddcf; font-size: 10px; color: #98a29a; }
+    .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 10px; margin: 1px; }
+    .p-pine { background: #e3f0e8; color: #0e4f38; } .p-amber { background: #fdf3e0; color: #a16207; }
+    .watermark { position: fixed; top: 45%; left: 8%; transform: rotate(-28deg); font-family: Georgia, serif;
+      font-size: 64px; color: rgba(14,79,56,.05); pointer-events: none; z-index: 0; white-space: nowrap; }
   </style></head><body>
+    ${whitelabel ? '' : '<div class="watermark">RankViper · rankviper.com</div>'}
     <header><div>${brandBlock(whitelabel)}</div>
       <div class="meta"><h1>${esc(order.site_name || order.site_url)}</h1>
-      ${esc(order.site_url)}<br>Report generated ${date} · Plan: ${esc(order.sku)}</div></header>
+      ${esc(order.site_url)}<br>Report generated ${date} · ${a.checks?.length || 0} checks · Plan: ${esc(order.sku)}</div></header>
 
-    ${a.score != null ? `<h2>On-page audit — ${a.score}/100 (grade ${esc(a.grade || '?')})</h2>
+    ${a.score != null ? `<h2>On-page audit — ${a.score}/100</h2>
     <div class="score-row">
-      <div class="stat"><b>${a.score}</b><span>score</span></div>
+      <div class="stat"><b>${a.score}<small style="font-size:12px">/100</small></b><span>on-page score</span></div>
       <div class="stat"><b>${sum.pass || 0}</b><span>checks passing</span></div>
       <div class="stat"><b>${sum.warn || 0}</b><span>warnings</span></div>
       <div class="stat"><b>${sum.fail || 0}</b><span>failing</span></div>
     </div>
     ${checksTable(a.checks)}` : ''}
+
+    ${issuesTable(a.issues)}
+    ${pagesTable(a.pages)}
+    ${offpageSection(a.offpage)}
+    ${fixPlanTable(a.fixPlan)}
 
     ${submissions?.length ? `<h2>Directory citations — ${live} verified live</h2>
     <div class="score-row">

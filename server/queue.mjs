@@ -73,6 +73,8 @@ export async function createOrder({ email, url, sku = 'growth', country = 'us', 
        plan.ecom ? ecomPrice(plan, products || 0) : plan.priceCents,
        checkoutUrlFor(sku), dirs.length,
        days, source, startStatus, JSON.stringify(gaps), monitorAddon, products || null])).rows[0];
+    if (plan.whitelabel)
+      await client.query(`UPDATE orders SET whitelabel=true WHERE id=$1`, [order.id]);
     // monitoring window per plan (live-link rechecks + drop alerts);
     // the Monitor add-on extends coverage to a year on the same site
     const monitorDays = Math.max(plan.monitorDays || 0, monitorAddon ? 365 : 0);
@@ -141,12 +143,12 @@ export async function markPaid(publicId, { autoStart = true } = {}) {
   const row = await one(
     `UPDATE orders SET paid = true,
         status = CASE
-        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro') THEN 'done'
+        WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro','report','agreport') THEN 'done'
         WHEN $2 AND status = 'needs_info' THEN 'needs_info'
         WHEN $2 AND COALESCE(jsonb_array_length(kit_gaps->'hard'),0) = 0 THEN 'queued'
         WHEN $2 THEN 'needs_info'
         ELSE 'pending_payment' END,
-        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro') THEN now() ELSE finished_at END
+        finished_at = CASE WHEN sku IN ('audit','auditfix','monitor','siteguard','agency','guestposts','autopilot','autopilotpro','report','agreport') THEN now() ELSE finished_at END
      WHERE public_id = $1 AND NOT paid RETURNING id, sku`, [publicId, autoStart]);
   // Agency seat: the subscription unlocks whitelabel + the portfolio view on
   // every order this customer runs.
@@ -389,7 +391,7 @@ export async function orderStatus(publicId) {
     `SELECT g.day, g.named, g.total, g.provider, g.competitors, g.created_at FROM geo_checks g
      JOIN orders o ON o.id=g.order_id WHERE o.public_id=$1 ORDER BY g.created_at`, [publicId]);
   // unpaid audit orders only see the teaser — full report unlocks on payment
-  if (['audit','auditfix','full'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
+  if (['audit','auditfix','full','report','agreport'].includes(order.sku) && order.status === 'pending_payment' && order.audit) {
     order.audit = { score: order.audit.score, grade: order.audit.grade, summary: order.audit.summary, locked: true };
   }
   // verified-listings guarantee: minimum live links within 60 days of finish
