@@ -8,7 +8,7 @@ RankViper gets businesses named by ChatGPT, Perplexity, Gemini and Copilot. The 
 
 - [Free site report](https://rankviper.com/): instant on-page + AI-visibility audit with a concrete fix plan
 - [On-page SEO fixes](https://rankviper.com/on-page-seo/): we apply the audit fixes for you — titles, meta, schema, alt text, robots/llms.txt, OG tags
-- [Directory submissions](https://rankviper.com/off-page-seo/): hand-verified listings on ~150 real directories with screenshot proof, rechecked for live links
+- [Directory submissions](https://rankviper.com/off-page-seo/): hand-verified listings on 310 real platforms with screenshot proof, rechecked for live links
 - [Content Autopilot](https://rankviper.com/content-autopilot/): 20–30 researched, answer-first articles/mo published to WordPress, Shopify or Joomla — Article + FAQ schema, IndexNow ping
 - [AI visibility tracking](https://rankviper.com/visibility/): scheduled probes of what major AI assistants answer about your brand (weekly on Autopilot, monthly on monitored plans), with excerpts and trend line
 - [AI citation stats](https://rankviper.com/ai-stats/): live aggregate data from every AI citation check we've run — mention rates by engine, share-of-voice benchmarks

@@ -1507,7 +1507,7 @@ app.get('/api/proof-wall', async (_req, res) => {
          FROM submissions s JOIN orders o ON o.id = s.order_id
          WHERE s.status IN ('live','link_posted','email-confirmed') AND s.shot_path IS NOT NULL
          ORDER BY COALESCE(s.live_at, s.updated_at) DESC LIMIT 60`),
-      one(`SELECT (SELECT count(*)::int FROM submissions WHERE status='live') AS verified,
+      one(`SELECT (SELECT count(*)::int FROM submissions WHERE status IN ('live','link_posted','email-confirmed')) AS verified,
                   (SELECT count(*)::int FROM submissions WHERE shot_path IS NOT NULL) AS screenshots,
                   (SELECT count(*)::int FROM submissions WHERE dofollow) AS dofollow`),
     ]);

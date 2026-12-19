@@ -169,7 +169,7 @@ fetch('/api/proof-wall').then(r=>r.json()).then(({items, stats}) => {
   const wall = document.getElementById('wall');
   if (!items || !items.length) { document.getElementById('wallEmpty').classList.remove('hidden'); return; }
   if (stats) document.getElementById('wallStats').innerHTML =
-    `<span><b class="text-ink-900 font-display">${(stats.verified||0).toLocaleString()}</b> listings verified live</span>
+    `<span><b class="text-ink-900 font-display">${(stats.verified||0).toLocaleString()}</b> submissions verified</span>
      <span><b class="text-ink-900 font-display">${(stats.screenshots||0).toLocaleString()}</b> screenshots captured</span>
      <span><b class="text-ink-900 font-display">${(stats.dofollow||0).toLocaleString()}</b> dofollow links confirmed</span>`;
   const LBL = { live:'live ✓', link_posted:'posted', 'email-confirmed':'verified' };
