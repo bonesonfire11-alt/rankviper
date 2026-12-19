@@ -159,5 +159,8 @@ export function mergeKitInfo(kit, info = {}) {
     const arr = Array.isArray(info.social_profiles) ? info.social_profiles : String(info.social_profiles).split(/[\s,]+/).filter(Boolean);
     next.socials = Array.isArray(next.socials) ? [...new Set([...next.socials, ...arr])] : { ...(next.socials || {}), list: arr };
   }
+  // "ask once" flag — customer dismissed the details prompt; the card stays
+  // but the modal never auto-opens again
+  if (info.intake_dismissed) next.intakeDismissed = true;
   return next;
 }

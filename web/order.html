@@ -86,10 +86,70 @@ window.saveCompetitors = async () => {
   if (el) el.textContent = r.ok ? r.note : (r.error || 'could not save');
 };
 
+// business-details intake — ask once for whatever the scrape missed;
+// answers merge into the kit → feed submissions, NAP, concierge, articles
+let LAST_ORDER = null, infoAsked = false;
+const INFO_FIELDS = [
+  ['business_name','Business name', (k,o)=>k.name||o.site_name,'Acme Inc'],
+  ['description','Business description', k=>k.descriptions?.long||k.descriptionLong||'','what you do, who for, what makes you different — 2-3 sentences',1],
+  ['contact_email','Contact email', (k,o)=>k.contact?.email||o.email,'you@yourbusiness.com'],
+  ['phone','Phone', k=>k.contact?.phone,'+1 555 123 4567'],
+  ['address_or_city','Address or city', k=>k.contact?.city||k.contact?.address1,'street + city, or just city'],
+  ['contact_name','Contact person', k=>[k.contact?.firstName,k.contact?.lastName].filter(Boolean).join(' '),'first + last name'],
+  ['founded_year','Founded year', k=>k.founded,'2019'],
+  ['team_size','Team size', k=>k.employees,'1-10, 11-50…'],
+  ['logo_url','Logo URL', k=>k.assets?.logo,'https://…png — square, 250px+'],
+  ['social_profiles','Social profiles', k=>{const s=k.socials;const a=Array.isArray(s)?s:(s?.list||Object.values(s||{}));return (a||[]).join(' ')},'facebook.com/you twitter.com/you',1],
+];
+const inpCls = 'mt-1 w-full rounded-lg bg-white border border-stone-200 px-3 py-1.5 text-sm outline-none focus:border-brand-400 font-normal';
+window.openInfoModal = (auto) => {
+  document.getElementById('infoModal')?.remove();
+  const kit = LAST_ORDER?.kit || {};
+  const gaps = new Set([...(LAST_ORDER?.kit_gaps?.hard||[]),...(LAST_ORDER?.kit_gaps?.soft||[])]);
+  const ov = document.createElement('div');
+  ov.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+  ov.id = 'infoModal';
+  ov.innerHTML = `<div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[85vh] overflow-auto">
+    <div class="flex items-start justify-between gap-3">
+      <div><div class="text-lg font-bold">Your business details</div>
+      <div class="text-xs text-ink-500 mt-1">Filled once — used identically in every listing, citation and article.</div></div>
+      <button onclick="dismissInfoModal(${!!auto})" class="text-ink-400 hover:text-ink-600 text-xl leading-none shrink-0">✕</button>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3 mt-4">
+      ${INFO_FIELDS.map(([k,l,get,ph,wide])=>`
+        <label class="block text-xs font-semibold text-ink-600 ${wide?'sm:col-span-2':''}">${l}${gaps.has(k)?' <span class="text-amber-600 font-normal">· missing</span>':''}
+          ${wide?`<textarea id="info-${k}" rows="2" placeholder="${ph.replace(/"/g,'&quot;')}" class="${inpCls}">${String(get(kit,LAST_ORDER||{})||'').replace(/</g,'&lt;')}</textarea>`
+               :`<input id="info-${k}" placeholder="${ph.replace(/"/g,'&quot;')}" value="${String(get(kit,LAST_ORDER||{})||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" class="${inpCls}">`}
+        </label>`).join('')}
+    </div>
+    <button onclick="saveInfoModal()" class="mt-5 w-full rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold py-2.5 transition">Save — used in every listing</button>
+    <div id="infoMsg" class="text-xs mt-2"></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) dismissInfoModal(!!auto); });
+};
+window.dismissInfoModal = async (auto) => {
+  document.getElementById('infoModal')?.remove();
+  // "ask once" — if the auto-prompt is dismissed, don't pop it again
+  if (auto) fetch(`/api/orders/${pid}/info`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ intake_dismissed: true }) }).catch(()=>{});
+};
+window.saveInfoModal = async () => {
+  const body = {};
+  INFO_FIELDS.forEach(([k]) => { const v = document.getElementById('info-'+k)?.value.trim(); if (v) body[k] = v; });
+  const msg = document.getElementById('infoMsg');
+  msg.innerHTML = '<span class="text-ink-400">saving…</span>';
+  const r = await fetch(`/api/orders/${pid}/info`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r=>r.json()).catch(() => ({ error:'network error — retry' }));
+  if (r.error) { msg.innerHTML = `<span class="text-red-500">${r.error}</span>`; return; }
+  msg.innerHTML = '<span class="text-brand-700 font-semibold">✓ Saved — every listing now uses these details</span>';
+  LAST_ORDER && (LAST_ORDER.kit_gaps = r.gaps);
+  setTimeout(() => { document.getElementById('infoModal')?.remove(); tick(); }, 900);
+};
+
 async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
   if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
   const { order, submissions, counts, alerts, geo, guarantee } = r;
+  LAST_ORDER = order;
   // agency whitelabel — reseller forwards this link; no RankViper branding
   if (order.whitelabel && !document.body.dataset.wl) {
     document.body.dataset.wl = '1';
@@ -195,9 +255,12 @@ async function tick() {
   const alreadyCount = submissions.filter(s=>s.status==='already-listed').length;
   const napCardHtml = napFields.length ? `
     <div class="card p-5">
-      <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Your NAP — submitted identically everywhere</div>
+      <div class="flex items-center justify-between">
+        <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Your NAP — submitted identically everywhere</div>
+        <button onclick="openInfoModal()" class="text-[11px] text-brand-700 font-semibold hover:underline">update details</button>
+      </div>
       <div class="mt-2 space-y-1">${napFields.map(([k,v])=>`<div class="text-xs flex gap-2"><span class="w-24 text-ink-400">${k}</span><span class="font-medium text-ink-800">${String(v).slice(0,80)}</span></div>`).join('')}</div>
-      ${napMissing.length ? `<div class="mt-2 text-[11px] text-amber-600">⚠ no ${napMissing.map(k=>k==='phone'?'phone':'address').join(' or ')} on file — Google Business & Yelp require them; add via "we need a few details" if asked.</div>` : '<div class="mt-2 text-[11px] text-brand-700">✓ consistent across every listing — inconsistent NAP is a top local-ranking killer</div>'}
+      ${napMissing.length ? `<div class="mt-2 text-[11px] text-amber-600">⚠ no ${napMissing.map(k=>k==='phone'?'phone':'address').join(' or ')} on file — Google Business & Yelp require them; <button onclick="openInfoModal()" class="font-semibold underline">add them here</button>.</div>` : '<div class="mt-2 text-[11px] text-brand-700">✓ consistent across every listing — inconsistent NAP is a top local-ranking killer</div>'}
       ${alreadyCount ? `<div class="mt-2 text-[11px] text-ink-400">${alreadyCount} director${alreadyCount>1?'ies were':'y was'} already listing you — consistency check ${order.sku==='offpage'||order.sku==='bundle'?'queued with our team':'verify them against the NAP above'}</div>` : ''}
     </div>` : '';
   // ownership: the account emails used per directory — the customer keeps the
@@ -247,6 +310,15 @@ async function tick() {
         <div class="text-[10px] text-ink-400 mt-1">${guarantee.met ? 'met — verified live links delivered' : 'by ' + new Date(guarantee.deadlineAt).toLocaleDateString() + ' — or we keep submitting / refund the difference'}</div>
       </div>` : ''}
     </div>
+    ${(() => {
+      const missing = [...new Set([...(order.kit_gaps?.hard||[]),(order.kit_gaps?.soft||[])])].filter(k=>INFO_FIELDS.some(f=>f[0]===k));
+      return missing.length && !['needs_info','pending_payment','expired'].includes(order.status) ? `
+        <div class="card p-5 !border-amber-300 !bg-amber-50/50">
+          <div class="font-bold text-sm text-amber-800">Improve your listings — ${missing.length} detail${missing.length>1?'s':''} missing</div>
+          <div class="text-xs text-ink-500 mt-1">your site didn't expose ${missing.slice(0,3).map(k=>k.replace(/_/g,' ')).join(', ')}${missing.length>3?'…':''} — Google Business, Yelp and most directories fill better with them</div>
+          <button onclick="openInfoModal()" class="mt-3 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-5 py-2 transition">Fill details — 1 minute →</button>
+        </div>` : '';
+    })()}
     ${napCardHtml}
     ${ownCardHtml}
     ${refHtml}
@@ -381,6 +453,13 @@ async function tick() {
         ${['needs-manual','error-shown','blocked'].includes(s.status)&&s.final_url?`<div><a href="${s.final_url}" target="_blank" class="text-brand-600 font-semibold hover:underline">complete manually →</a></div>`:''}</td>
       <td class="pr-5">${s.shot_path ? `<a href="${proofUrl(s.shot_path)}" target="_blank"><img src="${proofUrl(s.shot_path)}" class="w-20 rounded-lg border border-stone-200 hover:scale-150 transition-transform origin-left" loading="lazy"></a>` : '<span class="text-stone-300">—</span>'}</td>
     </tr>`).join('');
+  // ask once for missing details — auto-open the modal on first load,
+  // only when the scrape left gaps and the order is actually running
+  const stillMissing = [...new Set([...(order.kit_gaps?.hard||[]),(order.kit_gaps?.soft||[])])].filter(k=>INFO_FIELDS.some(f=>f[0]===k));
+  if (!infoAsked && stillMissing.length && !kit.intakeDismissed && !['needs_info','pending_payment','expired','done'].includes(order.status)) {
+    infoAsked = true;
+    setTimeout(() => openInfoModal(true), 1200);
+  }
   if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);
 }
 window.sendInfo = async () => {

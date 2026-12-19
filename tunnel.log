@@ -42,3 +42,11 @@
 2026-12-19T13:25:23Z INF Registered tunnel connection connIndex=2 connection=6b25d65f-409d-4b2e-8391-8da9eb10f8b8 event=0 ip=2606:4700:a8::8 key_exchange=X25519MLKEM768 location=bom10 protocol=quic signature_algorithm=ECDSA
 2026-12-19T13:25:23Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=3 event=0 ip=2606:4700:a0::5
 2026-12-19T13:25:24Z INF Registered tunnel connection connIndex=3 connection=731d685d-28d6-41a6-b8b0-8a6ed38b9917 event=0 ip=2606:4700:a0::5 key_exchange=X25519MLKEM768 location=del01 protocol=quic signature_algorithm=ECDSA
+2026-12-19T13:30:39Z ERR  error="Incoming request ended abruptly: context canceled" connIndex=2 event=1 ingressRule=0 originService=http://localhost:4321
+2026-12-19T13:30:39Z ERR Request failed error="Incoming request ended abruptly: context canceled" connIndex=2 dest=https://rankviper.com/api/ops/guarantee event=0 ip=2606:4700:a8::8 type=http
+2026-12-19T13:30:39Z ERR  error="Incoming request ended abruptly: context canceled" connIndex=3 event=1 ingressRule=0 originService=http://localhost:4321
+2026-12-19T13:30:39Z ERR Request failed error="Incoming request ended abruptly: context canceled" connIndex=3 dest=https://rankviper.com/api/admin/stats event=0 ip=2606:4700:a0::5 type=http
+2026-12-19T13:30:39Z ERR  error="Incoming request ended abruptly: context canceled" connIndex=3 event=1 ingressRule=0 originService=http://localhost:4321
+2026-12-19T13:30:39Z ERR Request failed error="Incoming request ended abruptly: context canceled" connIndex=3 dest=https://rankviper.com/api/admin/orders event=0 ip=2606:4700:a0::5 type=http
+2026-12-19T13:30:39Z ERR  error="Incoming request ended abruptly: context canceled" connIndex=0 event=1 ingressRule=0 originService=http://localhost:4321
+2026-12-19T13:30:39Z ERR Request failed error="Incoming request ended abruptly: context canceled" connIndex=0 dest=https://rankviper.com/api/ops/stats?days=30 event=0 ip=2606:4700:a0::1 type=http
