@@ -54,6 +54,9 @@
   .pcard .lockbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 -1.3rem -1.2rem;margin-top:.9rem;background:rgba(238,234,222,.75);border-top:1px dashed #ddd6c5;border-radius:0 0 1.15rem 1.15rem;padding:.65rem 1.3rem}
   .orow{display:block;border-top:1px solid #efeae0;padding-top:.65rem;margin-top:.65rem}
   .orow:hover .orow-name{color:#0e4f38}
+  .dt-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;text-transform:capitalize;white-space:nowrap}
+  .dt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f1ece1;font-size:12.5px}
+  .dt-row:last-child{border-bottom:0}
   /* ── connection card states ── */
   .conncard{background:linear-gradient(135deg,#fffefb 60%,#f2f8f4);border:1px solid #e8e2d5;border-radius:1.15rem;padding:1.3rem 1.4rem;position:relative;overflow:hidden}
   .conncard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0e4f38,#3aa87e)}
@@ -597,6 +600,50 @@ async function viewArticle(aid) {
     : `<div class="mt-3 flex items-center justify-between gap-3 flex-wrap"><span style="color:rgba(233,244,238,.85);font-size:13px">No paid plan yet — the cards below unlock with your first purchase.</span><a href="/#pricing" class="pt-pill" style="padding:6px 14px;font-size:11px">See plans →</a></div>`}
   </div>`;
 
+  // ── per-product order detail modal ──
+  const ST_PILL = { live: 'background:#e3f0e8;color:#0e4f38', applied: 'background:#e3f0e8;color:#0e4f38', verified: 'background:#e3f0e8;color:#0e4f38', done: 'background:#e3f0e8;color:#0e4f38',
+    submitted: 'background:#e4ecf7;color:#2c4a7c', queued: 'background:#eceadf;color:#67726a', doing: 'background:#e4ecf7;color:#2c4a7c', todo: 'background:#eceadf;color:#67726a',
+    manual: 'background:#fdf3e0;color:#a16207', failed: 'background:#fbe7e5;color:#b03a2e', blocked: 'background:#fbe7e5;color:#b03a2e', skipped: 'background:#eceadf;color:#67726a' };
+  const dtPill = s => `<span class="dt-pill" style="${ST_PILL[s] || ST_PILL.queued}">${esc(s)}</span>`;
+
+  window.orderDetail = async (pid, kind) => {
+    const m = $('modal'), mc = $('modal-content');
+    mc.innerHTML = '<div class="text-sm text-ink-400 py-6 text-center">Loading…</div>';
+    m.classList.remove('hidden');
+    const d = await api('/api/orders/' + pid).catch(() => null);
+    if (!d) { mc.innerHTML = '<div class="text-sm text-ink-500">Couldn\'t load this order — <a href="/o/' + pid + '" class="text-pine-700 font-semibold">open the order dashboard</a>.</div>'; return; }
+    const o = d.order || {};
+    const plan = `<div style="font-size:11px;font-weight:700;color:#67726a;letter-spacing:.06em;text-transform:uppercase">${esc(SKU_NAME[o.sku] || o.sku)} · ${esc(host(o.site_url) || o.site_url || '')}</div>`;
+    let h = '';
+    if (kind === 'subs') {
+      const live = d.counts?.live || 0, total = d.submissions?.length || o.directories_count || 0;
+      const rows = (d.submissions || []).map(s => `<div class="dt-row"><span class="truncate">${esc(s.dir_name || s.domain || '')}</span>
+        <span class="flex items-center gap-2 shrink-0">${s.final_url ? `<a href="${esc(s.final_url)}" target="_blank" rel="noopener" class="text-pine-700 font-semibold text-[11.5px]">view live ↗</a>` : ''}${dtPill(s.status)}</span></div>`).join('');
+      h = `${plan}<h2 class="text-lg font-medium mt-1 mb-1">Directory Submissions</h2>
+        <div class="text-[13px] text-ink-500 mb-3"><b style="color:#0e4f38">${live} live</b> of ${total} — every live link is screenshot-proofed on the order page.</div>
+        ${rows || '<div class="text-[12.5px] text-ink-400 py-3">Your run is queued — submissions appear here as they complete.</div>'}`;
+    } else if (kind === 'cite') {
+      const done = (d.concierge || []).filter(t => t.status === 'done').length;
+      const rows = (d.concierge || []).map(t => `<div class="dt-row"><span class="truncate">${esc(t.platform || t.task)}</span>
+        <span class="flex items-center gap-2 shrink-0">${t.proof_url ? `<a href="${esc(t.proof_url)}" target="_blank" rel="noopener" class="text-pine-700 font-semibold text-[11.5px]">proof ↗</a>` : ''}${dtPill(t.status)}</span></div>`).join('');
+      h = `${plan}<h2 class="text-lg font-medium mt-1 mb-1">Citations &amp; Mentions</h2>
+        <div class="text-[13px] text-ink-500 mb-3"><b style="color:#0e4f38">${done} placed</b> — high-DA placements worked by hand, each with live proof.</div>
+        ${rows || '<div class="text-[12.5px] text-ink-400 py-3">Placements are worked by hand — they appear here with proof links as our team completes them.</div>'}`;
+    } else if (kind === 'onpage') {
+      const fx = d.fixes || [];
+      const applied = fx.filter(f => f.status === 'applied' || f.status === 'verified').length;
+      const open = (Array.isArray(o.audit?.fixPlan) ? o.audit.fixPlan : []).filter(i => !i.resolved && !fx.some(f => f.label === i.label)).slice(0, 12);
+      const rows = fx.map(f => `<div class="dt-row"><span class="truncate">${esc(f.label || '')}${f.action ? ` <span class="text-ink-400 text-[11px]">· ${esc(f.action)}</span>` : ''}</span>${dtPill(f.status)}</div>`).join('');
+      const openRows = open.map(i => `<div class="dt-row"><span class="truncate">${esc(i.label || i.title || '')}</span><span class="dt-pill" style="background:#eceadf;color:#67726a">planned</span></div>`).join('');
+      h = `${plan}<h2 class="text-lg font-medium mt-1 mb-1">On-Page SEO Fixes</h2>
+        <div class="text-[13px] text-ink-500 mb-3"><b style="color:#0e4f38">${applied} applied</b> — audit fix-plan items worked directly on your site.</div>
+        ${rows || '<div class="text-[12.5px] text-ink-400 py-3">No fixes applied yet — connect your site to start the fix run.</div>'}
+        ${openRows ? `<div style="font-size:11px;font-weight:700;color:#67726a;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 4px">Still in the plan</div>${openRows}` : ''}`;
+    }
+    h += `<div class="mt-4 pt-3" style="border-top:1px solid #efeae0"><a href="/o/${pid}" class="ghost !py-1.5 inline-block">open full order dashboard →</a></div>`;
+    mc.innerHTML = h;
+  };
+
   // ── shared connection + product cards ──
   await renderConn().catch(() => {});
   const { connection: conn } = await api('/api/account/connection').catch(() => ({}));
@@ -605,27 +652,29 @@ async function viewArticle(aid) {
   const needConn = `<div class="text-[12px] bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5 mt-2 leading-relaxed">⚠ Connect your site above — this can't start until the connection is verified.</div>`;
   const card = (icon, name, blurb, rows, extra = '') =>
     `<div class="pcard"><div class="pc-head"><span class="pic">${icon}</span><b class="text-sm">${name}</b></div><p class="pc-blurb">${blurb}</p>${extra}${rows || ''}</div>`;
-  const oRow = (o, right) => `<a href="/o/${o.pid}" class="orow group">
-    <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate transition-colors">${esc(host(o.url) || o.url)} · ${SKU_NAME[o.sku] || o.sku}</span><span class="text-ink-400 shrink-0 ml-2">${right}</span></div>${o.progress ? bar(o.progress.done, o.progress.total) : ''}</a>`;
+  const oRow = (o, right, kind) => `<div class="orow">
+    <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate">${esc(host(o.url) || o.url)} · ${SKU_NAME[o.sku] || o.sku}</span><span class="text-ink-400 shrink-0 ml-2">${right}</span></div>${o.progress ? bar(o.progress.done, o.progress.total) : ''}
+    <button class="ghost !py-1 !px-0 !text-[11.5px] mt-1" onclick="orderDetail('${o.pid}','${kind}')">check status →</button></div>`;
 
   // Directory Submissions
   $('cardSubs').innerHTML = cards.submissions?.length
     ? card(ICON.subs, 'Directory Submissions', 'Verified listings going live on real directories — screenshot-proofed.',
-        cards.submissions.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
+        cards.submissions.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status, 'subs')).join(''))
     : lockCard(ICON.subs, 'Directory Submissions', 'Verified listings on 438 real directories with screenshot proof — the citation footprint AI engines corroborate from.', 'from $47.99', 'Start a run', '/#pricing');
 
   // Citations & Mentions (concierge)
   $('cardCite').innerHTML = cards.citations?.length
     ? card(ICON.cite, 'Citations & Mentions', 'High-DA placements worked by hand — the links that actually move authority.',
-        cards.citations.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status)).join(''))
+        cards.citations.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status, 'cite')).join(''))
     : lockCard(ICON.cite, 'Citations & Mentions', 'High-DA/PA placements worked by hand — authority links directories can\'t reach.', 'from $137.99', 'See Off-page', '/#pricing');
 
   // On-Page SEO Fixes — needs connection
   $('cardOnpage').innerHTML = cards.onpage?.length
     ? card(ICON.onpage, 'On-Page SEO Fixes', 'Your audit fix-plan applied directly on your site by RankViper.',
-        cards.onpage.map(o => `<a href="/o/${o.pid}" class="orow group">
-          <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate transition-colors">${esc(host(o.url) || o.url)}</span>
-          <span class="text-ink-400 shrink-0 ml-2">${o.fixes.done}/${o.fixes.total || o.planned || 0} applied${o.openJobs ? ` · ${o.openJobs} working` : ''}</span></div>${bar(o.fixes.done, o.fixes.total || o.planned)}</a>`).join(''),
+        cards.onpage.map(o => `<div class="orow">
+          <div class="flex items-center justify-between text-[12.5px]"><span class="orow-name font-semibold truncate">${esc(host(o.url) || o.url)}</span>
+          <span class="text-ink-400 shrink-0 ml-2">${o.fixes.done}/${o.fixes.total || o.planned || 0} applied${o.openJobs ? ` · ${o.openJobs} working` : ''}</span></div>${bar(o.fixes.done, o.fixes.total || o.planned)}
+          <button class="ghost !py-1 !px-0 !text-[11.5px] mt-1" onclick="orderDetail('${o.pid}','onpage')">check status →</button></div>`).join(''),
         conn ? '' : needConn)
     : lockCard(ICON.onpage, 'On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
 

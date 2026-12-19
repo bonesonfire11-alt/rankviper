@@ -331,5 +331,12 @@ export async function orderStatus(publicId) {
       guard = { latest, visibility: vis };
     }
   }
-  return { order, submissions, counts, alerts, geo, guarantee, guard };
+  // product-card detail: concierge work items (citations) + on-page fix runs
+  const concierge = await q(
+    `SELECT task, platform, status, proof_url, rating, done_at FROM concierge_tasks
+     WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY id`, [publicId]).catch(() => []);
+  const fixes = await q(
+    `SELECT step, label, action, status, detail, applied_at, verified_at FROM fix_runs
+     WHERE order_id=(SELECT id FROM orders WHERE public_id=$1) ORDER BY step`, [publicId]).catch(() => []);
+  return { order, submissions, counts, alerts, geo, guarantee, guard, concierge, fixes };
 }
