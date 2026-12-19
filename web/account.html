@@ -290,7 +290,7 @@ async function disconnectConn() {
 const NATIVE = new Set(['wordpress', 'shopify', 'joomla', 'ghost']);
 // detected access lane → connect form: api→native platform, git→github,
 // ftp→ftp creds, hosted→no write API (webhook/manual)
-const ACCESS_MAP = { git: 'github', ftp: 'ftp', hosted: 'webhook' };
+const ACCESS_MAP = { git: 'github', ftp: 'ftp', hosted: 'other' };
 let DETECTED = null;
 async function detectPlat(force) {
   const d = $('ns-domain')?.value.trim();
@@ -512,7 +512,7 @@ async function viewArticle(aid) {
 
   // product chips — what's active on this account
   const chips = [];
-  if (me.orders.some(o => o.status !== 'expired')) chips.push('Submissions');
+  if (me.orders.some(o => o.status !== 'expired' && ['starter','growth','offpage','full','bundle','pro','volume'].includes(o.sku))) chips.push('Submissions');
   if (ent.content) chips.push('Content Autopilot');
   if (ent.guard) chips.push('Site Guard');
   if (ent.monitor) chips.push('Monitor');
@@ -553,8 +553,8 @@ async function viewArticle(aid) {
         conn ? '' : needConn)
     : lockCard('On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
 
-  // Content Pilot — needs connection
-  if (ent.content || ent.has_sites) {
+  // Content Pilot — needs connection + the paid plan
+  if (ent.content) {
     const st = SITES[0] || (await api('/api/content/sites').catch(() => ({}))).sites?.[0];
     $('cardContent').innerHTML = card('', 'Content Pilot', 'Researched articles planned, written + published on schedule — built for Google and AI answers.',
       st ? `<div class="border-t border-line/60 pt-2.5 mt-2.5 text-[12.5px]"><span class="font-semibold">${esc(st.domain)}</span>

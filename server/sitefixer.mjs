@@ -309,6 +309,10 @@ export async function applyAutoFixes(publicId) {
   const kit = order.kit || {};
   const domain = new URL(order.url).hostname;
   const results = { applied: [], queued: [], manual: [], failed: [] };
+  // steps already applied or queued don't get re-worked on a re-run
+  // (customer reconnecting creds fires applyAutoFixes again)
+  const doneSteps = new Set((await q(
+    `SELECT step FROM fix_runs WHERE order_id=$1 AND status IN ('applied','queued')`, [order.id])).map(r => r.step));
 
   let wp = null, wpCtx = null;
   if (access.platform === 'wordpress') {
@@ -327,7 +331,7 @@ export async function applyAutoFixes(publicId) {
   }
 
   for (const check of fixPlan) {
-    if (check.resolved) continue;
+    if (check.resolved || doneSteps.has(check.step)) continue;
     let outcome = null;
     if (wp && wpCtx) {
       try { outcome = await wpApplyCheck(wp, wpCtx, check); }

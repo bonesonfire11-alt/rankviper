@@ -1041,10 +1041,21 @@ app.get('/api/content/sites', async (req, res) => {
 app.get('/api/account/connection', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
-  const site = await one(
+  let site = await one(
     `SELECT id, domain, platform, access_status, autopilot, consent_at, created_at
      FROM content_sites WHERE customer_id=$1 AND access_enc IS NOT NULL
      ORDER BY created_at DESC LIMIT 1`, [c.id]);
+  // fallback: customer connected on the order dashboard — site_access exists
+  // but no content_sites row; surface it so the account card agrees
+  if (!site) {
+    site = await one(
+      `SELECT sa.platform, sa.status AS access_status, sa.consent_at, sa.created_at,
+              regexp_replace(s.url, '^https?://(www\\.)?|/.*$', '', 'g') AS domain,
+              false AS autopilot, NULL::uuid AS id
+       FROM site_access sa JOIN orders o ON o.id=sa.order_id JOIN sites s ON s.id=o.site_id
+       WHERE o.customer_id=$1 AND sa.status IN ('connected','stale')
+       ORDER BY sa.updated_at DESC LIMIT 1`, [c.id]);
+  }
   // count fix-plan orders that also received the fan-out connection
   const linked = site ? await one(
     `SELECT count(*)::int AS n FROM site_access sa JOIN orders o ON o.id=sa.order_id
@@ -1064,7 +1075,7 @@ app.post('/api/account/connect', async (req, res) => {
     if (!consent) return bad(res, 400, 'consent required — authorize access before connecting');
     // verify credentials against the real platform before saving —
     // same field-name mapping the order/content connect lanes use
-    const { encData, testAccess, saveAccess } = await import('./siteaccess.mjs');
+    const { encData, testAccess, saveAccess, ACCESS_FIELDS } = await import('./siteaccess.mjs');
     const TEST_FIELDS = {
       wordpress: { siteUrl: f.wpUrl || f.siteUrl, username: f.wpUser || f.username, appPassword: f.wpAppPassword || f.appPassword },
       shopify: { shop: f.shop, accessToken: f.accessToken },
@@ -1078,18 +1089,35 @@ app.post('/api/account/connect', async (req, res) => {
       ? await testAccess('other', { adminUrl: f.webhookUrl })
       : await testAccess(plat, TEST_FIELDS[plat] || f);
     if (!test.ok) return bad(res, 400, test.reason || 'connection failed', { reason: test.reason, fix: test.fix });
-    const accessEnc = encData(TEST_FIELDS[plat] || f);
+    const accessEnc = plat === 'manual' ? null : encData(TEST_FIELDS[plat] || f);
+    // legacy columns some publishers still read: wp_* for the WP direct
+    // lane, webhook_url for the webhook lane, niche for article targeting
+    const tf = TEST_FIELDS[plat] || {};
+    const wpCols = plat === 'wordpress' ? { u: tf.siteUrl, n: tf.username, p: tf.appPassword } : { u: null, n: null, p: null };
+    const hookUrl = plat === 'webhook' ? f.webhookUrl : null;
+    const nicheIn = f.niche || req.body.niche || null;
+    // autopilot only runs for customers who actually bought it — a
+    // submissions-only customer still gets the shared connection (on-page
+    // fixes) but no free article pipeline
+    const contentEntitled = await one(
+      `SELECT 1 FROM orders WHERE customer_id=$1 AND paid IS TRUE
+         AND sku IN ('autopilot','autopilotpro') LIMIT 1`, [c.id]);
+    const autoOn = !!contentEntitled;
     // 1) autopilot lane — upsert the content_sites row for this domain
     const existing = await one(`SELECT id FROM content_sites WHERE customer_id=$1 AND domain=$2`, [c.id, dom]);
     const site = existing
-      ? await one(`UPDATE content_sites SET platform=$2, access_enc=$3, autopilot=true,
-                    consent_at=now(), access_status='connected', status='active'
-                    WHERE id=$1 RETURNING id`, [existing.id, plat, accessEnc])
-      : await one(`INSERT INTO content_sites(customer_id, domain, platform, access_enc, autopilot, review_mode, consent_at, access_status)
-                    VALUES ($1,$2,$3,$4,true,'publish',now(),'connected') RETURNING id`,
-                    [c.id, dom, plat, accessEnc]);
-    // connection successful → start everything: keyword research now
-    planKeywords(site.id).catch(e => console.error('[content] auto-research:', e.message));
+      ? await one(`UPDATE content_sites SET platform=$2, access_enc=$3,
+                    autopilot = CASE WHEN consent_at IS NULL AND $9 THEN true ELSE autopilot END,
+                    consent_at=now(), access_status='connected', status='active',
+                    wp_url=COALESCE($4,wp_url), wp_user=COALESCE($5,wp_user), wp_app_password=COALESCE($6,wp_app_password),
+                    webhook_url=COALESCE($7,webhook_url), niche=COALESCE($8,niche)
+                    WHERE id=$1 RETURNING id`, [existing.id, plat, accessEnc, wpCols.u, wpCols.n, wpCols.p, hookUrl, nicheIn, autoOn])
+      : await one(`INSERT INTO content_sites(customer_id, domain, platform, access_enc, autopilot, review_mode, consent_at, access_status, wp_url, wp_user, wp_app_password, webhook_url, niche)
+                    VALUES ($1,$2,$3,$4,$5,'publish',now(),'connected',$6,$7,$8,$9,$10) RETURNING id`,
+                    [c.id, dom, plat, accessEnc, autoOn, wpCols.u, wpCols.n, wpCols.p, hookUrl, nicheIn]);
+    // connection successful → start everything: keyword research runs only
+    // for entitled customers (unpaid connect still stores the site row)
+    if (autoOn) planKeywords(site.id).catch(e => console.error('[content] auto-research:', e.message));
     // 2) on-page lane — fan the same creds out to every paid fix-plan
     // order on this domain so "one connection" covers all cards
     const fixOrders = await q(
@@ -1098,7 +1126,7 @@ app.post('/api/account/connect', async (req, res) => {
     let ordersLinked = 0;
     for (const o of fixOrders) {
       const odom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
-      if (odom !== dom) continue;
+      if (odom !== dom || !ACCESS_FIELDS[plat]) continue;
       await saveAccess(o.id, plat, TEST_FIELDS[plat] || f, true).catch(() => {});
       ordersLinked++;
       import('./sitefixer.mjs').then(m => m.applyAutoFixes(o.public_id)).catch(() => {});
@@ -1118,9 +1146,11 @@ app.post('/api/account/disconnect', async (req, res) => {
      WHERE customer_id=$1 AND domain=$2`, [c.id, domain]);
   const { revokeAccess } = await import('./siteaccess.mjs');
   const ords = await q(
-    `SELECT o.id FROM orders o JOIN sites s ON s.id=o.site_id
-     WHERE o.customer_id=$1 AND s.url ILIKE $2`, [c.id, '%' + domain + '%']);
-  for (const o of ords) await revokeAccess(o.id).catch(() => {});
+    `SELECT o.id, s.url FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.customer_id=$1`, [c.id]);
+  for (const o of ords) {
+    const odom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+    if (odom === domain) await revokeAccess(o.id).catch(() => {});
+  }
   res.json({ ok: true });
 });
 
@@ -1129,7 +1159,7 @@ app.get('/api/account/cards', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   const paid = await q(
-    `SELECT o.id, o.public_id, o.sku, o.status, s.url, s.audit FROM orders o JOIN sites s ON s.id=o.site_id
+    `SELECT o.id, o.public_id, o.sku, o.status, o.monitor_addon, s.url, s.audit FROM orders o JOIN sites s ON s.id=o.site_id
      WHERE o.customer_id=$1 AND o.paid ORDER BY o.created_at DESC`, [c.id]);
   const progress = async (o) => {
     const t = await one(
@@ -1164,13 +1194,14 @@ app.get('/api/account/cards', async (req, res) => {
       const plan = { n: Array.isArray(o.audit?.fixPlan) ? o.audit.fixPlan.length : 0 };
       if (fx.total || jobs.total || plan.n) cards.onpage.push({ ...card, fixes: fx, openJobs: jobs.open, planned: plan.n });
     }
-    if (['monitor', 'monitor_addon'].includes(o.sku)) {
+    if (o.sku === 'monitor' || o.monitor_addon) {
       cards.monitor = await one(
         `SELECT count(*) FILTER (WHERE status='live')::int live_count,
                 count(*) FILTER (WHERE status='dropped')::int gone_count,
-                max(COALESCE(live_at, updated_at)) checked_at
+                max(last_checked) AS checked_at
          FROM submissions WHERE order_id=$1`, [o.id]) || { status: 'scheduled' };
       cards.monitor.url = o.url;
+      cards.monitor.pid = o.public_id;
     }
     if (o.sku === 'siteguard') {
       const dom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
@@ -1185,14 +1216,26 @@ app.get('/api/account/cards', async (req, res) => {
   res.json(cards);
 });
 
-// disconnect a site — creds deleted, autopilot off, article history kept
+// disconnect a site — creds deleted everywhere (content + order lanes),
+// autopilot off, article history kept
 app.post('/api/content/sites/:id/disconnect', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
+  const site = await one('SELECT domain FROM content_sites WHERE id=$1 AND customer_id=$2', [req.params.id, c.id]);
   const r = await q(
     `UPDATE content_sites SET platform='manual', access_enc=NULL, wp_url=NULL, wp_user=NULL,
      wp_app_password=NULL, webhook_url=NULL, autopilot=false, consent_at=NULL
      WHERE id=$1 AND customer_id=$2`, [req.params.id, c.id]);
+  // same domain could be fanned out to order-level access — clear it too
+  if (site?.domain) {
+    const { revokeAccess } = await import('./siteaccess.mjs');
+    const ords = await q(
+      `SELECT o.id, s.url FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.customer_id=$1`, [c.id]);
+    for (const o of ords) {
+      const odom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+      if (odom === site.domain) await revokeAccess(o.id).catch(() => {});
+    }
+  }
   res.json({ ok: r.rowCount > 0 });
 });
 
@@ -1538,10 +1581,19 @@ app.post('/api/ops/concierge/:publicId/:task', async (req, res) => {
   } catch (e) { bad(res, 404, e.message); }
 });
 
+// content-pilot entitlement — article work (research/write/autopilot) only
+// runs for customers with a paid content SKU; a shared-connection site row
+// alone doesn't unlock it
+async function contentEntitled(c) {
+  return !!(await one(
+    `SELECT 1 FROM orders WHERE customer_id=$1 AND paid IS TRUE
+       AND sku IN ('autopilot','autopilotpro') LIMIT 1`, [c.id]));
+}
 app.post('/api/content/sites/:id/research', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   try {
+    if (!(await contentEntitled(c))) return bad(res, 402, 'Content Autopilot is a paid plan — upgrade at rankviper.com/#pricing');
     const site = await one('SELECT id, customer_id FROM content_sites WHERE id=$1', [req.params.id]);
     if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
     res.json(await planKeywords(site.id));
@@ -1553,6 +1605,7 @@ app.post('/api/content/sites/:id/write', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   try {
+    if (!(await contentEntitled(c))) return bad(res, 402, 'Content Autopilot is a paid plan — upgrade at rankviper.com/#pricing');
     const site = await one('SELECT * FROM content_sites WHERE id=$1', [req.params.id]);
     if (!site || site.customer_id !== c.id) return bad(res, 404, 'not found');
     const { keyword } = req.body || {};
@@ -1572,6 +1625,7 @@ app.post('/api/content/sites/:id/autopilot', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   const { on, reviewMode } = req.body || {};
+  if (on && !(await contentEntitled(c))) return bad(res, 402, 'Content Autopilot is a paid plan — upgrade at rankviper.com/#pricing');
   await q('UPDATE content_sites SET autopilot=$1, review_mode=COALESCE($2, review_mode) WHERE id=$3 AND customer_id=$4', [!!on, reviewMode || null, req.params.id, c.id]);
   res.json({ ok: true });
 });
