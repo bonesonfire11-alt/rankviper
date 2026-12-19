@@ -195,6 +195,7 @@ async function renderContent() {
       <div class="flex gap-2">
         <button class="ghost" onclick="openSite('${s.id}')">manage</button>
         <button class="ghost" onclick="toggleAuto('${s.id}', ${!s.autopilot})">${s.autopilot?'pause':'start'}</button>
+        <button class="ghost" style="color:#b3343a" onclick="disconnectSite('${s.id}')">disconnect</button>
       </div>
     </div>`).join('');
   $('contentMod').innerHTML = rows + `
@@ -219,6 +220,10 @@ async function renderContent() {
         <div id="platf" class="sm:col-span-2 grid sm:grid-cols-2 gap-3"></div>
       </div>
       <p id="platHint" class="text-[12px] text-ink-400 mt-2"></p>
+      <label class="flex items-start gap-2 mt-3 text-[12px] text-ink-600 leading-snug" id="consentRow">
+        <input type="checkbox" id="ns-consent" class="mt-0.5 shrink-0">
+        <span>I authorize RankViper to access this website using the credentials above and to publish the articles and apply the SEO changes covered by my plan. I can revoke access anytime — disconnecting deletes my credentials immediately.</span>
+      </label>
       <button class="btn px-5 py-2 text-sm mt-2" onclick="addSite()">Connect site</button>
     </div>`;
   const d = $('ns-domain'); let dt;
@@ -276,7 +281,8 @@ async function addSite() {
   if (!v('ns-domain')) return alert('domain required');
   const p = v('ns-platform');
   if (!p) { detectPlat(true); return alert('detecting your platform — pick one manually if detection fails'); }
-  const body = { domain: v('ns-domain'), niche: v('ns-niche'), platform: p };
+  if (p !== 'manual' && !$('ns-consent')?.checked) return alert('Check the authorization box — we can\'t access your site without your permission.');
+  const body = { domain: v('ns-domain'), niche: v('ns-niche'), platform: p, consent: true };
   if (p === 'wordpress') Object.assign(body, { wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass') });
   if (p === 'shopify') Object.assign(body, { shop: v('ns-shop'), accessToken: v('ns-shoptoken') });
   if (p === 'joomla') Object.assign(body, { siteUrl: v('ns-jurl'), apiToken: v('ns-jtoken'), catid: v('ns-jcat') });
@@ -285,6 +291,11 @@ async function addSite() {
   if (p === 'github') Object.assign(body, { repo: v('ns-repo'), token: v('ns-token'), branch: v('ns-branch'), path: v('ns-path') });
   if (p === 'webhook') body.webhookUrl = v('ns-webhook');
   await api('/api/content/sites', body);
+  renderContent();
+}
+async function disconnectSite(id) {
+  if (!confirm('Disconnect this site? Credentials are permanently deleted and autopilot stops. Article history is kept.')) return;
+  await api(`/api/content/sites/${id}/disconnect`, {});
   renderContent();
 }
 async function toggleAuto(id, on) {

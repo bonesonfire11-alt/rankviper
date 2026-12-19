@@ -30,8 +30,10 @@ export async function ensureAccessSchema() {
     platform text NOT NULL,
     enc text NOT NULL,
     status text NOT NULL DEFAULT 'connected',
+    consent_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE site_access ADD COLUMN IF NOT EXISTS consent_at timestamptz`).catch(() => {});
 }
 
 // field spec per platform — drives the dashboard form AND validation
@@ -79,17 +81,24 @@ export const ACCESS_FIELDS = {
   ],
 };
 
-export async function saveAccess(orderId, platform, fields) {
+export async function saveAccess(orderId, platform, fields, consent) {
   await ensureAccessSchema();
   if (!ACCESS_FIELDS[platform]) throw new Error(`unknown platform ${platform}`);
+  if (!consent) throw new Error('consent required — you must authorize site access before connecting');
   const missing = ACCESS_FIELDS[platform].filter(f => f.required && !fields?.[f.key]).map(f => f.label);
   if (missing.length) throw new Error('required: ' + missing.join(', '));
   const clean = {};
   for (const f of ACCESS_FIELDS[platform]) if (fields[f.key]) clean[f.key] = String(fields[f.key]).slice(0, 500);
   await q(
-    `INSERT INTO site_access (order_id, platform, enc) VALUES ($1,$2,$3)
-     ON CONFLICT (order_id) DO UPDATE SET platform=$2, enc=$3, status='connected', updated_at=now()`,
+    `INSERT INTO site_access (order_id, platform, enc, consent_at) VALUES ($1,$2,$3,now())
+     ON CONFLICT (order_id) DO UPDATE SET platform=$2, enc=$3, status='connected', consent_at=now(), updated_at=now()`,
     [orderId, platform, encData(clean)]);
+}
+
+// disconnect = real revocation: credentials are deleted, not flagged
+export async function revokeAccess(orderId) {
+  await ensureAccessSchema();
+  await q(`DELETE FROM site_access WHERE order_id=$1`, [orderId]);
 }
 
 // masked status for the customer dashboard — never returns secrets

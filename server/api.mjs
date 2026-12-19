@@ -957,12 +957,16 @@ app.post('/api/content/sites', async (req, res) => {
     }
     const { domain, niche, wpUrl, wpUser, wpAppPassword, webhookUrl, autopilot,
             platform = null, shop, accessToken, siteUrl, apiToken, catid,
-            repo, token, branch, path, host, port, user, password, webroot, adminKey } = req.body || {};
+            repo, token, branch, path, host, port, user, password, webroot, adminKey,
+            consent } = req.body || {};
     if (!domain) return bad(res, 400, 'domain required');
+    // connecting real credentials requires explicit consent (recorded)
+    let plat = platform || (wpUrl ? 'wordpress' : webhookUrl ? 'webhook' : 'manual');
+    if (plat !== 'manual' && !consent)
+      return bad(res, 400, 'consent required — check the authorization box before connecting');
     const kit = req.body.kit ? JSON.stringify(req.body.kit) : null;
     // platform creds are AES-256-GCM encrypted at rest (siteaccess.mjs)
     const { encData } = await import('./siteaccess.mjs');
-    let plat = platform || (wpUrl ? 'wordpress' : webhookUrl ? 'webhook' : 'manual');
     let accessEnc = null;
     if (plat === 'shopify') {
       if (!shop || !accessToken) return bad(res, 400, 'Shopify needs the .myshopify.com domain + Admin API access token');
@@ -981,8 +985,8 @@ app.post('/api/content/sites', async (req, res) => {
       accessEnc = encData({ siteUrl, adminKey });
     }
     const rows = await q(
-      `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      `INSERT INTO content_sites(customer_id, domain, niche, kit, wp_url, wp_user, wp_app_password, webhook_url, autopilot, platform, access_enc, consent_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, CASE WHEN $10='manual' THEN NULL ELSE now() END) RETURNING id`,
       [c.id, domain.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), niche || null, kit, wpUrl || null, wpUser || null, wpAppPassword || null, webhookUrl || null, !!autopilot, plat, accessEnc]);
     // connection successful → start everything: keyword research runs now,
     // due articles flow to the Devin lane on the next sweep
@@ -999,6 +1003,17 @@ app.get('/api/content/sites', async (req, res) => {
     s.stats = await one(`SELECT count(*) FILTER (WHERE status='planned') planned, count(*) FILTER (WHERE status='published') published, count(*) FILTER (WHERE status='draft') drafts, count(*) FILTER (WHERE status='failed') failed FROM content_articles WHERE site_id=$1`, [s.id]);
   }
   res.json({ sites });
+});
+
+// disconnect a site — creds deleted, autopilot off, article history kept
+app.post('/api/content/sites/:id/disconnect', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const r = await q(
+    `UPDATE content_sites SET platform='manual', access_enc=NULL, wp_url=NULL, wp_user=NULL,
+     wp_app_password=NULL, webhook_url=NULL, autopilot=false, consent_at=NULL
+     WHERE id=$1 AND customer_id=$2`, [req.params.id, c.id]);
+  res.json({ ok: r.rowCount > 0 });
 });
 
 app.get('/api/content/sites/:id', async (req, res) => {
@@ -1062,8 +1077,8 @@ app.post('/api/orders/:publicId/access', async (req, res) => {
   try {
     const order = await one('SELECT id, sku, paid FROM orders WHERE public_id=$1', [req.params.publicId]);
     if (!order) return bad(res, 404, 'not found');
-    const { platform, fields } = req.body || {};
-    await saveAccess(order.id, platform, fields || {});
+    const { platform, fields, consent } = req.body || {};
+    await saveAccess(order.id, platform, fields || {}, !!consent);
     // paid fix-plan orders: fire the auto-fixer in the background — the
     // dashboard's fix plan fills in as items apply and verify
     if (order.paid && ['auditfix', 'full', 'bundle'].includes(order.sku))
@@ -1071,6 +1086,14 @@ app.post('/api/orders/:publicId/access', async (req, res) => {
         .catch(e => console.error('[fix] auto-apply:', e.message));
     res.json({ ok: true });
   } catch (e) { bad(res, 400, e.message); }
+});
+// disconnect — deletes the stored credentials entirely
+app.delete('/api/orders/:publicId/access', async (req, res) => {
+  const order = await one('SELECT id FROM orders WHERE public_id=$1', [req.params.publicId]);
+  if (!order) return bad(res, 404, 'not found');
+  const { revokeAccess } = await import('./siteaccess.mjs');
+  await revokeAccess(order.id);
+  res.json({ ok: true });
 });
 // ops: everything needed to fulfill the order — creds + fix plan + kit
 app.get('/api/ops/access/:publicId', async (req, res) => {

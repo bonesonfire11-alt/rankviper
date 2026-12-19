@@ -163,6 +163,7 @@ export async function initSchema() {
     ALTER TABLE content_articles ADD COLUMN IF NOT EXISTS link text;
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS platform text NOT NULL DEFAULT 'wordpress';
     ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS access_enc text;
+    ALTER TABLE content_sites ADD COLUMN IF NOT EXISTS consent_at timestamptz;
 
     CREATE TABLE IF NOT EXISTS visibility_checks (
       id bigserial PRIMARY KEY,

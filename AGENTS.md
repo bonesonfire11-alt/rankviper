@@ -69,3 +69,5 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - Ad landing pages: /lp/{ai-seo,directory-submissions,free-listings,agency}/ via scripts/build-lp.mjs — stripped nav + slim footer (no exit links), noindex/nofollow + robots.txt Disallow:/lp/, lead forms POST /api/orders with `source=lp-<slug>[/<utm_source>]` (POST accepts `source` → orders.source for ad attribution). LPs are for paid traffic — never link them from the site or sitemap.
 - Dogfooding: our own growth order 0gcz689t (ops@rankviper.com) submits rankviper.com to the real directory catalog.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.
+
+- Consent model: connecting credentials requires explicit consent — POST /api/orders/:pid/access {consent:true} → site_access.consent_at; POST /api/content/sites requires consent for any non-manual platform → content_sites.consent_at. Revocation is real deletion: DELETE /api/orders/:pid/access removes the site_access row; POST /api/content/sites/:id/disconnect nulls all creds + stops autopilot (keeps article history).
