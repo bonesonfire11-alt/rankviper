@@ -35,7 +35,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
 <link rel="icon" href="${FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/app.css?v=2">
 <style>
   :root{--mut:#67726a;--err:#a63a2b;--ok:#136545;--warn:#b57614}
   body{background:#faf8f3;color:#161d19;-webkit-font-smoothing:antialiased}

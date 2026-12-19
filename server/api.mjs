@@ -137,7 +137,14 @@ app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), asyn
 
 app.use(express.json({ limit: '256kb' }));
 app.use('/tools', express.static(path.join(ROOT, 'web', 'tools')));
-app.use(express.static(path.join(ROOT, 'web')));
+app.use(express.static(path.join(ROOT, 'web'), {
+  setHeaders: (res, filePath) => {
+    // HTML revalidates every load (cheap ETag check) so page edits ship
+    // immediately; fingerprintable assets get a short cache.
+    if (/\.(css|js|png|jpe?g|webp|svg|ico|woff2?)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=300');
+    else res.setHeader('Cache-Control', 'no-cache');
+  },
+}));
 app.use('/proof', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 app.use('/runs', express.static(path.join(ROOT, 'runs'), { maxAge: '1h' }));
 
