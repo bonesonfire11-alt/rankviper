@@ -63,5 +63,6 @@ Pages:    web/ (static); generated pages built by scripts/build-*.mjs through sc
 - seqmail LEADS pass nurtures free-sku customers with no paid order (n1/n2/n3 at day 1/4/9); 'recover' nudges expired orders.
 - content_sites platform='static' publishes articles as HTML files into static_dir (ops sets via POST /api/ops/content-static/:siteId {dir, base}); writes index.json manifest; used for self-host dogfooding.
 - /ai-stats/ + GET /api/ai-stats: public aggregates over geo_checks (mention rate per engine, share-of-voice). Rebuild page via scripts/build-ai-stats.mjs.
+- Ad landing pages: /lp/{ai-seo,directory-submissions,free-listings,agency}/ via scripts/build-lp.mjs — stripped nav + slim footer (no exit links), noindex/nofollow + robots.txt Disallow:/lp/, lead forms POST /api/orders with `source=lp-<slug>[/<utm_source>]` (POST accepts `source` → orders.source for ad attribution). LPs are for paid traffic — never link them from the site or sitemap.
 - Dogfooding: our own growth order 0gcz689t (ops@rankviper.com) submits rankviper.com to the real directory catalog.
 - Secrets never in the public repo — backup repo is private; `.env`, `.cloudflared/`, `runs/` stay local+backup only.

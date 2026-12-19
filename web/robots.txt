@@ -20,3 +20,5 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://rankviper.com/sitemap.xml
+
+Disallow: /lp/

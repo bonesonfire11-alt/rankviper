@@ -452,7 +452,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month' } = req.body || {};
+    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web' } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -473,7 +473,7 @@ app.post('/api/orders', async (req, res) => {
     // full re-crawl and keeps the intake answers consistent
     let prefetched = null;
     try { prefetched = await precheckUrl(url, country, segments); } catch { /* scrape fresh inside createOrder */ }
-    const { order, dirs } = await createOrder({ email, url, sku, country, segments,
+    const { order, dirs } = await createOrder({ email, url, sku, country, segments, source: String(source).slice(0, 60),
       days: Math.max(0, Math.min(30, +days || 0)), autoQueue: sku === 'free',
       info: buyerInfo, prefetched, monitorAddon: !!addMonitor });
     if (SKUS[sku].priceCents === 0 || process.env.DEV_AUTO_PAID === '1') await markPaid(order.public_id);
