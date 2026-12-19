@@ -98,24 +98,30 @@ async function load() {
       </div>
     </div>`;
   }
-  h += `<div class="card" style="color:var(--mut);font-size:13px">Each site gets: keyword research → scheduled answer-first articles → WordPress auto-publish → IndexNow instant indexing → weekly AI visibility + Site Guard health checks. Old articles auto-refresh when they decay.</div>`;
+  h += `<div class="card" style="color:var(--mut);font-size:13px">Each site gets: keyword research → scheduled answer-first articles → auto-publish (WordPress/Shopify/Joomla/webhook) → IndexNow instant indexing → weekly AI visibility + Site Guard health checks. Old articles auto-refresh when they decay.</div>`;
   h += `<div class="card"><b>Add a site</b>
     <div class="grid2" style="margin-top:12px">
-      <input id="ns-domain" placeholder="domain — yoursite.com">
+      <input id="ns-domain" placeholder="domain — yoursite.com" onchange="detectPlat()" onblur="detectPlat()">
       <input id="ns-niche" placeholder="niche — e.g. antivirus software">
-      <select id="ns-platform" onchange="platFields()" style="grid-column:1/-1">
-        <option value="wordpress">WordPress</option>
-        <option value="shopify">Shopify</option>
-        <option value="joomla">Joomla 4+</option>
-        <option value="webhook">Other — webhook / Zapier</option>
-        <option value="manual">Manual — articles to dashboard, I post them</option>
-      </select>
+      <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center">
+        <select id="ns-platform" onchange="platFields()" style="flex:1">
+          <option value="">— platform (auto-detected) —</option>
+          <option value="wordpress">WordPress</option>
+          <option value="shopify">Shopify</option>
+          <option value="joomla">Joomla 4+</option>
+          <option value="webhook">Other — webhook / Zapier</option>
+          <option value="manual">Manual — articles to dashboard, I post them</option>
+        </select>
+        <button class="ghost" type="button" onclick="detectPlat(true)" style="white-space:nowrap">detect</button>
+      </div>
       <div id="platf" style="grid-column:1/-1;display:contents"></div>
     </div>
     <p id="platHint" style="color:var(--mut);font-size:13px"></p>
     <button class="btn" onclick="addSite()">Connect site</button>
   </div>`;
   app.innerHTML = h;
+  const d = document.getElementById('ns-domain');
+  let dt; d.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(detectPlat, 900); });
 }
 
 const PLAT_FIELDS = {
@@ -130,9 +136,31 @@ const PLAT_FIELDS = {
   manual: { fields: [],
     hint: 'No connection — finished articles wait in your dashboard, copy-paste them into your CMS. Switch to a connection any time.' },
 };
+// platforms our publishers speak natively vs ones that need webhook/manual
+const NATIVE = new Set(['wordpress', 'shopify', 'joomla']);
+let DETECTED = null;
+async function detectPlat(force) {
+  const d = document.getElementById('ns-domain').value.trim();
+  if (!d || d.length < 4 || (!force && d === DETECTED)) return;
+  DETECTED = d;
+  const hint = document.getElementById('platHint');
+  hint.textContent = 'detecting platform…';
+  const r = await fetch('/api/content/detect-platform?domain=' + encodeURIComponent(d)).then(r => r.json()).catch(() => null);
+  if (!r) { hint.textContent = 'detection failed — pick your platform manually'; return; }
+  if (NATIVE.has(r.platform)) {
+    document.getElementById('ns-platform').value = r.platform;
+    platFields();
+    hint.innerHTML = `<b style="color:var(--ok)">✓ ${esc(r.hint)}</b>`;
+  } else {
+    document.getElementById('ns-platform').value = r.platform === 'unknown' ? '' : 'webhook';
+    platFields();
+    hint.innerHTML = `<b style="color:${r.confident ? 'var(--warn)' : 'var(--mut)'}">${esc(r.hint)}</b>`;
+  }
+}
 function platFields() {
   const p = document.getElementById('ns-platform').value;
   const spec = PLAT_FIELDS[p];
+  if (!spec) { document.getElementById('platf').innerHTML = ''; document.getElementById('platHint').textContent = ''; return; }
   document.getElementById('platf').innerHTML = spec.fields.map(([id, ph]) => `<input id="${id}" placeholder="${ph}">`).join('');
   document.getElementById('platHint').textContent = spec.hint;
 }
@@ -140,6 +168,7 @@ async function addSite() {
   const v = id => document.getElementById(id)?.value.trim();
   if (!v('ns-domain')) return alert('domain required');
   const p = v('ns-platform');
+  if (!p) { detectPlat(true); return alert('detecting your platform — pick one manually if detection fails'); }
   const body = { domain: v('ns-domain'), niche: v('ns-niche'), platform: p };
   if (p === 'wordpress') Object.assign(body, { wpUrl: v('ns-wpurl'), wpUser: v('ns-wpuser'), wpAppPassword: v('ns-wppass') });
   if (p === 'shopify') Object.assign(body, { shop: v('ns-shop'), accessToken: v('ns-shoptoken') });

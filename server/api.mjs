@@ -836,6 +836,45 @@ app.get('/r/:lid', (req, res) => res.sendFile(path.join(ROOT, 'web', 'report.htm
 // --- content engine: customer autopilot sites
 import { planKeywords, runDueArticles, writeArticle, publishWordPress, publishWebhook } from './contentengine.mjs';
 
+// platform fingerprinting — probe a domain and guess its CMS so the connect
+// flow can preselect the right publisher instead of assuming WordPress
+app.get('/api/content/detect-platform', async (req, res) => {
+  const c = await sessionCustomer(req);
+  if (!c) return bad(res, 401, 'sign in first');
+  const raw = String(req.query.domain || '').trim();
+  if (!raw) return bad(res, 400, 'domain required');
+  const domain = raw.replace(/^https?:\/\//i, '').replace(/^www\./, '').replace(/\/.*$/, '');
+  try {
+    const r = await fetch(`https://${domain}/`, {
+      redirect: 'follow', signal: AbortSignal.timeout(12000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RankViper/1.0; +https://rankviper.com)' },
+    });
+    const html = (await r.text()).slice(0, 400000);
+    const low = html.toLowerCase();
+    const hdrs = Object.fromEntries([...r.headers.entries()].map(([k, v]) => [k.toLowerCase(), v]));
+    const powered = `${hdrs['x-powered-by'] || ''} ${hdrs['server'] || ''}`.toLowerCase();
+    const tests = [
+      [/wp-content|wp-includes|\/wp-json|name=["']generator["'][^>]*wordpress/i, 'wordpress', 'WordPress detected — connect with an application password'],
+      [/cdn\.shopify|myshopify\.com|shopify\.theme|x-shopid/i.test(low) || /shopify/i.test(powered), 'shopify', 'Shopify detected — connect with an Admin API token'],
+      [/\/media\/jui\/|com_content|name=["']generator["'][^>]*joomla/i, 'joomla', 'Joomla detected — connect with an API token'],
+      [/wix\.com|x-wix-|wixstatic/i.test(low) || /wix/i.test(powered), 'wix', 'Wix detected — no direct API; use webhook (Zapier/Make) or manual'],
+      [/squarespace|sqsp/i.test(low) || /squarespace/i.test(powered), 'squarespace', 'Squarespace detected — no direct API; use webhook or manual'],
+      [/webflow\.io|data-wf-|webflow\.js/i, 'webflow', 'Webflow detected — use webhook (Zapier/Make) or manual'],
+      [/__next\/|__next_data__|data-nextjs/i.test(low) || /vercel|next\.js/i.test(powered), 'nextjs', 'Next.js detected — no CMS API; use webhook or manual export'],
+      [/gatsby/i.test(low), 'gatsby', 'Gatsby detected — use webhook or manual'],
+      [/framer\.com|framerusercontent/i.test(low), 'framer', 'Framer detected — use webhook or manual'],
+      [/weebly/i.test(low), 'weebly', 'Weebly detected — use webhook or manual'],
+    ];
+    for (const [t, plat, hint] of tests) {
+      const hit = typeof t === 'boolean' ? t : t.test(low) || t.test(powered);
+      if (hit) return res.json({ domain, platform: plat, hint, confident: true });
+    }
+    return res.json({ domain, platform: 'unknown', hint: 'Couldn\'t identify the CMS — pick manually or use webhook/manual', confident: false });
+  } catch (e) {
+    return res.json({ domain, platform: 'unknown', hint: `Couldn't reach the site (${e.message.slice(0, 60)}) — pick manually`, confident: false });
+  }
+});
+
 app.post('/api/content/sites', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
