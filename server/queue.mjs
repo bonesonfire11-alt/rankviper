@@ -424,5 +424,12 @@ export async function orderStatus(publicId) {
   const onp = await one(
     `SELECT s.onpage FROM sites s JOIN orders o ON o.site_id=s.id WHERE o.public_id=$1`, [publicId]);
   const onpage = onp?.onpage && onp.onpage.status && onp.onpage.status !== 'idle' ? onp.onpage : null;
-  return { order, submissions, counts, pipeline, alerts, geo, guarantee, guard, concierge, fixes, onpage };
+  // content autopilot: recent articles for the customer's card view
+  const articles = ['autopilot', 'autopilotpro'].includes(order.sku)
+    ? await q(
+      `SELECT a.title, a.keyword, a.status, a.published_at
+         FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
+        WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 12`, [order.cust_id]).catch(() => [])
+    : [];
+  return { order, submissions, counts, pipeline, alerts, geo, guarantee, guard, concierge, fixes, onpage, articles };
 }

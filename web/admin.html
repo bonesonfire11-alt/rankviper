@@ -89,6 +89,17 @@
         </div>
       </div>
 
+      <!-- plan cards — same 3-card nav the customer sees -->
+      <div id="wbCards" class="mt-4"></div>
+
+      <!-- on-page work view -->
+      <div id="wbvOn" class="hidden mt-4"></div>
+
+      <!-- content autopilot work view -->
+      <div id="wbvContent" class="hidden mt-4"></div>
+
+      <!-- off-page work view: the directory list + auto/manual submission controls -->
+      <div id="wbvOff" class="hidden">
       <!-- the two buttons that matter -->
       <div class="mt-4 flex flex-wrap items-center gap-2.5">
         <button onclick="wbAct('run-now')" class="rounded-full bg-brand-700 text-white font-bold px-6 py-2.5 text-sm hover:bg-brand-800" title="agent starts working every queued site now">▶ Start automatic submissions</button>
@@ -120,6 +131,7 @@
         <span id="wbCount" class="text-ink-400 ml-auto"></span>
       </div>
       <div id="wbTargets" class="mt-3 max-h-[28rem] overflow-auto"></div>
+      </div>
     </div>
   </section>
 
@@ -559,7 +571,7 @@ async function loadStats() {
       <td class="pr-3">$${(c.revenue_cents/100).toFixed(0)}</td>
       <td class="text-ink-400">${new Date(c.since).toLocaleDateString()}</td>
     </tr>
-    <tr id="cust-${btoa(c.email).replace(/=/g,'')}" class="hidden"><td colspan="8" class="py-2 px-3 bg-cream-100 text-[11px] text-ink-500">${c.order_ids.map(id => `<a class="text-brand-600 mr-3" href="/o/${id}" target="_blank">${id}</a>`).join('')}</td></tr>`).join('');
+    <tr id="cust-${btoa(c.email).replace(/=/g,'')}" class="hidden"><td colspan="8" class="py-2 px-3 bg-cream-100 text-[11px] text-ink-500">${(c.order_ids||[]).map(id => `<a class="text-brand-600 mr-3" href="/o/${id}" target="_blank">${id}</a>`).join('')}</td></tr>`).join('');
 }
 
 async function loadTraffic() {
@@ -713,9 +725,171 @@ document.getElementById('chatReload').onclick = loadChat;
 setInterval(() => { loadChat(); if (chatSel) openChat(chatSel); }, 10000);
 
 // ——— manual workbench ———
-let WB = null; // {order, targets, kit}
+let WB = null; // {order, targets, kit, onpage, csites, articles}
+let WB_VIEW = 'off', WB_PID = null;
 const TYPE_COLOR = { citation:'bg-brand-100 text-brand-700', directory:'bg-stone-200 text-ink-600', niche:'bg-purple-100 text-purple-700', startup:'bg-sky-100 text-sky-700', profile:'bg-amber-100 text-amber-700', guestpost:'bg-pink-100 text-pink-700' };
 const DONE_STATUSES = ['live','submitted','link_posted','pending_review','blocked','failed','skipped','needs-manual'];
+
+// same 3-card nav the customer dashboard shows — plan cards on top,
+// section cards open the matching work view below
+const WB_PLANS = [
+  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page audit + 50 off-page listings' },
+  { k:'complete', name:'Complete', price:'$197', scope:'on-page + ~100 off-page + concierge' },
+  { k:'autopilot', name:'Content Autopilot', price:'$49.99/mo', scope:'articles + authority — monthly' },
+];
+const WB_SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot' };
+
+window.wbShow = v => { WB_VIEW = v; applyWbView(); };
+function applyWbView() {
+  document.getElementById('wbvOn').classList.toggle('hidden', WB_VIEW !== 'on');
+  document.getElementById('wbvOff').classList.toggle('hidden', WB_VIEW !== 'off');
+  document.getElementById('wbvContent').classList.toggle('hidden', WB_VIEW !== 'content');
+  document.querySelectorAll('#wbCards [data-sec]').forEach(el =>
+    el.classList.toggle('!border-brand-500', el.dataset.sec === WB_VIEW));
+}
+
+function wbSections(sku) {
+  if (WB_SKU2PLAN[sku] === 'autopilot') return [['content','Content Autopilot','articles · site health']];
+  if (WB_SKU2PLAN[sku]) return [['on','On-page SEO','audit · fixes applied'],['off','Off-page SEO','directory listings']];
+  if (['audit','auditfix','siteguard','report','agreport'].includes(sku)) return [['on','Audit / report','']];
+  return [['off','Your listings','']];
+}
+
+function renderWbCards() {
+  const o = WB.order, activeK = WB_SKU2PLAN[o.sku];
+  const cards = activeK ? WB_PLANS : [{ k:'self', name: o.sku, scope:'order' }];
+  const secs = wbSections(o.sku);
+  const onp = WB.onpage;
+  const secStatus = k => {
+    if (k === 'on') {
+      if (onp?.status === 'running') return `running — baseline ${onp.before?.score ?? '?'}/100`;
+      if (onp?.status === 'done') return `done — ${onp.before?.score ?? '?'} → ${onp.after?.score ?? '?'}`;
+      return 'not started';
+    }
+    if (k === 'content') {
+      const pub = (WB.csites||[]).reduce((n,s)=>n+(s.published||0),0);
+      return (WB.csites||[]).length ? `${pub} published · ${(WB.csites||[]).some(s=>s.ops_gate)?'autopilot on':'autopilot off'}` : 'no site connected';
+    }
+    const live = WB.targets.filter(t => t.sub?.status === 'live').length;
+    const worked = WB.targets.filter(t => t.sub && DONE_STATUSES.includes(t.sub.status)).length;
+    return `${live} live · ${worked}/${WB.targets.length} worked`;
+  };
+  document.getElementById('wbCards').innerHTML = `
+    <div class="grid ${cards.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-1 max-w-md'} gap-3">
+      ${cards.map(p => {
+        const on = activeK ? p.k === activeK : true;
+        return `<div class="rounded-xl border p-4 ${on ? 'border-brand-400 bg-brand-50/40 ring-1 ring-brand-500/15' : 'border-stone-200 opacity-45'}">
+          <div class="flex items-center justify-between gap-2"><b class="text-xs">${p.name}</b>${on ? '<span class="pill bg-brand-100 text-brand-800">sold</span>' : '<span class="pill bg-stone-100 text-ink-400">not sold</span>'}</div>
+          ${p.price ? `<div class="font-display text-sm mt-0.5">${p.price}</div>` : ''}
+          <div class="text-[10px] text-ink-400 mt-0.5">${p.scope}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="grid ${secs.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-1 max-w-md'} gap-3 mt-3">
+      ${secs.map(([k, name, desc]) => `
+        <button data-sec="${k}" onclick="wbShow('${k}')" class="rounded-xl border border-stone-200 bg-white p-4 text-left hover:border-brand-400 hover:shadow-sm transition">
+          <div class="flex items-center justify-between gap-2"><b class="text-xs uppercase tracking-wider text-ink-500">${name}</b><span class="text-brand-700 text-[11px] font-semibold">work →</span></div>
+          ${desc ? `<div class="text-[10px] text-ink-400 mt-0.5">${desc}</div>` : ''}
+          <div class="mt-1.5 text-[11px] font-semibold text-ink-600">${secStatus(k)}</div>
+        </button>`).join('')}
+    </div>`;
+}
+
+function renderWbOn() {
+  const o = WB.order, onp = WB.onpage;
+  document.getElementById('wbvOn').innerHTML = `
+    <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <b class="text-sm">On-page SEO — work</b>
+        <span class="pill ${onp?.status === 'done' ? 'bg-brand-100 text-brand-800' : onp?.status === 'running' ? 'bg-blue-100 text-blue-800' : 'bg-stone-100 text-ink-500'}">${onp?.status || 'not started'}</span>
+      </div>
+      ${onp?.status === 'running' ? `<div class="text-[11px] text-blue-700 mt-2">▶ running since ${new Date(onp.started_at).toLocaleDateString()} — baseline ${onp.before?.score}/100${onp.instructions ? ` · instructions: ${esc(onp.instructions)}` : ''}</div>` : ''}
+      ${onp?.status === 'done' ? `<div class="text-[11px] text-brand-700 mt-2">✓ done ${onp.done_at ? new Date(onp.done_at).toLocaleDateString() : ''} — score ${onp.before?.score} → ${onp.after?.score}, ${(onp.improved || []).length} improved${onp.regressed?.length ? `, ${onp.regressed.length} regressed` : ''}. Customer dashboard + email sent.</div>` : ''}
+      ${!onp || onp.status !== 'running' ? `
+        <textarea id="wbOpIns" rows="2" class="inp w-full mt-3 text-xs" placeholder="instructions for the fix agent — what to fix first, what to skip…"></textarea>
+        <button onclick="wbOnpageStart(this)" class="mt-2 rounded-full bg-brand-700 text-white text-xs font-bold px-4 py-2">▶ start on-page run — audit + queue fix job (Devin)</button>
+        <div class="text-[10px] text-ink-400 mt-1.5">Snapshots a fresh before-audit, hands the site to the fix lane. Marking done re-audits + publishes to the customer.</div>`
+      : `
+        <textarea id="wbOpNotes" rows="2" class="inp w-full mt-3 text-xs" placeholder="what was changed — goes on the customer report + email"></textarea>
+        <button onclick="wbOnpageDone(this)" class="mt-2 rounded-full bg-brand-700 text-white text-xs font-bold px-4 py-2">✓ done — re-audit, push to dashboard + email customer</button>`}
+    </div>`;
+}
+
+window.wbOnpageStart = async btn => {
+  const instructions = document.getElementById('wbOpIns')?.value.trim() || '';
+  btn.disabled = true; btn.textContent = 'auditing before-state…';
+  const r = await fetch(`/api/ops/onpage/${WB.order.public_id}/start`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ instructions }) }).then(r=>r.json());
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = '▶ start on-page run'; return; }
+  await loadWorkbench(WB.order.public_id);
+};
+window.wbOnpageDone = async btn => {
+  const notes = document.getElementById('wbOpNotes')?.value.trim() || '';
+  if (!confirm('Mark on-page done? Re-audits the live site, publishes before/after on the customer dashboard + emails them.')) return;
+  btn.disabled = true; btn.textContent = 're-auditing…';
+  const r = await fetch(`/api/ops/onpage/${WB.order.public_id}/done`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ notes }) }).then(r=>r.json());
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = '✓ done'; return; }
+  await loadWorkbench(WB.order.public_id);
+};
+
+function renderWbContent() {
+  const cs = WB.csites || [], arts = WB.articles || [];
+  document.getElementById('wbvContent').innerHTML = `
+    <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <b class="text-sm">Content Autopilot — work</b>
+        <button onclick="wbContentDone(this)" class="rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5" title="publishes the stage to the customer dashboard + emails them (once)">✓ mark done — push + email customer</button>
+      </div>
+      ${cs.length ? cs.map(s => `
+        <div class="mt-3 bg-white border border-stone-200 rounded-lg p-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <b>${esc(s.domain)}</b>
+            <span class="pill ${s.status === 'active' ? 'bg-brand-100 text-brand-800' : 'bg-stone-100 text-ink-500'}">${s.status}</span>
+            <span class="pill ${s.ops_gate ? 'bg-blue-100 text-blue-800' : 'bg-stone-100 text-ink-400'}">autopilot ${s.ops_gate ? 'on' : 'off'}</span>
+            <span class="text-ink-400">${s.platform || '—'} · ${s.access_status || 'no access'}</span>
+            <span class="ml-auto text-ink-500">${s.published} published · ${s.planned} planned</span>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-2 items-center">
+            ${s.ops_gate
+              ? `<button onclick="wbApPause('${s.id}')" class="rounded-full border border-stone-300 text-ink-600 text-[11px] font-bold px-3 py-1.5">❚❚ pause autopilot</button>`
+              : `<input id="wbBrief-${s.id}" class="inp flex-1 min-w-40 text-[11px]" placeholder="brief — niche, tone, must-cover topics…"><button onclick="wbApStart('${s.id}')" class="rounded-full bg-brand-700 text-white text-[11px] font-bold px-3 py-1.5">▶ start autopilot</button>`}
+            <input id="wbKw-${s.id}" class="inp w-44 text-[11px]" placeholder="keyword (blank = next planned)">
+            <button onclick="wbApWrite('${s.id}',this)" class="rounded-full border border-teal-500 text-teal-700 text-[11px] font-bold px-3 py-1.5" title="generate + publish one article now">write now → publish</button>
+          </div>
+        </div>`).join('')
+      : '<div class="text-xs text-ink-400 mt-3">No content site connected yet — the customer connects from their dashboard (content.html), or grab credentials from the access card on the order.</div>'}
+      ${arts.length ? `<div class="mt-3 text-[11px]"><b class="text-ink-500 uppercase tracking-wider text-[10px]">recent articles</b>${arts.map(x => `<div class="flex gap-2 py-1 border-b border-stone-100"><span class="pill ${x.status === 'published' ? 'bg-brand-100 text-brand-800' : x.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-stone-100 text-ink-500'}">${x.status}</span><span class="truncate">${esc(x.title || x.keyword)}</span><span class="ml-auto text-ink-400 shrink-0">${x.published_at ? new Date(x.published_at).toLocaleDateString() : ''}</span></div>`).join('')}</div>` : ''}
+    </div>`;
+}
+
+window.wbApStart = async siteId => {
+  const brief = document.getElementById('wbBrief-' + siteId)?.value.trim() || '';
+  const r = await fetch(`/api/ops/autopilot/${siteId}/start`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ brief }) }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  await loadWorkbench(WB.order.public_id);
+};
+window.wbApPause = async siteId => {
+  if (!confirm('Pause article generation for this site?')) return;
+  const r = await fetch(`/api/ops/autopilot/${siteId}/pause`, { method:'POST', headers: H() }).then(r=>r.json());
+  if (r.error) return alert(r.error);
+  await loadWorkbench(WB.order.public_id);
+};
+window.wbApWrite = async (siteId, btn) => {
+  const keyword = document.getElementById('wbKw-' + siteId)?.value.trim() || '';
+  btn.disabled = true; btn.textContent = 'writing…';
+  const r = await fetch(`/api/ops/autopilot/${siteId}/write`, { method:'POST', headers: { ...H(), 'Content-Type':'application/json' }, body: JSON.stringify({ keyword }) }).then(r=>r.json()).catch(() => ({ error: 'request failed' }));
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = 'write now → publish'; return; }
+  alert(`${r.status}: ${r.title}${r.link ? '\n' + r.link : ''}`);
+  await loadWorkbench(WB.order.public_id);
+};
+window.wbContentDone = async btn => {
+  if (!confirm('Mark content autopilot done? Customer dashboard updates + they get an email with the published articles.')) return;
+  btn.disabled = true; btn.textContent = 'pushing…';
+  const r = await fetch(`/api/ops/content/${WB.order.public_id}/done`, { method:'POST', headers: H() }).then(r=>r.json()).catch(() => ({ error: 'request failed' }));
+  btn.disabled = false; btn.textContent = '✓ mark done — push + email customer';
+  if (r.error) return alert(r.error);
+  alert(`${r.published} published article(s) — dashboard updated${r.emailed ? ' + email sent' : ' (email already sent earlier)'}`);
+  await loadWorkbench(WB.order.public_id);
+};
 
 async function loadWorkbench(pid) {
   const r = await fetch(`/api/admin/manual/${pid}`, { headers: H() }).then(r=>r.json());
@@ -726,6 +900,13 @@ async function loadWorkbench(pid) {
     return;
   }
   WB = r;
+  // default work view per order type — cards stay for switching
+  if (WB_PID !== pid) {
+    WB_PID = pid;
+    WB_VIEW = WB_SKU2PLAN[r.order.sku] === 'autopilot' ? 'content'
+      : ['audit','auditfix','siteguard','report','agreport'].includes(r.order.sku) ? 'on' : 'off';
+  }
+  renderWbCards(); renderWbOn(); renderWbContent(); applyWbView();
   document.getElementById('wbEmpty').classList.add('hidden');
   document.getElementById('wbMain').classList.remove('hidden');
   document.getElementById('wbTitle').innerHTML = `${r.order.public_id} <span class="text-[11px] font-normal text-ink-400">${r.order.sku} · ${lbl(r.order.status)}${r.order.paid ? '' : ' · <b class="text-amber-600">unpaid</b>'}</span>`;

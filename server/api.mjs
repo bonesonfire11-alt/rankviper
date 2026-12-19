@@ -2052,6 +2052,57 @@ app.post('/api/ops/autopilot/:siteId/pause', async (req, res) => {
   res.json(site ? { ok: true, domain: site.domain } : bad(res, 404, 'site not found'));
 });
 
+// ops writes one article right now — keyword from the body, or the next
+// planned one on the calendar. Publishes/drafts per the site's settings.
+app.post('/api/ops/autopilot/:siteId/write', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  try {
+    const site = await one('SELECT * FROM content_sites WHERE id=$1', [req.params.siteId]);
+    if (!site) return bad(res, 404, 'site not found');
+    let keyword = String(req.body?.keyword || '').trim();
+    if (!keyword) {
+      const next = await one(`SELECT keyword FROM content_articles WHERE site_id=$1 AND status='planned' ORDER BY id LIMIT 1`, [site.id]);
+      keyword = next?.keyword;
+    }
+    if (!keyword) return bad(res, 400, 'keyword required — none given and the calendar has no planned articles (start autopilot to plan some)');
+    const rows = await q(`INSERT INTO content_articles(site_id, keyword, status) VALUES ($1,$2,'writing') ON CONFLICT (site_id, keyword) DO UPDATE SET status='writing' RETURNING *`, [site.id, keyword]);
+    const article = rows[0];
+    const written = await writeArticle(site, article);
+    const pub = site.wp_url ? await publishWordPress(site, article, written) : await publishWebhook(site, article, written);
+    const isLive = pub.status === 'publish';
+    await q(`UPDATE content_articles SET status=$1, title=$2, slug=$3, body_html=$4, meta=$5, schema_json=$6, wp_post_id=$7, published_at=now() WHERE id=$8`,
+      [isLive ? 'published' : 'draft', written.title, written.slug, written.html, JSON.stringify({ metaDescription: written.metaDescription, answerFirst: written.answerFirst, citations: written.researchCitations }), JSON.stringify(written.schemaJson), pub.postId, article.id]);
+    res.json({ ok: true, status: isLive ? 'published' : 'draft', link: pub.link, title: written.title });
+  } catch (e) { bad(res, 400, e.message); }
+});
+
+// ops marks the content-autopilot stage done for an order — alert on the
+// dashboard + one-time customer email (order_emails PK dedups)
+app.post('/api/ops/content/:publicId/done', async (req, res) => {
+  if (!opsOk(req)) return bad(res, 403, 'ops key required');
+  const order = await one(
+    `SELECT o.id, o.public_id, c.email FROM orders o JOIN customers c ON c.id=o.customer_id
+      WHERE o.public_id=$1`, [req.params.publicId]);
+  if (!order) return bad(res, 404, 'order not found');
+  const arts = await q(
+    `SELECT a.title, a.keyword FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
+       JOIN orders o ON o.customer_id=cs.customer_id
+      WHERE o.id=$1 AND a.status='published' ORDER BY a.published_at DESC LIMIT 5`, [order.id]).catch(() => []);
+  await q(`INSERT INTO alerts (order_id, level, message) VALUES ($1,'info',$2)`, [order.id,
+    arts.length ? `Content autopilot — ${arts.length} article${arts.length === 1 ? '' : 's'} published to your site.`
+                : 'Content autopilot — your content work is complete.']).catch(() => {});
+  const ins = await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'content-done') ON CONFLICT DO NOTHING RETURNING order_id`, [order.id]).catch(() => []);
+  let emailed = false;
+  if (ins.length) {
+    const { sendContentDoneEmail } = await import('./mail.mjs');
+    emailed = await sendContentDoneEmail({
+      email: order.email, publicId: order.public_id,
+      published: arts.length, titles: arts.map(a => a.title || a.keyword),
+    }).catch(() => false);
+  }
+  res.json({ ok: true, published: arts.length, emailed });
+});
+
 // content-pilot entitlement — article work (research/write/autopilot) only
 // runs for customers with a paid content SKU; a shared-connection site row
 // alone doesn't unlock it
@@ -2239,7 +2290,7 @@ const manualTargets = () => loadJSON('manual-targets.json', []);
 app.get('/api/admin/manual/:publicId', async (req, res) => {
   if (req.headers['x-admin-key'] !== process.env.ADMIN_KEY) return bad(res, 401, 'unauthorized');
   const order = await one(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, c.email, s.url, s.kit, s.country
+    `SELECT o.id, o.public_id, o.sku, o.status, o.paid, o.customer_id AS cust_id, c.email, s.url, s.kit, s.country, s.onpage
        FROM orders o JOIN customers c ON c.id=o.customer_id JOIN sites s ON s.id=o.site_id
       WHERE o.public_id=$1`, [req.params.publicId]);
   if (!order) return bad(res, 404, 'order not found');
@@ -2249,10 +2300,21 @@ app.get('/api/admin/manual/:publicId', async (req, res) => {
   const byDomain = new Map(subs.map(s => [s.domain, s]));
   const targets = manualTargets().map(t => ({ ...t, sub: byDomain.get(t.domain) || null }));
   const concierge = await q('SELECT id, task, platform, status, notes, proof_url FROM concierge_tasks WHERE order_id=$1 ORDER BY id', [order.id]).catch(() => []);
+  // content autopilot: the customer's sites + article inventory for this order
+  const csites = await q(
+    `SELECT cs.id, cs.domain, cs.platform, cs.status, cs.autopilot, cs.ops_gate, cs.access_status,
+            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='published')::int AS published,
+            (SELECT count(*) FROM content_articles a WHERE a.site_id=cs.id AND a.status='planned')::int AS planned
+       FROM content_sites cs WHERE cs.customer_id=$1 ORDER BY cs.created_at DESC`, [order.cust_id]).catch(() => []);
+  const articles = await q(
+    `SELECT a.id, a.site_id, a.title, a.keyword, a.status, a.published_at
+       FROM content_articles a JOIN content_sites cs ON cs.id=a.site_id
+      WHERE cs.customer_id=$1 ORDER BY a.id DESC LIMIT 15`, [order.cust_id]).catch(() => []);
   const kit = typeof order.kit === 'string' ? JSON.parse(order.kit) : (order.kit || {});
   delete order.kit;
+  const onpage = order.onpage; delete order.onpage;
   res.json({
-    order, targets, concierge, kit: {
+    order, targets, concierge, onpage, csites, articles, kit: {
       name: kit.name, tagline: kit.tagline, founded: kit.founded, employees: kit.employees,
       contact: kit.contact, descriptions: kit.descriptions, socials: kit.socials,
       categories: kit.categories || kit.segments, email: kit.email,
@@ -2406,6 +2468,17 @@ app.post('/api/admin/manual/:publicId/push', async (req, res) => {
   } else if (mode === 'unpush-all') {
     r = await q(`UPDATE submissions SET visible=false, updated_at=now() WHERE order_id=$1 RETURNING id`, [order.id]);
   } else return bad(res, 400, 'mode=verified|unpush-all or domains[] required');
+  // first push of verified listings → tell the customer once
+  if (r.length && mode !== 'unpush-all') {
+    const cust = await one(`SELECT o.id, c.email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=$1`, [order.id]).catch(() => null);
+    if (cust) {
+      const ins = await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'listings-pushed') ON CONFLICT DO NOTHING RETURNING order_id`, [cust.id]).catch(() => []);
+      if (ins.length) {
+        const { sendListingsLiveEmail } = await import('./mail.mjs');
+        sendListingsLiveEmail({ email: cust.email, publicId: req.params.publicId, count: r.length }).catch(() => {});
+      }
+    }
+  }
   res.json({ ok: true, pushed: r.length });
 });
 

@@ -267,6 +267,22 @@ export async function sendOnpageDoneEmail({ email, publicId, before, after, impr
   });
 }
 
+// --- stage completion: ops marked the content-autopilot stage done ---
+export async function sendContentDoneEmail({ email, publicId, published, titles }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  const list = (titles || []).filter(Boolean).slice(0, 5)
+    .map(t => `<li style="margin:6px 0">“${t}”</li>`).join('');
+  return send({
+    to: email,
+    subject: `Content Autopilot — ${published} article${published === 1 ? '' : 's'} published on your site`,
+    html: layout(`Fresh content is <b>live</b>`, `
+      <p style="font-size:14px;color:#3a463f">Your Content Autopilot batch is done — <b>${published}</b> article${published === 1 ? '' : 's'} published to your website:</p>
+      ${list ? `<ul style="font-size:14px;color:#3a463f;padding-left:18px">${list}</ul>` : ''}
+      <p style="font-size:14px;color:#3a463f">They're written answer-first so AI assistants can quote them — your dashboard tracks them under <b>Content &amp; site health</b>.</p>
+      ${dashBtn('See published articles', dash)}`),
+  });
+}
+
 // --- stage completion: ops pushed verified listings to the dashboard ---
 export async function sendListingsLiveEmail({ email, publicId, count }) {
   const dash = `${BASE()}/o/${publicId}`;
