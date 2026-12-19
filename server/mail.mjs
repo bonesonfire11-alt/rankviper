@@ -253,6 +253,33 @@ export async function sendReviewAskEmail({ email, publicId, live }) {
   });
 }
 
+// --- stage completion: ops pushed the on-page optimization to done ---
+export async function sendOnpageDoneEmail({ email, publicId, before, after, improved }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `On-page SEO complete — score ${before} → ${after}/100`,
+    html: layout(`Your on-page work is <b>done</b>`, `
+      <p style="font-size:14px;color:#3a463f">We finished the on-page optimization on your site and re-audited it live — score moved <b>${before} → ${after}/100</b>${improved ? `, <b>${improved}</b> checks improved` : ''}.</p>
+      <p style="font-size:14px;color:#3a463f">The full before/after report is on your dashboard under <b>On-page SEO</b> — every check, what changed, and the new score.</p>
+      ${dashBtn('See the new report', dash)}
+      <p style="font-size:12px;color:#98a29a">Off-page listings keep landing in parallel — each verified one appears on the same dashboard.</p>`),
+  });
+}
+
+// --- stage completion: ops pushed verified listings to the dashboard ---
+export async function sendListingsLiveEmail({ email, publicId, count }) {
+  const dash = `${BASE()}/o/${publicId}`;
+  return send({
+    to: email,
+    subject: `${count} listing${count === 1 ? '' : 's'} just landed on your dashboard`,
+    html: layout(`New listings <b>published</b>`, `
+      <p style="font-size:14px;color:#3a463f">We pushed <b>${count}</b> listing${count === 1 ? '' : 's'} to your dashboard — every one with its live link, status and screenshot proof.</p>
+      <p style="font-size:14px;color:#3a463f">Open your dashboard → <b>Off-page SEO</b> to see each directory, the submitted link and verification state.</p>
+      ${dashBtn('Open my listings', dash)}`),
+  });
+}
+
 export async function sendReconnectEmail({ email, publicId, platform, reason, domain }) {
   const dash = publicId ? `${BASE()}/o/${publicId}` : `${BASE()}/account`;
   return send({

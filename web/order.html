@@ -35,19 +35,40 @@
   <div id="head"></div>
   <div class="h-2 bg-cream-100 rounded-full overflow-hidden mt-4"><div id="bar" class="h-full bg-gradient-to-r from-brand-600 to-brand-400 transition-all duration-700" style="width:0%"></div></div>
   <div id="stats" class="text-sm text-ink-500 mt-2"></div>
-  <div id="extra" class="grid md:grid-cols-2 gap-4 mt-5"></div>
-  <div id="livelinks"></div>
   <div id="alerts"></div>
-  <div class="card mt-6 overflow-x-auto" id="subsTableWrap">
-    <div class="px-5 pt-4 pb-2 flex items-center justify-between">
-      <div id="subsTableHead" class="text-xs text-ink-400 uppercase tracking-wider font-bold">Directory submissions — every status, screenshot-proofed</div>
+  <div id="actions" class="mt-4"></div>
+  <div id="planNav" class="mt-6"></div>
+
+  <div id="vOn" class="hidden mt-5">
+    <button onclick="openView('cards')" class="text-xs font-semibold text-brand-700 hover:underline">← back to your plan</button>
+    <div id="onWork" class="mt-2"></div>
+    <div id="auditGrid" class="grid md:grid-cols-2 gap-4 mt-4"></div>
+    <div class="card mt-4 overflow-x-auto hidden" id="checksWrap">
+      <div class="px-5 pt-4 pb-2"><div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Audit checks — every signal we scored</div></div>
+      <table class="w-full text-sm min-w-[520px]">
+        <thead><tr class="text-left text-xs text-ink-400 uppercase tracking-wider border-b border-stone-100 bg-cream-50">
+          <th class="py-3 px-5 font-semibold">Check</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-5 font-semibold">Points</th>
+        </tr></thead>
+        <tbody id="checkRows"></tbody>
+      </table>
     </div>
-    <table class="w-full text-sm min-w-[520px]">
-      <thead><tr class="text-left text-xs text-ink-400 uppercase tracking-wider border-b border-stone-100 bg-cream-50">
-        <th class="py-3 px-5 font-semibold">Directory</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-5 font-semibold">Proof</th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+  </div>
+
+  <div id="vOff" class="hidden mt-5">
+    <button onclick="openView('cards')" class="text-xs font-semibold text-brand-700 hover:underline">← back to your plan</button>
+    <div id="side" class="grid md:grid-cols-2 gap-4 mt-4"></div>
+    <div id="livelinks"></div>
+    <div class="card mt-6 overflow-x-auto" id="subsTableWrap">
+      <div class="px-5 pt-4 pb-2 flex items-center justify-between">
+        <div id="subsTableHead" class="text-xs text-ink-400 uppercase tracking-wider font-bold">Directory submissions — every status, screenshot-proofed</div>
+      </div>
+      <table class="w-full text-sm min-w-[520px]">
+        <thead><tr class="text-left text-xs text-ink-400 uppercase tracking-wider border-b border-stone-100 bg-cream-50">
+          <th class="py-3 px-5 font-semibold">Directory</th><th class="font-semibold">Status</th><th class="font-semibold">Detail</th><th class="pr-5 font-semibold">Proof</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
   </div>
   <p class="text-xs text-ink-400 mt-4">This page auto-updates while your run is in progress — keep the link, it's your permanent record.</p>
 </main>
@@ -154,6 +175,65 @@ window.saveInfoModal = async () => {
   setTimeout(() => { document.getElementById('infoModal')?.remove(); tick(); }, 900);
 };
 
+// ── plan + section card navigation ──
+const PLAN_CARDS = [
+  { k:'starter', name:'Starter', price:'$47.99', scope:'on-page audit + 50 off-page listings' },
+  { k:'complete', name:'Complete', price:'$197', scope:'on-page + ~100 off-page + concierge platforms' },
+  { k:'autopilot', name:'Content Autopilot', price:'$49.99/mo', scope:'articles + authority — monthly' },
+];
+const SKU2PLAN = { starter:'starter', bundle:'complete', autopilot:'autopilot', autopilotpro:'autopilot' };
+let NAV = null, CUR_VIEW = 'cards', PLAN_OPEN = false, NAV_INIT = false;
+function applyView() {
+  document.getElementById('planNav').classList.toggle('hidden', CUR_VIEW !== 'cards');
+  document.getElementById('vOn').classList.toggle('hidden', CUR_VIEW !== 'on');
+  document.getElementById('vOff').classList.toggle('hidden', CUR_VIEW !== 'off');
+}
+window.showView = v => { CUR_VIEW = v; applyView(); };
+window.openView = v => { showView(v); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+window.togglePlan = () => { PLAN_OPEN = !PLAN_OPEN; renderNav(); };
+function renderNav() {
+  if (!NAV) return;
+  const { order, pl, a, onp, auditOnly, SKU_LABEL } = NAV;
+  const activeK = SKU2PLAN[order.sku];
+  const cards = activeK ? PLAN_CARDS : [{ k:'self', name: SKU_LABEL[order.sku] || order.sku, scope:'your purchase' }];
+  const SECS = activeK === 'starter' ? [['on','On-page SEO','audit · issues · fixes applied'],['off','Off-page SEO','50 verified listings']]
+    : activeK === 'complete' ? [['on','On-page SEO','audit · issues · fixes applied'],['off','Off-page SEO','~100 listings + concierge platforms']]
+    : activeK === 'autopilot' ? [['on','Content & site health','connect · articles · AI visibility']]
+    : auditOnly ? [['on','Your report','audit · issues · fix plan · PDF']]
+    : order.sku === 'guestposts' ? [['off','PR Placements','monthly guest posts on real blogs']]
+    : [['off','Your listings','']];
+  const secStatus = k => {
+    if (k === 'on') {
+      if (onp?.status === 'running') return `in progress — baseline ${onp.before?.score ?? '?'}/100`;
+      if (onp?.status === 'done') return `done — ${onp.before?.score ?? '?'} → ${onp.after?.score ?? '?'}`;
+      return a ? `report ready — ${a.score}/100` : 'queued';
+    }
+    if (pl?.planned) return `${pl.submitted}/${pl.planned} submitted · ${pl.live} verified live`;
+    return order.status === 'done' ? 'done' : 'queued';
+  };
+  document.getElementById('planNav').innerHTML = `
+    <div class="text-xs text-ink-400 uppercase tracking-wider font-bold mb-2">Your plan</div>
+    <div class="grid ${cards.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-1 max-w-md'} gap-3">
+      ${cards.map(p => {
+        const on = activeK ? p.k === activeK : true;
+        return `<div ${on ? 'onclick="togglePlan()"' : ''} class="card p-5 transition ${on ? '!border-brand-400 ring-2 ring-brand-500/15 cursor-pointer hover:shadow-md' : 'opacity-50'}">
+          <div class="flex items-center justify-between gap-2"><b class="text-sm">${p.name}</b>${on ? '<span class="pill bg-brand-100 text-brand-800 shrink-0">your plan</span>' : '<span class="pill bg-stone-100 text-ink-400 shrink-0">not in order</span>'}</div>
+          ${p.price ? `<div class="font-display text-lg mt-1">${p.price}</div>` : ''}
+          <div class="text-[11px] text-ink-400 mt-1">${p.scope}</div>
+          ${on ? `<div class="text-[11px] font-semibold text-brand-700 mt-2">${PLAN_OPEN ? '▾ hide details' : '▸ open plan'}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    ${PLAN_OPEN ? `<div class="grid ${SECS.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-1 max-w-md'} gap-3 mt-3">
+      ${SECS.map(([k, name, desc]) => `
+        <button onclick="openView('${k}')" class="card p-5 text-left hover:!border-brand-400 hover:shadow-md transition group">
+          <div class="flex items-center justify-between gap-2"><div class="text-xs text-ink-400 uppercase tracking-wider font-bold">${name}</div><span class="text-brand-700 text-[11px] font-semibold group-hover:underline">open →</span></div>
+          ${desc ? `<div class="text-xs text-ink-500 mt-1">${desc}</div>` : ''}
+          <div class="mt-2 text-[11px] font-semibold text-ink-600">${secStatus(k)}</div>
+        </button>`).join('')}
+    </div>` : ''}`;
+}
+
 async function tick() {
   const r = await fetch(`/api/orders/${pid}`).then(r=>r.json());
   if (r.error) { document.getElementById('head').innerHTML = `<h1 class="text-xl font-bold">${r.error}</h1>`; return; }
@@ -179,8 +259,8 @@ async function tick() {
         </div>
         <span class="oh-pill">${order.status === 'done' && ['autopilot','autopilotpro','monitor','siteguard','guestposts','agency'].includes(order.sku) ? 'active' : lbl(order.status)}</span>
       </div>
-    </div>
-    ${isContent ? `
+    </div>`;
+  const contentCardHtml = isContent ? `
     <div class="card mt-4 p-5 !border-brand-300 bg-brand-50/50">
       <div class="font-bold text-sm text-brand-800">Content Autopilot — activation</div>
       <div class="text-xs text-ink-500 mt-1 leading-relaxed">Connect your site once — fixes + content start flowing. WordPress takes 2 minutes (application password); any other platform works via repo, FTP or your admin login.</div>
@@ -193,7 +273,7 @@ async function tick() {
         <div class="bg-white rounded-lg border border-stone-200 p-2.5"><b class="text-ink-700">2. Research</b><br>30 winnable keywords planned automatically</div>
         <div class="bg-white rounded-lg border border-stone-200 p-2.5"><b class="text-ink-700">3. Autopilot</b><br>articles publish, AI visibility tracked weekly</div>
       </div>
-    </div>` : ''}`;
+    </div>` : '';
   const done = submissions.filter(s=>s.status!=='queued').length;
   document.getElementById('bar').style.width = submissions.length ? Math.round(done/submissions.length*100)+'%' : '0%';
   // customer sees PROGRESS NUMBERS only — individual platform names/links
@@ -261,7 +341,6 @@ async function tick() {
       <div class="text-[11px] text-ink-400 mt-2">every check · page-by-page issues · off-page breakdown · prioritized fix plan</div>
     </div>` : '';
   const citationCardHtml = `
-    ${reportDlHtml}
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">AI citation check</div>
       <div class="text-[11px] text-ink-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
@@ -373,7 +452,7 @@ async function tick() {
           <span class="${e.warn?'text-amber-600':'text-ink-600'}">${e.txt}</span>
         </div>`).join('')}</div>
     </div>` : '';
-  document.getElementById('extra').innerHTML = `
+  document.getElementById('side').innerHTML = `
     <div class="card p-5">
       <div class="text-xs text-ink-400 uppercase tracking-wider font-bold">Verified live links</div>
       <div class="text-3xl font-black mt-1 font-display">${live} <span class="text-sm font-normal text-ink-400">live</span> · ${df} <span class="text-sm font-normal text-ink-400">dofollow</span></div>
@@ -398,7 +477,6 @@ async function tick() {
     ${concHtml}
     ${gpHtml}
     ${ownCardHtml}
-    ${refHtml}
     ${citationCardHtml}
     ${timelineHtml}`;
   // ── live links with screenshot proof ──
@@ -425,7 +503,7 @@ async function tick() {
       </div>
     </div>` : '';
 
-  document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + (alerts.length ? alerts.map(a =>
+  document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + (refHtml ? `<div class="mt-4">${refHtml}</div>` : '') + (alerts.length ? alerts.map(a =>
     `<div class="mt-2 text-xs ${a.level==='warn'?'text-amber-600':'text-ink-500'}">⚠ ${a.message}</div>`).join('') : '');
 
   // ── audit report (audit-only orders render it as the whole page; 'full' prepends it) ──
@@ -517,6 +595,13 @@ async function tick() {
     }
     return '';
   })() : '';
+  NAV = { order, pl, a, onp, auditOnly, SKU_LABEL };
+  if (!NAV_INIT) {
+    NAV_INIT = true;
+    if (auditOnly) { PLAN_OPEN = true; CUR_VIEW = 'on'; }
+    else if (order.sku === 'guestposts') { PLAN_OPEN = true; CUR_VIEW = 'off'; }
+    else if (!SKU2PLAN[order.sku]) PLAN_OPEN = true;
+  }
   if (order.sku === 'guestposts') {
     // placements live in the PR Placements card — no submission table at all
     document.getElementById('subsTableWrap').classList.add('hidden');
@@ -524,8 +609,7 @@ async function tick() {
   }
   if (auditOnly) {
     document.getElementById('bar').style.width = '100%';
-    document.getElementById('subsTableHead').textContent = 'Audit checks — every signal we scored';
-    if (!a) { document.getElementById('extra').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; return; }
+    if (!a) { document.getElementById('auditGrid').innerHTML = '<div class="card p-5 text-sm text-ink-500">Audit generating — refresh in a moment.</div>'; renderNav(); applyView(); return; }
     document.getElementById('stats').textContent = `Audited ${new Date(a.auditedAt).toLocaleString()}`;
     const g = r.guard?.latest;
     const gVis = r.guard?.visibility || [];
@@ -544,23 +628,24 @@ async function tick() {
         </div>` : '<div class="text-sm text-ink-500 mt-4">First weekly crawl scheduled — your homepage plus up to 4 pages get checked for broken meta, noindex, schema, and dead links.</div>'}
         ${gVis.length ? `<div class="mt-4 pt-3 border-t border-stone-100 text-xs text-ink-500"><b>AI visibility trend:</b> ${gVis.map(v=>v.score).reverse().join(' → ')} <span class="text-ink-400">(weekly)</span></div>` : ''}
       </div>` : '';
-    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + guardHtml
-      + (order.sku === 'siteguard' ? citationCardHtml : '');
-    document.getElementById('alerts').innerHTML = payHtml + needsInfoHtml + onpageHtml + fixPlanHtml;
-    document.getElementById('rows').innerHTML = (a.checks || []).map(c => `
+    document.getElementById('auditGrid').innerHTML = auditCardHtml + offpageCardHtml + guardHtml
+      + (order.sku === 'siteguard' ? `<div class="md:col-span-2">${citationCardHtml}</div>` : '');
+    document.getElementById('onWork').innerHTML = onpageHtml + fixPlanHtml + reportDlHtml;
+    document.getElementById('checkRows').innerHTML = (a.checks || []).map(c => `
       <tr class="border-b border-stone-100">
         <td class="py-2.5 px-5">${STATUS_ICON[c.status]||''} <span class="font-medium">${c.label}</span><div class="text-[11px] text-ink-400">${c.group.replace('-',' ')} · ${c.points}pts</div></td>
         <td class="pr-3"><span class="pill ${c.status==='pass'?'bg-brand-100 text-brand-800':c.status==='warn'?'bg-amber-100 text-amber-800':'bg-red-100 text-red-700'}">${c.status}</span></td>
         <td class="pr-3 text-xs text-ink-500 max-w-[220px]">${c.detail||''}<div class="text-[11px] text-ink-400 mt-0.5">${c.status!=='pass'?'→ '+c.fix:''}</div></td>
         <td class="pr-5 text-xs text-ink-400">${c.got}/${c.points}</td>
       </tr>`).join('');
+    document.getElementById('checksWrap').classList.remove('hidden');
+    renderNav(); applyView();
     return;
   }
-  // 'full' package: audit summary above the stat cards, fix plan below
-  if (hasAudit || onpageHtml) {
-    document.getElementById('extra').innerHTML = auditCardHtml + offpageCardHtml + document.getElementById('extra').innerHTML;
-    document.getElementById('alerts').innerHTML += onpageHtml + fixPlanHtml;
-  }
+  // on-page view: run state + fix plan + audit cards; content activation for autopilot SKUs
+  document.getElementById('auditGrid').innerHTML = auditCardHtml + offpageCardHtml;
+  document.getElementById('onWork').innerHTML = contentCardHtml + onpageHtml + fixPlanHtml + reportDlHtml
+    || '<div class="card p-5 mt-4 text-sm text-ink-500">On-page work is queued — your audit and fixes land here.</div>';
 
   document.getElementById('rows').innerHTML = submissions.length ? submissions.map(s => `
     <tr class="border-b border-stone-100 hover:bg-cream-50 transition-colors">
@@ -581,6 +666,7 @@ async function tick() {
     infoAsked = true;
     setTimeout(() => openInfoModal(true), 1200);
   }
+  renderNav(); applyView();
   if (order.status !== 'done' && order.status !== 'needs_info') setTimeout(tick, 5000);
 }
 window.sendInfo = async () => {
@@ -731,7 +817,7 @@ tick();
     acc.connected = false; acc.platform = null;
     render();
   };
-  document.getElementById('alerts').appendChild(card);
+  document.getElementById('actions').appendChild(card);
   render();
   // auto-detect the site's platform once — preselect the right connect fields
   if (!acc.connected) fetch(`/api/orders/${pid}/detect-platform`).then(r=>r.json()).then(d => {

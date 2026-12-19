@@ -1833,6 +1833,15 @@ async function finishOnpageRun(publicId, notes) {
   await q(`INSERT INTO alerts (order_id, level, message) VALUES
     ((SELECT id FROM orders WHERE site_id=$1 LIMIT 1),'info',$2)`, [site.id,
     `On-page optimization complete — score ${site.onpage.before?.score ?? '?'} → ${after.score} (${after.grade}).`]).catch(() => {});
+  // tell the customer — once per order (order_emails PK dedups)
+  const cust = await one(`SELECT o.id, c.email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`, [publicId]).catch(() => null);
+  if (cust) {
+    const ins = await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'onpage-done') ON CONFLICT DO NOTHING RETURNING order_id`, [cust.id]).catch(() => []);
+    if (ins.length) {
+      const { sendOnpageDoneEmail } = await import('./mail.mjs');
+      sendOnpageDoneEmail({ email: cust.email, publicId, before: site.onpage.before?.score, after: after.score, improved: improved.length }).catch(() => {});
+    }
+  }
   return { ok: true, before: site.onpage.before?.score, after: after.score, grade: after.grade, improved: improved.length, regressed: regressed.length };
 }
 
@@ -1918,6 +1927,17 @@ app.post('/api/admin/order/:publicId/push-all', async (req, res) => {
       WHERE s.order_id=o.id AND o.public_id=$1 AND NOT s.visible
         AND s.status IN ('live','link_posted','pending_review','submitted','email-confirmed','already-listed')
       RETURNING s.id`, [req.params.publicId]);
+  // first push of verified listings → tell the customer once
+  if (r.length) {
+    const cust = await one(`SELECT o.id, c.email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`, [req.params.publicId]).catch(() => null);
+    if (cust) {
+      const ins = await q(`INSERT INTO order_emails (order_id, kind) VALUES ($1,'listings-pushed') ON CONFLICT DO NOTHING RETURNING order_id`, [cust.id]).catch(() => []);
+      if (ins.length) {
+        const { sendListingsLiveEmail } = await import('./mail.mjs');
+        sendListingsLiveEmail({ email: cust.email, publicId: req.params.publicId, count: r.length }).catch(() => {});
+      }
+    }
+  }
   res.json({ pushed: r.length });
 });
 
