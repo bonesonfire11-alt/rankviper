@@ -1148,7 +1148,7 @@ window.choose = async (sku) => {
       body: JSON.stringify({ url, country }) }).then(r=>r.json());
   } catch (e) { pre = { error: 'scan failed — you can still continue' }; }
   const nicheLabel = (pre.niche || '').replace(/[<>&"'`]/g, '').replace(/_/g, ' ').slice(0, 40);
-  const matchLine = pre.matches?.[sku] ? `<div class="mt-2 inline-flex items-center gap-1.5 bg-pine-50 text-pine-700 border border-pine-100 rounded-full px-3 py-1.5 text-[11px] font-semibold">✓ ${pre.matches[sku]} real directories match your site's niche${nicheLabel ? ` (${nicheLabel})` : ''} — your run submits to ${Math.min(pre.matches[sku], {starter:50,growth:150,offpage:80,full:150,bundle:150}[sku]||150)} of them${pre.matches[sku]<15 ? ' — smaller niches get fewer, and every one is verified' : ''}</div>` : '';
+  const matchLine = pre.matches?.[sku] ? `<div class="mt-2 inline-flex items-center gap-1.5 bg-pine-50 text-pine-700 border border-pine-100 rounded-full px-3 py-1.5 text-[11px] font-semibold">✓ ${pre.matches[sku]} real directories match your site's niche${nicheLabel ? ` (${nicheLabel})` : ''} — your run submits to ${Math.min(pre.matches[sku], {starter:50,growth:150,offpage:80,full:150,bundle:150,ecombundle:50}[sku]||150)} of them${pre.matches[sku]<15 ? ' — smaller niches get fewer, and every one is verified' : ''}</div>` : '';
 
   if (pre.error || pre.complete) {
     if (matchLine) {

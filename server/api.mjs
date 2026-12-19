@@ -205,7 +205,7 @@ app.post('/api/orders/:publicId/retry-checkout', async (req, res) => {
     if (freeLimited(req.headers['cf-connecting-ip'] || req.socket.remoteAddress, 20))
       return bad(res, 429, 'too many attempts — try later');
     const o = await one(
-      `SELECT o.public_id, o.sku, o.status, o.monitor_addon, o.billing_interval, c.email
+      `SELECT o.public_id, o.sku, o.status, o.monitor_addon, o.billing_interval, o.product_count, c.email
          FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.public_id=$1`,
       [req.params.publicId]);
     if (!o || !SKUS[o.sku]) return bad(res, 404, 'order not found');
@@ -214,7 +214,9 @@ app.post('/api/orders/:publicId/retry-checkout', async (req, res) => {
     const annual = o.billing_interval === 'year' && SKUS[o.sku].annualCents;
     const items = [annual
       ? { amountCents: SKUS[o.sku].annualCents, name: `${SKUS[o.sku].name} (annual)`, recurring: true, interval: 'year' }
-      : { amountCents: SKUS[o.sku].priceCents, name: SKUS[o.sku].name, recurring: !!SKUS[o.sku].recurring }];
+      : SKUS[o.sku].ecom
+        ? { amountCents: ecomPrice(SKUS[o.sku], o.product_count || 0), name: `${SKUS[o.sku].name} — ~${o.product_count || '?'} products`, recurring: false }
+        : { amountCents: SKUS[o.sku].priceCents, name: SKUS[o.sku].name, recurring: !!SKUS[o.sku].recurring }];
     if (o.monitor_addon) {
       items.push(annual
         ? { amountCents: SKUS.monitor.annualCents, name: `${SKUS.monitor.name} (annual)`, recurring: true, interval: 'year' }
@@ -450,7 +452,7 @@ app.post('/api/precheck', async (req, res) => {
     const detected = segments.length ? segments : (kit.categories || kit.segments || []);
     const { matchDirs } = await import('./plans.mjs');
     const matches = {};
-    for (const sku of ['starter', 'growth', 'offpage', 'full', 'bundle'])
+    for (const sku of ['starter', 'growth', 'offpage', 'full', 'bundle', 'ecombundle'])
       matches[sku] = matchDirs({ country, segments: detected, sku }).length;
     res.json({ fields, complete: fields.length === 0, matches, niche: detected[0] || null });
   } catch (e) { bad(res, 502, `couldn't scan that site — ${e.message}`); }
@@ -592,7 +594,7 @@ app.get('/api/orders/:publicId/portfolio', async (req, res) => {
     if (!o) return bad(res, 404, 'order not found');
     const orders = await q(
       `SELECT o.public_id, o.sku, o.status, o.paid, s.url, o.created_at,
-              (SELECT count(*) FROM submissions sm WHERE sm.order_id=o.id AND sm.status='live')::int AS live
+              (SELECT count(*) FROM submissions sm WHERE sm.order_id=o.id AND sm.status='live' AND sm.visible)::int AS live
        FROM orders o JOIN sites s ON s.id=o.site_id
        WHERE o.customer_id=$1 AND o.sku <> 'free'
        ORDER BY o.created_at DESC LIMIT 100`, [o.customer_id]);
@@ -1131,7 +1133,7 @@ app.post('/api/account/connect', async (req, res) => {
     // order on this domain so "one connection" covers all cards
     const fixOrders = await q(
       `SELECT o.id, o.public_id, s.url FROM orders o JOIN sites s ON s.id=o.site_id
-       WHERE o.customer_id=$1 AND o.paid AND o.sku IN ('auditfix','full','bundle')`, [c.id]);
+       WHERE o.customer_id=$1 AND o.paid AND o.sku IN ('auditfix','full','bundle','ecomonpage','ecombundle')`, [c.id]);
     let ordersLinked = 0;
     for (const o of fixOrders) {
       const odom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
@@ -1186,15 +1188,15 @@ app.get('/api/account/cards', async (req, res) => {
   const cards = { submissions: [], citations: [], onpage: [], content: null, monitor: null, siteguard: null };
   for (const o of paid) {
     const card = { pid: o.public_id, sku: o.sku, url: o.url, status: o.status };
-    if (['starter', 'growth', 'volume', 'full', 'bundle', 'pro'].includes(o.sku)) {
+    if (['starter', 'growth', 'volume', 'full', 'bundle', 'pro', 'ecombundle'].includes(o.sku)) {
       card.progress = await progress(o);
       cards.submissions.push(card);
     }
-    if (['offpage', 'autopilotpro', 'bundle', 'pro'].includes(o.sku)) {
+    if (['offpage', 'autopilotpro', 'bundle', 'pro', 'ecombundle'].includes(o.sku)) {
       card.progress = await citeProgress(o);
       cards.citations.push(card);
     }
-    if (['auditfix', 'full', 'bundle'].includes(o.sku)) {
+    if (['auditfix', 'full', 'bundle', 'ecomonpage', 'ecombundle'].includes(o.sku)) {
       const fx = await one(
         `SELECT count(*) FILTER (WHERE status='applied')::int done, count(*)::int total
          FROM fix_runs WHERE order_id=$1`, [o.id]);
@@ -1323,7 +1325,7 @@ app.post('/api/orders/:publicId/access', async (req, res) => {
     await saveAccess(order.id, platform, fields || {}, true);
     // paid fix-plan orders: fire the auto-fixer in the background — the
     // dashboard's fix plan fills in as items apply and verify
-    if (order.paid && ['auditfix', 'full', 'bundle'].includes(order.sku))
+    if (order.paid && ['auditfix','full','bundle','ecomonpage','ecombundle'].includes(order.sku))
       import('./sitefixer.mjs').then(m => m.applyAutoFixes(req.params.publicId))
         .catch(e => console.error('[fix] auto-apply:', e.message));
     res.json({ ok: true, verified: true, detail: test.detail });

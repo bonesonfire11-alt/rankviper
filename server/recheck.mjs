@@ -76,7 +76,7 @@ const CHECKABLE = ['submitted', 'awaiting-email', 'email-confirmed', 'link_poste
 
 export async function recheckOrder(orderId) {
   const rows = await q(
-    `SELECT s.id, s.dir_name, s.final_url, s.status, s.dofollow, t.url AS site_url, t.name AS site_name, o.public_id
+    `SELECT s.id, s.dir_name, s.final_url, s.status, s.dofollow, s.visible, t.url AS site_url, t.name AS site_name, o.public_id
      FROM submissions s JOIN orders o ON o.id=s.order_id JOIN sites t ON t.id=o.site_id
      WHERE s.order_id=$1 AND s.status = ANY($2) AND s.final_url IS NOT NULL`, [orderId, CHECKABLE]);
   const domain = new URL(rows[0]?.site_url || 'https://x.invalid').hostname.replace(/^www\./, '');
@@ -113,7 +113,7 @@ export async function recheckOrder(orderId) {
         [s.id, !!r.dofollow, verifiedUrl, next, r.shotPath || null]);
       await pingOne(verifiedUrl);
     } else {
-      if (s.status === 'live') dropped++;
+      if (s.status === 'live' && s.visible) dropped++;
       await q(`UPDATE submissions SET status=CASE WHEN status='live' THEN 'dropped' ELSE status END,
                dofollow=$2, last_checked=now(), note=$3 WHERE id=$1`,
         [s.id, false, `recheck: ${r.note}`]);

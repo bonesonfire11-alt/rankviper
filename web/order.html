@@ -169,7 +169,7 @@ async function tick() {
   }
   const CONTENT_SKUS = ['autopilot', 'autopilotpro', 'bundle'];
   const isContent = CONTENT_SKUS.includes(order.sku);
-  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard' };
+  const SKU_LABEL = { audit:'Site Audit', auditfix:'Audit + Fix Kit', starter:'Starter — 50 listings', growth:'Growth — 102 listings', pro:'Pro — 250 listings', offpage:'Off-page Authority', full:'All-in-One — Growth', bundle:'Complete', autopilot:'Content Autopilot', autopilotpro:'Content Autopilot Pro', monitor:'Listing Monitor', siteguard:'Site Guard', ecomonpage:'Ecommerce On-Page', ecombundle:'Ecommerce Complete' };
   document.getElementById('head').innerHTML = `
     <div class="oh-hero">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -430,7 +430,7 @@ async function tick() {
   const fixTotal = a?.fixPlan?.length || 0;
   const fixPct = fixTotal ? Math.round(resolved / fixTotal * 100) : 0;
   const LANE = { applied:'applied by us', agent:'fixing (agent)', manual:'guided fix', failed:'retrying' };
-  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full','bundle'].includes(order.sku)) ? `
+  const fixPlanHtml = (a?.fixPlan?.length && ['auditfix','full','bundle','ecomonpage','ecombundle'].includes(order.sku)) ? `
         <div class="card p-5 mt-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="font-bold text-sm">Your fix plan — prioritized by impact</div>
@@ -519,7 +519,7 @@ tick();
 // ── site access: fix-plan orders let the customer hand over site credentials
 // so we apply fixes done-for-you (encrypted at rest, ops-only decryption)
 (async () => {
-  const FIXABLE = ['auditfix', 'full', 'bundle'];
+  const FIXABLE = ['auditfix','full','bundle','ecomonpage','ecombundle'];
   const [ord, acc] = await Promise.all([
     fetch(`/api/orders/${pid}`).then(r=>r.json()),
     fetch(`/api/orders/${pid}/access`).then(r=>r.json()).catch(() => null),
