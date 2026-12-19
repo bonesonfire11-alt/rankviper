@@ -320,10 +320,10 @@ export async function orderStatus(publicId) {
     deadlineAt: new Date(new Date(order.finished_at).getTime() + 60 * 864e5).toISOString(),
     met: (counts.live || 0) >= g,
   } : null;
-  // standalone Site Guard: latest weekly crawl + AI-visibility trend for the
-  // linked content_sites row (created at markPaid for sku='siteguard')
+  // weekly site-health crawl + AI-visibility trend for the linked
+  // content_sites row — siteguard standalone, or folded into autopilot plans
   let guard = null;
-  if (order.sku === 'siteguard') {
+  if (['siteguard','autopilot','autopilotpro'].includes(order.sku)) {
     const cs = await one(`SELECT id FROM content_sites WHERE order_id=(SELECT id FROM orders WHERE public_id=$1)`, [publicId]);
     if (cs) {
       const latest = await one(`SELECT score, issues, run_at, pages_checked FROM siteguard_checks WHERE site_id=$1 ORDER BY run_at DESC LIMIT 1`, [cs.id]).catch(() => null);

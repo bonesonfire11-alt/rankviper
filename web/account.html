@@ -173,7 +173,7 @@ let mode = 'in';
 const PILL = { queued:'bg-stone-100 text-ink-500', running:'bg-blue-100 text-blue-800', done:'bg-pine-50 text-pine-700',
   needs_info:'bg-orange-100 text-orange-700', scheduled:'bg-indigo-100 text-indigo-700', pending_payment:'bg-amber-100 text-amber-800', expired:'bg-stone-100 text-ink-500', paused:'bg-stone-100 text-ink-500' };
 const SKU_NAME = { free:'Free run', starter:'Starter', growth:'Growth', offpage:'Off-page High DA/PA', auditfix:'On-page Fix Kit',
-  full:'Go For Both', bundle:'All-in-One — Complete', monitor:'Monitor', siteguard:'Site Guard', autopilot:'Content Autopilot', autopilotpro:'Autopilot+Concierge', agency:'Agency',
+  full:'Go For Both', bundle:'Complete', monitor:'Monitor', siteguard:'Site Guard', autopilot:'Content Autopilot', autopilotpro:'Autopilot+Concierge', agency:'Agency',
   pro:'Pro', volume:'Volume', audit:'SEO Audit' };
 
 // ── auth (unchanged flow) ──────────────────────────────────────────────────
@@ -666,7 +666,7 @@ async function viewArticle(aid) {
   $('cardCite').innerHTML = cards.citations?.length
     ? card(ICON.cite, 'Citations & Mentions', 'High-DA placements worked by hand — the links that actually move authority.',
         cards.citations.map(o => oRow(o, o.progress ? `${o.progress.done}/${o.progress.total} done` : o.status, 'cite')).join(''))
-    : lockCard(ICON.cite, 'Citations & Mentions', 'High-DA/PA placements worked by hand — authority links directories can\'t reach.', 'from $137.99', 'See Off-page', '/#pricing');
+    : lockCard(ICON.cite, 'Citations & Mentions', 'High-DA placements worked by hand — Google Business, Yelp, Bing and more. Included in Complete.', '$197 once', 'Get Complete', '/#pricing');
 
   // On-Page SEO Fixes — needs connection
   $('cardOnpage').innerHTML = cards.onpage?.length
@@ -676,7 +676,7 @@ async function viewArticle(aid) {
           <span class="text-ink-400 shrink-0 ml-2">${o.fixes.done}/${o.fixes.total || o.planned || 0} applied${o.openJobs ? ` · ${o.openJobs} working` : ''}</span></div>${bar(o.fixes.done, o.fixes.total || o.planned)}
           <button class="ghost !py-1 !px-0 !text-[11.5px] mt-1" onclick="orderDetail('${o.pid}','onpage')">check status →</button></div>`).join(''),
         conn ? '' : needConn)
-    : lockCard(ICON.onpage, 'On-Page SEO Fixes', 'Engineers apply your audit fix-plan on the site itself — titles, schema, entity, content gaps.', '$87.99', 'Get the Fix Kit', '/#pricing');
+    : lockCard(ICON.onpage, 'On-Page SEO Fixes', 'We apply your audit fix-plan on the site itself — titles, schema, entity, content gaps. Included in Complete.', '$197 once', 'Get Complete', '/#pricing');
 
   // Content Pilot — needs connection + the paid plan
   if (ent.content) {
@@ -691,7 +691,7 @@ async function viewArticle(aid) {
   } else {
     $('cardContent').innerHTML = lockCard(ICON.content, 'Content Pilot',
       'Researched, answer-first articles planned, written and published to your site on schedule — built for Google AND AI answers.',
-      '$77.99/mo', 'See the plan', '/#pricing');
+      '$49.99/mo', 'See the plan', '/#pricing');
   }
 
   // Listing Monitor
@@ -701,7 +701,7 @@ async function viewArticle(aid) {
           ? `<div class="mt-2 text-[12.5px]"><b class="text-pine-700">${cards.monitor.live_count} live</b> · <span class="${cards.monitor.gone_count ? 'text-red-600' : 'text-ink-400'}">${cards.monitor.gone_count || 0} dropped</span>
              <div class="text-[11px] text-ink-400 mt-1">${cards.monitor.checked_at ? 'last checked ' + new Date(cards.monitor.checked_at).toLocaleDateString() : 'weekly checks scheduled'}</div></div>`
           : `<div class="mt-2 text-[12.5px] text-ink-400">Weekly re-checks scheduled — counts appear after the first pass.</div>`)
-    : lockCard(ICON.monitor, 'Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically.', '$17.99/mo', 'Add Monitor', '/#pricing');
+    : lockCard(ICON.monitor, 'Listing Monitor', 'Weekly re-verification of every live link — drops re-queue automatically. Included 30 days in Starter, 12 months in Complete.', 'included in plans', 'See plans', '/#pricing');
 
   // Site Guard
   $('cardGuard').innerHTML = ent.guard
@@ -710,7 +710,7 @@ async function viewArticle(aid) {
           ? `<div class="mt-2"><b class="text-lg">${cards.siteguard.score}/100</b> <span class="text-[11px] text-ink-400">site score · ${cards.siteguard.pages_checked || 0} pages · ${new Date(cards.siteguard.checked_at).toLocaleDateString()}</span>
              ${bar(cards.siteguard.score, 100)}</div>`
           : `<div class="mt-2 text-[12.5px] text-ink-400">First weekly crawl scheduled — scores appear after it runs.</div>`)
-    : lockCard(ICON.guard, 'Site Guard', 'Weekly site-health crawl + AI visibility score tracking.', '$27.99/mo', 'Add Site Guard', '/#pricing');
+    : lockCard(ICON.guard, 'Site Guard', 'Weekly site-health crawl + AI visibility score tracking. Included in Autopilot.', '$49.99/mo', 'Get Autopilot', '/#pricing');
 
   // ── agency portfolio ──
   if (ent.agency) {

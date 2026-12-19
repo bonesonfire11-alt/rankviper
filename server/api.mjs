@@ -459,7 +459,7 @@ app.post('/api/precheck', async (req, res) => {
 // --- create order (checkout happens on payment provider; see webhook below)
 app.post('/api/orders', async (req, res) => {
   try {
-    const { email, url, sku = 'growth', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web' } = req.body || {};
+    const { email, url, sku = 'starter', country = 'us', segments = [], days = 0, info: buyerInfo = null, addMonitor = false, billing = 'month', source = 'web' } = req.body || {};
     if (!email || !url) return bad(res, 400, 'email and url required');
     if (!OK_EMAIL.test(email)) return bad(res, 400, 'that email doesn\'t look right');
     if (!OK_URL(url)) return bad(res, 400, 'that URL doesn\'t look right — use your homepage, e.g. yoursite.com');
@@ -802,8 +802,8 @@ app.get('/api/auth/me', async (req, res) => {
   const ent = await one(
     `SELECT
        EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku IN ('autopilot','autopilotpro')) AS content,
-       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku='siteguard') AS guard,
-       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND (monitor_addon OR sku='monitor')) AS monitor,
+       EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku IN ('siteguard','autopilot','autopilotpro')) AS guard,
+       EXISTS(SELECT 1 FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.customer_id=$1 AND o.paid AND (o.monitor_addon OR o.sku='monitor' OR s.monitor_until > now())) AS monitor,
        EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND sku<>'free') AS paid,
        EXISTS(SELECT 1 FROM orders WHERE customer_id=$1 AND paid AND stripe_customer IS NOT NULL) AS stripe,
        EXISTS(SELECT 1 FROM content_sites WHERE customer_id=$1) AS has_sites,
@@ -1161,7 +1161,8 @@ app.get('/api/account/cards', async (req, res) => {
   const c = await sessionCustomer(req);
   if (!c) return bad(res, 401, 'sign in first');
   const paid = await q(
-    `SELECT o.id, o.public_id, o.sku, o.status, o.monitor_addon, s.url, s.audit FROM orders o JOIN sites s ON s.id=o.site_id
+    `SELECT o.id, o.public_id, o.sku, o.status, o.monitor_addon, s.url, s.audit,
+            (s.monitor_until > now()) AS monitor_until_active FROM orders o JOIN sites s ON s.id=o.site_id
      WHERE o.customer_id=$1 AND o.paid ORDER BY o.created_at DESC`, [c.id]);
   const progress = async (o) => {
     const t = await one(
@@ -1196,7 +1197,9 @@ app.get('/api/account/cards', async (req, res) => {
       const plan = { n: Array.isArray(o.audit?.fixPlan) ? o.audit.fixPlan.length : 0 };
       if (fx.total || jobs.total || plan.n) cards.onpage.push({ ...card, fixes: fx, openJobs: jobs.open, planned: plan.n });
     }
-    if (o.sku === 'monitor' || o.monitor_addon) {
+    // monitoring is folded into plans — the card shows live/dropped counts
+    // for the customer's monitored site (monitor_until set by the plan)
+    if (!cards.monitor && (o.sku === 'monitor' || o.monitor_addon || o.monitor_until_active)) {
       cards.monitor = await one(
         `SELECT count(*) FILTER (WHERE status='live')::int live_count,
                 count(*) FILTER (WHERE status='dropped')::int gone_count,
@@ -1205,7 +1208,9 @@ app.get('/api/account/cards', async (req, res) => {
       cards.monitor.url = o.url;
       cards.monitor.pid = o.public_id;
     }
-    if (o.sku === 'siteguard') {
+    // site health: guard data exists for every connected content site — the
+    // weekly sweep covers them all. Surface it for guard-entitled plans.
+    if (o.sku === 'siteguard' || o.sku === 'autopilot' || o.sku === 'autopilotpro') {
       const dom = (o.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
       cards.siteguard = await one(
         `SELECT sc.score, sc.run_at AS checked_at, sc.pages_checked FROM siteguard_checks sc

@@ -117,11 +117,10 @@ export async function sendNurture3Email({ email, url, publicId }) {
     to: email,
     subject: `Last note on your RankViper audit`,
     html: layout(`Wrapping up — <b>${url.replace(/^https?:\/\//, '')}</b>`, `
-      <p style="font-size:14px;color:#3a463f">Final note on your audit. Three plans, one-time payment, guaranteed verified-listing counts:</p>
+      <p style="font-size:14px;color:#3a463f">Final note on your audit. Two one-time plans, guaranteed verified-listing counts:</p>
       <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
-        <li><b>Starter — $47.99</b>: ~50 directories, 15 verified guaranteed</li>
-        <li><b>Growth — $97.99</b>: ~150 directories, 40 verified guaranteed</li>
-        <li><b>Off-page High DA/PA — $137.99</b>: humans claim the big platforms + aggregators by hand</li>
+        <li><b>Starter — $47.99</b>: 50 directories, 15 verified guaranteed, 30-day monitoring</li>
+        <li><b>Complete — $197</b>: ~130 directories, big platforms claimed by hand, on-page fixes applied, a year of monitoring, 60 verified guaranteed</li>
       </ul>
       ${dashBtn('Pick up where I left off', dash)}
       <p style="font-size:12px;color:#98a29a">This is the last email about this audit — no further nudges. Your dashboard link stays live either way.</p>`),
@@ -180,11 +179,9 @@ export async function sendReportReadyEmail({ email, publicId, live }) {
     subject: `30 days in — ${live} verified listings on ${publicId}`,
     html: layout(`Your month-one picture`, `
       <p style="font-size:14px;color:#3a463f"><b>${live}</b> verified live listings — every one proven with a screenshot on your dashboard.</p>
-      <p style="font-size:14px;color:#3a463f">The compounding part starts now: AI assistants re-crawl these sources on their own schedule. Two ways to keep it moving:</p>
+      <p style="font-size:14px;color:#3a463f">The compounding part starts now: AI assistants re-crawl these sources on their own schedule. The way to keep it moving:</p>
       <ul style="font-size:14px;color:#3a463f;line-height:1.7;padding-left:18px">
-        <li><b>Content Autopilot</b> — answer-first articles published to your site, built to be the passage AI quotes. $77.99/mo.</li>
-        <li><b>Monitor</b> — we watch your links and alert the moment one drops. $17.99/mo.</li>
-        <li><b>Site Guard</b> — weekly crawl of your whole site: titles, schema, broken links, indexability — plus your AI visibility score. $27.99/mo.</li>
+        <li><b>Content Autopilot</b> — answer-first articles published to your site, built to be the passage AI quotes, plus weekly site-health checks and your AI visibility score. $49.99/mo.</li>
       </ul>
       ${dashBtn('Review everything', dash)}
       <p style="font-size:12px;color:#98a29a">Reply to this email to add either — or grab them from your dashboard.</p>`),
