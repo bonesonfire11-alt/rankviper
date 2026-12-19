@@ -1496,6 +1496,47 @@ app.post('/api/ops/fix/job/:id/done', async (req, res) => {
     }
     return res.json({ ok: true });
   }
+  // keyword research (kind='keywords'): keywords.json → plan the calendar
+  if (job.kind === 'keywords' && job.ref_id) {
+    const siteId = job.ref_id.replace(/^kw-/, '');
+    if (ok && payload) {
+      try {
+        const p = JSON.parse(payload);
+        const { applyKeywords } = await import('./contentengine.mjs');
+        const added = await applyKeywords(siteId, p.keywords || p);
+        await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`, [job.id, `${added} keywords planned`]);
+      } catch (e) {
+        await q(`UPDATE fix_jobs SET status='failed', result=$2 WHERE id=$1`, [job.id, 'keywords apply: ' + e.message.slice(0, 200)]);
+      }
+    }
+    return res.json({ ok: true });
+  }
+  // guest-post writing (kind='gp-article'): article.json → publish + mark task
+  if (job.kind === 'gp-article' && job.ref_id) {
+    const [publicId, task] = job.ref_id.replace(/^gp-/, '').split('|');
+    if (ok && payload) {
+      try {
+        const art = JSON.parse(payload);
+        if (!art.html || !art.title) throw new Error('article.json missing title/html');
+        const orderRow = await one(
+          `SELECT o.id, o.public_id, s.kit, s.url, $2 AS task FROM orders o JOIN sites s ON s.id=o.site_id WHERE o.public_id=$1`,
+          [publicId, task]);
+        if (!orderRow) throw new Error('order not found');
+        const { publishGpArticle } = await import('./guestpost.mjs');
+        const out = await publishGpArticle(orderRow, art);
+        await q(`UPDATE fix_jobs SET result=$2 WHERE id=$1`, [job.id, `published via ${out.lane} → ${out.url}`]);
+      } catch (e) {
+        await q(`UPDATE fix_jobs SET status='failed', result=$2 WHERE id=$1`, [job.id, 'gp publish: ' + e.message.slice(0, 200)]);
+        // back to todo so the task isn't stuck — manual/next sweep picks it up
+        const { updateTask } = await import('./concierge.mjs');
+        await updateTask(publicId, task, { status: 'todo', notes: 'agent write failed — back to queue' }).catch(() => {});
+      }
+    } else if (!ok) {
+      const { updateTask } = await import('./concierge.mjs');
+      await updateTask(publicId, task, { status: 'todo', notes: 'agent write failed — back to queue' }).catch(() => {});
+    }
+    return res.json({ ok: true });
+  }
   // self-serve manual targets: OUTPUT.json carries {status,live_url,note} —
   // upsert it as a submission; the recheck pass verifies + screenshots it
   if (job.kind === 'manual-sub' && job.ref_id) {

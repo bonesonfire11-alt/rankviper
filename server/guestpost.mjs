@@ -167,11 +167,10 @@ Return JSON only: {"title":"...","metaDescription":"155 char","html":"<p>...</p>
   return { ...out, keyword };
 }
 
-// write + publish one gp_ task and mark it done with the live URL.
-export async function publishGpTask(orderRow) {
+// publish a written article through the chosen lane — shared by the direct
+// path (publishGpTask) and the devin-lane callback (fix job wrote article.json)
+export async function publishGpArticle(orderRow, art) {
   const kit = typeof orderRow.kit === 'string' ? JSON.parse(orderRow.kit) : (orderRow.kit || {});
-  const siteUrl = (orderRow.url || '').startsWith('http') ? orderRow.url : `https://${orderRow.url}`;
-  const art = await writeGuestArticle(orderRow, kit, siteUrl);
   const lane = pickLane(kit);
   const url = lane === 'devto' ? await publishDevTo(orderRow, art.title, art.html)
     : lane === 'hashnode' ? await publishHashnode(orderRow, art.title, art.html)
@@ -180,10 +179,53 @@ export async function publishGpTask(orderRow) {
   return { url, lane, title: art.title };
 }
 
+// write + publish one gp_ task and mark it done with the live URL.
+export async function publishGpTask(orderRow) {
+  const kit = typeof orderRow.kit === 'string' ? JSON.parse(orderRow.kit) : (orderRow.kit || {});
+  const siteUrl = (orderRow.url || '').startsWith('http') ? orderRow.url : `https://${orderRow.url}`;
+  const art = await writeGuestArticle(orderRow, kit, siteUrl);
+  return publishGpArticle(orderRow, art);
+}
+
+// devin lane: the fixrunner's devin session writes the guest article (real
+// research, better copy, zero LLM credits). article.json comes back through
+// the fix-job done callback which publishes it via publishGpArticle.
+export async function queueGpWriteJob(orderRow) {
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const ref = `gp-${orderRow.public_id}|${orderRow.task}`;
+  if (await one(`SELECT id FROM fix_jobs WHERE kind='gp-article' AND ref_id=$1 AND status IN ('queued','claimed')`, [ref]))
+    return { queued: true };
+  const kit = typeof orderRow.kit === 'string' ? JSON.parse(orderRow.kit) : (orderRow.kit || {});
+  const siteUrl = (orderRow.url || '').startsWith('http') ? orderRow.url : `https://${orderRow.url}`;
+  const biz = kit.name || siteUrl;
+  const cats = (kit.categories || []).join(', ') || 'business';
+  const prompt = `You are a professional guest-post writer. Write ONE guest article for a real business — it will be published on a third-party platform and carry ONE contextual link to the business.
+
+BUSINESS: ${biz} (${siteUrl})
+WHAT THEY DO: ${(kit.descriptions?.short || cats).slice(0, 300)}
+CATEGORIES: ${cats}
+
+REQUIREMENTS:
+1. Pick a genuinely useful topic for a general audience (guide / how-to / explainer) with a natural place to cite the business — research what performs in this niche.
+2. Open with a direct 2-3 sentence answer to the question the title implies.
+3. Then an <h2>-structured body, 900-1200 words: practical, specific, non-generic — real advice, numbers, steps.
+4. Mention ${biz} naturally ONCE with a link <a href="${siteUrl}">${biz}</a> where it genuinely fits — no hard selling, no keyword-stuffed anchor.
+5. End with a short FAQ: 3 questions as <h3> with 2-3 sentence answers.
+6. HTML body only: <p>, <h2>, <h3>, <ul>/<ol>, <strong>, <a href>.
+7. Human voice — varied sentence lengths, no AI tells ("delve", "furthermore", "in today's fast-paced world"). Year is ${new Date().getFullYear()}.
+
+When finished, write article.json in this directory:
+{"keyword":"the topic keyword","title":"article title","metaDescription":"155 char meta","html":"<p>...</p>"}`;
+  await q(`INSERT INTO fix_jobs (order_id, step, label, prompt, kind, ref_id) VALUES ($1,NULL,$2,$3,'gp-article',$4)`,
+    [orderRow.id, `guest post write — ${orderRow.task}`, prompt, ref]);
+  return { queued: true };
+}
+
 // one due gp_ task per sweep: write → publish → mark done with the live URL.
 // Manual fallback: on failure the task stays 'todo' for the workbench lane.
 export async function guestPostSweep() {
-  if (!llmConfigured()) return 0;
+  if (!llmConfigured() && process.env.GP_VIA_DEVIN === '0') return 0;
   await ensureGpSchema();
   const due = await q(
     `SELECT t.task, o.id, o.public_id, s.kit, s.url
@@ -193,6 +235,14 @@ export async function guestPostSweep() {
   let n = 0;
   for (const row of due) {
     try {
+      // devin lane first — the agent writes better copy than the API models
+      // and it costs no credits; GP_VIA_DEVIN=0 restores direct writing
+      if (process.env.GP_VIA_DEVIN !== '0') {
+        await queueGpWriteJob(row);
+        await updateTask(row.public_id, row.task, { status: 'in-progress', notes: 'devin writing article' });
+        n++;
+        continue;
+      }
       const r = await publishGpTask(row);
       console.log(`[gp] ${row.public_id} ${row.task} → ${r.lane}: ${r.url}`);
       n++;

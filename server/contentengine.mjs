@@ -25,17 +25,54 @@ Return JSON only: {"keywords":[{"keyword":"...","intent":"informational|commerci
   return (parsed.keywords || []).slice(0, 30);
 }
 
-export async function planKeywords(siteId) {
-  const site = await one('SELECT * FROM content_sites WHERE id=$1', [siteId]);
-  const kws = await researchKeywords(site);
+// keyword research via the devin lane — a fix_job asks the agent to research
+// and write keywords.json; the done callback feeds applyKeywords. Zero LLM
+// credits — the agent does its own live research.
+export async function queueKeywordsJob(site) {
+  const { ensureFixSchema } = await import('./sitefixer.mjs');
+  await ensureFixSchema();
+  const ref = `kw-${site.id}`;
+  const existing = await one(`SELECT id FROM fix_jobs WHERE kind='keywords' AND ref_id=$1 AND status IN ('queued','claimed')`, [ref]);
+  if (existing) return { queued: true, job: existing.id };
+  const kit = typeof site.kit === 'string' ? JSON.parse(site.kit) : (site.kit || {});
+  const prompt = `You are an SEO strategist doing keyword research for a real business.
+
+BUSINESS: ${kit.name || site.domain} (${site.domain})
+NICHE: ${site.niche || kit.categories?.[0] || 'general'}
+WHAT THEY DO: ${(kit.descriptions?.medium || kit.tagline || '').slice(0, 400)}
+${site.ops_brief ? `OPERATOR BRIEF (highest priority): ${site.ops_brief}` : ''}
+
+TASK: find 30 article keywords this business can realistically rank for. Use your own web research — check what their site covers, what competitors rank on, and pick long-tail, question-style keywords with low-to-medium competition. Mix informational and commercial intent. No generic one-word keywords. Every keyword must be something their site could plausibly publish.
+
+When finished, write keywords.json in this directory:
+{"keywords":[{"keyword":"...","intent":"informational|commercial","difficulty":"low|medium","question":true|false}, …30 items]}`;
+  const r = await one(
+    `INSERT INTO fix_jobs (order_id, step, label, prompt, kind, ref_id) VALUES (NULL,NULL,$1,$2,'keywords',$3) RETURNING id`,
+    [`keyword research — ${site.domain}`, prompt, ref]);
+  return { queued: true, job: r?.id };
+}
+
+export async function applyKeywords(siteId, kws) {
   let added = 0;
-  for (const k of kws) {
+  for (const k of (kws || []).slice(0, 30)) {
+    if (!k?.keyword) continue;
     const r = await q(
       `INSERT INTO content_articles(site_id, keyword, meta, status) VALUES ($1,$2,$3,'planned') ON CONFLICT (site_id, keyword) DO NOTHING RETURNING id`,
-      [siteId, k.keyword, JSON.stringify({ intent: k.intent, difficulty: k.difficulty })]);
+      [siteId, String(k.keyword).slice(0, 300), JSON.stringify({ intent: k.intent, difficulty: k.difficulty })]);
     if (r.length) added++;
   }
   await schedulePlanned(siteId);
+  return added;
+}
+
+export async function planKeywords(siteId) {
+  const site = await one('SELECT * FROM content_sites WHERE id=$1', [siteId]);
+  // devin lane: the fixrunner researches keywords — no LLM spend
+  if (process.env.KEYWORDS_VIA_DEVIN !== '0' && (process.env.ARTICLES_VIA_DEVIN === '1' || process.env.KEYWORDS_VIA_DEVIN === '1')) {
+    return queueKeywordsJob(site);
+  }
+  const kws = await researchKeywords(site);
+  const added = await applyKeywords(siteId, kws);
   return { researched: kws.length, added };
 }
 

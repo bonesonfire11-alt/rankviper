@@ -41,6 +41,25 @@ async function checkUrlBrowser(url, domain, proofDir, dirName, siteName) {
     r.listingUrl = listingFromHtml(html, new URL(url).hostname, domain, siteName);
     if ((r.live === 'yes' || r.live === 'mention') && proofDir) {
       fs.mkdirSync(proofDir, { recursive: true });
+      // frame the proof, don't take a random top-of-page shot: scroll the
+      // customer's link into view, highlight it, stamp when + what verified
+      const link = await page.$(`a[href*="${domain}"]`).catch(() => null);
+      if (link) {
+        await link.evaluate((n, dom) => {
+          n.scrollIntoView({ block: 'center' });
+          n.style.outline = '3px solid #16a34a';
+          n.style.outlineOffset = '3px';
+          n.style.borderRadius = '3px';
+          n.style.background = '#dcfce7';
+          const badge = document.createElement('div');
+          badge.textContent = `✓ verified live — ${dom} — ${new Date().toISOString().slice(0, 10)}`;
+          Object.assign(badge.style, { position: 'fixed', bottom: '10px', right: '10px', zIndex: 2147483647,
+            background: '#14532d', color: '#fff', font: '600 12px/1.4 system-ui', padding: '6px 10px',
+            borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,.3)' });
+          document.body.appendChild(badge);
+        }, domain).catch(() => {});
+        await page.waitForTimeout(500);
+      }
       const p = path.join(proofDir, `${dirName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-live.png`);
       await page.screenshot({ path: p }).catch(() => {});
       r.shotPath = path.relative(ROOT, p).replace(/\\/g, '/');
