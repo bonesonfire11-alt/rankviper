@@ -1,8 +1,8 @@
 // server/contentengine.mjs — the content autopilot: keyword research → answer-first
 // articles (AEO formatted, FAQ schema) → WordPress publish → IndexNow ping.
 import crypto from 'node:crypto';
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { q, one } from './db.mjs';
 import { askText } from '../src/llm.mjs';
 
@@ -438,14 +438,33 @@ export function publishStatic(site, article, written) {
   const live = site.review_mode !== 'draft';
   const base = (site.static_base || '/blog/').replace(/\/?$/, '/');
   const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+  // optional branded shell: if the customer drops _template.html into the
+  // publish dir, articles render inside their own design instead of the bare
+  // default. Placeholders: {{title}} {{meta}} {{content}} {{schema}} {{date}} {{url}}
+  // — substitution is split/join (never regex) so $-signs in content survive.
+  const sub = (tpl, key, val) => tpl.split(key).join(String(val ?? ''));
+  const tplPath = join(dir, '_template.html');
+  let html;
+  const schemaTag = written.schemaJson ? `<script type="application/ld+json">${JSON.stringify(written.schemaJson)}</script>` : '';
+  if (existsSync(tplPath)) {
+    let tpl = readFileSync(tplPath, 'utf8');
+    tpl = sub(tpl, '{{title}}', esc(written.title));
+    tpl = sub(tpl, '{{meta}}', esc(written.metaDescription));
+    tpl = sub(tpl, '{{content}}', written.html);
+    tpl = sub(tpl, '{{schema}}', schemaTag);
+    tpl = sub(tpl, '{{date}}', new Date().toISOString().slice(0, 10));
+    tpl = sub(tpl, '{{url}}', `https://${site.domain}${base}${written.slug}/`);
+    html = tpl;
+  } else {
+    html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${esc(written.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="${esc(written.metaDescription)}">
-${written.schemaJson ? `<script type="application/ld+json">${JSON.stringify(written.schemaJson)}</script>` : ''}
+${schemaTag}
 </head><body><main style="max-width:46rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.7">
 <h1>${esc(written.title)}</h1>
 ${written.html}
 </main></body></html>`;
+  }
   const outDir = join(dir, written.slug);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), html);
@@ -456,7 +475,35 @@ ${written.html}
   idx = idx.filter(p => p.slug !== written.slug);
   idx.unshift({ slug: written.slug, title: written.title, meta: written.metaDescription,
     url: `${base}${written.slug}/`, at: new Date().toISOString() });
-  writeFileSync(idxPath, JSON.stringify(idx.slice(0, 200), null, 1));
+  idx = idx.slice(0, 200);
+  writeFileSync(idxPath, JSON.stringify(idx, null, 1));
+  // branded listing page: regenerate <dir>/index.html from _index-template.html
+  // ({{items}} = rendered cards, one per post) so the blog index is never stale
+  const idxTplPath = join(dir, '_index-template.html');
+  if (existsSync(idxTplPath)) {
+    try {
+      const idxTpl = readFileSync(idxTplPath, 'utf8');
+      const cards = idx.map(p => {
+        let card = `<a href="${p.url}" class="post-card"><span class="post-title">${esc(p.title)}</span><span class="post-meta">${esc(p.meta || '')}</span><span class="post-date">${String(p.at).slice(0, 10)}</span></a>`;
+        return card;
+      }).join('\n');
+      writeFileSync(join(dir, 'index.html'), sub(idxTpl, '{{items}}', cards));
+    } catch (e) { console.error('[static] index rebuild:', e.message); }
+  }
+  // sitemap injection: if a sitemap.xml sits alongside the blog dir's parent,
+  // keep article URLs in it — insert-or-replace, idempotent
+  try {
+    const smPath = resolve(dir, '..', 'sitemap.xml');
+    if (existsSync(smPath)) {
+      let sm = readFileSync(smPath, 'utf8');
+      const loc = `https://${site.domain}${base}${written.slug}/`;
+      const entry = `  <url><loc>${loc}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><priority>0.7</priority></url>`;
+      if (!sm.includes(`<loc>${loc}</loc>`)) {
+        sm = sm.replace('</urlset>', `${entry}\n</urlset>`);
+        writeFileSync(smPath, sm);
+      }
+    }
+  } catch (e) { console.error('[static] sitemap:', e.message); }
   return { postId: null, link: `https://${site.domain}${base}${written.slug}/`, status: live ? 'publish' : 'draft' };
 }
 

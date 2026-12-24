@@ -104,7 +104,7 @@
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
-          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">full on-page audit + fix kit</span></a>
+          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">47-check audit + fix kit</span></a>
           <a href="/off-page-seo/"><b class="block font-semibold">Off-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Verified directory citations</span></a>
           <a href="/content-autopilot/"><b class="block font-semibold">Content autopilot</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Articles that rank and get cited</span></a>
           <a href="/process/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">How it works →</a>
@@ -128,6 +128,7 @@
       </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
       <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+      <a href="/blog/" class="hover:text-ink-900 transition">Blog</a>
       <a href="/process/" class="hover:text-ink-900 transition">Process</a>
     </div>
     <div class="flex items-center gap-3">
@@ -145,13 +146,14 @@
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:14px 0 4px">More</div>
     <a href="/tools/" class="block py-2">Free tools</a>
     <a href="/visibility/" class="block py-2">AI visibility</a>
+    <a href="/blog/" class="block py-2">Blog</a>
     <a href="/pricing/" class="block py-2">Pricing</a>
     <a href="/account" class="block py-2 sm:hidden">Sign in</a>
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
-<script>if(window.fetch)document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>
 
   <div class="max-w-6xl mx-auto px-5 pt-20 pb-10">
@@ -167,7 +169,7 @@
   <p><b class="text-ink-900">Before work starts:</b> full refund, no questions — ask any time before your run begins.</p>
   <p><b class="text-ink-900">After work starts:</b> because every submission, fix, and artifact is documented on your dashboard with proof, refunds are proportional to work not yet done. If we fail to deliver the core service — for example a citation run that cannot complete the substantial majority of its matched directories — you are entitled to a proportional or full refund depending on severity.</p>
   <h3 class="font-display text-lg text-ink-900 pt-2">The verified-listings guarantee</h3>
-  <p>Citation plans carry a published minimum of <b class="text-ink-900">verified live listings within 60 days</b> of your run finishing — Starter 15, Complete 60 (plans purchased under our earlier tiered pricing keep the guarantee published at purchase time). "Verified" means our own recheck found your link live on the directory, not just a submitted form — the same live/dropped statuses you see on your dashboard. If we land under the target, choose either: we keep submitting replacements at no charge until it's met, or a pro-rata refund of the shortfall. The guarantee meter is on your order dashboard the whole time — no email required to check it.</p>
+  <p>Citation plans carry a published minimum of <b class="text-ink-900">verified live listings within 60 days</b> of your run finishing — Starter 15, Growth 40, High DA/PA 25, Go For Both 40, All-in-One 60. "Verified" means our own recheck found your link live on the directory, not just a submitted form — the same live/dropped statuses you see on your dashboard. If we land under the target, choose either: we keep submitting replacements at no charge until it's met, or a pro-rata refund of the shortfall. The guarantee meter is on your order dashboard the whole time — no email required to check it.</p>
   <h3 class="font-display text-lg text-ink-900 pt-2">Monthly subscriptions</h3>
   <p>Cancel any time — service continues to the end of the paid period, then stops. We do not refund partial months retroactively, but if the autopilot fails to deliver its articles in a given month through our fault, that month is refunded or credited, your choice.</p>
   <h3 class="font-display text-lg text-ink-900 pt-2">What is not refundable</h3>
@@ -198,6 +200,7 @@
         <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
         <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
         <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+        <a href="/blog/" class="block hover:text-paper">Blog — SEO guides</a>
       </div>
     </div>
     <div>
@@ -207,6 +210,7 @@
         <a href="/process/" class="block hover:text-paper">How we work</a>
         <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/ai-stats/" class="block hover:text-paper">AI citation stats</a>
+        <a href="/compare/" class="block hover:text-paper">vs the alternatives</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

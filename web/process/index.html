@@ -104,7 +104,7 @@
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
-          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">full on-page audit + fix kit</span></a>
+          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">47-check audit + fix kit</span></a>
           <a href="/off-page-seo/"><b class="block font-semibold">Off-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Verified directory citations</span></a>
           <a href="/content-autopilot/"><b class="block font-semibold">Content autopilot</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Articles that rank and get cited</span></a>
           <a href="/process/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">How it works →</a>
@@ -128,6 +128,7 @@
       </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
       <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+      <a href="/blog/" class="hover:text-ink-900 transition">Blog</a>
       <a href="/process/" class="hover:text-ink-900 transition">Process</a>
     </div>
     <div class="flex items-center gap-3">
@@ -145,13 +146,14 @@
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:14px 0 4px">More</div>
     <a href="/tools/" class="block py-2">Free tools</a>
     <a href="/visibility/" class="block py-2">AI visibility</a>
+    <a href="/blog/" class="block py-2">Blog</a>
     <a href="/pricing/" class="block py-2">Pricing</a>
     <a href="/account" class="block py-2 sm:hidden">Sign in</a>
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
-<script>if(window.fetch)document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>
 
   <div class="max-w-6xl mx-auto px-5 pt-20 pb-14 text-center">
@@ -208,7 +210,7 @@
         <div class="label">Weeks 2–4 — the measurement</div>
         <h2 class="mt-3 text-2xl md:text-3xl font-medium tracking-tight leading-[1.15]">The day-30 comparison</h2>
         <div class="mt-5 text-ink-500 text-[15px] leading-relaxed space-y-4">
-  <p>Thirty days after baseline, we ask the same buyer questions to the same AI engines and compare: named versus not named, before versus after. Alongside, your monitoring window keeps re-verifying every listing on a rolling schedule — drops get flagged immediately, not discovered months later.</p></div>
+  <p>Thirty days after baseline, we ask the same buyer questions to the same AI engines and compare: named versus not named, before versus after. Alongside, your monitoring window keeps rechecking every listing every 4 hours — drops get flagged immediately, not discovered months later.</p></div>
       </div>
     </div>
   </section>
@@ -252,6 +254,7 @@
         <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
         <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
         <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+        <a href="/blog/" class="block hover:text-paper">Blog — SEO guides</a>
       </div>
     </div>
     <div>
@@ -261,6 +264,7 @@
         <a href="/process/" class="block hover:text-paper">How we work</a>
         <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/ai-stats/" class="block hover:text-paper">AI citation stats</a>
+        <a href="/compare/" class="block hover:text-paper">vs the alternatives</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

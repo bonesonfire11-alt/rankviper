@@ -104,7 +104,7 @@
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
-          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">full on-page audit + fix kit</span></a>
+          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">47-check audit + fix kit</span></a>
           <a href="/off-page-seo/"><b class="block font-semibold">Off-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Verified directory citations</span></a>
           <a href="/content-autopilot/"><b class="block font-semibold">Content autopilot</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Articles that rank and get cited</span></a>
           <a href="/process/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">How it works →</a>
@@ -128,6 +128,7 @@
       </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
       <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+      <a href="/blog/" class="hover:text-ink-900 transition">Blog</a>
       <a href="/process/" class="hover:text-ink-900 transition">Process</a>
     </div>
     <div class="flex items-center gap-3">
@@ -145,13 +146,14 @@
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:14px 0 4px">More</div>
     <a href="/tools/" class="block py-2">Free tools</a>
     <a href="/visibility/" class="block py-2">AI visibility</a>
+    <a href="/blog/" class="block py-2">Blog</a>
     <a href="/pricing/" class="block py-2">Pricing</a>
     <a href="/account" class="block py-2 sm:hidden">Sign in</a>
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
-<script>if(window.fetch)document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>
 
 <section class="py-16">
@@ -160,65 +162,31 @@
     <h1 class="mt-4 text-3xl md:text-[44px] font-medium tracking-tight leading-[1.08]">Real submissions.<br><em class="text-pine-600">Real screenshots.</em></h1>
     <p class="mt-5 text-ink-500 max-w-2xl text-[15px] leading-relaxed">The most recent verified placements across all customer runs — anonymized. Every card is an actual screenshot our system captured at submit or verify time. This is the same proof every customer gets on their private dashboard.</p>
     <div id="wallStats" class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[13px] text-ink-500"></div>
-    <div id="wallFilters" class="mt-6 flex flex-wrap items-center gap-2"></div>
-    <div class="mt-4 text-[11px] text-ink-400">what the pills mean — <b class="text-pine-700">live ✓</b> we re-checked the listing and the link is on the page · <b>posted</b> submission captured, link placed · <b>verified</b> confirmation email or account proof</div>
-    <div id="wall" class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div id="wall" class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     <div id="wallEmpty" class="hidden mt-12 card p-10 text-center text-ink-500 text-sm">Proof collects as runs complete — check back shortly.</div>
   </div>
 </section>
 <script>
-let WALL = [];
 fetch('/api/proof-wall').then(r=>r.json()).then(({items, stats}) => {
+  const wall = document.getElementById('wall');
   if (!items || !items.length) { document.getElementById('wallEmpty').classList.remove('hidden'); return; }
-  WALL = items;
   if (stats) document.getElementById('wallStats').innerHTML =
-    [`<span><b class="text-ink-900 font-display">${(stats.verified||0).toLocaleString()}</b> submissions verified</span>`,
-     stats.sites ? `<span><b class="text-ink-900 font-display">${stats.sites.toLocaleString()}</b> customer sites</span>` : '',
-     `<span><b class="text-ink-900 font-display">${(stats.screenshots||0).toLocaleString()}</b> screenshots captured</span>`,
-     stats.dofollow ? `<span><b class="text-ink-900 font-display">${stats.dofollow.toLocaleString()}</b> dofollow links confirmed</span>` : '',
-    ].join('');
-  const FILTERS = [['all', `all (${items.length})`], ['live', 'live ✓'], ['week', `last 7 days${stats?.this_week!=null?` (${stats.this_week})`:''}`]];
-  document.getElementById('wallFilters').innerHTML = FILTERS.map(([k,l]) =>
-    `<button data-f="${k}" onclick="wallFilter('${k}')" class="wf pill border hairline ${k==='all'?'bg-pine-600 text-white':'bg-paper text-ink-500'}">${l}</button>`).join('');
-  renderWall('all');
-}).catch(() => { document.getElementById('wallEmpty').classList.remove('hidden'); });
-
-window.wallFilter = k => {
-  document.querySelectorAll('.wf').forEach(b => {
-    const on = b.dataset.f === k;
-    b.className = `wf pill border hairline ${on?'bg-pine-600 text-white':'bg-paper text-ink-500'}`;
-  });
-  renderWall(k);
-};
-const LBL = { live:'live ✓', link_posted:'posted', 'email-confirmed':'verified' };
-const TIER = { 1:'tier 1', 2:'tier 2', 3:'tier 3' };
-// run shots live under /runs/ (and /proof/); admin-recorded proof may be any external URL — use it as-is
-const shotUrl = p => !p ? '' : (p.startsWith('http') ? p : '/' + p);
-function renderWall(k) {
-  const week = Date.now() - 7*86400e3;
-  const list = WALL.filter(i => k==='all' ? true : k==='live' ? i.status==='live' : new Date(i.at).getTime() > week);
-  document.getElementById('wallEmpty').classList.toggle('hidden', !!list.length);
-  document.getElementById('wall').innerHTML = list.map(i => `
+    `<span><b class="text-ink-900 font-display">${(stats.verified||0).toLocaleString()}</b> listings verified live</span>
+     <span><b class="text-ink-900 font-display">${(stats.screenshots||0).toLocaleString()}</b> screenshots captured</span>
+     <span><b class="text-ink-900 font-display">${(stats.dofollow||0).toLocaleString()}</b> dofollow links confirmed</span>`;
+  const LBL = { live:'live ✓', link_posted:'posted', 'email-confirmed':'verified' };
+  const TIER = { 1:'tier 1', 2:'tier 2', 3:'tier 3' };
+  wall.innerHTML = items.map(i => `
     <figure class="card overflow-hidden lift">
-      <a href="${shotUrl(i.shot)}" target="_blank" rel="noopener" class="block"><img src="${shotUrl(i.shot)}" alt="${i.directory} submission proof" loading="lazy" class="w-full aspect-[4/3] object-cover object-top border-b hairline"></a>
+      <a href="${i.shot}" target="_blank" rel="noopener" class="block"><img src="${i.shot}" alt="${i.directory} submission proof" loading="lazy" class="w-full aspect-[4/3] object-cover object-top border-b hairline"></a>
       <figcaption class="p-3.5 flex items-center justify-between">
-        <div><div class="font-semibold text-[13px]">${i.directory}${i.da?` <span class="text-ink-400 font-normal text-[11px]">DA ~${i.da}</span>`:''}</div>
+        <div><div class="font-semibold text-[13px]">${i.directory}</div>
         <div class="text-[11px] text-ink-400">${i.domain||''}${i.tier ? ' · '+TIER[i.tier] : ''}</div></div>
         <div class="text-right"><span class="pill bg-pine-100 text-pine-700 font-bold">${LBL[i.status]||i.status}</span>${i.dofollow?' <span class="pill bg-teal-100 text-teal-800 text-[10px]">dofollow</span>':''}<div class="text-[10px] text-ink-400 mt-1">${new Date(i.at).toLocaleDateString()}</div></div>
       </figcaption>
     </figure>`).join('');
-}
+}).catch(() => { document.getElementById('wallEmpty').classList.remove('hidden'); });
 </script>
-<section class="border-t hairline">
-  <div class="max-w-6xl mx-auto px-5 py-16 text-center">
-    <h2 class="text-2xl md:text-3xl font-medium tracking-tight">Your dashboard gets <em class="text-pine-600">this exact proof</em>.</h2>
-    <p class="mt-3 text-ink-500 text-[15px] max-w-xl mx-auto">Every submission lands on your private dashboard with the same screenshot, status, and date — nothing claimed, everything shown.</p>
-    <div class="mt-7 flex flex-wrap justify-center gap-3">
-      <a href="/#check" class="btn px-6 py-3 text-sm">Run a free check →</a>
-      <a href="/pricing/" class="btn-ghost px-6 py-3 text-sm">See plans</a>
-    </div>
-  </div>
-</section>
 <footer class="bg-pine-900 text-pine-100/70 mt-0">
   <div class="max-w-6xl mx-auto px-5 py-14 grid grid-cols-2 md:grid-cols-5 gap-8 text-sm">
     <div class="col-span-2 md:col-span-1">
@@ -242,6 +210,7 @@ function renderWall(k) {
         <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
         <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
         <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+        <a href="/blog/" class="block hover:text-paper">Blog — SEO guides</a>
       </div>
     </div>
     <div>
@@ -251,6 +220,7 @@ function renderWall(k) {
         <a href="/process/" class="block hover:text-paper">How we work</a>
         <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/ai-stats/" class="block hover:text-paper">AI citation stats</a>
+        <a href="/compare/" class="block hover:text-paper">vs the alternatives</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>

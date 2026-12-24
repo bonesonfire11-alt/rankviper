@@ -144,6 +144,7 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
       </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
       <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+      <a href="/blog/" class="hover:text-ink-900 transition">Blog</a>
       <a href="/process/" class="hover:text-ink-900 transition">Process</a>
     </div>
     <div class="flex items-center gap-3">
@@ -161,6 +162,7 @@ export function nav({ ctaText = 'Start a run', ctaHref = '/#pricing' } = {}) {
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:14px 0 4px">More</div>
     <a href="/tools/" class="block py-2">Free tools</a>
     <a href="/visibility/" class="block py-2">AI visibility</a>
+    <a href="/blog/" class="block py-2">Blog</a>
     <a href="/pricing/" class="block py-2">Pricing</a>
     <a href="/account" class="block py-2 sm:hidden">Sign in</a>
   </div>
@@ -196,6 +198,7 @@ export function footer() {
         <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
         <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
         <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+        <a href="/blog/" class="block hover:text-paper">Blog — SEO guides</a>
       </div>
     </div>
     <div>

@@ -104,7 +104,7 @@
       <div class="navdrop">
         <a class="hover:text-ink-900 transition cursor-pointer">Services <span class="text-[9px]">▾</span></a>
         <div class="panel">
-          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">full on-page audit + fix kit</span></a>
+          <a href="/on-page-seo/"><b class="block font-semibold">On-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">47-check audit + fix kit</span></a>
           <a href="/off-page-seo/"><b class="block font-semibold">Off-page SEO</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Verified directory citations</span></a>
           <a href="/content-autopilot/"><b class="block font-semibold">Content autopilot</b><span class="block text-[12px] font-normal" style="color:var(--mut)">Articles that rank and get cited</span></a>
           <a href="/process/" class="!text-pine-700 font-bold border-t hairline mt-1 pt-2.5">How it works →</a>
@@ -128,6 +128,7 @@
       </div>
       <a href="/visibility/" class="hover:text-ink-900 transition">AI visibility</a>
       <a href="/pricing/" class="hover:text-ink-900 transition">Pricing</a>
+      <a href="/blog/" class="hover:text-ink-900 transition">Blog</a>
       <a href="/process/" class="hover:text-ink-900 transition">Process</a>
     </div>
     <div class="flex items-center gap-3">
@@ -145,13 +146,14 @@
     <div class="cat" style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#98a29a;padding:14px 0 4px">More</div>
     <a href="/tools/" class="block py-2">Free tools</a>
     <a href="/visibility/" class="block py-2">AI visibility</a>
+    <a href="/blog/" class="block py-2">Blog</a>
     <a href="/pricing/" class="block py-2">Pricing</a>
     <a href="/account" class="block py-2 sm:hidden">Sign in</a>
   </div>
 </header>
 <script>fetch('/api/auth/me').then(r=>r.json()).then(m=>{if(m.customer){const a=document.getElementById('accountLink');if(a)a.textContent='My account';}}).catch(()=>{})</script>
 <script>document.getElementById("menuBtn")?.addEventListener("click",function(){const m=document.getElementById("mobileMenu");m?.classList.toggle("hidden");m?.classList.toggle("open");this.setAttribute("aria-expanded",m&&!m.classList.contains("hidden")?"true":"false")})</script>
-<script>if(window.fetch)document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
+<script>if(!window.fetch)return;document.addEventListener('click',e=>{const n=e.target.closest('.navdrop > a');if(n&&window.innerWidth<961&&n.getAttribute('href')){e.preventDefault();window.location=n.href;}})</script>
 <script>try{navigator.sendBeacon('/api/pv',new Blob([JSON.stringify({p:location.pathname,r:document.referrer||''})],{type:'application/json'}))}catch(e){}</script>
 
   <div class="max-w-6xl mx-auto px-5 pt-20 pb-10 text-center">
@@ -179,7 +181,7 @@
       </div>
       <div class="card lift p-6">
         <h3 class="font-semibold text-lg">Agencies &amp; volume</h3>
-        <p class="mt-2 text-sm text-ink-500 leading-relaxed">Reselling or running multiple client sites? The Agency seat is built for you — white-label dashboards and reports, volume pricing inside.</p>
+        <p class="mt-2 text-sm text-ink-500 leading-relaxed">Reselling or running multiple client sites? The Volume plan is built for you — ask about bulk ordering.</p>
         <a class="btn-ghost px-6 py-2.5 text-sm mt-4" href="mailto:support@rankviper.com?subject=Agency%20inquiry">Ask about volume</a>
       </div>
     </div>
@@ -207,6 +209,7 @@
         <a href="/visibility/" class="block hover:text-paper">AI visibility score</a>
         <a href="/tools/llms-gen/" class="block hover:text-paper">llms.txt generator</a>
         <a href="/tools/kw-cluster/" class="block hover:text-paper">Keyword clustering</a>
+        <a href="/blog/" class="block hover:text-paper">Blog — SEO guides</a>
       </div>
     </div>
     <div>
@@ -216,6 +219,7 @@
         <a href="/process/" class="block hover:text-paper">How we work</a>
         <a href="/proof/" class="block hover:text-paper">Live proof wall</a>
         <a href="/ai-stats/" class="block hover:text-paper">AI citation stats</a>
+        <a href="/compare/" class="block hover:text-paper">vs the alternatives</a>
         <a href="/account" class="block hover:text-paper">My account</a>
       </div>
     </div>
